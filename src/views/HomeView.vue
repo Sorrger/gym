@@ -66,6 +66,14 @@
           <ion-icon :icon="chevronForward" class="chev" />
         </button>
 
+        <!-- first week of a month: last month's report is ready -->
+        <div v-if="repCard" class="card rep-card press" role="button" @click="openReport">
+          <span class="rc-ico"><Ico name="chart" /></span>
+          <div class="grow"><small>Raport gotowy</small><b>Twój {{ repCard.name }} w liczbach</b>
+            <span class="num">{{ repCard.sub }}</span></div>
+          <button class="rc-x press" aria-label="Ukryj" @click.stop="hideReport">×</button>
+        </div>
+
         <!-- shortcuts: the one place that links everywhere -->
         <template v-if="prefs.shortcutsOn">
         <h3 class="sc-h">Na skróty</h3>
@@ -92,6 +100,7 @@
 <script setup>
 import { LOC, t } from '../i18n'
 import { weightTone, deloadWords, prefs } from '../prefs'
+import { report, lastMonth } from '../report'
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
 import Ico from './Ico.vue'
 import LogoMark from './LogoMark.vue'
@@ -128,6 +137,20 @@ const activeMinutes = computed(() => {
 const sug = computed(() => { void state.sessions; void nowTick.value; return suggestion() })
 const next = computed(() => sug.value.day)
 const dlEnd = computed(() => dl.value.end ? dl.value.end.slice(8) + '.' + dl.value.end.slice(5, 7) : '')
+// last month's report, shown on Start for the first week of the new month until opened or hidden
+const repSeen = ref((() => { try { return localStorage.getItem('repSeen') || '' } catch { return '' } })())
+const repCard = computed(() => {
+  void state.sessions; void nowTick.value
+  const d = new Date(), key = lastMonth(d)
+  if (d.getDate() > 7 || repSeen.value === key) return null
+  const r = report('m', key)
+  if (!r.workouts) return null
+  const [y, m] = key.split('-').map(Number)
+  const n = r.workouts, sub = n + ' ' + (n === 1 ? 'trening' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'treningi' : 'treningów') + (r.avg != null ? ' · siła ' + (r.avg > 0 ? '+' : '') + String(r.avg).replace('.', ',') + ' %' : '')
+  return { key, sub, name: new Date(y, m - 1, 1).toLocaleDateString(LOC(), { month: 'long' }) }
+})
+function hideReport() { const k = repCard.value?.key; if (!k) return; repSeen.value = k; try { localStorage.setItem('repSeen', k) } catch {} }
+function openReport() { const k = repCard.value.key; hideReport(); router.push('/tabs/progress/report/m/' + k) }
 const dl = computed(() => { void state.sessions; void nowTick.value; return deloadState() })
 const done = computed(() => { void state.sessions; return doneSessions() })
 
@@ -299,4 +322,11 @@ const bSub = computed(() => {
 .b-sub { margin: 6px 0 0; font-size: 14px; color: var(--app-muted); font-family: inherit; }
 .b-map { height: 92px; width: 96px; flex: none; pointer-events: none; }
 .b-cta { display: inline-flex; align-items: center; gap: 2px; margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--c); }
+.rep-card { display: flex; align-items: center; gap: 12px; background: color-mix(in srgb, var(--accent) 14%, var(--app-card)); }
+.rep-card .rc-ico { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; font-size: 20px; color: var(--on-accent, #fff); background: var(--accent); }
+.rep-card .grow { display: flex; flex-direction: column; min-width: 0; }
+.rep-card small { font-size: 12px; font-weight: 700; color: var(--accent); }
+.rep-card b { font-size: 16px; }
+.rep-card span { font-size: 13px; color: var(--app-muted); }
+.rc-x { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--app-field); color: var(--app-muted); font-size: 18px; line-height: 1; flex: none; }
 </style>

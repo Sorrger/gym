@@ -54,7 +54,7 @@ function recordsOf_(key, g) {
 }
 export const recordsOf = memo((key, g) => recordsOf_(key, g))
 // each exercise once, even when it is in two plans (e.g. pull-up learning)
-function plansGroups(day) {
+export function plansGroups(day) {
   const plans = day == null ? PLAN.map((_, i) => i) : [day], seen = new Set(), out = []
   for (const d of plans) entriesOf(d, 'all').forEach((g, i) => { if (!seen.has(g.key)) { seen.add(g.key); out.push({ g, d, i }) } })
   return out
@@ -72,7 +72,7 @@ function prCount_(day = null, days = 30) {
 
 // "strength" of one exercise in one workout: kg → estimated 1-rep max (Epley: kg × (1 + reps/30)) of the best set,
 // reps/seconds → the best value. Compared only with itself, so units never mix.
-function bestValue(g, arr) {
+export function bestValue(g, arr) {
   const done = (arr || []).filter(x => x.d && x.w != null && x.t !== 'w')
   if (!done.length) return null
   if (g.unit !== 'kg') return Math.max(...done.map(x => x.w))

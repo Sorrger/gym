@@ -43,6 +43,7 @@ const router = createRouter({
     // weight + body measurements live inside the Postępy tab, so the tab bar stays
     { path: '/weight', redirect: '/tabs/progress/weight' },
     { path: '/measures', redirect: '/tabs/progress/measures' },
+    { path: '/report', redirect: '/tabs/progress/report' },
     { path: '/legal/:doc', component: () => import('./views/LegalView.vue') },
     { path: '/settings', component: () => import('./views/SettingsView.vue') },
     { path: '/settings/:sec', component: () => import('./views/SettingsView.vue') },
@@ -56,6 +57,8 @@ const router = createRouter({
       { path: 'progress', component: () => import('./views/ProgressView.vue') },
       { path: 'progress/weight', component: () => import('./views/WeightView.vue') },
       { path: 'progress/measures', component: () => import('./views/MeasuresView.vue') },
+      { path: 'progress/report', component: () => import('./views/ReportView.vue') },
+      { path: 'progress/report/:kind/:key', component: () => import('./views/ReportView.vue') },
       { path: 'history', component: () => import('./views/HistoryView.vue') },
       { path: 'weight', redirect: '/tabs/progress/weight' },
       { path: 'profile', component: () => import('./views/ProfileView.vue') },

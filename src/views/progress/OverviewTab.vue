@@ -20,6 +20,15 @@
       </div>
     </div>
 
+    <!-- monthly + yearly reports -->
+    <div class="reps">
+      <button v-for="r in reps" :key="r.kind" class="rep press" @click="router.push('/tabs/progress/report/' + r.kind + '/' + r.key)">
+        <span class="rep-ico"><Ico name="chart" /></span>
+        <span class="rep-t"><small>{{ r.kind === 'y' ? 'Raport roczny' : 'Raport miesięczny' }}</small><b>{{ r.label }}</b>
+          <em class="num">{{ r.avg != null ? signed(Math.round(r.avg)) + ' siły · ' : '' }}{{ r.n }} {{ r.n === 1 ? 'trening' : 'tren.' }}</em></span>
+      </button>
+    </div>
+
     <!-- consistency: workouts per week -->
     <h3 class="section-title">Regularność</h3>
     <div class="card weeks">
@@ -68,6 +77,7 @@ import { PLAN, COLORS, fmtVal } from '../../plan'
 import { state } from '../../store'
 import { overview, recentPRs, weekly, strengthTrend, fmtTon } from '../../stats'
 import { usePlans, signed } from './plans'
+import { report, defaultMonth } from '../../report'
 
 const props = defineProps({ period: Number }) // days, or null = all time
 const router = useIonRouter()
@@ -76,6 +86,14 @@ const nPlans = computed(() => plans.value.length)
 const avgGain = computed(() => { const g = plans.value.map(p => p.s.gain).filter(x => x != null); return g.length ? Math.round(g.reduce((a, b) => a + b, 0) / g.length) : null })
 const ov = computed(() => { void state.sessions; return overview(props.period) })
 const prs = computed(() => { void state.sessions; return recentPRs(5, props.period) })
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1)
+const reps = computed(() => {
+  void state.sessions
+  const m = defaultMonth(), y = String(new Date().getFullYear()), rm = report('m', m), ry = report('y', y)
+  const [yy, mm] = m.split('-').map(Number)
+  return [{ kind: 'm', key: m, label: cap(new Date(yy, mm - 1, 1).toLocaleDateString(LOC(), { month: 'long' })), avg: rm.avg, n: rm.workouts },
+    { kind: 'y', key: y, label: y, avg: ry.avg, n: ry.workouts }]
+})
 const prDate = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'short' })
 const wk = computed(() => { void state.sessions; return weekly(8) })
 const wkMax = computed(() => Math.max(nPlans.value, ...wk.value.map(w => w.n)))
@@ -111,6 +129,13 @@ const trend = computed(() => {
 .h-stats div { display: flex; flex-direction: column; align-items: center; }
 .h-stats b { font-size: 19px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; font-family: var(--num-font); }
 .h-stats small { font-size: 11.5px; color: var(--app-muted); }
+.reps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 16px 0; }
+.rep { display: flex; align-items: center; gap: 10px; padding: 12px; border: var(--app-card-border, 0); border-radius: var(--r-md); background: var(--app-card); box-shadow: var(--app-shadow); font: inherit; color: var(--ion-text-color); text-align: left; min-width: 0; }
+.rep-ico { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center; font-size: 17px; color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.rep-t { display: flex; flex-direction: column; min-width: 0; }
+.rep-t small { font-size: 11.5px; color: var(--app-muted); }
+.rep-t b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rep-t em { font-style: normal; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
 .weeks { margin: 0 16px; padding: 14px 14px 10px; }
 .w-head { display: flex; justify-content: space-between; align-items: baseline; }
 .w-head b { font-size: 22px; font-weight: 700; color: var(--accent); }

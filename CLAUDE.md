@@ -298,6 +298,23 @@ Still to solve when the database comes:
 
 - **Postępy + Waga rework (user, Nov 27 2026 – later, "to play with"):** split the Postępy tab in a nicer way (e.g. pills Przegląd | Treningi | Waga | Ciało) and maybe move the whole Waga page (stats, pace/estimates, calories, chart) into Postępy as its own section; think through what lives where (one place per thing). For now Waga + Obwody open inside the Postępy tab (`/tabs/progress/weight`, `/tabs/progress/measures`) so the tab bar stays visible.
 
+## Monthly + yearly reports (Dec 2 2026, user)
+- `src/report.js`: `periodOf(kind 'm'|'y', key)`, `report(kind, key)` → totals (workouts, sets, volume, minutes = updated − started capped 4 h, weeks with training) + the same for the period before, strength per exercise (`bestValue` e1RM from stats.js; base = last workout BEFORE the period, else the first in it; now = best of the last 2 in the period; assisted inverted; deload + warm-ups skipped), `muscles` = average % per main muscle, records in the period (`recordsOf`), trainings done, weight (avg of first vs last ≤3 weigh-ins in the period), circumferences (last in period vs last before), `months` (year only). `defaultMonth()` = last month in the first 7 days, else this month. Logic tests t6.
+- Page `/tabs/progress/report/:kind/:key` (ReportView.vue, inside the Postępy tab; `/report` redirects): Miesiąc | Rok, ‹ › between periods, "W liczbach" vs the period before (no diffs when there was nothing before), Siła card with `ReportBody.vue` = front + back figure, muscles coloured green/red/amber by change + callouts with % per body part (labels pushed apart), exercise list (top 4 + up to 2 drops, "Wszystkie ćwiczenia"), months chart (year), records, trainings chips, Ciało (weight if `weightOn`, circumferences if `measuresOn`), "Udostępnij podsumowanie" (navigator.share text, else clipboard). Body shapes moved to `src/views/bodyShapes.js` (BodyMap + ReportBody share them). Entry points: Postępy → Przegląd two cards (month + year, with strength % + workouts), Start card "Raport gotowy · Twój <miesiąc> w liczbach" in the first 7 days of a month (hidden after opening or ×, localStorage `repSeen`). e2e `reports.mjs`.
+
+## TODO from the app review (Dec 2 2026, user: "reszte daj do to do")
+- Strava sync switches itself off on 2026-12-31 (END_DATE) – ask the user whether to extend before then.
+- Dependabot PRs: merge the action bumps + minor/patch group, close TypeScript 7 (major), then `npm run deploy`.
+- Haptics: `navigator.vibrate` does nothing on iPhone Safari; iOS 18 trick = a hidden `<input type="checkbox" switch>` toggled from a tap gives a haptic tick – try it for records / end of rest.
+- Rest timer can't beep while the phone is locked (PWA sleeps) – needs Web Push from a server (after the database) or the store app (local notifications).
+- Ready programs for new users (PPL, Upper/Lower, FBW 3×, 5×5) to pick at first start / in Plany.
+- Share a workout / report as an IMAGE card (canvas from the report figure) – text share exists.
+- Muscle map during a workout (sets per muscle done today vs this week).
+- Progress photos next to weight + circumferences (only on the phone, never uploaded without consent).
+- Estimated 1RM per lift + strength level vs body weight (beginner / intermediate / advanced).
+- Reminders ("dziś Pull") – Web Push on iOS home-screen apps, needs a server.
+- Then the agreed list: database + sign-in (8), store app (10), watch data (12), business (13); Postępy + Waga rework.
+
 ## Ideas the user floated (not done)
 - Shrugs removed from Pull (Nov 2026, user). iOS Live Activity / Dynamic Island workout status: impossible for a PWA (needs a native app + Mac) – told the user.
 - Garmin Connect direct link (unofficial login) – user said no; Strava instead.
