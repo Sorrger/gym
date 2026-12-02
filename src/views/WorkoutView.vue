@@ -18,7 +18,7 @@
     </ion-header>
 
     <ion-content :scroll-y="false" v-if="s">
-      <div class="swipe" @touchstart.passive="tStart" @touchend.passive="tEnd">
+      <div class="swipe" data-noswipe @touchstart.passive="tStart" @touchend.passive="tEnd">
         <Transition :name="dir" mode="out-in">
           <div class="ex" :key="exName">
             <div class="ex-meta">
@@ -164,6 +164,7 @@
 import { fmtW } from '../units'
 import Ico from './Ico.vue'
 import WarmupCard from './workout/WarmupCard.vue'
+import { ownsSwipe } from '../noswipe'
 import ValuePicker from './workout/ValuePicker.vue'
 import HangTimer from './workout/HangTimer.vue'
 import RestBar from './workout/RestBar.vue'
@@ -240,8 +241,13 @@ function go(i) {
   s.value.cur = i
 }
 let tx = 0, ty = 0
-function tStart(e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY }
+function tStart(e) {
+  // sliders, fields and horizontal lists keep their own swipe; two fingers = not a page swipe
+  if (e.touches.length > 1 || ownsSwipe(e.target, e.currentTarget)) { tx = null; return }
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY
+}
 function tEnd(e) {
+  if (tx == null) return
   const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty
   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(idx.value + (dx < 0 ? 1 : -1))
 }

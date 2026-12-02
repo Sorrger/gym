@@ -28,6 +28,7 @@ import '@ionic/vue/css/padding.css'
 import '@ionic/vue/css/flex-utils.css'
 import '@ionic/vue/css/display.css'
 import '@ionic/vue/css/palettes/dark.class.css'
+import { installNoSwipe } from './noswipe'
 import './theme.css'
 
 const router = createRouter({
@@ -110,6 +111,7 @@ initPlan().then(load).then(() => initAccount().catch(() => {})).then(() => langR
     // errors inside Vue (render, watchers, handlers) never reach window.onerror – keep them in the local error log
     app.config.errorHandler = (e, _vm, info) => { console.error(e); logError((e && /** @type {any} */ (e).message || e) + ' [' + info + ']') }
     app.mount('#app')
+    installNoSwipe()
     window.__appReady = true // public/rescue.js: the app is on screen
     initI18n()
     // exercise catalogue names in English (only needed when the app is not in Polish)
