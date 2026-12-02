@@ -234,7 +234,7 @@ export function mergeSessions(src, deleted = {}) {
 
 export function series(name) {
   return sorted().slice().reverse().map(s => {
-    const done = (s.ex?.[name] || []).filter(x => x.d && x.w != null)
+    const done = (s.ex?.[name] || []).filter(x => x.d && x.w != null && x.t !== 'w')
     if (!done.length) return null
     const w = isAssisted({ key: name, name: name.split(' · ')[0] }) ? Math.min(...done.map(x => x.w)) : Math.max(...done.map(x => x.w))
     const r = Math.max(0, ...done.filter(x => x.w === w).map(x => x.r || 0)) || null // reps of the heaviest set (kg exercises)

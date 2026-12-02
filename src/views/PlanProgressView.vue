@@ -75,7 +75,7 @@ import { PLAN, COLORS, UNITS, isAssisted, entriesOf, fmtNum, fmtVal } from '../p
 import { toU } from '../units'
 import { useRoute } from 'vue-router'
 import { state, series, fmtShort, ago } from '../store'
-import { planSummary } from '../stats'
+import { planSummary, recordsOf } from '../stats'
 import { suggest } from '../coach'
 
 const router = useIonRouter()
@@ -90,8 +90,7 @@ const tiles = computed(() => {
   return entriesOf(day.value, 'all').map(g => {
     const pts = series(g.key)
     const ws = pts.map(p => p.w)
-    const prevBest = ws.length > 1 ? (ASS.has(g) ? Math.min(...ws.slice(0, -1)) : Math.max(...ws.slice(0, -1))) : null
-    const t = { ...g, pts, pr: prevBest != null && (ASS.has(g) ? ws[ws.length - 1] < prevBest : ws[ws.length - 1] > prevBest), status: now.has(g.key) || g.alt ? statusOf(g) : { kind: 'up', text: '✓ Etap zaliczony' },
+    const t = { ...g, pts, pr: pts.length > 1 && recordsOf(g.key, g).some(e => e.id === pts[pts.length - 1].id), status: now.has(g.key) || g.alt ? statusOf(g) : { kind: 'up', text: '✓ Etap zaliczony' },
       last: ws[ws.length - 1], lastR: pts.length ? pts[pts.length - 1].r : null, best: ws.length ? (ASS.has(g) ? Math.min(...ws) : Math.max(...ws)) : null, diff: ws.length ? ws[ws.length - 1] - ws[0] : 0 }
     if (pts.length > 1) {
       const lo = Math.min(...ws), hi = Math.max(...ws), span = hi - lo || 1

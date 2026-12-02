@@ -53,7 +53,7 @@
           <div v-for="e in exList" :key="e.key" class="ex" :class="{ skip: !e.done.length }">
             <div class="ex-head">
               <b>{{ e.name }}<template v-if="e.label"> · {{ e.label }}</template></b>
-              <span v-if="e.pr" class="pr">REKORD</span>
+              <span v-if="e.pr" class="pr">{{ e.rec.kind === 'r' ? 'REKORD POWT.' : 'REKORD' }}</span>
               <span v-else-if="e.diff" class="diff num" :class="e.diff.cls">{{ e.diff.text }}</span>
             </div>
             <div v-if="!e.label && s.notes?.[e.name]" class="snote">{{ s.notes[e.name] }}</div>
@@ -71,6 +71,7 @@
 </template>
 
 <script setup>
+import { bestRecord, isWork } from '../recordRule'
 import { fmtW } from '../units'
 import { rirLabel } from '../prefs'
 import { LOC } from '../i18n'
@@ -123,9 +124,8 @@ const exList = computed(() => {
     const vals = done.filter(x => x.w != null).map(x => x.w)
     const as = isAssisted(g)
     const best = vals.length ? (as ? Math.min(...vals) : Math.max(...vals)) : null
-    const prevAll = earlier.flatMap(o => (o.ex?.[g.key] || []).filter(x => x.d && x.w != null).map(x => x.w))
-    const prevBest = prevAll.length ? (as ? Math.min(...prevAll) : Math.max(...prevAll)) : null
-    const pr = best != null && prevBest != null && (as ? best < prevBest : best > prevBest)
+    const rec = bestRecord(done.filter(isWork), earlier.flatMap(o => (o.ex?.[g.key] || []).filter(isWork)), g)
+    const pr = !!rec
     // compare with the last time this exercise was done
     const last = earlier.find(o => (o.ex?.[g.key] || []).some(x => x.d && x.w != null))
     let diff = null
@@ -135,7 +135,7 @@ const exList = computed(() => {
       const d = +(best - lb).toFixed(2), good = as ? d < 0 : d > 0
       diff = d === 0 ? { text: '= jak ostatnio', cls: '' } : { text: (d > 0 ? '+' : '−') + fmtNum(Math.abs(d)) + ' ' + UNITS[g.unit].short, cls: good ? 'up' : 'down' }
     }
-    return { ...g, done, pr, diff }
+    return { ...g, done, pr, rec, diff }
   })
 })
 const exTotal = computed(() => new Set(exList.value.filter(e => e.ex != null).map(e => e.ex)).size)

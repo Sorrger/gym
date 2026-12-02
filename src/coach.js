@@ -29,6 +29,17 @@ function history(key, session, max = 3, unit = null) {
   return out
 }
 
+// the working weight of a workout: the weight used for the most sets (a single heavier try or a lighter first set
+// doesn't move it); a tie goes to the harder one (heavier, or less help on an assisted machine)
+export function workWeight(sets, assist = false) {
+  const n = new Map()
+  for (const x of sets) n.set(x.w, (n.get(x.w) || 0) + 1)
+  let best = null, cnt = 0
+  for (const [w, c] of n) if (c > cnt || (c === cnt && (assist ? w < best : w > best))) { best = w; cnt = c }
+  return best
+}
+const working = x => x.t !== 'w' && x.t !== 'd' // warm-up and drop sets are extras, not the working sets
+
 export function suggest(g, session) {
   const range = rangeOf(g.target)
   if (!range) return null
@@ -67,8 +78,9 @@ export function suggest(g, session) {
   }
 
   const inc = incOf(g, prefs.stepKg), assist = isAssisted(g)
-  const W = assist ? Math.min(...last.map(x => x.w)) : Math.max(...last.map(x => x.w))
-  const work = last.filter(x => x.w === W)
+  const main = last.filter(working).length ? last.filter(working) : last
+  const W = workWeight(main, assist)
+  const work = main.filter(x => x.w === W)
   // workouts saved before reps were tracked have no reps: don't guess (it could wrongly say "go lighter")
   if (work.every(x => x.r == null)) {
     return { kind: 'same', title: 'Licz powtórzenia', short: `${fmtWU(W)} × ${lo}-${hi}`,
@@ -90,7 +102,7 @@ export function suggest(g, session) {
   // stuck: prefs.failN workouts in a row at this weight with a set under the bottom of the range AND no more total reps
   // than the time before (a normal 8, 7, 6 right after adding weight, then 8, 8, 7, is progress – not a reason to go lighter)
   const sum = a => a.reduce((t, r) => t + (r ?? 0), 0)
-  const runs = hist.slice(0, prefs.failN).map(h => h.sets.filter(x => x.w === W))
+  const runs = hist.slice(0, prefs.failN).map(h => h.sets.filter(x => x.w === W && working(x)))
   const failed = reps.some(r => r < lo) && runs.length === prefs.failN && runs.every(a => a.length && a.some(x => x.r != null && x.r < lo)) &&
     runs.every((a, k) => !k || sum(runs[k - 1].map(x => x.r).slice(0, a.length)) <= sum(a.map(x => x.r).slice(0, runs[k - 1].length)))
   if (failed) {
@@ -120,8 +132,8 @@ export function live(g, session) {
   if (g.unit !== 'kg' || session.deload) return null
   const arr = session.ex?.[g.key] || []
   let li = -1
-  arr.forEach((x, i) => { if (x.d) li = i })
-  const rest = arr.filter(x => !x.d)
+  arr.forEach((x, i) => { if (x.d && working(x)) li = i })
+  const rest = arr.filter(x => !x.d && working(x))
   const last = arr[li], range = rangeOf(g.target)
   if (!last || last.w == null || !rest.length || !range) return null
   const { lo, hi } = range, r = last.r ?? DEF_REPS, q = last.q, inc = incOf(g, prefs.stepKg), assist = isAssisted(g)
@@ -152,7 +164,7 @@ function deload(g, session, hist, { lo }) {
     return { kind: 'deload', title: 'Tydzień lżejszy', short: `${n} × ${v} ${unit}`, note, text: `Dziś ${n} × ${v} ${unit}${unit.endsWith('.') ? '' : '.'}`, sets: Array.from({ length: n }, () => ({ w: v })) }
   }
   const assist = isAssisted(g)
-  const W = assist ? Math.min(...last.map(x => x.w)) : Math.max(...last.map(x => x.w)), w = deloadKg(W, g)
+  const W = workWeight(last.filter(working).length ? last.filter(working) : last, assist), w = deloadKg(W, g)
   return { kind: 'deload', title: 'Tydzień lżejszy', short: `${fmtWU(w)} × ${lo}`,
     note, text: `Dziś ${n} × ${lo} na ${fmtWU(w)} (zwykle ${fmtWU(W)}).`, sets: Array.from({ length: n }, () => ({ w, r: lo })) }
 }

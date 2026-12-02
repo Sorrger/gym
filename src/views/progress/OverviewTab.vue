@@ -48,7 +48,8 @@
           </div>
           <div class="pr-val num">
             <b>{{ fmtVal(r.w, r.unit) }}<template v-if="r.unit === 'kg' && r.r"> × {{ r.r }}</template></b>
-            <small v-if="r.prev != null">{{ r.as ? 'pomoc ' : 'było ' }}{{ fmtVal(r.prev, r.unit) }}</small>
+            <small v-if="r.kind === 'r'">więcej powt. · było × {{ r.prev }}</small>
+            <small v-else-if="r.prev != null">{{ r.as ? 'pomoc ' : 'było ' }}{{ fmtVal(r.prev, r.unit) }}</small>
           </div>
         </button>
       </div>

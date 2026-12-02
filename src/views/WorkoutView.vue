@@ -146,7 +146,7 @@
     <Transition name="recpop">
       <div v-if="recPop" class="rec-pop" @click="recPop = null" role="status">
         <span class="rp-ico"><Ico name="trophy" /></span>
-        <div><b>Nowy rekord!</b><span>{{ recPop.name }} · <b class="num">{{ recPop.val }}</b> <small>({{ recPop.as ? 'pomoc było ' : 'było ' }}{{ recPop.prev }})</small></span></div>
+        <div><b>{{ recPop.kind === 'r' ? 'Rekord powtórzeń!' : 'Nowy rekord!' }}</b><span>{{ recPop.name }} · <b class="num">{{ recPop.val }}</b> <small>({{ recPop.was }})</small></span></div>
       </div>
     </Transition>
 
@@ -170,7 +170,7 @@ import RestBar from './workout/RestBar.vue'
 import WorkoutSummary from './workout/WorkoutSummary.vue'
 import { useRest } from './workout/useRest'
 import { unlockAudio, vibrate } from './workout/beep'
-import { bestBefore } from './workout/records'
+import { setRecord } from './workout/records'
 import { ask } from '../dialog'
 import BodyMap from './BodyMap.vue'
 import HowToSheet from './HowToSheet.vue'
@@ -265,9 +265,11 @@ function toggle(g, si) {
   if (!x.d) delete x.q
   touch()
   if (x.d && x.w != null && x.t !== 'w' && !s.value.deload) {
-    const b = bestBefore(s.value, g, si), as = isAssisted(g)
-    if (b != null && (as ? x.w < b : x.w > b)) {
-      recPop.value = { name: g.label || g.name, val: fmtVal(x.w, g.unit) + (g.unit === 'kg' && x.r ? ' × ' + x.r : ''), prev: fmtVal(b, g.unit), as }
+    const rec = setRecord(s.value, g, si), as = isAssisted(g)
+    if (rec) {
+      const val = fmtVal(x.w, g.unit) + (g.unit === 'kg' && x.r ? ' × ' + x.r : '')
+      const was = rec.kind === 'r' ? 'było ' + fmtVal(x.w, g.unit) + ' × ' + rec.prev : (as ? 'pomoc było ' : 'było ') + fmtVal(rec.prev, g.unit)
+      recPop.value = { name: g.label || g.name, val, was, kind: rec.kind }
       vibrate([30, 40, 60])
       clearTimeout(recT); recT = setTimeout(() => { recPop.value = null }, 3200)
     }

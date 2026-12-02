@@ -160,6 +160,8 @@ export const EN = {
   "Realnie między": "Realistically between",
   "Regulamin": "Terms of use",
   "Rekompozycja": "Recomposition",
+  "REKORD POWT.": "REP RECORD",
+  "Rekord powtórzeń!": "Rep record!",
   "Rozciągnij": "Stretch",
   "Rozgrzewka przy sztandze": "Barbell warm-up",
   "Rozgrzewkowa, drop set, do upadku – dotknij numer serii": "Warm-up, drop set, to failure – tap the set number",
@@ -249,6 +251,7 @@ export const EN = {
   "Wszystko z tego telefonu": "Everything on this phone",
   "Wybierz datę (nie z przyszłości)": "Pick a date (not in the future)",
   "Wyczyść kalorie": "Clear calories",
+  "Wygląd, trening, język, kopia zapasowa": "Look, training, language, backup",
   "Wygląd, trening, język, Strava": "Look, training, language, Strava",
   "Wzrost": "Height",
   "Wzrost wpisz w cm, od 100 do 250": "Enter height in cm, 100 to 250",
@@ -1075,6 +1078,7 @@ export const EN = {
 }
 
 export const PATTERNS = [
+  ["^więcej powt\\. · było × (\\d+)$", "more reps · was × $1"],
   ["^ID ([0-9A-F]+) · założone (.+)$", "ID $1 · created $2"],
   ["^Konto lokalne · ID ([0-9A-F]+)$", "Local account · ID $1"],
   ["^Trenujesz od (.+) · ID ([0-9A-F]+)$", "Training since $1 · ID $2"],

@@ -1,8 +1,9 @@
 import { fmtVol } from './units'
 // Numbers for the Progress tab (overview + per plan)
 import { PLAN, isAssisted, entriesOf, rangeOf } from './plan'
-import { sorted, series, dataRev, iso } from './store'
+import { sorted, dataRev, iso } from './store'
 import { musclesOf } from './muscles'
+import { bestRecord, isWork } from './recordRule'
 
 // results are kept until finished workouts change (store.dataRev) or the day changes; taps in an open workout don't
 // recompute the Progress tab. Off until enableStatsCache() (the logic tests change workouts directly, without saving).
@@ -38,40 +39,35 @@ export function volumeOf(s) {
 }
 export const setsOf = s => Object.values(s.ex || {}).reduce((a, arr) => a + arr.filter(x => x.d && x.t !== 'w').length, 0)
 
-// new records in a period (days = null → all time): every workout where an exercise beat all its earlier workouts
+// every record of one exercise, oldest first (same rule as the workout pop-up, src/recordRule.js): { kind, w, r, prev, date }
+// light weeks (deload) never make records, but their sets still count as history
+function recordsOf_(key, g) {
+  const out = [], prev = []
+  for (const s of sorted().reverse()) {
+    const sets = (s.ex?.[key] || []).filter(isWork)
+    if (!sets.length) continue
+    const rec = s.deload ? null : bestRecord(sets, prev, g)
+    if (rec) out.push({ ...rec, date: s.date, id: s.id })
+    prev.push(...sets)
+  }
+  return out
+}
+export const recordsOf = memo((key, g) => recordsOf_(key, g))
+// each exercise once, even when it is in two plans (e.g. pull-up learning)
+function plansGroups(day) {
+  const plans = day == null ? PLAN.map((_, i) => i) : [day], seen = new Set(), out = []
+  for (const d of plans) entriesOf(d, 'all').forEach((g, i) => { if (!seen.has(g.key)) { seen.add(g.key); out.push({ g, d, i }) } })
+  return out
+}
+// new records in a period (days = null → all time)
 function prEvents_(day = null, days = null) {
   const cut = days ? daysAgoIso(days) : ''
-  const plans = day == null ? PLAN.map((_, i) => i) : [day]
-  let n = 0
-  const seen = new Set() // an exercise in two plans (e.g. pull-up learning) shares one history: count it once
-  for (const d of plans) for (const g of entriesOf(d, 'all')) {
-    if (seen.has(g.key)) continue
-    seen.add(g.key)
-    const as = isAssisted(g)
-    let best = null
-    for (const p of series(g.key)) {
-      const better = best != null && (as ? p.w < best : p.w > best)
-      if (better && p.date >= cut) n++
-      if (best == null || better) best = p.w
-    }
-  }
-  return n
+  return plansGroups(day).reduce((n, { g }) => n + recordsOf(g.key, g).filter(e => e.date >= cut).length, 0)
 }
 // records of one plan in the last `days` (plan page): exercises whose best in the window beat everything before
 function prCount_(day = null, days = 30) {
   const cut = daysAgoIso(days)
-  const plans = day == null ? PLAN.map((_, i) => i) : [day]
-  let n = 0
-  const seen = new Set()
-  for (const d of plans) for (const g of entriesOf(d, 'all')) {
-    if (seen.has(g.key)) continue
-    seen.add(g.key)
-    const pts = series(g.key), old = pts.filter(p => p.date < cut), rec = pts.filter(p => p.date >= cut)
-    if (!old.length || !rec.length) continue
-    const as = isAssisted(g)
-    if (as ? Math.min(...rec.map(p => p.w)) < Math.min(...old.map(p => p.w)) : Math.max(...rec.map(p => p.w)) > Math.max(...old.map(p => p.w))) n++
-  }
-  return n
+  return plansGroups(day).filter(({ g }) => recordsOf(g.key, g).some(e => e.date >= cut)).length
 }
 
 // "strength" of one exercise in one workout: kg → estimated 1-rep max (Epley: kg × (1 + reps/30)) of the best set,
@@ -129,18 +125,10 @@ function planSummary_(day) {
 
 // newest records (all plans): [{ key, name, label, unit, w, r, prev, date, day, i }] – i = index in entriesOf(day, 'all')
 function recentPRs_(limit = 5, days = null) {
-  const cut = days ? daysAgoIso(days) : '', out = [], seen = new Set()
-  PLAN.forEach((_, d) => entriesOf(d, 'all').forEach((g, i) => {
-    if (seen.has(g.key)) return
-    seen.add(g.key)
-    const as = isAssisted(g)
-    let best = null
-    for (const p of series(g.key)) {
-      const better = best != null && (as ? p.w < best : p.w > best)
-      if (better && p.date >= cut) out.push({ key: g.key, name: g.name, label: g.label, unit: g.unit, w: p.w, r: p.r, prev: best, date: p.date, day: d, i, as })
-      if (best == null || better) best = p.w
-    }
-  }))
+  const cut = days ? daysAgoIso(days) : '', out = []
+  for (const { g, d, i } of plansGroups(null)) for (const e of recordsOf(g.key, g)) {
+    if (e.date >= cut) out.push({ key: g.key, name: g.name, label: g.label, unit: g.unit, kind: e.kind, w: e.w, r: e.r, prev: e.prev, date: e.date, day: d, i, as: isAssisted(g) })
+  }
   return out.sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit)
 }
 // workouts per week (Mon–Sun), oldest first, last n weeks incl. this one; marks "done without the app" count too

@@ -45,6 +45,7 @@
 </template>
 
 <script setup>
+import { recordsOf } from '../stats'
 import { t } from '../i18n'
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
@@ -75,12 +76,13 @@ const pts = computed(() => {
   const out = []
   const cv = v => (unit.value === 'kg' ? toU(v) : v) // kg exercises in the shown unit (kg or lb)
   sorted().slice().reverse().forEach(s => {
-    const done = (s.ex?.[name.value] || []).filter(x => x.d && x.w != null)
+    const done = (s.ex?.[name.value] || []).filter(x => x.d && x.w != null && x.t !== 'w')
     if (!done.length) return
     out.push({ id: s.id, date: s.date, w: cv(as.value ? Math.min(...done.map(x => x.w)) : Math.max(...done.map(x => x.w))), sets: done.map(x => fmtNum(cv(x.w)) + (x.r ? ' × ' + x.r : '')).join(' · ') })
   })
-  let max = null
-  out.forEach((p, k) => { p.pr = k > 0 && (as.value ? p.w < max : p.w > max); max = max == null ? p.w : as.value ? Math.min(max, p.w) : Math.max(max, p.w) })
+  // records: the same rule as the workout pop-up (heavier, or more reps at a weight done before)
+  const recIds = new Set(entry.value ? recordsOf(name.value, entry.value).map(e => e.id) : [])
+  out.forEach(p => { p.pr = recIds.has(p.id) })
   return out
 })
 const rows = computed(() => pts.value.slice().reverse())

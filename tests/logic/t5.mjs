@@ -1,0 +1,125 @@
+// Fifth set: the weight coach (double progression) case by case, live advice, and records (weight + reps).
+const { store, plan, coach, stats, records, recRule, prefsM } = await import('./b.mjs')
+const { state } = store
+const { prefs, DEFAULT_PREFS } = prefsM
+let fails = 0, n = 0
+const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra ?? '') } else console.log('ok  ', m) }
+const keep = JSON.parse(JSON.stringify(prefs))
+for (const k of ['rirUp', 'repsGain', 'stepKg', 'failN', 'dropPct']) prefs[k] = DEFAULT_PREFS[k]
+const bench = plan.PLAN[0].ex[0][0]
+const g = plan.entriesOf(0).find(x => x.key === bench) // 3 × 6-8, step 2,5
+const clear = () => { for (const k of Object.keys(state.sessions)) delete state.sessions[k] }
+let id = 0
+const st = (w, r, q, t) => ({ w, r, d: true, ...(q != null ? { q } : {}), ...(t ? { t } : {}) })
+const now = () => ({ id: 'now', date: '2026-12-02', started: Date.parse('2026-12-02T18:00'), day: 0, ex: {} })
+// history: oldest first
+const H = (...ws) => { clear(); ws.forEach((sets, i) => { const s = { id: 'h' + (++id), date: '2026-11-' + String(10 + i * 3).padStart(2, '0'), day: 0, finished: true, ex: { [bench]: sets } }; s.started = Date.parse(s.date + 'T18:00'); state.sessions[s.id] = s }) }
+const sug = (...ws) => { H(...ws); return coach.suggest(g, now()) }
+const W = 60, sets3 = (...r) => r.map(x => st(W, x))
+const plan3 = s => s.sets?.map(x => x.w + '×' + x.r).join(' ')
+
+// --- double progression, case by case
+let s = sug(sets3(8, 8, 8)); ok(s.kind === 'up' && plan3(s) === '62.5×6 62.5×6 62.5×6', 'coach: 8,8,8 → +2,5 kg, back to 6', plan3(s))
+s = sug(sets3(8, 7, 8)); ok(s.kind === 'same' && plan3(s) === '60×8 60×8 60×8', 'coach: 8,7,8 → same weight, 8,8,8', plan3(s))
+s = sug(sets3(8, 8, 7)); ok(s.kind === 'same' && plan3(s) === '60×8 60×8 60×8', 'coach: 8,8,7 → same weight, 8,8,8')
+s = sug(sets3(7, 7, 7)); ok(plan3(s) === '60×8 60×8 60×8', 'coach: 7,7,7 → 8,8,8')
+s = sug(sets3(6, 6, 6)); ok(plan3(s) === '60×7 60×7 60×7', 'coach: 6,6,6 → +1 rep per set')
+s = sug(sets3(8, 7, 6)); ok(s.kind === 'same' && plan3(s) === '60×8 60×8 60×7', 'coach: 8,7,6 after a jump → keep the weight, 8,8,7', plan3(s))
+s = sug(sets3(6, 5, 4)); ok(s.kind === 'same' && plan3(s) === '60×7 60×6 60×6', 'coach: 6,5,4 once → no drop yet, never below the bottom', plan3(s))
+s = sug(sets3(5, 5, 4), sets3(5, 5, 4)); ok(s.kind === 'down' && plan3(s) === '55×6 55×6 55×6', 'coach: stuck twice (5,5,4 → 5,5,4) → 10 % lighter', plan3(s))
+s = sug(sets3(5, 5, 4), sets3(6, 5, 4)); ok(s.kind === 'same', 'coach: below the range but more reps than last time → no drop')
+s = sug(sets3(5, 5, 4), [st(57.5, 6), st(57.5, 6), st(57.5, 6)], sets3(5, 5, 4)); ok(s.kind === 'same', 'coach: two bad workouts not in a row at that weight → no drop')
+s = sug(sets3(9, 9, 9)); ok(s.kind === 'up' && s.sets[0].w === 62.5, 'coach: over the top → one step')
+s = sug(sets3(11, 11, 11)); ok(s.kind === 'up' && s.sets[0].w === 65, 'coach: every set 3+ over the top → two steps')
+s = sug(sets3(12, 10, 8)); ok(s.kind === 'up' && s.sets[0].w === 62.5, 'coach: mixed but all at the top → one step')
+s = sug(sets3(8, 8)); ok(s.kind === 'same' && plan3(s) === '60×8 60×8 60×8', 'coach: only 2 of 3 sets done → do all 3 first')
+s = sug(sets3(8, 8, 8, 8)); ok(s.kind === 'up', 'coach: an extra set does not block adding weight')
+// reps in reserve
+s = sug([st(W, 6, 3), st(W, 6, 3), st(W, 6, 3)]); ok(s.kind === 'up' && s.sets[0].w === 62.5, 'coach: 3+ left in every set at the bottom → too light, add now')
+s = sug([st(W, 7, 0), st(W, 7, 0), st(W, 7, 0)]); ok(plan3(s) === '60×7 60×7 60×7', 'coach: 0 left → same reps again')
+s = sug([st(W, 7, 2), st(W, 7, 1), st(W, 7, 0)]); ok(plan3(s) === '60×8 60×8 60×7', 'coach: 2,1,0 left → +1,+1,+0')
+s = sug([st(W, 8, 0), st(W, 8, 0), st(W, 8, 0)]); ok(s.kind === 'up', 'coach: top of the range even with 0 left → add')
+s = sug([st(W, 5, 3), st(W, 5, 3), st(W, 5, 3)]); ok(s.kind === 'same' && plan3(s) === '60×7 60×7 60×7', 'coach: below the range with 3+ left → +2 reps, no weight yet')
+s = sug([st(W, 8, 3), st(W, 8), st(W, 8, 3)]); ok(s.kind === 'up', 'coach: top reached, one unknown zapas → still add')
+// sets at different weights: the working weight = most sets
+s = sug([st(60, 8), st(60, 8), st(65, 3)]); ok(s.kind === 'same' && plan3(s) === '60×8 60×8 60×8', 'coach: one heavier try (65×3) does not move the working weight', plan3(s))
+s = sug([st(55, 8), st(60, 8), st(60, 8)]); ok(s.kind === 'same' && s.sets[0].w === 60, 'coach: ramp 55 → 60, 60 → work at 60')
+s = sug([st(60, 8), st(62.5, 6), st(62.5, 6)]); ok(s.kind === 'same' && plan3(s) === '62.5×7 62.5×7 62.5×7', 'coach: moved up mid-workout → the new weight counts')
+s = sug([st(62.5, 6), st(60, 8), st(57.5, 10)]); ok(s.sets[0].w === 62.5, 'coach: reverse pyramid (one set each) → the heaviest')
+s = sug([st(W, 8), st(W, 8), st(W, 8), st(45, 12, null, 'd')]); ok(s.kind === 'up', 'coach: a drop set does not count')
+s = sug([st(40, 10, null, 'w'), st(W, 8), st(W, 8), st(W, 8)]); ok(s.kind === 'up' && s.sets[0].w === 62.5, 'coach: a warm-up set does not count')
+s = sug([st(40, 10, null, 'w'), st(40, 10, null, 'w'), st(W, 8), st(W, 8), st(W, 8)]); ok(s.kind === 'up' && s.sets[0].w === 62.5, 'coach: more warm-ups than working sets still ignored')
+s = sug([st(W, 5, null, 'f'), st(W, 5, null, 'f'), st(W, 5, null, 'f')], [st(W, 5, null, 'f'), st(W, 5, null, 'f'), st(W, 5, null, 'f')]); ok(s.kind === 'down', 'coach: sets marked "to failure" count as working sets')
+// deload weeks are skipped in history
+H(sets3(8, 8, 8)); const dl = { id: 'dl', date: '2026-11-25', started: Date.parse('2026-11-25T18:00'), day: 0, deload: true, finished: true, ex: { [bench]: [st(55, 6), st(55, 6)] } }; state.sessions.dl = dl
+s = coach.suggest(g, now()); ok(s.kind === 'up' && s.sets[0].w === 62.5, 'coach: a light week in between is ignored')
+// assisted machine: less help = harder
+const AK = 'Nauka podciągania · Ze wspomaganiem', ag = { key: AK, name: 'Nauka podciągania', label: 'Ze wspomaganiem', unit: 'kg', target: '3 × 6-8', sets: 3, stage: 2 }
+const SA = (...ws) => { clear(); ws.forEach((sets, i) => { const x = { id: 'a' + i, date: '2026-11-1' + i, started: i + 1, day: 1, finished: true, ex: { [AK]: sets } }; state.sessions[x.id] = x }) }
+SA([st(25, 8), st(25, 8), st(25, 8)]); s = coach.suggest(ag, { id: 'n', date: '2026-12-02', started: 99, day: 1, ex: {} }); ok(s.kind === 'up' && s.sets[0].w === 20, 'coach assisted: 8,8,8 → 5 kg less help', s.sets?.[0])
+SA([st(25, 5), st(25, 5), st(25, 4)], [st(25, 5), st(25, 5), st(25, 4)]); s = coach.suggest(ag, { id: 'n', date: '2026-12-02', started: 99, day: 1, ex: {} }); ok(s.kind === 'down' && s.sets[0].w > 25, 'coach assisted: stuck → more help', s.sets?.[0])
+SA([st(25, 8), st(25, 8), st(20, 4)]); s = coach.suggest(ag, { id: 'n', date: '2026-12-02', started: 99, day: 1, ex: {} }); ok(s.sets[0].w === 25, 'coach assisted: one try with less help does not move the working weight')
+
+// --- live advice during the workout
+const L = arr => coach.live(g, { id: 'now', ex: { [bench]: arr } })
+const open = (w = 60) => ({ w, r: 6, d: false })
+ok(L([st(40, 5, null, 'w'), open()]) === null, 'live: a warm-up set below the range says nothing (was: "lighter, 35 kg")')
+ok(L([st(20, 12, null, 'w'), open()]) === null, 'live: a light warm-up says nothing')
+ok(L([st(60, 8), st(40, 12, null, 'd'), open()]) === null, 'live: a drop set says nothing')
+ok(L([st(60, 4, 0), open()])?.w === 55, 'live: 4 reps, 0 left → lighter 55')
+ok(L([st(60, 4), open()])?.w === 55, 'live: 4 reps, zapas unknown → lighter')
+ok(L([st(60, 4, 2), open()]) === null, 'live: 4 reps but 2 left → nothing (stopped early, not too heavy)')
+ok(L([st(60, 11), open()])?.w === 62.5, 'live: 3 over the top → heavier')
+ok(L([st(60, 8, 3), open()])?.w === 62.5, 'live: top + 3 left → heavier')
+ok(L([st(60, 6, 3), open()]) === null, 'live: bottom + 3 left → nothing during the workout')
+ok(L([st(60, 4, 0), st(60, 4, 0)]) === null, 'live: nothing left to do → nothing')
+ok(L([st(60, 4, 0), open(55)]) === null, 'live: the next sets already have the lighter weight → nothing')
+ok(L([st(60, 4, 0), st(60, 8, null, 'w'), { w: 60, r: 6, d: false, t: 'w' }]) === null, 'live: only unticked warm-ups left → nothing')
+
+// --- records (one rule everywhere)
+const R = (x, prev) => recRule.recordOf(x, prev, g)
+const P = [st(60, 8), st(60, 7), st(57.5, 10)]
+ok(R(st(62.5, 3), P)?.kind === 'w', 'record: heavier than ever = weight record, any reps')
+ok(R(st(60, 9), P)?.kind === 'r' && R(st(60, 9), P).prev === 8, 'record: 60 × 9 after 60 × 8 = reps record (was 8)')
+ok(R(st(60, 8), P) === null, 'record: equal = no record')
+ok(R(st(57.5, 9), P) === null, 'record: 57,5 × 9 when 60 × 8 and 57,5 × 10 exist = no record')
+ok(R(st(57.5, 11), P)?.kind === 'r', 'record: 57,5 × 11 beats 57,5 × 10 = reps record')
+ok(R(st(55, 12), P) === null, 'record: a lighter weight never done before = no record (not a fair comparison)')
+ok(R(st(65, 1, null, 'w'), P) === null, 'record: warm-up sets never count')
+ok(R(st(60, 12, null, 'd'), P) === null, 'record: a drop set never makes a reps record')
+ok(R(st(62.5, 3), []) === null, 'record: the first time is never a record')
+ok(R({ w: 60, d: true }, P) === null, 'record: no reps written → no reps record')
+const PA = [st(25, 8), st(25, 6)]
+ok(recRule.recordOf(st(20, 4), PA, ag)?.kind === 'w', 'record assisted: less help = record')
+ok(recRule.recordOf(st(25, 9), PA, ag)?.kind === 'r', 'record assisted: more reps with the same help = reps record')
+ok(recRule.recordOf(st(30, 12), PA, ag) === null, 'record assisted: more help = no record')
+const hang = { key: 'Nauka podciągania · Wiszenie', name: 'Nauka podciągania', label: 'Wiszenie', unit: 's' }
+ok(recRule.recordOf({ w: 35, d: true }, [{ w: 30, d: true }], hang)?.kind === 'w' && recRule.recordOf({ w: 30, d: true }, [{ w: 30, d: true }], hang) === null, 'record seconds: longer = record, same = no')
+// best record of a workout: weight first, else the most reps
+const B = recRule.bestRecord([st(60, 9), st(62.5, 4), st(60, 10)], P, g)
+ok(B.kind === 'w' && B.w === 62.5, 'record: a weight record wins over a reps record in the same workout')
+ok(recRule.bestRecord([st(60, 9), st(60, 10)], P, g).r === 10, 'record: the best reps record of the workout')
+// pop-up while training: against earlier workouts and today's ticked sets
+H(sets3(8, 8, 8)); const t = now(); t.ex[bench] = [st(60, 9), { w: 60, r: 9, d: false }, { w: 60, r: 6, d: false }]
+ok(records.setRecord(t, g, 0)?.kind === 'r', 'pop-up: first 60 × 9 → reps record')
+t.ex[bench][1].d = true
+ok(records.setRecord(t, g, 1) === null, 'pop-up: second 60 × 9 the same day → no second record')
+ok(records.setRecord(t, g, 2) === null, 'pop-up: an unticked set is never a record')
+clear(); ok(records.setRecord(t, g, 0) === null, 'pop-up: no history → no record')
+// summary + Postępy count the same
+H(sets3(8, 8, 8)); const fin = now(); fin.ex[bench] = [st(60, 9), st(60, 8), st(60, 8)]; fin.finished = true
+const row = records.sessionRecords(fin, [g])[0]
+ok(row.pr && row.rec.kind === 'r' && records.recVal(row) === '60 kg × 9' && records.recWas(row) === 'było 60 kg × 8', 'summary: reps record shown as 60 kg × 9, było 60 kg × 8', [records.recVal(row), records.recWas(row)])
+state.sessions.fin = { ...fin, id: 'fin' }
+const ev = stats.recordsOf(bench, g); ok(ev.length === 1 && ev[0].kind === 'r' && ev[0].id === 'fin', 'Postępy: the same record is counted once', ev)
+H(sets3(8, 8, 8), sets3(8, 8, 8), [st(62.5, 6), st(62.5, 6), st(62.5, 5)], [st(62.5, 7), st(62.5, 6), st(62.5, 6)], [st(62.5, 7), st(62.5, 7), st(62.5, 6)])
+ok(stats.recordsOf(bench, g).map(e => e.kind).join() === 'w,r', 'Postępy: 60 → 62,5 (weight record) → 62,5 × 7 (reps record) → 62,5 × 7 again (nothing)', stats.recordsOf(bench, g))
+// light week never makes a record, and the warm-ups in history are ignored
+H(sets3(8, 8, 8)); state.sessions.dl2 = { id: 'dl2', date: '2026-11-30', started: Date.parse('2026-11-30T18:00'), day: 0, deload: true, finished: true, ex: { [bench]: [st(60, 9)] } }
+ok(stats.recordsOf(bench, g).length === 0, 'Postępy: a record in a light week does not count')
+H([st(100, 1, null, 'w'), st(60, 8), st(60, 8)], sets3(8, 8, 8, 8)); ok(stats.recordsOf(bench, g).length === 0, 'Postępy: a heavy warm-up typed by mistake is not the best')
+ok(store.series(bench).every(p => p.w === 60), 'series: warm-ups left out of the chart line')
+
+for (const k of Object.keys(keep)) prefs[k] = keep[k]
+clear()
+globalThis.T5 = { n, fails }

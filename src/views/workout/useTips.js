@@ -29,12 +29,12 @@ export function useTips(ctx) {
         : [{ text: 'OK', role: 'cancel', kind: 'primary' }] })
     if (role === 'apply') { list.forEach(x => applySuggestion(sets(x.g.key), x.sug, x.g.unit)); touch() }
   }
-  const lastDone = g => sets(g.key).reduce((k, x, i) => (x.d ? i : k), -1)
+  const lastDone = g => sets(g.key).reduce((k, x, i) => (x.d && x.t !== 'w' && x.t !== 'd' ? i : k), -1)
   const liveOf = g => (s.value && prefs.live ? live(g, s.value) : null)
   function applyLive(g) {
     const t = liveOf(g)
     if (!t) return
-    sets(g.key).forEach(x => { if (!x.d) { x.w = t.w; x.r = t.r } })
+    sets(g.key).forEach(x => { if (!x.d && x.t !== 'w' && x.t !== 'd') { x.w = t.w; x.r = t.r } })
     touch()
   }
   function kindIcon(k) { return k === 'up' ? trendingUp : k === 'down' || k === 'deload' ? trendingDown : k === 'stage' ? trophyOutline : bulbOutline }

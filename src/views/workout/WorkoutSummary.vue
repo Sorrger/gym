@@ -16,14 +16,14 @@
       <div class="rec-head"><Ico name="trophy" /> {{ prs.length === 1 ? 'Nowy rekord' : 'Nowe rekordy' }}</div>
       <div v-for="r in prs" :key="r.key" class="rec-row">
         <span class="rn">{{ r.name }}<template v-if="r.label"> · {{ r.label }}</template></span>
-        <span class="rv num"><b>{{ fmtVal(r.max, r.unit) }}</b><small>{{ r.as ? 'pomoc było ' : 'było ' }}{{ fmtVal(r.prev, r.unit) }}</small></span>
+        <span class="rv num"><b>{{ recVal(r) }}</b><small>{{ recWas(r) }}</small></span>
       </div>
     </div>
     <div class="done-list">
       <div class="done-row" v-for="r in rows" :key="r.key" :class="{ skip: !r.done }">
         <span class="dn">{{ r.name }}<template v-if="r.label"> · {{ r.label }}</template></span>
         <span class="dw num">
-          <span v-if="r.pr" class="pr">REKORD</span>
+          <span v-if="r.pr" class="pr">{{ r.rec.kind === 'r' ? 'REKORD POWT.' : 'REKORD' }}</span>
           {{ !r.done ? 'pominięte' : r.max == null ? 'zrobione' : fmtVal(r.max, r.unit) }}
         </span>
       </div>
@@ -44,7 +44,7 @@ import { LOC } from '../../i18n'
 import { stravaFor, svText } from '../../strava'
 import { entriesOf, fmtVal } from '../../plan'
 import { counts } from '../../store'
-import { sessionRecords } from './records'
+import { sessionRecords, recVal, recWas } from './records'
 
 const props = defineProps({ s: { type: Object, required: true }, plan: { type: Object, required: true } })
 const emit = defineEmits(['save', 'back'])

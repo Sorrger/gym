@@ -51,6 +51,15 @@
           </div>
           <span class="soon">Wkrótce</span>
         </button>
+        <h3 class="grp-h">Aplikacja</h3>
+        <div class="ios-group app-rows">
+          <button class="row press set-row" @click="router.push('/settings')">
+            <span class="sq" style="--c: #8e8e93"><ion-icon :icon="settingsOutline" /></span>
+            <div class="grow"><b>Ustawienia</b><span>Wygląd, trening, język, kopia zapasowa</span></div>
+            <span v-if="backupWarn" class="dot-warn"></span>
+            <ion-icon :icon="chevronForward" class="chev" />
+          </button>
+        </div>
         <p class="section-foot">Trenujesz od {{ since || '–' }} · ID {{ shortId }}</p>
       </div>
     </ion-content>
@@ -110,6 +119,9 @@ const aboutRows = computed(() => [
 .edit-btn { width: 100%; margin-top: 18px; padding: 11px; border: 0; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600;
   background: var(--app-card); color: var(--ion-text-color); }
 .info-row { min-height: 48px; }
+.app-rows { --inset: 58px; }
+.set-row .grow b { display: block; font-size: 16px; font-weight: 500; }
+.set-row .grow span { display: block; font-size: 13px; color: var(--app-muted); margin-top: 2px; }
 .ri { font-size: 19px; color: var(--app-muted); flex: none; }
 .info-row .grow b { font-size: 16px; font-weight: 400; }
 .val { font-size: 16px; color: var(--app-muted); }

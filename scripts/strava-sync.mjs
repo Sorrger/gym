@@ -6,6 +6,7 @@
 // 5. saves everything to strava.json in the gist; the app shows it
 import { PLAN, groupsOf, UNITS, migrateNames, PULLUP, PULLUP_STAGES, isAssisted, applyPlan, ensurePlans } from '../src/plan.js'
 import { musclesOf, MUSCLE_NAMES, MUSCLES } from '../src/muscles.js'
+import { bestRecord, isWork } from '../src/recordRule.js'
 const { GIST_TOKEN, STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET } = process.env
 if (!GIST_TOKEN || !STRAVA_CLIENT_ID || !STRAVA_CLIENT_SECRET) { console.log('Strava secrets not set – nothing to do'); process.exit(0) }
 
@@ -69,20 +70,20 @@ function describe(s, all = []) {
   const order = plan ? [...plan.ex, ...(s.extra || [])].flatMap(e => groupsOf(e, s)) : []
   const known = new Set(order.map(g => g.key))
   const extra = Object.keys(s.ex || {}).filter(k => !known.has(k)).map(k => ({ key: k, name: k.split(' · ')[0], label: k.split(' · ')[1] || null, unit: UNIT[k] || 'kg' }))
-  const earlier = all.filter(o => o.id !== s.id && (o.started || 0) < (s.started || 0))
+  const earlier = all.filter(o => o.id !== s.id && (o.date < s.date || (o.date === s.date && (o.started || 0) < (s.started || 0))))
   const blocks = new Map() // exercise name -> lines
   const main = new Set(), prs = []
   let n = 0, vol = 0
   for (const g of [...order, ...extra]) {
     const done = (s.ex?.[g.key] || []).filter(x => x.d)
     if (!done.length) continue
-    n += done.length
+    const work = done.filter(isWork) // warm-ups: listed, but not counted
+    n += done.filter(x => x.t !== 'w').length
     const as = isAssisted(g)
-    if (g.unit === 'kg' && !as) done.forEach(x => { if (x.w != null) vol += x.w * (x.r ?? 6) })
+    if (g.unit === 'kg' && !as) work.forEach(x => { vol += x.w * (x.r || 0) })
     musclesOf(g.name).main.forEach(x => main.add(x))
-    const best = Math.max(...done.filter(x => x.w != null).map(x => x.w), -Infinity)
-    const prev = Math.max(...earlier.flatMap(o => (o.ex?.[g.key] || []).filter(x => x.d && x.w != null).map(x => x.w)), -Infinity)
-    if (best > -Infinity && prev > -Infinity && best > prev && !as) prs.push(`${g.label ? g.name + ' (' + g.label.toLowerCase() + ')' : g.name} ${fmt(best)} ${UNITS[g.unit].short}`)
+    const rec = s.deload ? null : bestRecord(work, earlier.flatMap(o => (o.ex?.[g.key] || []).filter(isWork)), g)
+    if (rec) prs.push(`${g.label ? g.name + ' (' + g.label.toLowerCase() + ')' : g.name} ${fmt(rec.w)} ${UNITS[g.unit].short}` + (g.unit === 'kg' && rec.r ? ` × ${rec.r}` : '') + (rec.kind === 'r' ? ' (powt.)' : ''))
     if (!blocks.has(g.name)) blocks.set(g.name, [])
     blocks.get(g.name).push((g.label ? g.label.toLowerCase() + ': ' : '') + setsText(done, g.unit))
   }
