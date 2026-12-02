@@ -11,7 +11,8 @@ await p.locator('.w-tile').click(); await p.waitForTimeout(500)
 await p.locator('.dlg input').fill('102,4'); await p.locator('.dlg-btn:has-text("Zapisz")').click(); await p.waitForTimeout(600)
 console.log('tile after save:', (await p.locator('.w-tile').innerText()).replace(/\s+/g, ' '))
 await p.locator('.w-tile').click(); await p.waitForTimeout(500); await p.locator('.dlg-btn:has-text("Wykres")').click(); await p.waitForTimeout(1300)
-console.log('→', p.url().split('#')[1])
+console.log('→', p.url().split('#')[1], await p.locator('.ptabs button.on').textContent())
+if (!p.url().endsWith('#/tabs/progress') || !/Ciało/.test(await p.locator('.ptabs button.on').textContent())) console.log('FAIL details open Postępy → Ciało')
 await p.locator('.target').click(); await p.waitForTimeout(400); await p.locator('.dlg input').fill('98'); await p.locator('.dlg-btn:has-text("Zapisz")').click(); await p.waitForTimeout(500)
 console.log('target:', (await p.locator('.target').innerText()).replace(/\s+/g, ' '))
 console.log('details:', (await p.locator('.det').innerText()).replace(/\s+/g, ' '))
@@ -21,7 +22,7 @@ await p.mouse.wheel(0, 900); await p.waitForTimeout(400); await p.screenshot({ p
 // Postępy → Ciało → weight card (its one place besides the Start tile), invisible pages?
 await p.goto('http://localhost:4173/?r=1#/tabs/progress'); await p.waitForTimeout(1500) // full load: a hash-only change inside the same tab can land back on its last page
 await p.locator('.ptabs button:visible', { hasText: 'Ciało' }).click(); await p.waitForTimeout(500)
-await p.locator('.wcard:not(.mcard):visible').click(); await p.waitForTimeout(1500)
+if (!(await p.locator('.wpanel:visible .goal').count())) console.log('FAIL Ciało shows the weight panel with the goal')
 // Profil no longer repeats Waga / plan / history / numbers
 await p.evaluate(() => {})
 console.log('invisible pages:', await p.locator('.ion-page.ion-page-invisible').count(), 'h1', await p.locator('h1:visible').allInnerTexts())

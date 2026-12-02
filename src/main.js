@@ -5,7 +5,7 @@ import { pageAnim } from './pageAnim'
 import { createRouter, createWebHashHistory } from '@ionic/vue-router'
 import App from './App.vue'
 import Tabs from './views/Tabs.vue'
-import { load, state } from './store'
+import { load, state, ui } from './store'
 import { initCloud } from './cloud'
 import { initStrava } from './strava'
 import { initWeights } from './weight'
@@ -31,6 +31,7 @@ import '@ionic/vue/css/palettes/dark.class.css'
 import { installNoSwipe } from './noswipe'
 import './theme.css'
 
+const toBody = () => { ui.ptab = 'body'; return '/tabs/progress' }
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
@@ -41,8 +42,8 @@ const router = createRouter({
     { path: '/plan/:day/edit', component: () => import('./views/PlanEditView.vue') },
     { path: '/plan/:day', component: () => import('./views/PlanView.vue') },
     { path: '/plans', component: () => import('./views/PlansView.vue') },
-    // weight + body measurements live inside the Postępy tab, so the tab bar stays
-    { path: '/weight', redirect: '/tabs/progress/weight' },
+    // body weight lives in Postępy → Ciało; measurements inside the Postępy tab, so the tab bar stays
+    { path: '/weight', redirect: toBody },
     { path: '/measures', redirect: '/tabs/progress/measures' },
     { path: '/report', redirect: '/tabs/progress/report' },
     { path: '/legal/:doc', component: () => import('./views/LegalView.vue') },
@@ -56,12 +57,12 @@ const router = createRouter({
       { path: 'home', component: () => import('./views/HomeView.vue') },
       { path: 'train', component: () => import('./views/TrainView.vue') },
       { path: 'progress', component: () => import('./views/ProgressView.vue') },
-      { path: 'progress/weight', component: () => import('./views/WeightView.vue') },
+      { path: 'progress/weight', redirect: toBody },
       { path: 'progress/measures', component: () => import('./views/MeasuresView.vue') },
       { path: 'progress/report', component: () => import('./views/ReportView.vue') },
       { path: 'progress/report/:kind/:key', component: () => import('./views/ReportView.vue') },
       { path: 'history', component: () => import('./views/HistoryView.vue') },
-      { path: 'weight', redirect: '/tabs/progress/weight' },
+      { path: 'weight', redirect: toBody },
       { path: 'profile', component: () => import('./views/ProfileView.vue') },
       { path: 'settings', redirect: '/settings' },
       { path: 'plans', redirect: '/plans' },

@@ -43,9 +43,9 @@ const periodLabel = computed(() => (ui.period === 28 ? 'Ostatnie 4 tygodnie' : u
 <style scoped>
 .ptabs { display: flex; gap: 2px; margin: 2px 16px 10px; padding: 2px; border-radius: 9px; background: var(--app-field); }
 .ptabs button { flex: 1; border: 0; padding: 7px 4px; border-radius: 7px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ion-text-color); background: transparent; transition: background .2s; }
-:global(.ion-palette-dark) .ptabs button.on { background: #636366; }
 .ptabs button.on { background: var(--app-card); box-shadow: 0 2px 6px rgba(0,0,0,.12), 0 0 0 0.5px rgba(0,0,0,.04); }
+.ion-palette-dark .ptabs button.on { background: #636366; }
 .period { margin: 4px 16px 14px; width: auto; --background: var(--app-field); }
 .period ion-segment-button { --indicator-color: var(--seg-on, var(--app-card)); --color: var(--ion-text-color); --color-checked: var(--ion-text-color); font-size: 13px; font-weight: 600; min-height: 32px; }
-:global(.ion-palette-dark) .period { --seg-on: #636366; }
+.ion-palette-dark .period { --seg-on: #636366; }
 </style>

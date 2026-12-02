@@ -15,7 +15,7 @@
         </template>
       </div>
     </template>
-    <p v-if="prefs.weightOn" class="section-foot">Cel (redukcja, utrzymanie, masa) i wagę docelową ustawiasz na ekranie Waga: Postępy → Ciało.</p>
+    <p v-if="prefs.weightOn" class="section-foot">Cel (redukcja, utrzymanie, masa) i wagę docelową zmieniasz w Postępy → Ciało, przy wadze.</p>
 
     <h3 class="grp-h">Więcej</h3>
     <div class="ios-group icons">

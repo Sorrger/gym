@@ -198,7 +198,7 @@ async function share() {
 .rtabs { display: flex; gap: 2px; margin: 4px 16px 10px; padding: 2px; border-radius: 9px; background: var(--app-field); }
 .rtabs button { flex: 1; border: 0; padding: 7px 4px; border-radius: 7px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ion-text-color); background: transparent; }
 .rtabs button.on { background: var(--app-card); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-:global(.ion-palette-dark) .rtabs button.on { background: #636366; }
+.ion-palette-dark .rtabs button.on { background: #636366; }
 .nav-row { display: flex; align-items: center; justify-content: space-between; margin: 0 16px 14px; }
 .nav-row b { font-size: 17px; }
 .nav-b { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--app-field); color: var(--accent); font-size: 20px; display: grid; place-items: center; }

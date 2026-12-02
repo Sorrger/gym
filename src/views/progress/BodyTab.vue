@@ -1,15 +1,11 @@
 <template>
   <div>
-    <!-- body weight (logged on the Waga page) -->
-    <button v-if="prefs.weightOn" class="card wcard press" @click="router.push('/tabs/progress/weight')">
-      <div class="wc-l">
-        <small>Waga · średnia 7 dni</small>
-        <b class="num">{{ wNow == null ? 'Dodaj pomiar' : fmt(wNow) + ' ' + wu() }}</b>
-        <span v-if="wTr != null" class="num" :class="weightTone(wTr)">{{ wTr > 0 ? '+' : '' }}{{ fmt(wTr, 2) }} {{ wu() }} / tydzień</span>
-      </div>
-      <svg v-if="wLine" class="wc-spark" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path :d="wLine" /></svg>
-      <ion-icon :icon="chevronForward" class="pc-chev" />
-    </button>
+    <!-- body weight: everything in place (goal, pace, calories, chart, log) -->
+    <template v-if="prefs.weightOn">
+      <h3 class="section-title first">Waga</h3>
+      <WeightPanel :period="period" />
+    </template>
+    <h3 v-if="prefs.measuresOn" class="section-title">Obwody</h3>
     <!-- circumferences (Obwody page) -->
     <button v-if="prefs.measuresOn" class="card wcard mcard press" @click="router.push('/tabs/progress/measures')">
       <div class="wc-l">
@@ -71,12 +67,11 @@ import { gw } from '../../account'
 import { useIonRouter, IonIcon } from '@ionic/vue'
 import { chevronForward } from 'ionicons/icons'
 import BodyMap from '../BodyMap.vue'
-import { prefs, weightTone } from '../../prefs'
+import WeightPanel from './WeightPanel.vue'
+import { prefs } from '../../prefs'
 import { state } from '../../store'
 import { muscleWeek, muscleSets, plansDone, planMuscleSets } from '../../stats'
 import { MUSCLE_NAMES } from '../../muscles'
-import { weightsU as weights, smooth, paceToday } from '../../weight'
-import { wu } from '../../units'
 import { usePlans } from './plans'
 import { PARTS, byPart } from '../../measures'
 
@@ -87,15 +82,6 @@ const nPlans = computed(() => plans.value.length)
 
 const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',')
 const fmtSets = v => String(Math.round(v * 2) / 2).replace('.', ',')
-const wS = computed(() => smooth(weights.value).slice(-30))
-const wNow = computed(() => (wS.value.length ? wS.value.at(-1).avg : null))
-const wTr = computed(() => paceToday(weights.value)?.kg ?? null)
-const wLine = computed(() => {
-  const v = wS.value.map(p => p.avg); if (v.length < 2) return ''
-  const lo = Math.min(...v), hi = Math.max(...v, lo + 0.5)
-  return v.map((y, i) => (i ? 'L' : 'M') + (i / (v.length - 1) * 116 + 2).toFixed(1) + ' ' + (40 - (y - lo) / (hi - lo) * 36).toFixed(1)).join(' ')
-})
-
 // up to 3 tracked parts (waist first – the best fat marker), with the change since the first measurement
 const mTop = computed(() => PARTS.filter(p => byPart.value[p.id]).slice(0, 3).map(p => {
   const d = byPart.value[p.id], ch = d.pts.length > 1 ? d.change : null

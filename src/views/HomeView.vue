@@ -198,7 +198,7 @@ const wTrend = computed(() => paceToday(weightsU.value)?.kg ?? null)
 const weighedToday = computed(() => weights.value.some(p => p.date === iso(new Date())))
 async function quickWeight() {
   const r = await askWeight({ details: true })
-  if (r === 'details') router.push('/tabs/progress/weight')
+  if (r === 'details') { ui.ptab = 'body'; router.push('/tabs/progress') }
   else if (r === 'saved') state.flash = 'Waga zapisana'
 }
 const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',')
@@ -322,7 +322,7 @@ const bSub = computed(() => {
 .foot { margin-top: 16px; }
 .banner { margin: 6px 16px 14px; padding: 14px 16px 16px; border-radius: 22px; color: var(--ion-text-color);
   background: color-mix(in srgb, var(--c) 14%, var(--app-card)); }
-:global(.ion-palette-dark) .banner { background: color-mix(in srgb, var(--c) 22%, var(--app-card)); }
+.ion-palette-dark .banner { background: color-mix(in srgb, var(--c) 22%, var(--app-card)); }
 .b-top { display: flex; align-items: center; gap: 8px; }
 .logo { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--c); color: #fff; padding: 5px; box-sizing: border-box; flex: none; }
 .b-name { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }

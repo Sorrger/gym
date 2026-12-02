@@ -22,7 +22,7 @@ export const EN = {
   "Biodra": "Hips",
   "Błąd kopii – sprawdź": "Backup error – check it",
   "cały plan": "whole plan",
-  "Cel (redukcja, utrzymanie, masa) i wagę docelową ustawiasz na ekranie Waga: Postępy → Ciało.": "Set your goal (cut, maintain, bulk) and target weight on the Weight screen: Progress → Body.",
+  "Cel (redukcja, utrzymanie, masa) i wagę docelową zmieniasz w Postępy → Ciało, przy wadze.": "Change your goal (cut, maintain, bulk) and target weight in Progress → Body, next to your weight.",
   "Cel treningowy": "Training goal",
   "ciepły, kremowy": "warm, creamy",
   "Ciężary z ostatniego razu": "Weights from last time",

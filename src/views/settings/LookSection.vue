@@ -100,7 +100,7 @@ function pickOwn(v, fast) {
 .pv-wrap { position: sticky; top: calc(env(safe-area-inset-top) + 48px); z-index: 5; margin: 0 16px 6px; padding: 6px 0 10px; background: var(--app-bg); }
 .pv { border-radius: 26px; padding: 12px 12px 0; background: var(--app-bg); overflow: hidden; box-shadow: 0 0 0 1px var(--app-line), 0 8px 24px rgba(0,0,0,.08); display: flex; flex-direction: column; gap: 8px; }
 .pv-banner { border-radius: var(--r-lg); padding: 10px 12px; background: color-mix(in srgb, var(--accent) 16%, var(--app-card)); border: var(--app-card-border); box-shadow: var(--app-shadow); display: flex; flex-direction: column; }
-:global(.ion-palette-dark) .pv-banner { background: color-mix(in srgb, var(--accent) 24%, var(--app-card)); }
+.ion-palette-dark .pv-banner { background: color-mix(in srgb, var(--accent) 24%, var(--app-card)); }
 .pv-pill { align-self: flex-start; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--on-accent, #fff); }
 .pv-banner b { font-size: 24px; line-height: 1.15; margin-top: 3px; color: var(--accent); }
 .pv-banner small { font-size: 11px; color: var(--app-muted); }

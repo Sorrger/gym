@@ -98,7 +98,7 @@ async function download() { const r = await exportAll(); if (r !== 'cancel') emi
 .off .val { color: var(--app-faint); font-size: 16px; }
 .g-ico { background: #fff !important; box-shadow: inset 0 0 0 .5px var(--app-line); }
 .a-ico { background: #000 !important; color: #fff; }
-:global(.ion-palette-dark) .a-ico { background: #fff !important; color: #000; }
+.ion-palette-dark .a-ico { background: #fff !important; color: #000; }
 .sq svg { width: 17px; height: 17px; }
 .soon { flex: none; font-size: 12px; font-weight: 600; color: var(--app-muted); background: var(--app-field); padding: 4px 9px; border-radius: 999px; }
 .del-row b { color: var(--app-bad); }

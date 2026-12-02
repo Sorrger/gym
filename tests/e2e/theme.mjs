@@ -13,8 +13,7 @@ await p.goto('http://localhost:4173/#/settings/look'); await p.waitForTimeout(80
 await p.locator('.seg3 button', { hasText: 'Jak telefon' }).click(); await p.locator('.sw button[aria-label="Fiolet"]').click(); await p.waitForTimeout(300)
 console.log('back to system', await st())
 // weight subpage back
-await p.goto('http://localhost:4173/#/tabs/progress'); await p.reload(); await p.waitForTimeout(1500); await p.locator('.ptabs button:visible', { hasText: 'Ciało' }).click(); await p.waitForTimeout(300); await p.locator('.wcard:not(.mcard):visible').click(); await p.waitForTimeout(2500); console.log('weight url', p.url().split('#')[1])
-await p.locator('.back:visible').click(); await p.waitForTimeout(1200); console.log('back url', p.url().split('#')[1])
+await p.goto('http://localhost:4173/#/tabs/progress'); await p.reload(); await p.waitForTimeout(1500); await p.locator('.ptabs button:visible', { hasText: 'Ciało' }).click(); await p.waitForTimeout(300); console.log('weight panel in Ciało', await p.locator('.wpanel:visible').count())
 // old links
 await p.goto('http://localhost:4173/#/tabs/settings'); await p.waitForTimeout(1200); console.log('settings →', p.url().split('#')[1])
 await p.goto('http://localhost:4173/#/tabs/plans'); await p.waitForTimeout(1200); console.log('plans →', p.url().split('#')[1])

@@ -1,13 +1,7 @@
+<!-- body weight: numbers, goal, pace + estimates, calories, target, chart, weeks, log (inside Postępy → Ciało) -->
 <template>
-  <ion-page>
-    <div class="mini-bar" :class="{ on: scrolled }"><button class="mb-back press" @click="goBack" aria-label="Wróć"><ion-icon :icon="chevronBack" /></button><span>Waga</span></div>
-    <ion-content :fullscreen="true" :scroll-events="true" @ionScroll="onScroll">
-      <header class="big-head sub-page">
-        <button class="back press" @click="goBack"><ion-icon :icon="chevronBack" /> Wróć</button>
-        <h1 class="t-large">Waga</h1>
-        <p class="sub">{{ list.length ? 'Ostatni pomiar ' + ago(last.date) : 'Zapisuj wagę rano, na czczo' }}</p>
-      </header>
-      <div class="page">
+  <div class="wpanel">
+    <p class="w-sub">{{ list.length ? 'Ostatni pomiar ' + ago(last.date) : 'Zapisuj wagę rano, na czczo' }}</p>
 
         <div class="card stats4 num">
           <div><small>Teraz</small><b>{{ last ? fmtKg(last.kg) : '–' }}<i v-if="last"> {{ wu() }}</i></b></div>
@@ -17,7 +11,7 @@
         </div>
 
         <div class="goal">
-          <span>Cel</span>
+          <span>Twój cel</span>
           <div class="seg3">
             <button v-for="g in GOALS" :key="g.v" class="press" :class="{ on: prefs.goal === g.v }" @click="setPref('goal', g.v)">{{ g.t }}</button>
           </div>
@@ -75,11 +69,7 @@
           <template v-else><div class="t-top t-empty"><b>Ustaw cel wagi</b><span>np. 80 kg – pokażę postęp i kiedy go osiągniesz</span></div></template>
         </button>
 
-        <ion-segment class="period" :value="String(range ?? 'all')" @ionChange="e => (range = e.detail.value === 'all' ? null : +e.detail.value)">
-          <ion-segment-button value="30"><ion-label>30 dni</ion-label></ion-segment-button>
-          <ion-segment-button value="90"><ion-label>90 dni</ion-label></ion-segment-button>
-          <ion-segment-button value="all"><ion-label>Całość</ion-label></ion-segment-button>
-        </ion-segment>
+        
 
         <div class="card chart-card">
           <div class="card-title">Waga <span class="leg"><i class="dot"></i>pomiar <i class="ln"></i>średnia 7 dni<template v-if="P"> <i class="ln dash"></i>prognoza</template></span></div>
@@ -124,34 +114,27 @@
         </div>
         <p class="note">Waga skacze z dnia na dzień o 1–2 kg (woda, sól, jedzenie). Patrz na <b>średnią 7 dni</b> i tempo, nie na pojedynczy pomiar.
           <template v-if="cloud.token"> Pomiary idą też do kopii na GitHubie.</template></p>
-      </div>
-    </ion-content>
-  </ion-page>
+  </div>
 </template>
 
 <script setup>
-import { LOC, t } from '../i18n'
-import Ico from './Ico.vue'
-import { prefs } from '../prefs'
-import { setPref } from '../account'
-import { useIonRouter } from '@ionic/vue'
-import { chevronBack } from 'ionicons/icons'
-import { useScrolled } from '../useScrolled'
+import { LOC, t } from '../../i18n'
+import Ico from '../Ico.vue'
+import { prefs } from '../../prefs'
+import { setPref } from '../../account'
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { IonPage, IonContent, IonSegment, IonSegmentButton, IonLabel, IonIcon, onIonViewDidEnter } from '@ionic/vue'
+import { IonIcon } from '@ionic/vue'
 import { Chart, LineController, LineElement, PointElement, LinearScale, Filler, Tooltip } from 'chart.js'
 import { add as add_, clipboardOutline, scale } from 'ionicons/icons'
-import { iso, fmtKg, fmtDate, fmtShort, ago } from '../store'
-import { cloud } from '../cloud'
-import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, daysSince, kcalPerDay, energy } from '../weight'
-import { wu, toU, fromU } from '../units'
-import { askWeight, parseKg } from '../weightQuick'
-import { ask } from '../dialog'
+import { iso, fmtKg, fmtDate, fmtShort, ago } from '../../store'
+import { cloud } from '../../cloud'
+import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, daysSince, kcalPerDay, energy } from '../../weight'
+import { wu, toU, fromU } from '../../units'
+import { askWeight, parseKg } from '../../weightQuick'
+import { ask } from '../../dialog'
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, Filler, Tooltip)
-const ionRouter = useIonRouter()
-const goBack = () => (ionRouter.canGoBack() ? ionRouter.back() : ionRouter.navigate('/tabs/progress', 'back', 'replace'))
-const { scrolled, onScroll } = useScrolled()
+const props = defineProps({ period: { type: Number, default: null } }) // days shown in the chart + details (Postępy period), null = all
 const dnum = s => Math.round(new Date(s + 'T12:00').getTime() / 864e5) // x axis = real days, so gaps show as gaps
 const dstr = n => fmtShort(iso(new Date(n * 864e5))) // n is a day number from dnum; read back in local time it is that same date
 
@@ -195,7 +178,7 @@ const wk = computed(() => P.value?.kg ?? null)
 const kcal = computed(() => (P.value ? kcalPerDay(fromU(P.value.kg)) : 0))
 const signK = v => { const r = Math.round(v * 100) / 100; return (r > 0 ? '+' : r < 0 ? '−' : '±') + fmtKg(Math.abs(r)) }
 const signPct = v => { const r = Math.round(v * 100) / 100; return (r > 0 ? '+' : r < 0 ? '−' : '±') + fmtKg(Math.abs(r)) + ' %' }
-const range = ref(null)
+const range = computed(() => props.period)
 const shown = computed(() => {
   if (!range.value) return list.value
   const from = iso(new Date(Date.now() - range.value * 864e5))
@@ -351,11 +334,15 @@ function draw() {
 watch(shown, () => nextTick(draw))
 onMounted(() => nextTick(draw))
 // drawn while the page was still sliding in → draw again once it is on screen
-onIonViewDidEnter(() => nextTick(draw))
+// redraw when the panel gets its real width (tab switch, rotation)
+let ro
+onMounted(() => { if (window.ResizeObserver && cv.value?.parentElement) { ro = new ResizeObserver(() => draw()); ro.observe(cv.value.parentElement) } })
+onBeforeUnmount(() => ro?.disconnect())
 onBeforeUnmount(() => chart?.destroy())
 </script>
 
 <style scoped>
+.w-sub { margin: -2px 20px 10px; color: var(--app-muted); font-size: 14px; }
 .stats4 { display: grid; grid-template-columns: repeat(4, 1fr); padding: 14px 4px; }
 .stats4 > div { padding: 0 8px; min-width: 0; }
 .stats4 > div + div { border-left: 0.5px solid var(--app-line); }
@@ -370,9 +357,6 @@ onBeforeUnmount(() => chart?.destroy())
 .v-ico { font-size: 24px; line-height: 1.2; }
 .verdict b { font-size: 16px; }
 .verdict p { margin: 2px 0 0; color: var(--app-muted); font-size: 14px; line-height: 1.35; }
-.period { margin: 4px 16px 12px; width: auto; }
-.period ion-segment-button { --indicator-color: var(--seg-on, var(--app-card)); --color: var(--ion-text-color); --color-checked: var(--ion-text-color); font-size: 13px; font-weight: 600; min-height: 32px; }
-:global(.ion-palette-dark) .period { --seg-on: #636366; }
 .card-title { font-size: 15px; font-weight: 600; margin-bottom: 10px; letter-spacing: -.2px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .leg { font-size: 12px; font-weight: 500; color: var(--app-muted); display: flex; align-items: center; gap: 5px; }
 .leg .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--app-muted); }
@@ -420,12 +404,6 @@ onBeforeUnmount(() => chart?.destroy())
 .r-right small.ok { color: var(--app-ok); margin-right: 8px; }
 .r-right small.bad { color: var(--app-bad); margin-right: 8px; }
 .note { margin: 4px 22px 0; color: var(--app-muted); font-size: 13px; line-height: 1.4; }
-.big-head.sub-page { padding-top: calc(env(safe-area-inset-top) + 6px); }
-.back { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 10px 10px; padding: 6px 8px; border: 0; background: none; font: inherit; font-size: 17px; color: var(--accent); }
-.back ion-icon { font-size: 22px; }
-.mb-back { position: absolute; left: 8px; bottom: 4px; width: 36px; height: 36px; border: 0; background: none; color: var(--accent); font-size: 24px; display: grid; place-items: center; pointer-events: auto; }
-.mini-bar { pointer-events: none; }
-.mini-bar.on .mb-back { pointer-events: auto; }
 .goal { display: flex; align-items: center; gap: 10px; margin: 0 16px 10px; }
 .goal > span { font-size: 14px; color: var(--app-muted); flex: none; }
 .seg3 { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; border-radius: 10px; background: var(--app-field); }

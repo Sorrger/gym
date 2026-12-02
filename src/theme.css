@@ -210,3 +210,4 @@ ion-alert { --background: color-mix(in srgb, var(--app-card) 88%, transparent); 
 
 /* theme change without View Transitions: colours fade for a moment */
 .look-fade, .look-fade * { transition: background-color .3s, color .3s, border-color .3s, box-shadow .3s !important; }
+.section-title.first { margin-top: 6px; }

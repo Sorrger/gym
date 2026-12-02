@@ -115,7 +115,7 @@ const trend = computed(() => {
 
 <style scoped>
 .hero { margin: 0 16px; padding: 16px 16px 14px; border-radius: var(--r-lg); color: var(--ion-text-color); background: color-mix(in srgb, var(--accent) 14%, var(--app-card)); }
-:global(.ion-palette-dark) .hero { background: color-mix(in srgb, var(--accent) 22%, var(--app-card)); }
+.ion-palette-dark .hero { background: color-mix(in srgb, var(--accent) 22%, var(--app-card)); }
 .h-top { display: flex; align-items: flex-end; gap: 12px; margin-top: 8px; }
 .h-top > div { flex: none; display: flex; flex-direction: column; }
 .h-top small { font-size: 13px; color: var(--app-muted); }
@@ -154,6 +154,6 @@ const trend = computed(() => {
 .prs .grow span { display: block; font-size: 12.5px; color: var(--app-muted); }
 .pr-val { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
 .pr-val b { font-size: 16px; font-weight: 800; white-space: nowrap; color: #d99a00; }
-:global(.ion-palette-dark) .pr-val b { color: #ffc93c; }
+.ion-palette-dark .pr-val b { color: #ffc93c; }
 .pr-val small { font-size: 11.5px; color: var(--app-muted); white-space: nowrap; }
 </style>
