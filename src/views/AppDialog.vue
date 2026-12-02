@@ -12,7 +12,7 @@
             autocomplete="off" autocapitalize="off" spellcheck="false" @keyup.enter="closeDialog(main?.role || 'ok')" />
           <div v-for="c in o.choices || []" :key="c.key" class="dlg-ch">
             <span class="dlg-ch-l">{{ c.label }}</span>
-            <div class="dlg-chips">
+            <div class="dlg-chips" :class="{ list: c.list }">
               <button v-for="op in c.options" :key="op.value" class="dlg-chip press" :class="{ on: dialog.picks[c.key] === op.value }"
                 :aria-pressed="dialog.picks[c.key] === op.value" @click="dialog.picks[c.key] = op.value">
                 <b>{{ op.label }}</b><small v-if="op.sub">{{ op.sub }}</small>
@@ -59,6 +59,9 @@ p { margin: 8px 8px 0; color: var(--app-muted); font-size: 15px; line-height: 1.
 .dlg-ch { width: 100%; margin-top: 16px; text-align: left; }
 .dlg-ch-l { display: block; margin: 0 4px 6px; font-size: 13px; color: var(--app-muted); }
 .dlg-chips { display: flex; gap: 5px; }
+.dlg-chips.list { flex-direction: column; }
+.dlg-chips.list .dlg-chip { flex: none; flex-direction: row; justify-content: space-between; padding: 8px 14px; }
+.dlg-chips.list .dlg-chip small { font-size: 13px; }
 .dlg-chip { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 5px 2px; border: 0; border-radius: 12px; background: var(--app-field); color: var(--ion-text-color);
   font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; text-align: center; }
 .dlg-chip b { font-size: 15px; font-weight: 600; }

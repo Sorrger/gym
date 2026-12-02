@@ -38,10 +38,10 @@
           <div class="fld"><span>Płeć (sylwetka w apce, opcjonalnie)</span>
             <div class="seg3 units"><button v-for="o in SEXES" :key="o.v" class="press" :class="{ on: sex === o.v }" @click="sex = sex === o.v ? '' : o.v">{{ o.t }}</button></div>
           </div>
-          <template v-if="want.weightOn">
-          <div class="fld"><span>Cel</span>
-            <div class="seg3"><button v-for="g in GOALS" :key="g.v" class="press" :class="{ on: goal === g.v }" @click="goal = g.v">{{ g.t }}</button></div>
+          <div class="fld"><span>Twój cel</span>
+            <div class="seg3"><button v-for="g in FOCUS" :key="g.v" class="press" :class="{ on: goal === g.v }" @click="goal = g.v">{{ g.t }}</button></div>
           </div>
+          <template v-if="want.weightOn">
           <label class="fld"><span>Waga dziś ({{ wu() }}, opcjonalnie)</span><input v-model="kg" inputmode="decimal" placeholder="np. 82,5" /></label>
           </template>
           <div class="or"><span>albo</span></div>
@@ -75,7 +75,7 @@
 import { ref, computed, reactive } from 'vue'
 import { IonPage, IonContent, useIonRouter } from '@ionic/vue'
 import { lang, setLang, LANGS } from '../i18n'
-import { setNick, setPref, setInfo, SEXES } from '../account'
+import { setNick, setPref, setInfo, setFocus, SEXES, FOCUS } from '../account'
 import { setWeight } from '../weight'
 import { iso } from '../store'
 import { PLAN } from '../plan'
@@ -88,7 +88,7 @@ import { parseKg } from '../weightQuick'
 const router = useIonRouter()
 const step = ref((() => { try { return +sessionStorage.getItem('welStep') || 0 } catch { return 0 } })())
 const cur = ref(lang)
-const nick = ref(''), goal = ref('cut'), kg = ref(''), sex = ref('')
+const nick = ref(''), goal = ref('fat'), kg = ref(''), sex = ref('')
 // interview: new users choose the features; what they don't want is switched off (Ustawienia can bring it back)
 const FEATS = [
   { k: 'weightOn', t: 'Waga i sylwetka', d: 'Zapisywanie wagi, tempo, cel' },
@@ -100,7 +100,6 @@ const FEATS = [
   { k: 'deload', t: 'Lżejszy tydzień', d: 'Co kilka tygodni lżej, żeby odpocząć' },
   { k: 'setTypes', t: 'Rodzaje serii', d: 'Rozgrzewkowa, drop set, do upadku' }]
 const want = reactive({ weightOn: true, coach: true, restTimer: true, warmup: true, plates: false, rir: false, deload: true, setTypes: false })
-const GOALS = [{ v: 'cut', t: 'Redukcja' }, { v: 'maintain', t: 'Utrzymanie' }, { v: 'bulk', t: 'Masa' }]
 const planNames = computed(() => PLAN.filter(p => !p.hidden).map(p => p.name).join(', '))
 
 // another language than the page has now → reload into it (texts are translated while the page is built), go on at step 2
@@ -120,8 +119,8 @@ function next() {
   if (step.value === 2) {
     if (nick.value.trim()) setNick(nick.value)
     if (sex.value) setInfo('sex', sex.value)
+    if (goal.value) setFocus(goal.value)
     if (want.weightOn) {
-      setPref('goal', goal.value)
       const w = parseKg(kg.value)
       if (w != null) setWeight(iso(new Date()), fromU(w))
     }

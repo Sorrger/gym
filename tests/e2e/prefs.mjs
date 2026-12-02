@@ -31,8 +31,10 @@ await p.locator('.tb-trash:visible').click(); await p.waitForTimeout(500); await
 // weight goal
 await p.goto('http://localhost:4173/#/weight'); await p.reload(); await p.waitForTimeout(1500)
 console.log('cut verdict:', await p.locator('.card.verdict b').textContent())
-await p.locator('.goal button:has-text("Masa")').click(); await p.waitForTimeout(300); console.log('bulk verdict:', await p.locator('.card.verdict b').textContent())
+const pickGoal = async t => { await p.locator('.wpanel:visible button.goal').click(); await p.waitForTimeout(400); await p.locator('.dlg-chip:visible', { hasText: t }).first().click(); await p.locator('.dlg-btn:visible', { hasText: 'Zapisz' }).click(); await p.waitForTimeout(500) }
+console.log('goal row:', (await p.locator('.wpanel:visible button.goal').innerText()).replace(/\s+/g, ' '))
+await pickGoal('Masa'); console.log('bulk verdict:', await p.locator('.card.verdict b').textContent())
 await p.screenshot({ path: 'pr-w.png' })
-await p.locator('.goal button:has-text("Utrzymanie")').click(); await p.waitForTimeout(300); console.log('maintain verdict:', await p.locator('.card.verdict b').textContent())
+await pickGoal('Forma'); console.log('profile focus:', await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(q.result.info?.focus) } }))); console.log('maintain verdict:', await p.locator('.card.verdict b').textContent())
 console.log('export has prefs:', await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(JSON.stringify(q.result.prefs)) } })))
 console.log('errs', errs); await b.close()

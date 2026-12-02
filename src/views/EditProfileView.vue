@@ -55,14 +55,14 @@ import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { useRoute } from 'vue-router'
 import { chevronBack } from 'ionicons/icons'
 import { useScrolled } from '../useScrolled'
-import { account, initials, saveProfile, usernameError, cleanUsername, LEVELS, FOCUS, SEXES, AVATAR_COLORS } from '../account'
+import { account, initials, saveProfile, usernameError, cleanUsername, LEVELS, FOCUS, SEXES, AVATAR_COLORS, focusNow, GOAL_OF, setPref } from '../account'
 import { ask } from '../dialog'
 
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
 const from = useRoute().query.from === 'settings' ? 'settings' : 'profile'
 const start = () => ({ nick: account.nick || '', username: account.username || '', gym: account.info?.gym || '', height: account.info?.height ? String(account.info.height) : '',
-  sex: account.info?.sex || '', level: account.info?.level || '', focus: account.info?.focus || '', color: account.info?.color || '' })
+  sex: account.info?.sex || '', level: account.info?.level || '', focus: focusNow(), color: account.info?.color || '' })
 const f = reactive(start())
 const first = JSON.stringify(start())
 const changed = computed(() => JSON.stringify({ ...f }) !== first)
@@ -77,6 +77,7 @@ function saveAll() {
   const { name: _old, ...rest } = account.info || {}
   const info = { ...rest, gym: f.gym, height: cm.value, sex: f.sex, level: f.level, focus: f.focus, color: f.color }
   saveProfile({ nick: f.nick, username: cleanUsername(f.username), info })
+  if (GOAL_OF[f.focus]) setPref('goal', GOAL_OF[f.focus])
   leave()
 }
 async function goBack() {

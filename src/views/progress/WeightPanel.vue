@@ -10,12 +10,12 @@
           <div><small>Na tydzień</small><b :class="wk == null ? '' : tone(wk)">{{ wk == null ? '–' : sign(wk) }}</b></div>
         </div>
 
-        <div class="goal">
+        <button class="goal press" @click="pickGoal">
           <span>Twój cel</span>
-          <div class="seg3">
-            <button v-for="g in GOALS" :key="g.v" class="press" :class="{ on: prefs.goal === g.v }" @click="setPref('goal', g.v)">{{ g.t }}</button>
-          </div>
-        </div>
+          <b>{{ goalName }}</b>
+          <small>{{ goalHint }}</small>
+          <ion-icon :icon="chevronForward" class="chev" />
+        </button>
         <div v-if="verdict" class="card verdict" :class="verdict.cls">
           <span class="v-ico"><Ico :name="verdict.ico" /></span>
           <div><b>{{ verdict.title }}</b><p>{{ verdict.text }}</p></div>
@@ -121,11 +121,11 @@
 import { LOC, t } from '../../i18n'
 import Ico from '../Ico.vue'
 import { prefs } from '../../prefs'
-import { setPref } from '../../account'
+import { setPref, FOCUS, GOAL_OF, focusNow, setFocus } from '../../account'
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { Chart, LineController, LineElement, PointElement, LinearScale, Filler, Tooltip } from 'chart.js'
-import { add as add_, clipboardOutline, scale } from 'ionicons/icons'
+import { add as add_, clipboardOutline, scale, flag, chevronForward } from 'ionicons/icons'
 import { iso, fmtKg, fmtDate, fmtShort, ago } from '../../store'
 import { cloud } from '../../cloud'
 import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, daysSince, kcalPerDay, energy } from '../../weight'
@@ -229,7 +229,16 @@ async function setTarget() {
   const v = String(r.value || '').trim() ? parseKg(r.value) : null
   setPref('goalKg', v == null ? null : fromU(v))
 }
-const GOALS = [{ v: 'cut', t: 'Redukcja' }, { v: 'maintain', t: 'Utrzymanie' }, { v: 'bulk', t: 'Masa' }]
+const WEIGHT_WAY = { cut: 'waga w dół', maintain: 'waga stała', bulk: 'waga w górę' }
+const goalName = computed(() => FOCUS.find(o => o.v === focusNow())?.t || 'Redukcja')
+const goalHint = computed(() => WEIGHT_WAY[prefs.goal] || '')
+// same goal as Profil → Edytuj profil; set once there, changed here only when it changes
+async function pickGoal() {
+  const r = await ask({ icon: flag, title: 'Twój cel', message: 'Ten sam cel co w profilu. Od niego zależy ocena tempa i kalorie.',
+    choices: [{ key: 'f', label: 'Cel', list: true, value: focusNow(), options: FOCUS.map(o => ({ value: o.v, label: o.t, sub: WEIGHT_WAY[GOAL_OF[o.v]] })) }],
+    buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (r.role === 'ok' && r.picks.f) setFocus(r.picks.f)
+}
 const tone = v => { const g = prefs.goal; if (g === 'maintain' || Math.abs(v) < 0.05) return ''; return (g === 'bulk' ? v > 0 : v < 0) ? 'ok' : 'bad' }
 const verdict = computed(() => {
   if (wk.value == null && since.value > 14) return { ico: 'chart', cls: '', title: 'Dawno bez pomiaru', text: 'Ostatnia waga jest sprzed ' + since.value + ' dni. Zważ się, żeby policzyć aktualne tempo.' }
@@ -404,8 +413,11 @@ onBeforeUnmount(() => chart?.destroy())
 .r-right small.ok { color: var(--app-ok); margin-right: 8px; }
 .r-right small.bad { color: var(--app-bad); margin-right: 8px; }
 .note { margin: 4px 22px 0; color: var(--app-muted); font-size: 13px; line-height: 1.4; }
-.goal { display: flex; align-items: center; gap: 10px; margin: 0 16px 10px; }
+.goal { display: flex; align-items: center; gap: 8px; width: calc(100% - 32px); margin: 0 16px 10px; padding: 11px 14px; border: var(--app-card-border, 0); border-radius: var(--r-md, 12px); background: var(--app-card); color: inherit; font: inherit; text-align: left; }
 .goal > span { font-size: 14px; color: var(--app-muted); flex: none; }
+.goal > b { font-size: 15px; }
+.goal > small { flex: 1; text-align: right; font-size: 13px; color: var(--app-muted); }
+.goal .chev { color: var(--app-muted); font-size: 16px; }
 .seg3 { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; border-radius: 10px; background: var(--app-field); }
 .seg3 button { border: 0; padding: 7px 4px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ion-text-color); background: transparent; }
 .seg3 button.on { background: var(--app-card); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.12); }

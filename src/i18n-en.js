@@ -1199,6 +1199,10 @@ export const EN = {
   "Zostaw": "Keep",
   "Zostaw jak jest": "Keep as is",
   "zrobione": "done",
+  "waga w dół": "weight down",
+  "waga stała": "steady weight",
+  "waga w górę": "weight up",
+  "Ten sam cel co w profilu. Od niego zależy ocena tempa i kalorie.": "The same goal as in your profile. It sets the pace verdict and the calories.",
 }
 
 export const PATTERNS = [
