@@ -51,8 +51,8 @@
         <h3 class="section-title">Ćwiczenia</h3>
         <div class="card exs">
           <div v-for="e in exList" :key="e.key" class="ex" :class="{ skip: !e.done.length }">
-            <div class="ex-head">
-              <b>{{ e.name }}<template v-if="e.label"> · {{ e.label }}</template></b>
+            <div class="ex-head" :class="{ press: e.ix >= 0 }" :role="e.ix >= 0 ? 'button' : null" @click="e.ix >= 0 && router.push('/exercise/' + s.day + '/' + e.ix)">
+              <b>{{ e.name }}<template v-if="e.label"> · {{ e.label }}</template><ion-icon v-if="e.ix >= 0" :icon="chevronForward" class="ex-chev" /></b>
               <span v-if="e.pr" class="pr">{{ e.rec.kind === 'r' ? 'REKORD POWT.' : 'REKORD' }}</span>
               <span v-else-if="e.diff" class="diff num" :class="e.diff.cls">{{ e.diff.text }}</span>
             </div>
@@ -79,7 +79,7 @@ import Ico from './Ico.vue'
 import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonContent, IonIcon, onIonViewDidEnter, useIonRouter } from '@ionic/vue'
-import { createOutline, trashOutline, chevronBack } from 'ionicons/icons'
+import { createOutline, trashOutline, chevronBack, chevronForward } from 'ionicons/icons'
 import { ask } from '../dialog'
 import { Chart, LineController, LineElement, PointElement, LinearScale, Filler, Tooltip } from 'chart.js'
 import { state, counts, fmtDate, sorted, remove } from '../store'
@@ -117,6 +117,7 @@ const exList = computed(() => {
   const known = new Set(groups.map(g => g.key))
   const extra = Object.keys(s.value.ex || {}).filter(k => !known.has(k) && (s.value.ex[k] || []).some(x => x.d))
     .map(k => ({ key: k, name: k, label: null, unit: unitOfKey(k, s.value.ex[k]) }))
+  const all = entriesOf(s.value.day, 'all') // index into it = the exercise chart (/exercise/:day/:i)
   const earlier = sorted().filter(o => o.id !== s.value.id && (o.date < s.value.date || (o.date === s.value.date && (o.started || 0) < (s.value.started || 0))))
   // plan exercises that were not part of this workout at all (plan changed later) are left out
   return [...groups.filter(g => g.key in (s.value.ex || {})), ...extra].map(g => {
@@ -135,7 +136,7 @@ const exList = computed(() => {
       const d = +(best - lb).toFixed(2), good = as ? d < 0 : d > 0
       diff = d === 0 ? { text: '= jak ostatnio', cls: '' } : { text: (d > 0 ? '+' : '−') + fmtNum(Math.abs(d)) + ' ' + UNITS[g.unit].short, cls: good ? 'up' : 'down' }
     }
-    return { ...g, done, pr, rec, diff }
+    return { ...g, done, pr, rec, diff, ix: all.findIndex(x => x.key === g.key) }
   })
 })
 const exTotal = computed(() => new Set(exList.value.filter(e => e.ex != null).map(e => e.ex)).size)
@@ -217,6 +218,7 @@ onBeforeUnmount(() => chart?.destroy())
 .ex { padding: 11px 0; }
 .ex + .ex { border-top: 0.5px solid var(--app-line); }
 .ex-head { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; }
+.ex-chev { font-size: 14px; color: var(--app-faint); margin-left: 4px; vertical-align: -2px; }
 .ex-head b { font-size: 15px; font-weight: 600; line-height: 1.3; }
 .ex.skip b { color: var(--app-muted); }
 .pr { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .4px; color: #fff; background: #ff9f0a; border-radius: 6px; padding: 2px 6px; }

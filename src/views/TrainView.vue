@@ -7,15 +7,6 @@
         <p class="sub">{{ active ? 'Masz otwarty trening ' + PLAN[active.day].name : 'Wybierz, co dziś robisz' }}</p>
       </header>
       <div class="page">
-        <div class="tab-banner wk">
-          <div class="tb-head"><span class="tb-ico"><ion-icon :icon="calendarOutline" /></span><span class="tb-title">Ten tydzień</span><span class="tb-meta">{{ weekRange }}</span></div>
-          <span class="tb-big num">{{ doneWeek.size }}<small>z {{ vis.length }} {{ vis.length === 1 ? 'treningu' : 'treningów' }}</small></span>
-          <div class="wk-chips">
-            <span v-for="i in vis" :key="i" class="wk-chip" :class="{ done: doneWeek.has(i) }" :style="{ '--p': COLORS[PLAN[i].key] }">
-              <ion-icon v-if="doneWeek.has(i)" :icon="checkmark" />{{ PLAN[i].name }}
-            </span>
-          </div>
-        </div>
         <button v-if="active" class="cont press" :style="{ '--c': COLORS[PLAN[active.day].key] }" @click="router.push('/workout/' + active.id)">
           <span class="plan-ico">{{ PLAN[active.day].abbr }}</span><div class="grow"><b>Kontynuuj {{ PLAN[active.day].name }}</b><span>trening w toku</span></div><ion-icon :icon="chevronForward" />
         </button>
@@ -27,6 +18,7 @@
               <div class="plan-l">
                 <span class="plan-ico">{{ d.abbr }}</span>
                 <span v-if="i === next && !active" class="next-pill">{{ { today: 'Dziś', missed: 'Zaległy', next: 'Następny' }[sug.kind] }}</span>
+                <span v-else-if="doneWeek.has(i)" class="done-pill"><ion-icon :icon="checkmark" /> Zrobiony</span>
               </div>
               <div class="plan-body"><BodyMap v-bind="dayMuscles(i)" /></div>
             </div>
@@ -47,11 +39,10 @@
 
 <script setup>
 import { addDoneDialog } from '../addDone'
-import { LOC } from '../i18n'
 import { computed } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
-import { createOutline, addCircleOutline, chevronForward, checkmark, calendarOutline } from 'ionicons/icons'
-import { PLAN, COLORS, WEEKDAY_TO_DAY, visiblePlans } from '../plan'
+import { createOutline, addCircleOutline, chevronForward, checkmark } from 'ionicons/icons'
+import { PLAN, COLORS, WEEKDAY_TO_DAY } from '../plan'
 import { dayMuscles } from '../muscles'
 import { state, activeSession, suggestion, counts, iso } from '../store'
 
@@ -65,13 +56,6 @@ const days = i => [1, 2, 3, 4, 5, 6, 0].filter(js => WEEKDAY_TO_DAY[js] === i).m
 const active = computed(() => { void state.sessions; return activeSession() })
 const sug = computed(() => { void state.sessions; return suggestion() })
 const next = computed(() => sug.value.day)
-// "24–30 lis" (same month) or "29 lis – 5 gru"
-const weekRange = computed(() => {
-  const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7), sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6)
-  const f = d => d.toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }).replace('.', '')
-  return mon.getMonth() === sun.getMonth() ? mon.getDate() + '–' + f(sun) : f(mon) + ' – ' + f(sun)
-})
-const vis = computed(() => { void state.sessions; return visiblePlans() })
 // trainings done this week (Mon–Sun), incl. ones marked as done outside the app
 const doneWeek = computed(() => {
   const now = new Date(), monday = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7))
@@ -80,6 +64,7 @@ const doneWeek = computed(() => {
 </script>
 
 <style scoped>
+.done-pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; font-size: 11.5px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); padding: 3px 8px; border-radius: 999px; }
 .wk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .wk-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 999px; color: var(--app-muted); background: color-mix(in srgb, var(--ion-text-color) 7%, transparent); }
 .wk-chip.done { color: var(--p); background: color-mix(in srgb, var(--p) 18%, transparent); }

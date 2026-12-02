@@ -13,7 +13,7 @@ await p.goto('http://localhost:4173/#/settings/look'); await p.waitForTimeout(80
 await p.locator('.seg3 button', { hasText: 'Jak telefon' }).click(); await p.locator('.sw button[aria-label="Fiolet"]').click(); await p.waitForTimeout(300)
 console.log('back to system', await st())
 // weight subpage back
-await p.goto('http://localhost:4173/#/tabs/progress'); await p.waitForTimeout(900); await p.locator('.ptabs button', { hasText: 'Ciało' }).click(); await p.waitForTimeout(300); await p.locator('.wcard:not(.mcard):visible').click(); await p.waitForTimeout(1200); console.log('weight url', p.url().split('#')[1])
+await p.goto('http://localhost:4173/#/tabs/progress'); await p.reload(); await p.waitForTimeout(1500); await p.locator('.ptabs button:visible', { hasText: 'Ciało' }).click(); await p.waitForTimeout(300); await p.locator('.wcard:not(.mcard):visible').click(); await p.waitForTimeout(2500); console.log('weight url', p.url().split('#')[1])
 await p.locator('.back:visible').click(); await p.waitForTimeout(1200); console.log('back url', p.url().split('#')[1])
 // old links
 await p.goto('http://localhost:4173/#/tabs/settings'); await p.waitForTimeout(1200); console.log('settings →', p.url().split('#')[1])
@@ -25,9 +25,9 @@ await p.locator('.seg3 button', { hasText: 'Ciemny' }).click(); await p.waitForT
 for (const name of ['Kolorowy', 'Grafit', 'Kontrast', 'Klasyczny']) { await p.locator('.st', { hasText: name }).click(); await p.waitForTimeout(200); console.log('style', name, await cssVar('--app-bg') || 'default') }
 await p.locator('.st', { hasText: 'Kolorowy' }).click(); await p.reload(); await p.waitForTimeout(1300)
 const bg1 = await cssVar('--app-bg'); console.log(bg1 && bg1 !== '#000000' ? 'style kept after reload ' + bg1 : 'FAIL tinted style lost after reload')
-for (const t of ['train', 'history', 'profile']) { await p.goto('http://localhost:4173/#/tabs/' + t); await p.waitForTimeout(1000); const n = await p.locator('.tab-banner:visible').count(); if (!n) console.log('FAIL no banner on', t); else console.log('banner on', t) }
+for (const t of ['history', 'profile']) { await p.goto('http://localhost:4173/#/tabs/' + t); await p.waitForTimeout(1000); const n = await p.locator('.tab-banner:visible').count(); if (!n) console.log('FAIL no banner on', t); else console.log('banner on', t) }
 await p.goto('http://localhost:4173/#/tabs/train'); await p.waitForTimeout(800)
-console.log('week chips', (await p.locator('.wk-chip:visible').allTextContents()).join(', '))
+if (await p.locator('.wk-chip:visible').count()) console.log('FAIL the week lives on Start only')
 await p.goto('http://localhost:4173/#/settings/look'); await p.waitForTimeout(800)
 await p.locator('.st', { hasText: 'Klasyczny' }).click(); await p.locator('.seg3 button', { hasText: 'Jak telefon' }).click()
 console.log('errors', errs); await b.close()

@@ -81,6 +81,7 @@ export const EN = {
   "Mniej tłuszczu, więcej mięśni": "Less fat, more muscle",
   "Na pewno?": "Are you sure?",
   "na siłowni": "at the gym",
+  "Na skróty": "Shortcuts",
   "Na wysokości pępka, na wydechu": "At navel height, breathing out",
   "Nadwyżka kalorii": "Calorie surplus",
   "Najcięższa seria (lb)": "Heaviest set (lb)",
@@ -217,6 +218,7 @@ export const EN = {
   "Unikalna nazwa do konta. Gdy będą konta, sprawdzimy, czy nie jest zajęta.": "A unique account name. Once accounts exist, we'll check it isn't taken.",
   "Ustawiaj": "Fill in",
   "Ustawiasz sam, przełącznikami niżej": "Set it yourself with the switches below",
+  "Ustawienia treningu": "Training settings",
   "Ustawiono podpowiedź na dziś": "Today's suggestion filled in",
   "Usunąć wszystkie dane?": "Delete all data?",
   "Usuń bez kopii": "Delete without a backup",
@@ -232,6 +234,7 @@ export const EN = {
   "W funtach, rano na czczo, np. 181,6": "In pounds, in the morning before eating, e.g. 181.6",
   "W trakcie treningu": "During the workout",
   "W trakcie zmienisz o −15 / +15 s": "Change it by −15 / +15 s during the workout",
+  "w tym miesiącu": "this month",
   "Waga dziś (lb, opcjonalnie)": "Weight today (lb, optional)",
   "Wcześniej, gdy wyniki stoją": "Sooner when progress stalls",
   "Wczytaj": "Import",
@@ -280,6 +283,7 @@ export const EN = {
   "Zmień dowolny przełącznik niżej – tryb sam zmieni się na „Własny”.": "Change any switch below – the mode turns to “Custom” by itself.",
   "Zmień nick": "Change nickname",
   "Zmień o tyle, trzymaj 2–3 tygodnie i zajrzyj znowu – liczba sama się poprawi, gdy waga zareaguje.": "Change it by that much, keep it for 2–3 weeks and check again – the number corrects itself as your weight responds.",
+  "Zrobiony": "Done",
   "Złącz": "Bring together",
   "Rozsuń": "Push apart",
   "Przenieś": "Move over",
@@ -1078,6 +1082,7 @@ export const EN = {
 }
 
 export const PATTERNS = [
+  ["^ID konta ([0-9A-F]+)$", "Account ID $1"],
   ["^więcej powt\\. · było × (\\d+)$", "more reps · was × $1"],
   ["^ID ([0-9A-F]+) · założone (.+)$", "ID $1 · created $2"],
   ["^Konto lokalne · ID ([0-9A-F]+)$", "Local account · ID $1"],

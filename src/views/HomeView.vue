@@ -52,8 +52,8 @@
           <div v-if="prefs.weightOn" class="press w-tile" @click="quickWeight" aria-label="Zapisz dzisiejszą wagę"><span><Ico name="scale" /> Waga<i class="w-plus" :class="{ done: weighedToday }">{{ weighedToday ? '✓' : '+' }}</i></span>
             <b v-if="wNow" class="num">{{ fmt(wNow) }}<small>{{ wu() }}</small></b><b v-else class="add">Dodaj</b>
             <em v-if="wTrend != null" class="num" :class="weightTone(wTrend)">{{ wTrend > 0 ? '+' : '' }}{{ fmt(wTrend, 2) }} {{ wu() }}/tydz.</em></div>
-          <div v-else class="press" @click="router.push('/tabs/progress')"><span><Ico name="trophy" /> Rekordy</span><b class="num">{{ prTotal }}</b><em class="num">od startu</em></div>
-          <div><span><Ico name="dumbbell" /> Treningi</span><b class="num">{{ totalDone }}</b><em class="num">{{ monthDone }} w tym mies.</em></div>
+          <div class="press r-tile" @click="openRecords" aria-label="Rekordy"><span><Ico name="trophy" /> Rekordy</span><b class="num">{{ pr30 }}</b><em class="num">ostatnie 4 tyg.</em></div>
+          <div v-if="!prefs.weightOn" class="press" @click="router.push('/tabs/history')"><span><Ico name="dumbbell" /> Treningi</span><b class="num">{{ monthDone }}</b><em class="num">w tym miesiącu</em></div>
         </div>
 
         <button v-if="last" class="card last press" :style="{ '--c': COLORS[PLAN[last.day].key] }" @click="router.push('/session/' + last.id)">
@@ -65,6 +65,15 @@
           </div>
           <ion-icon :icon="chevronForward" class="chev" />
         </button>
+
+        <!-- shortcuts: the one place that links everywhere -->
+        <h3 class="sc-h">Na skróty</h3>
+        <div class="shortcuts">
+          <button class="sc press" @click="addDoneDialog(router)"><span class="sc-ico" style="--c: #34c759"><ion-icon :icon="addCircleOutline" /></span><b>Dodaj zrobiony trening</b></button>
+          <button class="sc press" @click="router.push('/tabs/progress/measures')"><span class="sc-ico" style="--c: #30b0c7"><ion-icon :icon="resizeOutline" /></span><b>Obwody</b></button>
+          <button class="sc press" @click="router.push('/plans')"><span class="sc-ico" style="--c: #ff9500"><ion-icon :icon="createOutline" /></span><b>Edytuj plan</b></button>
+          <button class="sc press" @click="router.push('/settings/training')"><span class="sc-ico" style="--c: #8e8e93"><ion-icon :icon="optionsOutline" /></span><b>Ustawienia treningu</b></button>
+        </div>
 
         <div v-if="dl.active || dl.due" class="card warn dl-card">
           <ion-icon :icon="trendingDown" />
@@ -88,7 +97,9 @@ import BodyMap from './BodyMap.vue'
 import { dayMuscles, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, resizeOutline, createOutline, optionsOutline } from 'ionicons/icons'
+import { addDoneDialog } from '../addDone'
+import { ui } from '../store'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
 import { setPref } from '../account'
 import { cloud } from '../cloud'
@@ -141,7 +152,9 @@ async function pickStreak() {
 // the last finished workout: a quick look back + a way into its details
 const last = computed(() => { void state.sessions; return doneSessions().find(s => s.finished) || null })
 const lastPRs = computed(() => (last.value ? sessionRecords(last.value, entriesOf(last.value.day, last.value)).filter(r => r.pr).length : 0))
-const prTotal = computed(() => { void state.sessions; return overview(null).prs })
+const pr30 = computed(() => { void state.sessions; return overview(28).prs })
+// records tile → Postępy, overview pill, last 4 weeks (the list of recent records is there)
+function openRecords() { ui.ptab = 'all'; ui.period = 28; router.push('/tabs/progress') }
 const wNow = computed(() => { const l = weightsU.value; return l.length ? smooth(l).at(-1).avg : null })
 const wTrend = computed(() => paceToday(weightsU.value)?.kg ?? null)
 // weight in one tap from Start: dialog right here (details → the Weight page)
@@ -152,7 +165,6 @@ async function quickWeight() {
   else if (r === 'saved') state.flash = 'Waga zapisana'
 }
 const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',')
-const totalDone = computed(() => doneSessions().length)
 const monthDone = computed(() => { const m = iso(new Date()).slice(0, 7); return doneSessions().filter(s => s.date.startsWith(m)).length })
 const week = computed(() => {
   void state.sessions
@@ -191,6 +203,11 @@ const bSub = computed(() => {
 <style scoped>
 .eyebrow { margin: 0 0 2px; color: var(--app-muted); font-size: 15px; font-weight: 600;  }
 
+.sc-h { margin: 18px 20px 8px; font-size: 15px; font-weight: 600; color: var(--app-muted); }
+.shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 14px; }
+.sc { display: flex; align-items: center; gap: 10px; padding: 12px; border: 0; border-radius: var(--r-md); background: var(--app-card); font: inherit; color: var(--ion-text-color); text-align: left; min-height: 58px; }
+.sc b { font-size: 14px; font-weight: 600; line-height: 1.2; }
+.sc-ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; font-size: 19px; color: #fff; background: var(--c); }
 .warn { display: flex; gap: 12px; align-items: center; color: var(--app-bad); }
 .warn ion-icon { font-size: 26px; flex: none; }
 .warn b { display: block; font-size: 15px; font-weight: 600; }

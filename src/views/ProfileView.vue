@@ -18,11 +18,7 @@
           <b class="nick" :class="{ empty: !account.nick }">{{ account.nick || 'Bez nazwy' }}</b>
           <span v-if="account.username" class="handle">@{{ account.username }}</span>
           <span v-if="info.gym" class="gym"><ion-icon :icon="locationOutline" /> {{ info.gym }}</span>
-          <div class="nums">
-            <div><b class="num">{{ ov.workouts }}</b><span>{{ ov.workouts === 1 ? 'trening' : 'treningów' }}</span></div>
-            <div><b class="num">{{ streak }}</b><span>tyg. z rzędu</span></div>
-            <div><b class="num">{{ ov.prs }}</b><span>rekordów</span></div>
-          </div>
+          <span class="since">{{ since ? 'Trenujesz od ' + since : 'Pierwszy trening przed Tobą' }}</span>
           <button class="edit-btn press" @click="router.push('/profile/edit')">Edytuj profil</button>
         </section>
 
@@ -60,7 +56,7 @@
             <ion-icon :icon="chevronForward" class="chev" />
           </button>
         </div>
-        <p class="section-foot">Trenujesz od {{ since || '–' }} · ID {{ shortId }}</p>
+        <p class="section-foot">ID konta {{ shortId }}</p>
       </div>
     </ion-content>
   </ion-page>
@@ -72,17 +68,12 @@ import { computed } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { chevronForward, settingsOutline, person, ribbonOutline, flagOutline, locationOutline, resizeOutline, sparklesOutline, cloudOutline } from 'ionicons/icons'
 import { LOC } from '../i18n'
-import { state, doneSessions } from '../store'
-import { overview, weekStreak } from '../stats'
-import { visiblePlans } from '../plan'
-import { prefs } from '../prefs'
+import { doneSessions } from '../store'
 import { cloud } from '../cloud'
 import { account, initials, LEVELS, FOCUS, AVATAR_COLORS } from '../account'
 
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
-const ov = computed(() => { void state.sessions; return overview(null) })
-const streak = computed(() => { void state.sessions; return weekStreak((prefs.streakWeek ? prefs.streakWeek : visiblePlans().length) || 1) })
 const longDate = d => new Date(d).toLocaleDateString(LOC(), { day: 'numeric', month: 'long', year: 'numeric' })
 const since = computed(() => { const l = doneSessions(); return l.length ? longDate(l[l.length - 1].date) : '' })
 const info = computed(() => account.info || {})
@@ -111,6 +102,7 @@ const aboutRows = computed(() => [
 .handle { margin-top: 2px; font-size: 15px; color: var(--app-muted); }
 .gym { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 14px; font-weight: 600; }
 .gym ion-icon { color: var(--c); font-size: 15px; }
+.since { margin-top: 8px; font-size: 13.5px; color: var(--app-muted); }
 .nums { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin-top: 18px; }
 .nums > div { display: flex; flex-direction: column; align-items: center; }
 .nums > div + div { border-left: .5px solid color-mix(in srgb, var(--ion-text-color) 14%, transparent); }
