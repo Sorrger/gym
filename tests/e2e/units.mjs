@@ -16,7 +16,7 @@ await p.locator('.dlg-chip', { hasText: /^2/ }).click(); await p.locator('.dlg-b
 ok((await p.locator('.s-tile').innerText()).includes('min. 2 treningi'), 'streak needs 2 a week after picking', await p.locator('.s-tile').innerText())
 // switch to lb
 await p.goto('http://localhost:4173/#/settings/lang'); await p.reload(); await p.waitForTimeout(1300)
-await p.locator('.seg3.units button', { hasText: 'lb' }).click(); await p.waitForTimeout(500)
+await p.locator('.unit-opt', { hasText: '(lb)' }).click(); await p.waitForTimeout(500)
 await p.goto('http://localhost:4173/#/plan/0'); await p.reload(); await p.waitForTimeout(1500)
 await p.locator('.go:visible').click(); await p.waitForTimeout(1500)
 const unit = await p.locator('.weight small:visible').first().innerText()

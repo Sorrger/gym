@@ -1,43 +1,79 @@
-<!-- Trening: pick a ready set (Podstawowy / Zaawansowany) or set everything yourself (Własny → details page) -->
+<!-- Trening: a ready mode (Podstawowy / Zaawansowany) and every switch right here, grouped; changing one gives Własny -->
 <template>
   <div>
-    <div class="card look">
-      <span class="lbl">Jak ma działać trening</span>
-      <div class="seg3 modes">
-        <button v-for="m in MODES" :key="m.v" class="press" :class="{ on: mode === m.v }" @click="pick(m.v)">{{ m.t }}</button>
-      </div>
-      <p class="hint">{{ MODES.find(m => m.v === mode).d }}</p>
+    <h3 class="grp-h first">Tryb</h3>
+    <div class="ios-group modes">
+      <ChoiceRows :opts="MODES" :model-value="mode" cls="mode-opt" @pick="pick" />
     </div>
-    <div class="ios-group feats">
-      <div v-for="f in FEATURES" :key="f.k" class="row feat">
-        <div class="grow"><b>{{ f.t }}</b></div>
-        <span class="fs" :class="{ on: isOn(f) }">{{ isOn(f) ? 'Włączone' : 'Wyłączone' }}</span>
-      </div>
+    <p class="section-foot">{{ MODES.find(m => m.v === mode).d }}</p>
+
+    <h3 class="grp-h">Podpowiedzi ciężaru</h3>
+    <div class="ios-group coach">
+      <ChoiceRows :opts="COACH" :model-value="prefs.coach" cls="coach-opt" @pick="v => setPref('coach', v)" />
     </div>
-    <div class="ios-group">
-      <button class="row press detail-row" @click="router.push('/settings/details')">
-        <div class="grow"><b>Ustaw wszystko szczegółowo</b><span>Każdy przełącznik, przerwa, lżejszy tydzień i zasady progresji</span></div>
+    <div class="ios-group toggles icons">
+      <SwitchRow v-bind="toggle('live')" />
+      <SwitchRow v-bind="toggle('rir')" />
+    </div>
+
+    <h3 class="grp-h">W trakcie treningu</h3>
+    <div class="ios-group toggles icons">
+      <SwitchRow v-bind="toggle('autoNext')" />
+      <SwitchRow v-bind="toggle('restTimer')" />
+      <StepRow v-if="prefs.restTimer" class="nested" :item="REST" />
+      <SwitchRow v-bind="toggle('warmup')" />
+      <SwitchRow v-bind="toggle('plates')" />
+      <div v-if="prefs.plates" class="row nested pp-row"><PlatesPick /></div>
+      <SwitchRow v-bind="toggle('setTypes')" />
+    </div>
+
+    <h3 class="grp-h">Lżejszy tydzień</h3>
+    <div class="ios-group toggles icons">
+      <SwitchRow v-bind="toggle('deload')" />
+      <template v-if="prefs.deload">
+        <StepRow v-for="t in DELOAD_NUMS" :key="t.k" class="nested" :item="t" />
+        <SwitchRow class="nested" k="deloadHalf" t="Połowa serii" d="Wyłączone = tyle serii co zwykle" />
+      </template>
+    </div>
+
+    <h3 class="grp-h">Progresja</h3>
+    <div class="ios-group icons">
+      <button class="row press detail-row" @click="router.push('/settings/progress')">
+        <span class="sq" style="--c: #34c759"><ion-icon :icon="trendingUpOutline" /></span>
+        <div class="grow"><b>Zasady progresji</b><span>{{ progSub }}</span></div>
         <ion-icon :icon="chevronForward" class="chev" />
       </button>
     </div>
+    <p class="section-foot">Kiedy dodać ciężar, o ile i kiedy zejść niżej.</p>
+
+    <button v-if="!isDefault" class="reset-btn press bottom" @click="resetAsk">Przywróć domyślne zasady treningu</button>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { IonIcon, useIonRouter } from '@ionic/vue'
-import { chevronForward } from 'ionicons/icons'
+import { chevronForward, trendingUpOutline } from 'ionicons/icons'
 import { prefs } from '../../prefs'
+import { setPref } from '../../account'
 import { ask } from '../../dialog'
-import { PRESETS, FEATURES, modeOf, applyPreset } from './rules'
+import { PRESETS, COACH, REST, DELOAD_NUMS, NUMS, toggle, modeOf, applyPreset, rulesDefault, resetRules } from './rules'
+import ChoiceRows from './ChoiceRows.vue'
+import SwitchRow from './SwitchRow.vue'
+import StepRow from './StepRow.vue'
+import PlatesPick from './PlatesPick.vue'
 
+const emit = defineEmits(['msg'])
 const router = useIonRouter()
-const MODES = [...PRESETS, { v: 'custom', t: 'Własny', d: 'Twoje ustawienia – zmieniasz każdą rzecz osobno w „Ustaw wszystko szczegółowo”.' }]
+const MODES = [...PRESETS, { v: 'custom', t: 'Własny', s: 'Ustawiasz sam, przełącznikami niżej', d: 'Zmień dowolny przełącznik niżej – tryb sam zmieni się na „Własny”.' }]
 const mode = computed(() => { void prefs.coach; return modeOf() })
-const isOn = f => (f.on ? f.on(prefs[f.k]) : !!prefs[f.k])
+const num = n => NUMS.find(x => x.k === n)
+const progSub = computed(() => 'Krok ' + num('stepKg').fmt(prefs.stepKg) + ' · zejście o ' + prefs.dropPct + '%')
+const isDefault = computed(rulesDefault)
+
 async function pick(v) {
-  if (v === mode.value) { if (v === 'custom') router.push('/settings/details'); return }
-  if (v === 'custom') { router.push('/settings/details'); return }
+  if (v === mode.value) return
+  if (v === 'custom') { emit('msg', 'Zmień dowolny przełącznik niżej'); return }
   if (mode.value === 'custom') {
     const { role } = await ask({ title: 'Zastąpić własne ustawienia?', message: `Tryb „${MODES.find(m => m.v === v).t}” ustawi wszystkie przełączniki i zasady progresji od nowa. Treningi zostają.`,
       buttons: [{ text: 'Zmień', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
@@ -45,11 +81,15 @@ async function pick(v) {
   }
   applyPreset(v)
 }
+async function resetAsk() {
+  const { role } = await ask({ title: 'Przywrócić domyślne zasady?', message: 'Podpowiedzi, zapas, krok ciężaru, zejście i lżejszy tydzień wrócą do ustawień startowych. Treningi zostają.',
+    buttons: [{ text: 'Przywróć', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (role === 'ok') resetRules()
+}
 </script>
 
 <style scoped>
-.feats { margin-top: 10px; }
-.feat { min-height: 44px; }
-.fs { font-size: 14px; color: var(--app-muted); }
-.fs.on { color: var(--app-good, #34c759); font-weight: 600; }
+.coach + .toggles { margin-top: 12px; }
+.pp-row { display: block; padding-top: 12px; padding-bottom: 14px; }
+.reset-btn.bottom { margin-top: 26px; }
 </style>
