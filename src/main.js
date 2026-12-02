@@ -46,6 +46,7 @@ const router = createRouter({
     { path: '/legal/:doc', component: () => import('./views/LegalView.vue') },
     { path: '/settings', component: () => import('./views/SettingsView.vue') },
     { path: '/settings/:sec', component: () => import('./views/SettingsView.vue') },
+    { path: '/profile/edit', component: () => import('./views/EditProfileView.vue') },
     { path: '/welcome', component: () => import('./views/WelcomeView.vue') },
     { path: '/session/:id', component: () => import('./views/SessionView.vue') },
     { path: '/tabs/', component: Tabs, children: [

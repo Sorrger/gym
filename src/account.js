@@ -1,17 +1,17 @@
 // Account on this phone. Today: local only – a random id + nickname, no sign-in.
 // Later (planned): sign-in (Google) and an own database instead of the GitHub gist. The shape is plain JSON so it can
 // become a row in a "profiles" table 1:1, and `uid` is what the phone's data gets attached to on the first sign-in.
-//   { uid, nick, created, updated, provider: 'local' | 'google' | 'apple', email?, info?: { name, level, focus, gym, height, color } }
+//   { uid, nick (display name), username? (@handle, unique once accounts exist), created, updated, provider: 'local' | 'google' | 'apple', email?, info?: { level, focus, gym, height, color } }
 import { reactive } from 'vue'
 import { get, set } from './db'
 import { canSync, readFile, writeFile, onConnected } from './sync'
 import { prefs, setPrefsLocal, prefsData } from './prefs'
 
-export const account = reactive({ uid: '', nick: '', created: 0, updated: 0, provider: 'local', email: '', info: {}, loaded: false })
+export const account = reactive({ uid: '', nick: '', username: '', created: 0, updated: 0, provider: 'local', email: '', info: {}, loaded: false })
 
 // "O mnie" fields of the profile (all optional); a database row later
 export const LEVELS = [{ v: 'new', t: 'Początkujący', s: 'Do roku treningu' }, { v: 'mid', t: 'Średni', s: '1–3 lata' }, { v: 'pro', t: 'Zaawansowany', s: 'Ponad 3 lata' }]
-export const FOCUS = [{ v: 'strength', t: 'Siła', s: 'Większe ciężary' }, { v: 'muscle', t: 'Masa', s: 'Więcej mięśni' }, { v: 'fat', t: 'Redukcja', s: 'Mniej tłuszczu' }, { v: 'fit', t: 'Forma', s: 'Zdrowie, kondycja' }]
+export const FOCUS = [{ v: 'strength', t: 'Siła', s: 'Większe ciężary' }, { v: 'muscle', t: 'Masa', s: 'Więcej mięśni' }, { v: 'fat', t: 'Redukcja', s: 'Mniej tłuszczu' }, { v: 'recomp', t: 'Rekompozycja', s: 'Mniej tłuszczu, więcej mięśni' }, { v: 'fit', t: 'Forma', s: 'Zdrowie, kondycja' }]
 export const AVATAR_COLORS = ['#7346f5', '#0a84ff', '#30b0c7', '#34c759', '#ff9500', '#ff3b30', '#ff2d55', '#8e8e93']
 const cleanInfo = i => (i && typeof i === 'object' && !Array.isArray(i) ? JSON.parse(JSON.stringify(i)) : {})
 
@@ -33,7 +33,7 @@ export async function syncAccount() {
     let up = !r?.uid
     if (r?.uid) {
       if (r.uid !== account.uid) { account.uid = r.uid; account.created = Math.min(r.created || Infinity, account.created || Infinity) }
-      if ((r.updated || 0) > (account.updated || 0)) { account.nick = r.nick || ''; account.info = cleanInfo(r.info); setPrefsLocal(r.prefs); account.updated = r.updated } else if ((account.updated || 0) > (r.updated || 0)) up = true
+      if ((r.updated || 0) > (account.updated || 0)) { account.nick = r.nick || ''; account.username = r.username || ''; account.info = cleanInfo(r.info); setPrefsLocal(r.prefs); account.updated = r.updated } else if ((account.updated || 0) > (r.updated || 0)) up = true
       save()
     }
     if (up) await writeFile(FILE, accountData())
@@ -50,7 +50,7 @@ export async function initAccount() {
   onConnected(syncAccount)
   setTimeout(syncAccount, 3500)
 }
-export const accountData = () => ({ v: 1, uid: account.uid, nick: account.nick, created: account.created, updated: account.updated, provider: account.provider, prefs: prefsData(), ...(Object.keys(account.info || {}).length ? { info: cleanInfo(account.info) } : {}), ...(account.email ? { email: account.email } : {}) })
+export const accountData = () => ({ v: 1, uid: account.uid, nick: account.nick, ...(account.username ? { username: account.username } : {}), created: account.created, updated: account.updated, provider: account.provider, prefs: prefsData(), ...(Object.keys(account.info || {}).length ? { info: cleanInfo(account.info) } : {}), ...(account.email ? { email: account.email } : {}) })
 
 export function setNick(nick) {
   account.nick = String(nick || '').trim().replace(/\s+/g, ' ').slice(0, 24)
@@ -61,7 +61,26 @@ export function setNick(nick) {
 export function importAccount(a) {
   if (!a || typeof a !== 'object') return false
   if ((a.updated || 0) <= (account.updated || 0)) return false
-  account.nick = a.nick; account.info = cleanInfo(a.info); setPrefsLocal(a.prefs); account.updated = a.updated; save(); return true
+  account.nick = a.nick; account.username = a.username || ''; account.info = cleanInfo(a.info); setPrefsLocal(a.prefs); account.updated = a.updated; save(); return true
+}
+// @handle: 3-24 of a-z 0-9 . _ (lowercase); '' = ok. Whether it is free gets checked by the server once accounts exist.
+export const cleanUsername = u => String(u || '').trim().replace(/^@/, '').toLowerCase()
+export function usernameError(u) {
+  const v = cleanUsername(u)
+  if (!v) return ''
+  if (v.length < 3) return 'Za krótka – min. 3 znaki'
+  if (v.length > 24) return 'Za długa – max. 24 znaki'
+  if (!/^[a-z0-9._]+$/.test(v)) return 'Tylko małe litery, cyfry, kropka i podkreślnik'
+  if (/^[._]|[._]$|\.\./.test(v)) return 'Nie może zaczynać ani kończyć się kropką lub podkreślnikiem'
+  return ''
+}
+// save the whole profile form at once (Edytuj profil)
+export function saveProfile({ nick, username, info }) {
+  account.nick = String(nick || '').trim().replace(/\s+/g, ' ').slice(0, 24)
+  account.username = cleanUsername(username)
+  const clean = {}
+  for (const [k, v] of Object.entries(info || {})) if (v !== '' && v != null) clean[k] = typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, 40) : v
+  account.info = clean; account.updated = Date.now(); save(); syncAccount()
 }
 // one "O mnie" field; empty value removes it
 export function setInfo(k, v) {
