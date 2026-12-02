@@ -66,11 +66,11 @@
 import { useScrolled } from '../useScrolled'
 import { computed } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
-import { chevronForward, settingsOutline, person, ribbonOutline, flagOutline, locationOutline, resizeOutline, sparklesOutline, cloudOutline } from 'ionicons/icons'
+import { chevronForward, settingsOutline, person, ribbonOutline, personOutline, flagOutline, locationOutline, resizeOutline, sparklesOutline, cloudOutline } from 'ionicons/icons'
 import { LOC } from '../i18n'
 import { doneSessions } from '../store'
 import { cloud } from '../cloud'
-import { account, initials, LEVELS, FOCUS, AVATAR_COLORS } from '../account'
+import { account, initials, LEVELS, FOCUS, SEXES, AVATAR_COLORS } from '../account'
 
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
@@ -81,6 +81,7 @@ const avColor = computed(() => info.value.color || AVATAR_COLORS[0])
 const shortId = computed(() => (account.uid || '').replace(/-/g, '').slice(0, 8).toUpperCase())
 const backupWarn = computed(() => cloud.token && cloud.error && cloud.error !== 'Brak połączenia')
 const aboutRows = computed(() => [
+  { t: 'Płeć', i: personOutline, v: SEXES.find(x => x.v === info.value.sex)?.t },
   { t: 'Doświadczenie', i: ribbonOutline, v: LEVELS.find(l => l.v === info.value.level)?.t },
   { t: 'Cel treningowy', i: flagOutline, v: FOCUS.find(f => f.v === info.value.focus)?.t },
   { t: 'Wzrost', i: resizeOutline, v: info.value.height ? info.value.height + ' cm' : '' }

@@ -88,6 +88,7 @@
 
 <script setup>
 import { ref, reactive, computed } from 'vue'
+import { gw } from '../account'
 import { useRoute } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { close, chevronUp, chevronDown, trashOutline, add, libraryOutline } from 'ionicons/icons'
@@ -232,7 +233,7 @@ async function save() {
   const renames = list.value.filter(e => !e.special && e.orig && clean(e.name) !== e.orig && hasHistory(e.orig)).map(e => [e.orig, clean(e.name)])
   let moved = new Set()
   if (renames.length) {
-    const { role } = await ask({ icon: libraryOutline, color: color.value, title: 'Zmieniłeś nazwę ćwiczenia',
+    const { role } = await ask({ icon: libraryOutline, color: color.value, title: gw('Zmieniłeś', 'Zmieniłaś') + ' nazwę ćwiczenia',
       message: renames.map(([o, n]) => `„${o}” → „${n}”`).join('\n') + '\n\nPrzenieść historię (serie, rekordy, progres) na nową nazwę? Zmiana obejmie też inne treningi z tym ćwiczeniem.',
       buttons: [{ text: 'Przenieś historię', role: 'move', kind: 'primary' }, { text: 'Nowe ćwiczenie od zera', role: 'fresh', kind: 'soft' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
     if (role !== 'move' && role !== 'fresh') return

@@ -1,5 +1,5 @@
 // Sixth set: monthly / yearly reports (src/report.js)
-const { store, plan, reportM, weight, measuresM, storyM } = await import('./b.mjs')
+const { store, plan, reportM, weight, measuresM, storyM, shapesM, accountM, rig, scenes, catalog } = await import('./b.mjs')
 const { state } = store
 const { report, periodOf, defaultMonth, lastMonth, reportList } = reportM
 let fails = 0, n = 0
@@ -61,5 +61,23 @@ for (const style of ['dark', 'accent', 'light']) {
   ok(svg.startsWith('<svg') && svg.endsWith('</svg>') && svg.includes('Listopad &amp; &lt;2026&gt;') && !svg.includes('var(--'), 'story: ' + style + ' SVG is self-contained and escaped')
 }
 weight.wstate.entries = {}; measuresM.mstate.entries = {}
+
+// female figure: same muscle ids on both bodies, every animation still draws, Polish word forms follow the setting
+const ids = v => v.regions.map(r => r.m).sort().join()
+const M = shapesM.shapesFor(false), F = shapesM.shapesFor(true)
+ok(M.VIEWS.every((v, i) => ids(v) === ids(F.VIEWS[i])) && F.VIEWS.every(v => v.hair?.length) && !M.VIEWS[0].hair, 'figure: female map has the same muscles + hair')
+accountM.account.info = { sex: 'f' }
+ok(accountM.gw('zrobiłeś', 'zrobiłaś') === 'zrobiłaś', 'word forms: female')
+ok(storyM.storySvg(r, { title: 'X' }).includes('fill-opacity=".35"'), 'story: female figure has hair')
+rig.setFigure(true)
+let bad = 0, drawn = 0
+for (const b of catalog.BASES) {
+  const sel = { eq: (b.o.eq || [''])[0] }, sc = scenes.sceneFor(b.id, sel, catalog.compose(b, sel)); if (!sc?.rig) continue
+  drawn++
+  for (const k of [0, 0.5, 1]) for (const sh of rig.draw(sc, rig.poseAt(sc.frames, k))) if (JSON.stringify(sh).includes('NaN')) bad++
+}
+ok(!bad && drawn > 100, 'animations: the female figure draws without broken shapes', bad + ' / ' + drawn)
+rig.setFigure(false); accountM.account.info = {}
+ok(accountM.gw('zrobiłeś', 'zrobiłaś') === 'zrobiłeś', 'word forms: default male')
 clear()
 globalThis.T6 = { n, fails }

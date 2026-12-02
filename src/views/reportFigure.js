@@ -26,11 +26,13 @@ export function partVal(muscles, ms) {
 export const tone = v => (v == null ? '' : v > 0.5 ? 'up' : v < -0.5 ? 'down' : 'flat')
 
 /** callouts: front parts on the left edge, back parts on the right, never closer than 30 units */
-export function callouts(muscles) {
+// the female figure has narrower shoulders and arms: those points move in a little
+const FEM_P = { Barki: [31, 45], Biceps: [27, 60], 'Tył barków': [69, 45], Triceps: [73, 60], Plecy: [61, 58], 'Pośladki': [60.5, 113] }
+export function callouts(muscles, fem = false) {
   const out = []
   for (const side of [0, 1]) {
     const list = PARTS.filter(c => c.v === side).map(c => ({ ...c, val: partVal(muscles, c.m) })).filter(c => c.val != null)
-      .map(c => ({ ...c, px: c.p[0] + (side ? BACK_X : FRONT_X), py: c.p[1] + TOP, ty: 0 }))
+      .map(c => { const p = (fem && FEM_P[c.t]) || c.p; return { ...c, px: p[0] + (side ? BACK_X : FRONT_X), py: p[1] + TOP, ty: 0 } })
       .sort((a, b) => a.py - b.py)
     let y = -Infinity
     for (const c of list) { c.ty = Math.max(c.py, y + 30); y = c.ty }

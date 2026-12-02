@@ -9,6 +9,7 @@ import { UNITS, HARDER, PULLUP, PULLUP_STAGES, rangeOf, isAssisted, incOf, DEF_R
 import { sorted, deloadKg, deloadSets } from './store'
 import { prefs, rirLabel, deloadWords } from './prefs'
 import { fmtWU } from './units'
+import { gw } from './account'
 
 const roundTo = (v, st) => Math.round(v / st) * st
 const gain = q => (q == null ? prefs.repsGain : q >= prefs.rirUp ? prefs.repsGain + 1 : q >= 1 ? prefs.repsGain : 0)
@@ -52,7 +53,7 @@ export function suggest(g, session) {
       const how = g.label === 'Ze wspomaganiem' ? `Na maszynie do podciągania ze wspomaganiem (przeciwwaga pod kolana) dobierz taką pomoc, żeby zrobić ${lo}-${hi} powtórzeń. Im mniej kg, tym trudniej.`
         : g.label === 'Pełne' ? `Zrób tyle pełnych podciągnięć, ile dasz radę (cel ${lo}-${hi} w serii), z pełnym zwisem na dole.` : `Cel ${lo}-${hi} w serii.`
       return { kind: 'stage', title: `Nowy etap ${st.n}/4`, short: `Etap ${st.n}/4`,
-        text: `Przeszedłeś dalej: ${st.title.toLowerCase()}. ${how}` + (st.goal ? ` Następny etap, gdy zrobisz ${st.goal}.` : '') }
+        text: `${gw('Przeszedłeś', 'Przeszłaś')} dalej: ${st.title.toLowerCase()}. ${how}` + (st.goal ? ` Następny etap, gdy zrobisz ${st.goal}.` : '') }
     }
     return { kind: 'first', short: `Zakres ${lo}-${hi}`, text: `Pierwszy raz: dobierz ciężar tak, żeby zrobić ${lo}-${hi} ${repsWord(hi)} w każdej serii.` }
   }

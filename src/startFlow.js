@@ -1,4 +1,5 @@
 // Starting a workout (from Start or the plan preview): asks what to do with a workout that is still open.
+import { gw } from './account'
 import { barbell } from 'ionicons/icons'
 import { ask } from './dialog'
 import { PLAN, COLORS } from './plan'
@@ -14,7 +15,7 @@ export async function startPlan(day, router) {
       title: `Trwa trening ${PLAN[a.day].name}`,
       message: c.n
         ? `Masz odhaczone ${c.n}/${c.t} serii. Na pewno zakończyć go (zostanie zapisany) i zacząć ${PLAN[day].name}?`
-        : `Nic jeszcze nie odhaczyłeś. Na pewno porzucić go i zacząć ${PLAN[day].name}?`,
+        : `Nic jeszcze nie ${gw('odhaczyłeś', 'odhaczyłaś')}. Na pewno porzucić go i zacząć ${PLAN[day].name}?`,
       buttons: [
         { text: 'Wróć do ' + PLAN[a.day].name, role: 'continue', kind: 'primary' },
         { text: c.n ? 'Zakończ i zacznij ' + PLAN[day].name : 'Porzuć i zacznij ' + PLAN[day].name, role: 'confirm', kind: 'soft' },

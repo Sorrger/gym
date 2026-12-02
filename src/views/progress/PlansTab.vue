@@ -18,13 +18,14 @@
         </div>
       </button>
     </div>
-    <p class="section-foot">Słupki = siła z ostatnich treningów. ↑ = ile ćwiczeń poprawiłeś ostatnim razem.</p>
+    <p class="section-foot">{{ gw('Słupki = siła z ostatnich treningów. ↑ = ile ćwiczeń poprawiłeś ostatnim razem.', 'Słupki = siła z ostatnich treningów. ↑ = ile ćwiczeń poprawiłaś ostatnim razem.') }}</p>
   </div>
 </template>
 
 <script setup>
 // Postępy → Treningi: one card per training (strength of the last workouts) → /progress/:day
 import { useIonRouter, IonIcon } from '@ionic/vue'
+import { gw } from '../../account'
 import { chevronForward } from 'ionicons/icons'
 import { COLORS } from '../../plan'
 import { ago } from '../../store'

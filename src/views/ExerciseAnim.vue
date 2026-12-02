@@ -27,7 +27,8 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { phaseAt } from '../anim/model'
-import { draw, poseAt } from '../anim/rig'
+import { draw, poseAt, setFigure } from '../anim/rig'
+import { isFemale } from '../account'
 
 const props = defineProps({ scene: { type: Object, required: true }, label: { type: String, default: '' } })
 const box = computed(() => props.scene.box || { x: 0, y: 0, w: 380, h: 250 })
@@ -36,7 +37,7 @@ const k380 = computed(() => box.value.w / 380)
 const phX = computed(() => box.value.x + box.value.w - 28 * k380.value)
 const phY = computed(() => box.value.y + 30 * k380.value)
 const fs = computed(() => 13 * k380.value)
-const frameAt = k => (props.scene.rig ? draw(props.scene, poseAt(props.scene.frames, k)) : props.scene.frame(k))
+const frameAt = k => { setFigure(isFemale()); return props.scene.rig ? draw(props.scene, poseAt(props.scene.frames, k)) : props.scene.frame(k) }
 /** @type {import('vue').Ref<any[]>} */
 const parts = ref(frameAt(props.scene.rig ? 0.6 : 0))
 const phase = ref('')
@@ -91,6 +92,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 .xa path.accent { fill: var(--c, var(--accent)); stroke: none; }
 .xa .accent.soft { opacity: .45; }
 .xa .hair { stroke: color-mix(in srgb, var(--ion-text-color) 35%, var(--box)); }
+.xa path.hairs { fill: color-mix(in srgb, var(--ion-text-color) 35%, var(--box)); }
 .xa .path { stroke: var(--c, var(--accent)); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: .6; }
 .xa .plate-rim { fill: none; stroke: var(--fig); stroke-width: 2; }
 .xa .plate-ring { fill: none; stroke: var(--fig); stroke-width: 1; opacity: .5; }

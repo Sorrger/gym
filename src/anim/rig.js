@@ -200,7 +200,8 @@ function seg(A, B, w0, wm, w1, pos, cls) {
 }
 const smooth = pts => pts.reduce((s, p, i) => (i === 0 ? `M${p.x} ${p.y}` : i === pts.length - 1 ? s + `L${p.x} ${p.y}` : s + `Q${p.x} ${p.y} ${(p.x + pts[i + 1].x) / 2} ${(p.y + pts[i + 1].y) / 2}`), '')
 // side view torso: back (L side) and front profile along hip → shoulder (glutes, lower back, lats, upper back / belly, chest)
-const PF = [0, 0.1, 0.3, 0.5, 0.72, 0.9, 1], BACK = [15, 17.5, 12.5, 13.5, 16.5, 17, 11], FRONT = [13, 14, 14, 13.5, 18, 16.5, 11]
+const PF = [0, 0.1, 0.3, 0.5, 0.72, 0.9, 1]
+let BACK = [15, 17.5, 12.5, 13.5, 16.5, 17, 11], FRONT = [13, 14, 14, 13.5, 18, 16.5, 11]
 function torsoSide(J, cls) {
   // cu: rounded back (spine flexion) – the profile bows out towards the back
   const P = (f, k, side) => add(add(J.H, { x: (J.S.x - J.H.x) * f, y: (J.S.y - J.H.y) * f }), J.L, side * k + J.cu * 16 * Math.sin(Math.PI * f))
@@ -208,7 +209,8 @@ function torsoSide(J, cls) {
   return { t: 'path', a: { d: smooth(back) + `A10 10 0 0 1 ${front[0].x} ${front[0].y}` + smooth(front).replace(/^M/, 'L') + `A12 12 0 0 1 ${back[0].x} ${back[0].y}Z` }, c: cls }
 }
 // front view torso: V shape – wide shoulders and lats, narrow waist, hips
-const FF = [0, 0.16, 0.38, 0.62, 0.84, 1], HALF = [16, 16.5, 14, 17, 21, 21]
+const FF = [0, 0.16, 0.38, 0.62, 0.84, 1]
+let HALF = [16, 16.5, 14, 17, 21, 21]
 function torsoFront(J, cls) {
   const R = { x: -J.d.y, y: J.d.x }
   const P = (f, k, side) => add(add(J.H, { x: (J.S.x - J.H.x) * f, y: (J.S.y - J.H.y) * f }), R, side * k)
@@ -217,7 +219,18 @@ function torsoFront(J, cls) {
   return { t: 'path', a: { d: smooth(right) + `Q${top.x} ${top.y} ${left[0].x} ${left[0].y}` + smooth(left).replace(/^M/, 'L') + `Q${bot.x} ${bot.y} ${right[0].x} ${right[0].y}Z` }, c: cls }
 }
 // [start, belly, end, belly position] for upper arm, forearm, thigh, shin
-const UPPER = [14, 16.5, 10.5, 0.45], FORE = [11, 12.5, 7.5, 0.28], THIGH = [21, 21.5, 13.5, 0.35], SHIN = [13, 15.5, 8.5, 0.3]
+let UPPER = [14, 16.5, 10.5, 0.45], FORE = [11, 12.5, 7.5, 0.28], THIGH = [21, 21.5, 13.5, 0.35], SHIN = [13, 15.5, 8.5, 0.3]
+// female figure: same bones (every animation stays valid), other outline – bust, waist, wider hips and glutes, slimmer
+// arms, smaller shoulders, long hair with a ponytail
+let FEM = false, DELT = [12.5, 9.5]
+const MALE = { BACK, FRONT, HALF, UPPER, FORE, THIGH, SHIN, DELT }
+const FEMALE = { BACK: [16.5, 22, 11.5, 9.5, 13.5, 14.5, 9.5], FRONT: [13.5, 13.5, 10.5, 8.5, 22, 15, 9.5], HALF: [21, 21.5, 10.5, 12, 15.5, 15.5],
+  UPPER: [11.5, 13, 9, 0.45], FORE: [9.5, 10.5, 6, 0.28], THIGH: [24, 22.5, 12.5, 0.32], SHIN: [12.5, 14.5, 8, 0.3], DELT: [11, 8.5] }
+/** pick the figure every following draw() uses */
+export function setFigure(fem) {
+  FEM = !!fem
+  ;({ BACK, FRONT, HALF, UPPER, FORE, THIGH, SHIN, DELT } = FEM ? FEMALE : MALE)
+}
 const armShapes = (S, E, W, cls, g = 0) => [seg(S, E, UPPER[0] + g, UPPER[1] + g, UPPER[2] + g, UPPER[3], cls), seg(E, W, FORE[0] + g, FORE[1] + g, FORE[2] + g, FORE[3], cls)]
 const legShapes = (H, K, A, cls) => [seg(H, K, THIGH[0], THIGH[1], THIGH[2], THIGH[3], cls), seg(K, A, SHIN[0], SHIN[1], SHIN[2], SHIN[3], cls)]
 const outline = (S, E, W) => armShapes(S, E, W, 'outf', 5)
@@ -363,7 +376,8 @@ function drawFig(scene, pose) {
     out.push(...legShapes(J.HL, J.K2, J.A2, 'bodyf'), ff(J.K2, J.A2, -1))
     out.push(...legShapes(J.HR, J.K, J.A, 'bodyf'), ff(J.K, J.A, 1))
     out.push(line(J.S, J.C, 13, 'limb'), torsoFront(J, 'bodyf'), circle(J.C, FIG.head, 'body'))
-    out.push({ t: 'path', a: { d: arc(J.C, FIG.head + 0.5, ang(J.S, J.C) - 70, ang(J.S, J.C) + 70), 'stroke-width': 4 }, c: 'hair' })
+    out.push({ t: 'path', a: { d: arc(J.C, FIG.head + 0.5, ang(J.S, J.C) - (FEM ? 100 : 70), ang(J.S, J.C) + (FEM ? 100 : 70)), 'stroke-width': FEM ? 5 : 4 }, c: 'hair' })
+    if (FEM) { const up = ang(J.S, J.C); for (const s of [-1, 1]) { const a = at(J.C, up + s * 100, FIG.head + 1); out.push(line(a, at(a, up + 180 + s * 8, 12), 5, 'hair')) } }
     out.push(...g.filter(x => x.z === 'back').flatMap(x => gear(x, J, pose, true)))
     out.push(...paint(J, help.filter(m => !ARMS.includes(m)), 'accent soft', true), ...paint(J, main.filter(m => !ARMS.includes(m)), 'accent', true))
     for (const [S0, E, W] of [[J.SL, J.E2, J.W2], [J.SR, J.E, J.W]]) out.push(...outline(S0, E, W), ...armShapes(S0, E, W, 'nearf'), circle(S0, 9, 'nearf'))
@@ -379,11 +393,12 @@ function drawFig(scene, pose) {
   const top = ang(J.S, J.C), dl = ((Math.atan2(J.L.y, J.L.x) * 180 / Math.PI - top + 540) % 360) - 180, sb = dl >= 0 ? 1 : -1
   const nose = at(at(J.C, top - sb * 80, FIG.head - 0.5), top + 180, 1)
   out.push(line(J.S, J.C, 12, 'limb'), torsoSide(J, 'bodyf'), circle(J.C, FIG.head, 'body'), circle(nose, 3.4, 'body'))
-  { const h0 = top - sb * 25, h1 = top + sb * 115; out.push({ t: 'path', a: { d: arc(J.C, FIG.head + 0.5, Math.max(h0, h1), Math.min(h0, h1)), 'stroke-width': 4 }, c: 'hair' }) }
+  { const h0 = top - sb * 25, h1 = top + sb * 115; out.push({ t: 'path', a: { d: arc(J.C, FIG.head + 0.5, Math.max(h0, h1), Math.min(h0, h1)), 'stroke-width': FEM ? 5 : 4 }, c: 'hair' }) }
+  if (FEM) { const b = at(J.C, top + sb * 75, FIG.head + 1.5), e = at(b, top + sb * 150, 17); out.push(seg(b, e, 6.5, 7.5, 3.5, 0.4, 'hairs')) }
   out.push(...legShapes(J.H, J.K, J.A, 'bodyf'), foot(J.K, J.A, pose.fo))
   out.push(...paint(J, help.filter(m => !ARMS.includes(m)), 'accent soft'), ...paint(J, main.filter(m => !ARMS.includes(m)), 'accent'))
   out.push(...g.filter(x => x.z === 'mid').flatMap(x => gear(x, J, pose, true)))
-  out.push(...outline(J.S, J.E, J.W), circle(J.S, 12.5, 'outf'), circle(J.S, 9.5, 'nearf'), ...armShapes(J.S, J.E, J.W, 'nearf'))
+  out.push(...outline(J.S, J.E, J.W), circle(J.S, DELT[0], 'outf'), circle(J.S, DELT[1], 'nearf'), ...armShapes(J.S, J.E, J.W, 'nearf'))
   out.push(...paint(J, help, 'accent soft', false, ARMS), ...paint(J, main, 'accent', false, ARMS))
   out.push(...g.filter(x => !x.z || x.z === 'front').flatMap(x => gear(x, J, pose, true)))
   out.push(circle(J.W, FIG.hand, 'hand'))

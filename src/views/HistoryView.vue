@@ -4,7 +4,7 @@
     <ion-content :fullscreen="true" :scroll-events="true" @ionScroll="onScroll">
       <header class="big-head">
         <h1 class="t-large">Historia</h1>
-        <p class="sub">Dni, w których byłeś na siłowni</p>
+        <p class="sub">{{ gw('Dni, w których byłeś na siłowni', 'Dni, w których byłaś na siłowni') }}</p>
       </header>
       <div class="page">
 
@@ -69,6 +69,7 @@
 
 <script setup>
 import { LOC } from '../i18n'
+import { gw } from '../account'
 import { volumeOf, fmtTon } from '../stats'
 import { useScrolled } from '../useScrolled'
 import { ask as askDialog } from '../dialog'

@@ -67,6 +67,7 @@
 <script setup>
 // Postępy → Ciało: body weight card, sets per week per muscle, balance radar vs the plan
 import { computed } from 'vue'
+import { gw } from '../../account'
 import { useIonRouter, IonIcon } from '@ionic/vue'
 import { chevronForward } from 'ionicons/icons'
 import BodyMap from '../BodyMap.vue'
@@ -147,7 +148,7 @@ const radar = computed(() => {
   const strong = axes.slice().sort((a, b) => b.v - a.v)[0]
   let text
   if (!max) text = 'Jeszcze brak treningów – wykres pojawi się po pierwszym.'
-  else if (done.value < nPlans.value) text = `${props.period ? 'W tym okresie zrobiłeś' : 'Zrobiłeś'} ${done.value} z ${nPlans.value} treningów planu (${plans.value.map(p => p.name).join(', ')}). Wykres wyrówna się, gdy zrobisz każdy choć raz – dopiero wtedy widać prawdziwy balans.`
+  else if (done.value < nPlans.value) text = `${props.period ? gw('W tym okresie zrobiłeś', 'W tym okresie zrobiłaś') : gw('Zrobiłeś', 'Zrobiłaś')} ${done.value} z ${nPlans.value} treningów planu (${plans.value.map(p => p.name).join(', ')}). Wykres wyrówna się, gdy zrobisz każdy choć raz – dopiero wtedy widać prawdziwy balans.`
   else if (!weak.length) text = `Trenujesz zgodnie z planem. Najwięcej pracy: ${strong.name.toLowerCase()} – tak jak chcesz. Nogi mniej, bo tak jest zaplanowane.`
   else text = `Mniej niż zakłada plan: ${weak.map(a => a.name + ' ' + Math.round(a.fit * 100) + '%').join(', ')}. Pewnie pomijasz tam serie albo ćwiczenia.`
   return { axes, shape, planShape, ring, balance, text, early: done.value < nPlans.value }

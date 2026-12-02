@@ -28,6 +28,10 @@
 
         <h3 class="grp-h">O mnie</h3>
         <div class="ios-group form">
+          <div class="row pick-row">
+            <span class="lab">Płeć</span>
+            <div class="seg3 sex"><button v-for="o in SEXES" :key="o.v" class="press" :class="{ on: f.sex === o.v }" @click="f.sex = f.sex === o.v ? '' : o.v">{{ o.t }}</button></div>
+          </div>
           <label class="row in-row"><span class="lab">Siłownia</span><input v-model="f.gym" class="inp" maxlength="40" placeholder="np. nazwa klubu" /></label>
           <label class="row in-row"><span class="lab">Wzrost</span><input v-model="f.height" class="inp num" inputmode="numeric" maxlength="3" placeholder="np. 180" /><span class="unit">cm</span></label>
           <div class="row pick-row">
@@ -39,7 +43,7 @@
             <div class="seg3 goal"><button v-for="o in FOCUS" :key="o.v" class="press" :class="{ on: f.focus === o.v }" @click="f.focus = f.focus === o.v ? '' : o.v">{{ o.t }}</button></div>
           </div>
         </div>
-        <p class="section-foot" :class="{ err: !!hErr }">{{ hErr || 'Wszystko opcjonalne. Doświadczenie i cel pomogą później lepiej dobrać podpowiedzi.' }}</p>
+        <p class="section-foot" :class="{ err: !!hErr }">{{ hErr || 'Wszystko opcjonalne. Płeć zmienia sylwetkę w apce, doświadczenie i cel pomogą lepiej dobrać podpowiedzi.' }}</p>
       </div>
     </ion-content>
   </ion-page>
@@ -51,14 +55,14 @@ import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { useRoute } from 'vue-router'
 import { chevronBack } from 'ionicons/icons'
 import { useScrolled } from '../useScrolled'
-import { account, initials, saveProfile, usernameError, cleanUsername, LEVELS, FOCUS, AVATAR_COLORS } from '../account'
+import { account, initials, saveProfile, usernameError, cleanUsername, LEVELS, FOCUS, SEXES, AVATAR_COLORS } from '../account'
 import { ask } from '../dialog'
 
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
 const from = useRoute().query.from === 'settings' ? 'settings' : 'profile'
 const start = () => ({ nick: account.nick || '', username: account.username || '', gym: account.info?.gym || '', height: account.info?.height ? String(account.info.height) : '',
-  level: account.info?.level || '', focus: account.info?.focus || '', color: account.info?.color || '' })
+  sex: account.info?.sex || '', level: account.info?.level || '', focus: account.info?.focus || '', color: account.info?.color || '' })
 const f = reactive(start())
 const first = JSON.stringify(start())
 const changed = computed(() => JSON.stringify({ ...f }) !== first)
@@ -71,7 +75,7 @@ function leave() { router.canGoBack() ? router.back() : router.navigate(from ===
 function saveAll() {
   if (!canSave.value) return
   const { name: _old, ...rest } = account.info || {}
-  const info = { ...rest, gym: f.gym, height: cm.value, level: f.level, focus: f.focus, color: f.color }
+  const info = { ...rest, gym: f.gym, height: cm.value, sex: f.sex, level: f.level, focus: f.focus, color: f.color }
   saveProfile({ nick: f.nick, username: cleanUsername(f.username), info })
   leave()
 }

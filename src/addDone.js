@@ -2,6 +2,7 @@
 // Used from the Trening tab.
 import { addCircle } from 'ionicons/icons'
 import { ask } from './dialog'
+import { gw } from './account'
 import { PLAN, WEEKDAY_TO_DAY } from './plan'
 import { state, iso, suggestion, doneSessions, offMarks, addPastSession, markDoneOff } from './store'
 
@@ -16,7 +17,7 @@ export async function addDoneDialog(router) {
   const sched = sug.kind === 'missed' ? days.filter(x => x.d.getDay() === js).at(-1) : null
   const def = (sched && !sched.real.length ? sched : days.slice().reverse().find(x => !x.real.length && !x.offs.length) || days[6]).date
   const { role, picks } = await ask({ icon: addCircle, title: 'Dodaj zrobiony trening',
-    message: 'Zapomniałeś zapisać? Wybierz trening i dzień. Możesz wpisać serie albo tylko zaznaczyć, że trening był.',
+    message: gw('Zapomniałeś', 'Zapomniałaś') + ' zapisać? Wybierz trening i dzień. Możesz wpisać serie albo tylko zaznaczyć, że trening był.',
     choices: [
       { key: 'day', label: 'Trening', value: day, options: PLAN.map((p, i) => ({ value: i, label: p.name, hidden: p.hidden })).filter(o => !o.hidden) },
       { key: 'date', label: 'Kiedy', value: def, options: days.map(x => ({ value: x.date, label: x.label, sub: x.real.length ? PLAN[x.real[0].day].name : x.d.getDate() + '.' + String(x.d.getMonth() + 1).padStart(2, '0') })) }],

@@ -1,7 +1,7 @@
 // Account on this phone. Today: local only – a random id + nickname, no sign-in.
 // Later (planned): sign-in (Google) and an own database instead of the GitHub gist. The shape is plain JSON so it can
 // become a row in a "profiles" table 1:1, and `uid` is what the phone's data gets attached to on the first sign-in.
-//   { uid, nick (display name), username? (@handle, unique once accounts exist), created, updated, provider: 'local' | 'google' | 'apple', email?, info?: { level, focus, gym, height, color } }
+//   { uid, nick (display name), username? (@handle, unique once accounts exist), created, updated, provider: 'local' | 'google' | 'apple', email?, info?: { sex, level, focus, gym, height, color } }
 import { reactive } from 'vue'
 import { get, set } from './db'
 import { canSync, readFile, writeFile, onConnected } from './sync'
@@ -10,6 +10,11 @@ import { prefs, setPrefsLocal, prefsData } from './prefs'
 export const account = reactive({ uid: '', nick: '', username: '', created: 0, updated: 0, provider: 'local', email: '', info: {}, loaded: false })
 
 // "O mnie" fields of the profile (all optional); a database row later
+/** body for the figures (body map, report, animations) and the Polish word forms; '' = not set = male figure */
+export const SEXES = [{ v: 'm', t: 'Mężczyzna' }, { v: 'f', t: 'Kobieta' }]
+export const isFemale = () => account.info?.sex === 'f'
+/** Polish word form by the user's sex: gw('zrobiłeś', 'zrobiłaś') */
+export const gw = (m, f) => (isFemale() ? f : m)
 export const LEVELS = [{ v: 'new', t: 'Początkujący', s: 'Do roku treningu' }, { v: 'mid', t: 'Średni', s: '1–3 lata' }, { v: 'pro', t: 'Zaawansowany', s: 'Ponad 3 lata' }]
 export const FOCUS = [{ v: 'strength', t: 'Siła', s: 'Większe ciężary' }, { v: 'muscle', t: 'Masa', s: 'Więcej mięśni' }, { v: 'fat', t: 'Redukcja', s: 'Mniej tłuszczu' }, { v: 'recomp', t: 'Rekompozycja', s: 'Mniej tłuszczu, więcej mięśni' }, { v: 'fit', t: 'Forma', s: 'Zdrowie, kondycja' }]
 export const AVATAR_COLORS = ['#7346f5', '#0a84ff', '#30b0c7', '#34c759', '#ff9500', '#ff3b30', '#ff2d55', '#8e8e93']

@@ -35,6 +35,9 @@
           <h1>Twoje konto</h1>
           <p class="lead">Dane zostają na tym telefonie. Logowanie i kopia w chmurze – wkrótce.</p>
           <label class="fld"><span>Nick</span><input v-model="nick" maxlength="24" placeholder="np. Kuba" autocomplete="nickname" /></label>
+          <div class="fld"><span>Płeć (sylwetka w apce, opcjonalnie)</span>
+            <div class="seg3 units"><button v-for="o in SEXES" :key="o.v" class="press" :class="{ on: sex === o.v }" @click="sex = sex === o.v ? '' : o.v">{{ o.t }}</button></div>
+          </div>
           <template v-if="want.weightOn">
           <div class="fld"><span>Cel</span>
             <div class="seg3"><button v-for="g in GOALS" :key="g.v" class="press" :class="{ on: goal === g.v }" @click="goal = g.v">{{ g.t }}</button></div>
@@ -72,7 +75,7 @@
 import { ref, computed, reactive } from 'vue'
 import { IonPage, IonContent, useIonRouter } from '@ionic/vue'
 import { lang, setLang, LANGS } from '../i18n'
-import { setNick, setPref } from '../account'
+import { setNick, setPref, setInfo, SEXES } from '../account'
 import { setWeight } from '../weight'
 import { iso } from '../store'
 import { PLAN } from '../plan'
@@ -85,7 +88,7 @@ import { parseKg } from '../weightQuick'
 const router = useIonRouter()
 const step = ref((() => { try { return +sessionStorage.getItem('welStep') || 0 } catch { return 0 } })())
 const cur = ref(lang)
-const nick = ref(''), goal = ref('cut'), kg = ref('')
+const nick = ref(''), goal = ref('cut'), kg = ref(''), sex = ref('')
 // interview: new users choose the features; what they don't want is switched off (Ustawienia can bring it back)
 const FEATS = [
   { k: 'weightOn', t: 'Waga i sylwetka', d: 'Zapisywanie wagi, tempo, cel' },
@@ -116,6 +119,7 @@ function next() {
   }
   if (step.value === 2) {
     if (nick.value.trim()) setNick(nick.value)
+    if (sex.value) setInfo('sex', sex.value)
     if (want.weightOn) {
       setPref('goal', goal.value)
       const w = parseKg(kg.value)
