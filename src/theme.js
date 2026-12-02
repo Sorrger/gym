@@ -1,64 +1,119 @@
-// Look settings on this phone (Profil → Wygląd): mode system / light / dark and the accent colour.
-// Kept in localStorage (a per-device preference, not training data).
+// Look settings on this phone (Ustawienia → Wygląd): mode, ready themes, background style, accent (or own colour),
+// how strongly the background takes the accent, card look and corner size. Kept in localStorage (per device).
 import { reactive } from 'vue'
+
 export const ACCENTS = [
   { id: 'violet', name: 'Fiolet', light: '#7346f5', dark: '#9d7dff' },
   { id: 'blue', name: 'Niebieski', light: '#0a7aff', dark: '#409cff' },
-  { id: 'green', name: 'Zielony', light: '#1f9d55', dark: '#34c759' },
-  { id: 'orange', name: 'Pomarańcz', light: '#ef7200', dark: '#ff9f0a' },
-  { id: 'pink', name: 'Róż', light: '#e0306f', dark: '#ff5c97' },
-  { id: 'red', name: 'Czerwony', light: '#e5372e', dark: '#ff5a50' },
   { id: 'teal', name: 'Morski', light: '#0f8f96', dark: '#3cc8cf' },
+  { id: 'mint', name: 'Miętowy', light: '#0f9f7a', dark: '#4ad6b0' },
+  { id: 'green', name: 'Zielony', light: '#1f9d55', dark: '#34c759' },
+  { id: 'yellow', name: 'Złoty', light: '#c98a00', dark: '#ffcc33' },
+  { id: 'orange', name: 'Pomarańcz', light: '#ef7200', dark: '#ff9f0a' },
+  { id: 'red', name: 'Czerwony', light: '#e5372e', dark: '#ff5a50' },
+  { id: 'pink', name: 'Róż', light: '#e0306f', dark: '#ff5c97' },
   { id: 'indigo', name: 'Indygo', light: '#4b4fe0', dark: '#7d82ff' },
-  { id: 'mint', name: 'Miętowy', light: '#0f9f7a', dark: '#4ad6b0' }
+  { id: 'graphite', name: 'Grafitowy', light: '#4a4f5a', dark: '#b4bac6' }
 ]
-// background styles: how surfaces look under the accent (light / dark values)
+
+// background styles: surfaces [background, card, card-2] for light / dark; `tint` = default share of the accent in them
 export const STYLES = [
-  { id: 'classic', name: 'Klasyczny', sub: 'jak iPhone' },
-  { id: 'tinted', name: 'Kolorowy', sub: 'tło w kolorze akcentu' },
-  { id: 'graphite', name: 'Grafit', sub: 'miękki, szary' },
-  { id: 'contrast', name: 'Kontrast', sub: 'czerń i mocne karty' }
+  { id: 'classic', name: 'Klasyczny', sub: 'jak iPhone', light: ['#f2f2f7', '#ffffff', '#f7f7fa'], dark: ['#000000', '#1c1c1e', '#242427'], tint: 0 },
+  { id: 'tinted', name: 'Kolorowy', sub: 'tło w kolorze akcentu', light: ['#f2f2f7', '#ffffff', '#f7f7fa'], dark: ['#050506', '#18181b', '#202024'], tint: 0.55 },
+  { id: 'graphite', name: 'Grafit', sub: 'szary, matowy', light: ['#dfe0e5', '#f5f5f7', '#eaeaee'], dark: ['#1b1c20', '#2a2b31', '#33343b'], tint: 0 },
+  { id: 'contrast', name: 'Czerń', sub: 'AMOLED, mocny kontrast', light: ['#ffffff', '#f1f1f5', '#e7e7ed'], dark: ['#000000', '#101012', '#19191c'], tint: 0, cards: 'line' },
+  { id: 'paper', name: 'Papier', sub: 'ciepły, kremowy', light: ['#f3eee4', '#fffcf6', '#f8f2e8'], dark: ['#17140f', '#24201a', '#2d2820'], tint: 0 },
+  { id: 'night', name: 'Noc', sub: 'granatowy', light: ['#e8ecf5', '#f9fbff', '#eef2fa'], dark: ['#0a0f1d', '#141b2e', '#1b233a'], tint: 0 },
+  { id: 'forest', name: 'Las', sub: 'zielonkawy', light: ['#e7efe9', '#fbfdfb', '#eef4ef'], dark: ['#0b130e', '#152019', '#1c2a21'], tint: 0 }
 ]
+
+// ready themes = a style + an accent (+ card look); one tap sets them, everything stays adjustable below
+export const THEMES = [
+  { id: 'inchup', name: 'Inch Up', style: 'classic', accent: 'violet' },
+  { id: 'ocean', name: 'Ocean', style: 'night', accent: 'blue' },
+  { id: 'forest', name: 'Las', style: 'forest', accent: 'green' },
+  { id: 'paper', name: 'Papier', style: 'paper', accent: 'orange' },
+  { id: 'graphite', name: 'Grafit', style: 'graphite', accent: 'teal' },
+  { id: 'amoled', name: 'AMOLED', style: 'contrast', accent: 'violet', mode: 'dark' },
+  { id: 'candy', name: 'Malina', style: 'tinted', accent: 'pink' },
+  { id: 'gold', name: 'Złoto', style: 'contrast', accent: 'yellow', mode: 'dark' }
+]
+export const CARDS = [{ v: 'flat', t: 'Płaskie' }, { v: 'line', t: 'Z ramką' }, { v: 'shadow', t: 'Z cieniem' }]
+export const RADII = [{ v: 's', t: 'Ostre', r: [12, 10, 8] }, { v: 'm', t: 'Standard', r: [22, 16, 12] }, { v: 'l', t: 'Okrągłe', r: [28, 22, 16] }]
+export const DEFAULT_LOOK = { mode: 'system', accent: 'violet', style: 'classic', tint: null, cards: null, radius: 'm', custom: '#7346f5' }
+
 const read = () => { try { return JSON.parse(localStorage.getItem('look') || '{}') } catch { return {} } }
-export const look = reactive({ mode: 'system', accent: 'violet', style: 'classic', ...read() })
+export const look = reactive({ ...DEFAULT_LOOK, ...read() })
 const mq = window.matchMedia?.('(prefers-color-scheme: dark)')
-const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ')
+
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))
+const rgb = h => hex(h).join(', ')
 // a + (b - a) * t per channel
-const mix = (a, b, t) => '#' + hex(a).map((x, i) => Math.round(x + (hex(b)[i] - x) * t).toString(16).padStart(2, '0')).join('')
-/** surface colours of a style: [background, card, card-2] */
-export function surfaces(style, dark, accent) {
-  if (style === 'tinted') return dark ? [mix('#000000', accent, 0.09), mix('#161618', accent, 0.16), mix('#1e1e21', accent, 0.2)] : [mix('#f2f2f7', accent, 0.1), mix('#ffffff', accent, 0.035), mix('#f7f7fa', accent, 0.07)]
-  if (style === 'graphite') return dark ? ['#151517', '#232326', '#2c2c30'] : ['#e8e8ed', '#f9f9fb', '#f0f0f4']
-  if (style === 'contrast') return dark ? ['#000000', '#242428', '#2e2e33'] : ['#ffffff', '#efeff4', '#e6e6ec']
-  return null
-}
+export const mix = (a, b, t) => '#' + hex(a).map((x, i) => Math.round(x + (hex(b)[i] - x) * t).toString(16).padStart(2, '0')).join('')
+const lum = h => { const [r, g, b] = hex(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+const isHex = h => typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h)
 
 export const isDark = () => look.mode === 'dark' || (look.mode === 'system' && !!mq?.matches)
+export const styleOf = id => STYLES.find(s => s.id === id) || STYLES[0]
+/** the accent for a mode: own colour is lifted in dark / deepened in light when too faint to read */
+export function accentFor(l, dark) {
+  if (l.accent === 'custom' && isHex(l.custom)) {
+    const c = l.custom.toLowerCase(), L = lum(c)
+    if (dark) return L < 0.12 ? mix(c, '#ffffff', 0.35) : c
+    return L > 0.5 ? mix(c, '#000000', 0.3) : c
+  }
+  const a = ACCENTS.find(x => x.id === l.accent) || ACCENTS[0]
+  return dark ? a.dark : a.light
+}
+/** surface colours of a look: [background, card, card-2] */
+export function surfaces(l, dark, accent = accentFor(l, dark)) {
+  const st = styleOf(l.style), base = dark ? st.dark : st.light
+  const t = l.tint == null ? st.tint : l.tint
+  if (!t) return base
+  // background takes much more of the accent than cards, so cards still stand out
+  return dark ? [mix(base[0], accent, 0.16 * t), mix(base[1], accent, 0.22 * t), mix(base[2], accent, 0.26 * t)]
+    : [mix(base[0], accent, 0.2 * t), mix(base[1], accent, 0.06 * t), mix(base[2], accent, 0.12 * t)]
+}
+export const cardsOf = l => l.cards || styleOf(l.style).cards || 'flat'
+
 export function applyLook() {
   const dark = isDark()
-  const el = document.documentElement
+  const el = document.documentElement, set = (k, v) => el.style.setProperty(k, v)
   el.classList.toggle('ion-palette-dark', dark)
   el.style.colorScheme = dark ? 'dark' : 'light'
-  const a = ACCENTS.find(x => x.id === look.accent)
-  for (const v of ['--accent', '--accent-rgb', '--accent-2', '--ion-color-primary-shade', '--ion-color-primary-tint']) el.style.removeProperty(v)
-  if (a && a.id !== 'violet') {
-    const c = dark ? a.dark : a.light
-    el.style.setProperty('--accent', c); el.style.setProperty('--accent-2', c); el.style.setProperty('--accent-rgb', rgb(c))
-    el.style.setProperty('--ion-color-primary-shade', c); el.style.setProperty('--ion-color-primary-tint', c)
-  }
-  const accent = a ? (dark ? a.dark : a.light) : dark ? '#9d7dff' : '#7346f5'
-  const sf = surfaces(look.style, dark, accent)
-  for (const v of ['--app-bg', '--app-card', '--app-card-2', '--ion-background-color', '--ion-background-color-rgb', '--ion-item-background']) el.style.removeProperty(v)
-  if (sf) {
-    el.style.setProperty('--app-bg', sf[0]); el.style.setProperty('--ion-background-color', sf[0]); el.style.setProperty('--ion-background-color-rgb', rgb(sf[0]))
-    el.style.setProperty('--app-card', sf[1]); el.style.setProperty('--ion-item-background', sf[1]); el.style.setProperty('--app-card-2', sf[2])
-  }
-  const bg = sf ? sf[0] : dark ? '#000000' : '#f2f2f7'
+  const c = accentFor(look, dark)
+  set('--accent', c); set('--accent-rgb', rgb(c)); set('--accent-2', mix(c, '#ffffff', 0.25))
+  set('--ion-color-primary-shade', mix(c, '#000000', 0.12)); set('--ion-color-primary-tint', mix(c, '#ffffff', 0.12))
+  // text on accent buttons: white, unless the accent is very light (gold in dark mode)
+  set('--ion-color-primary-contrast', lum(c) > 0.55 ? '#000000' : '#ffffff'); set('--on-accent', lum(c) > 0.55 ? '#000000' : '#ffffff')
+  const [bg, card, card2] = surfaces(look, dark, c)
+  set('--app-bg', bg); set('--ion-background-color', bg); set('--ion-background-color-rgb', rgb(bg))
+  set('--app-card', card); set('--ion-item-background', card); set('--app-card-2', card2)
+  // separators lean towards the background's own hue (warm paper, blue night…)
+  set('--app-line', dark ? `color-mix(in srgb, ${mix(bg, '#ffffff', 0.35)} 70%, transparent)` : `color-mix(in srgb, ${mix(bg, '#000000', 0.25)} 55%, transparent)`)
+  const cards = cardsOf(look)
+  set('--app-card-border', cards === 'line' ? `0.5px solid ${dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.12)'}` : '0px solid transparent')
+  set('--app-shadow', cards === 'shadow' ? (dark ? '0 2px 10px rgba(0,0,0,.55)' : '0 1px 2px rgba(0,0,0,.05), 0 6px 18px rgba(0,0,0,.07)') : 'none')
+  const r = (RADII.find(x => x.v === look.radius) || RADII[1]).r
+  set('--r-lg', r[0] + 'px'); set('--r-md', r[1] + 'px'); set('--r-sm', r[2] + 'px')
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', bg))
 }
-export function setLook(k, v) {
-  look[k] = v
- try { localStorage.setItem('look', JSON.stringify(look)) } catch {} applyLook()
+
+const save = () => { try { localStorage.setItem('look', JSON.stringify(look)) } catch {} }
+// colours cross-fade instead of jumping (View Transitions where the browser has them, else a short CSS fade)
+let fadeT = 0
+function smooth(fn) {
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.startViewTransition(fn); return }
+  const el = document.documentElement
+  el.classList.add('look-fade'); fn()
+  clearTimeout(fadeT); fadeT = setTimeout(() => el.classList.remove('look-fade'), 350)
 }
+/** fast = no cross-fade (sliders, which change many times a second) */
+export function setLook(k, v, fast) { look[k] = v; save(); fast ? applyLook() : smooth(applyLook) }
+export function setLooks(obj) { Object.assign(look, obj); save(); smooth(applyLook) }
+// a ready theme: style + accent (+ mode); resets the fine-tuning so the theme looks as designed
+export function applyTheme(th) { setLooks({ style: th.style, accent: th.accent, tint: null, cards: null, ...(th.mode ? { mode: th.mode } : {}) }) }
+export const themeOn = th => look.style === th.style && look.accent === th.accent && look.tint == null && look.cards == null && (!th.mode || look.mode === th.mode)
+export function resetLook() { setLooks({ ...DEFAULT_LOOK }) }
+export const lookIsDefault = () => Object.keys(DEFAULT_LOOK).every(k => k === 'custom' || look[k] === DEFAULT_LOOK[k])
 mq?.addEventListener?.('change', () => look.mode === 'system' && applyLook())

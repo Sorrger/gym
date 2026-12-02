@@ -104,11 +104,11 @@ ion-back-button { --color: var(--accent); }
 .section-title { margin: 28px 20px 10px; font-size: 21px; font-weight: 700; letter-spacing: -.4px; color: var(--ion-text-color); }
 .section-foot { margin: 6px 20px 0; font-size: 13px; color: var(--app-muted); line-height: 1.35; }
 
-.card { background: var(--app-card); border-radius: var(--r-lg); margin: 0 16px 12px; padding: 16px; box-shadow: var(--app-shadow); }
+.card { background: var(--app-card); border-radius: var(--r-lg); margin: 0 16px 12px; padding: 16px; box-shadow: var(--app-shadow); border: var(--app-card-border, 0 solid transparent); }
 
 /* one card, several numbers separated by hairlines */
 .stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--app-card); border-radius: var(--r-lg);
-  margin: 0 16px 12px; padding: 14px 0; box-shadow: var(--app-shadow); }
+  margin: 0 16px 12px; padding: 14px 0; box-shadow: var(--app-shadow); border: var(--app-card-border, 0 solid transparent); }
 .stats > div { padding: 0 14px; min-width: 0; }
 .stats > div + div { border-left: 0.5px solid var(--app-line); }
 .stats span { display: block; font-size: 13px; color: var(--app-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -121,7 +121,7 @@ ion-back-button { --color: var(--accent); }
 .stats.wrap2 > div:nth-child(n+3) { border-top: 0.5px solid var(--app-line); padding-top: 12px; }
 
 /* grouped list (iOS Settings style) */
-.ios-group { background: var(--app-card); border-radius: var(--r-lg); margin: 0 16px; overflow: hidden; box-shadow: var(--app-shadow); }
+.ios-group { background: var(--app-card); border-radius: var(--r-lg); margin: 0 16px; overflow: hidden; box-shadow: var(--app-shadow); border: var(--app-card-border, 0 solid transparent); }
 .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 16px; border: 0; background: none;
   color: var(--ion-text-color); font: inherit; text-align: left; position: relative; }
 .row + .row::before { content: ''; position: absolute; top: 0; right: 0; left: var(--inset, 16px); border-top: 0.5px solid var(--app-line); }
@@ -190,7 +190,7 @@ ion-alert { --background: color-mix(in srgb, var(--app-card) 88%, transparent); 
   background: var(--accent) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2210%2018%2080%2070%22%3E%3Cpath%20d%3D%22M13%2068%20V79%20Q13%2083%2017%2083%20H83%20Q87%2083%2087%2079%20V38%20H61%20V53%20H37%20V68%20Z%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.32%22%2F%3E%3Cpath%20d%3D%22M13%2068%20H37%20M37%2053%20H61%20M61%2038%20H87%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%2216.00%22%20y%3D%2257.48%22%20width%3D%222.45%22%20height%3D%227.04%22%20rx%3D%221.10%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2218.45%22%20y%3D%2255.50%22%20width%3D%222.88%22%20height%3D%2211.00%22%20rx%3D%221.30%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2220.83%22%20y%3D%2259.80%22%20width%3D%228.34%22%20height%3D%222.40%22%20rx%3D%221.20%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2228.67%22%20y%3D%2255.50%22%20width%3D%222.88%22%20height%3D%2211.00%22%20rx%3D%221.30%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2231.55%22%20y%3D%2257.48%22%20width%3D%222.45%22%20height%3D%227.04%22%20rx%3D%221.10%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2238.50%22%20y%3D%2239.20%22%20width%3D%222.86%22%20height%3D%229.60%22%20rx%3D%221.29%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2241.36%22%20y%3D%2236.50%22%20width%3D%223.36%22%20height%3D%2215.00%22%20rx%3D%221.51%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2244.22%22%20y%3D%2242.50%22%20width%3D%229.57%22%20height%3D%223.00%22%20rx%3D%221.50%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2253.28%22%20y%3D%2236.50%22%20width%3D%223.36%22%20height%3D%2215.00%22%20rx%3D%221.51%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2256.64%22%20y%3D%2239.20%22%20width%3D%222.86%22%20height%3D%229.60%22%20rx%3D%221.29%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2262.00%22%20y%3D%2220.10%22%20width%3D%223.26%22%20height%3D%2212.80%22%20rx%3D%221.47%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2265.26%22%20y%3D%2216.50%22%20width%3D%223.84%22%20height%3D%2220.00%22%20rx%3D%221.73%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2268.60%22%20y%3D%2224.50%22%20width%3D%2210.79%22%20height%3D%224.00%22%20rx%3D%222.00%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2278.90%22%20y%3D%2216.50%22%20width%3D%223.84%22%20height%3D%2220.00%22%20rx%3D%221.73%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2282.74%22%20y%3D%2220.10%22%20width%3D%223.26%22%20height%3D%2212.80%22%20rx%3D%221.47%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E") center / 20px no-repeat; }
 
 /* coloured banner at the top of a tab (Start has its own in the plan colour) */
-.tab-banner { --c: var(--accent); display: block; width: calc(100% - 32px); margin: 0 16px 14px; padding: 16px; border: 0; border-radius: var(--r-lg); text-align: left; font: inherit;
+.tab-banner { --c: var(--accent); display: block; width: calc(100% - 32px); margin: 0 16px 14px; padding: 16px; border: var(--app-card-border, 0 solid transparent); border-radius: var(--r-lg); text-align: left; font: inherit;
   color: var(--ion-text-color); background: color-mix(in srgb, var(--c) 14%, var(--app-card)); }
 :root.ion-palette-dark .tab-banner { background: color-mix(in srgb, var(--c) 22%, var(--app-card)); }
 .tab-banner .tb-label { display: block; font-size: 14px; font-weight: 600; color: var(--app-muted); }
@@ -207,3 +207,6 @@ ion-alert { --background: color-mix(in srgb, var(--app-card) 88%, transparent); 
 .tab-banner .tb-nums { display: flex; gap: 20px; margin-top: 12px; }
 .tab-banner .tb-nums b { display: block; font-family: var(--num-font); font-size: 20px; font-weight: 700; line-height: 1.2; }
 .tab-banner .tb-nums span { font-size: 12px; color: var(--app-muted); }
+
+/* theme change without View Transitions: colours fade for a moment */
+.look-fade, .look-fade * { transition: background-color .3s, color .3s, border-color .3s, box-shadow .3s !important; }

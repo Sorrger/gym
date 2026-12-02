@@ -1,41 +1,139 @@
 <template>
   <div>
+    <!-- live preview: drawn with the app's own colour variables, so every change shows here at once -->
+    <div class="pv-wrap">
+      <div class="pv" aria-hidden="true">
+        <div class="pv-banner"><span class="pv-pill">Dziś</span><b class="num">Push</b><small>7 ćwiczeń · ok. 60 min</small></div>
+        <div class="pv-row">
+          <div class="pv-card pv-stat"><small>Seria</small><b class="num">6</b><small>tyg.</small></div>
+          <div class="pv-card pv-stat"><small>Waga</small><b class="num">82,4</b><small class="pv-acc">−0,4/tydz.</small></div>
+        </div>
+        <div class="pv-card pv-list">
+          <span class="pv-li"><i class="pv-ico"></i><span>Wyciskanie</span><i class="pv-sw on"></i></span>
+          <span class="pv-li"><i class="pv-ico"></i><span>Wiosłowanie</span><i class="pv-sw"></i></span>
+        </div>
+        <span class="pv-btn">Rozpocznij trening</span>
+        <div class="pv-tabs"><i></i><i></i><i class="mid"></i><i></i><i></i></div>
+      </div>
+    </div>
+
+    <h3 class="grp-h">Gotowe motywy</h3>
+    <div class="themes">
+      <button v-for="th in THEMES" :key="th.id" class="th press" :class="{ on: themeOn(th) }" @click="applyTheme(th)">
+        <span class="th-mock" :style="thMock(th)"><i class="a"></i><i class="c"></i></span>
+        <b>{{ th.name }}</b>
+      </button>
+    </div>
+
     <div class="card look">
-      <span class="lbl">Motyw</span>
+      <span class="lbl">Tryb</span>
       <div class="seg3">
         <button v-for="m in MODES" :key="m.v" class="press" :class="{ on: look.mode === m.v }" @click="setLook('mode', m.v)">{{ m.t }}</button>
       </div>
-      <span class="lbl">Styl tła</span>
+
+      <span class="lbl">Tło</span>
       <div class="styles">
-        <button v-for="st in STYLES" :key="st.id" class="st press" :class="{ on: (look.style || 'classic') === st.id }" @click="setLook('style', st.id)">
+        <button v-for="st in STYLES" :key="st.id" class="st press" :class="{ on: look.style === st.id }" @click="setLook('style', st.id)">
           <span class="mock" :style="mock(st.id)"><i class="m-card"><i class="m-dot"></i><i class="m-line"></i></i><i class="m-card short"><i class="m-line"></i></i></span>
           <b>{{ st.name }}</b><small>{{ st.sub }}</small>
         </button>
       </div>
-      <span class="lbl">Kolor</span>
+
+      <span class="lbl">Kolor akcentu</span>
       <div class="sw">
         <button v-for="a in ACCENTS" :key="a.id" class="press" :class="{ on: look.accent === a.id }" @click="setLook('accent', a.id)" :aria-label="a.name">
           <i :style="{ background: dark ? a.dark : a.light }"></i><small>{{ a.name }}</small>
         </button>
+        <label class="own press" :class="{ on: look.accent === 'custom' }">
+          <i :style="{ background: look.accent === 'custom' ? 'var(--accent)' : 'conic-gradient(#ff3b30, #ffcc00, #34c759, #0a84ff, #af52de, #ff3b30)' }"></i><small>Własny</small>
+          <input type="color" :value="look.custom" @input="e => pickOwn(val(e), true)" @change="e => pickOwn(val(e))" aria-label="Własny kolor" />
+        </label>
+      </div>
+
+      <span class="lbl tint-l">Kolor w tle <em>{{ tintTxt }}</em></span>
+      <input class="tint" type="range" min="0" max="1" step="0.05" :value="tintNow" @input="e => setLook('tint', +val(e), true)" aria-label="Kolor w tle" />
+
+      <span class="lbl">Karty</span>
+      <div class="seg3">
+        <button v-for="c in CARDS" :key="c.v" class="press" :class="{ on: cardsOf(look) === c.v }" @click="setLook('cards', c.v)">{{ c.t }}</button>
+      </div>
+
+      <span class="lbl">Zaokrąglenie</span>
+      <div class="seg3 last">
+        <button v-for="r in RADII" :key="r.v" class="press" :class="{ on: look.radius === r.v }" @click="setLook('radius', r.v)">{{ r.t }}</button>
       </div>
     </div>
+
+    <button v-if="!isDef" class="btn plain reset press" @click="resetLook">Przywróć domyślny wygląd</button>
+    <p class="section-foot">Wygląd zapisuje się tylko na tym telefonie.</p>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { look, setLook, ACCENTS, STYLES, surfaces, isDark } from '../../theme'
+import { look, setLook, setLooks, ACCENTS, STYLES, THEMES, CARDS, RADII, surfaces, accentFor, styleOf, cardsOf, isDark, applyTheme, themeOn, resetLook, lookIsDefault } from '../../theme'
 const MODES = [{ v: 'system', t: 'Jak telefon' }, { v: 'light', t: 'Jasny' }, { v: 'dark', t: 'Ciemny' }]
 const dark = computed(() => { void look.mode; return isDark() })
-// a small picture of the style with the current accent and light/dark mode
+const isDef = computed(() => { void JSON.stringify(look); return lookIsDefault() })
+const tintNow = computed(() => look.tint == null ? styleOf(look.style).tint : look.tint)
+const tintTxt = computed(() => Math.round(tintNow.value * 100) + ' %')
+// a small picture of a background style with the current accent and mode
 function mock(id) {
-  const a = ACCENTS.find(x => x.id === look.accent) || ACCENTS[0], acc = dark.value ? a.dark : a.light
-  const [bg, card] = surfaces(id, dark.value, acc) || (dark.value ? ['#000000', '#1c1c1e'] : ['#f2f2f7', '#ffffff'])
+  const l = { ...look, style: id, tint: null }, acc = accentFor(l, dark.value)
+  const [bg, card] = surfaces(l, dark.value, acc)
   return { '--bg': bg, '--card': card, '--acc': acc, '--ln': dark.value ? 'rgba(255,255,255,.25)' : 'rgba(0,0,0,.18)' }
+}
+function thMock(th) {
+  const d = th.mode === 'dark' || dark.value, l = { ...look, style: th.style, accent: th.accent, tint: null }
+  const acc = accentFor(l, d), [bg, card] = surfaces(l, d, acc)
+  return { '--bg': bg, '--card': card, '--acc': acc }
+}
+/** @param {Event} e */
+const val = e => /** @type {HTMLInputElement} */ (e.target).value
+function pickOwn(v, fast) {
+  if (fast) { look.custom = v; if (look.accent !== 'custom') look.accent = 'custom'; setLook('custom', v, true) }
+  else setLooks({ accent: 'custom', custom: v })
 }
 </script>
 
 <style scoped>
+.pv-wrap { position: sticky; top: calc(env(safe-area-inset-top) + 48px); z-index: 5; margin: 0 16px 6px; padding: 6px 0 10px; background: var(--app-bg); }
+.pv { border-radius: 26px; padding: 12px 12px 0; background: var(--app-bg); overflow: hidden; box-shadow: 0 0 0 1px var(--app-line), 0 8px 24px rgba(0,0,0,.08); display: flex; flex-direction: column; gap: 8px; }
+.pv-banner { border-radius: var(--r-lg); padding: 10px 12px; background: color-mix(in srgb, var(--accent) 16%, var(--app-card)); border: var(--app-card-border); box-shadow: var(--app-shadow); display: flex; flex-direction: column; }
+:global(.ion-palette-dark) .pv-banner { background: color-mix(in srgb, var(--accent) 24%, var(--app-card)); }
+.pv-pill { align-self: flex-start; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--on-accent, #fff); }
+.pv-banner b { font-size: 24px; line-height: 1.15; margin-top: 3px; color: var(--accent); }
+.pv-banner small { font-size: 11px; color: var(--app-muted); }
+.pv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pv-card { background: var(--app-card); border-radius: var(--r-md); border: var(--app-card-border); box-shadow: var(--app-shadow); }
+.pv-stat { padding: 8px 10px; display: flex; flex-direction: column; }
+.pv-stat small { font-size: 10px; color: var(--app-muted); }
+.pv-stat b { font-size: 18px; }
+.pv-stat .pv-acc { color: var(--accent); font-weight: 600; }
+.pv-list { display: flex; flex-direction: column; }
+.pv-li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; font-size: 12px; font-weight: 600; }
+.pv-li + .pv-li { border-top: .5px solid var(--app-line); }
+.pv-li span { flex: 1; }
+.pv-ico { width: 18px; height: 18px; border-radius: 5px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.pv-sw { width: 28px; height: 17px; border-radius: 99px; background: var(--app-field); position: relative; }
+.pv-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.pv-sw.on { background: var(--accent); }
+.pv-sw.on::after { left: 13px; }
+.pv-btn { display: block; text-align: center; padding: 9px; border-radius: var(--r-sm); background: var(--accent); color: var(--on-accent, #fff); font-size: 13px; font-weight: 700; }
+.pv-tabs { margin: 0 -12px; padding: 8px 18px 10px; display: flex; justify-content: space-between; align-items: center; background: color-mix(in srgb, var(--app-card) 92%, transparent); border-top: .5px solid var(--app-line); }
+.pv-tabs i { width: 16px; height: 16px; border-radius: 5px; background: var(--app-faint, #c7c7cc); opacity: .7; }
+.pv-tabs i:first-child { background: var(--accent); opacity: 1; }
+.pv-tabs i.mid { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); opacity: 1; margin-top: -10px; }
+
+.themes { display: flex; gap: 10px; overflow-x: auto; padding: 2px 16px 12px; scrollbar-width: none; }
+.themes::-webkit-scrollbar { display: none; }
+.th { flex: none; border: 0; background: none; font: inherit; color: var(--ion-text-color); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; }
+.th b { font-size: 12px; font-weight: 600; }
+.th-mock { width: 66px; height: 66px; border-radius: 18px; background: var(--bg); position: relative; box-shadow: inset 0 0 0 .5px var(--app-line); }
+.th.on .th-mock { box-shadow: 0 0 0 2px var(--app-bg), 0 0 0 4px var(--accent); }
+.th-mock .c { position: absolute; left: 9px; right: 9px; bottom: 9px; height: 20px; border-radius: 7px; background: var(--card); }
+.th-mock .a { position: absolute; left: 9px; top: 9px; width: 22px; height: 22px; border-radius: 50%; background: var(--acc); }
+
 .styles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .st { border: 0; border-radius: 14px; padding: 8px; background: var(--app-field); display: flex; flex-direction: column; align-items: flex-start; text-align: left; font: inherit; color: var(--ion-text-color); }
 .st.on { box-shadow: inset 0 0 0 2px var(--accent); }
@@ -46,4 +144,16 @@ function mock(id) {
 .m-card.short { width: 70%; }
 .m-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--acc); flex: none; }
 .m-line { height: 4px; flex: 1; border-radius: 2px; background: var(--ln); }
+
+.sw { margin-bottom: 14px; }
+.own { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 2px 0; color: var(--app-muted); }
+.own i { width: 34px; height: 34px; border-radius: 50%; display: block; box-shadow: 0 0 0 2px var(--app-card); }
+.own.on i { box-shadow: 0 0 0 2px var(--app-card), 0 0 0 4px var(--ion-text-color); }
+.own small { font-size: inherit; }
+.own input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; padding: 0; }
+.tint-l { display: flex !important; justify-content: space-between; }
+.tint-l em { font-style: normal; font-variant-numeric: tabular-nums; }
+.tint { width: 100%; margin: 2px 0 16px; accent-color: var(--accent); }
+.seg3.last { margin-bottom: 0; }
+.reset { display: block; width: calc(100% - 32px); margin: 14px 16px 0; }
 </style>

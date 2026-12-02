@@ -55,7 +55,7 @@ import { useScrolled } from '../useScrolled'
 import { prefs } from '../prefs'
 import { VERSION, readErrors, clearErrors } from '../errors'
 import { ask } from '../dialog'
-import { look, ACCENTS } from '../theme'
+import { look, ACCENTS, styleOf } from '../theme'
 import { cloud } from '../cloud'
 import { account } from '../account'
 import { status as stravaStatus } from '../strava'
@@ -88,7 +88,7 @@ async function copyErrors() {
 const MENU = [
   { k: 'profile', to: '/profile/edit?from=settings', t: 'Edytuj profil', i: personCircleOutline, c: '#7346f5', sub: () => (account.nick || 'Bez nazwy') + (account.username ? ' · @' + account.username : '') },
   { k: 'account', t: 'Konto i dane', i: keyOutline, c: '#8e8e93', sub: () => 'Konto lokalne · ID ' + (account.uid || '').replace(/-/g, '').slice(0, 8).toUpperCase() },
-  { k: 'look', t: 'Wygląd', i: colorPaletteOutline, c: '#af52de', sub: () => ({ system: 'Jak telefon', light: 'Jasny', dark: 'Ciemny' })[look.mode] + ' · ' + (ACCENTS.find(a => a.id === look.accent)?.name || '') },
+  { k: 'look', t: 'Wygląd', i: colorPaletteOutline, c: '#af52de', sub: () => ({ system: 'Jak telefon', light: 'Jasny', dark: 'Ciemny' })[look.mode] + ' · ' + styleOf(look.style).name + ' · ' + (look.accent === 'custom' ? 'Własny' : ACCENTS.find(a => a.id === look.accent)?.name || '') },
   { k: 'lang', t: 'Język · Language', i: languageOutline, c: '#5856d6', sub: () => LANGS[lang].name + ' · ' + prefs.units },
   { k: 'training', t: 'Trening', i: barbellOutline, c: '#ff3b30', sub: () => (PRESETS.find(m => m.v === modeOf())?.t || 'Własny') + (prefs.restTimer ? ' · przerwa ' + REST.fmt(prefs.restSec) : '') + (prefs.deload ? ' · lżejszy tydzień co ' + prefs.deloadEvery + ' tyg.' : '') },
   { k: 'weight', t: 'Waga ciała', i: scaleOutline, c: '#30b0c7', sub: () => (prefs.weightOn ? ({ cut: 'Redukcja', maintain: 'Utrzymanie', bulk: 'Masa' })[prefs.goal] : 'Wyłączone') },
