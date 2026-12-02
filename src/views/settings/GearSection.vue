@@ -7,6 +7,17 @@
     <p class="section-foot">Dodatkowe ustawienie. Wyłączone = apka liczy co {{ fmtW(prefs.stepKg) }} {{ wu() }}, jak dotąd.</p>
 
     <template v-if="prefs.gearOn">
+      <h3 class="grp-h">Siłownia</h3>
+      <div class="card gyms">
+        <div class="g-chips">
+          <button v-for="g in gyms" :key="g.id" class="gym-c press" :class="{ on: g.id === act.id }" @click="tapGym(g)">
+            <ion-icon :icon="g.id === act.id ? checkmarkCircle : businessOutline" />{{ g.name }}
+          </button>
+          <button class="gym-c add press" @click="newGym"><ion-icon :icon="add" />Dodaj</button>
+        </div>
+        <p class="g-h">Każda siłownia ma swoje talerze, hantle i maszyny. Dotknij aktywnej, żeby zmienić nazwę.</p>
+      </div>
+
       <h3 class="grp-h">Sztanga – talerze i gryf</h3>
       <div class="ios-group"><div class="row pp-row"><PlatesPick /></div></div>
 
@@ -49,13 +60,14 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { IonIcon } from '@ionic/vue'
-import { barbellOutline, chevronForward, settingsOutline } from 'ionicons/icons'
+import { barbellOutline, chevronForward, settingsOutline, checkmarkCircle, businessOutline, add } from 'ionicons/icons'
 import SwitchRow from './SwitchRow.vue'
 import PlatesPick from './PlatesPick.vue'
 import { prefs } from '../../prefs'
 import { setPref } from '../../account'
 import { visiblePlans, exOf, fmtNum, canon } from '../../plan'
-import { gearKind, dbRange } from '../../gear'
+import { gearKind, dbRange, gymsList, activeGym, switchGym, addGym, renameGym, removeGym } from '../../gear'
+import { t } from '../../i18n'
 import { fmtW, wu, toU, fromU, isLb } from '../../units'
 import { ask } from '../../dialog'
 
@@ -78,6 +90,26 @@ const dbShow = computed(() => [...new Set([...range.value, ...cur()])].sort((a, 
 const dbHas = w => cur().some(x => Math.abs(x - w) < 0.01)
 function dbToggle(w) { setPref('dbSet', dbHas(w) ? cur().filter(x => Math.abs(x - w) >= 0.01) : [...cur(), w].sort((a, b) => a - b)) }
 
+// gyms: chips to switch, tap the active one to rename / remove
+const gyms = computed(() => { void prefs.gyms; void prefs.gymId; return gymsList() })
+const act = computed(() => { void prefs.gyms; void prefs.gymId; return activeGym() })
+async function tapGym(g) {
+  if (g.id !== act.value.id) { switchGym(g.id); resetRange(); return }
+  const { role, value } = await ask({ icon: businessOutline, title: 'Siłownia', input: { value: g.name, placeholder: 'np. Calypso, Dom' },
+    buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, ...(gyms.value.length > 1 ? [{ text: 'Usuń tę siłownię', role: 'del', kind: 'danger' }] : []), { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (role === 'ok') renameGym(g.id, value)
+  if (role === 'del') { removeGym(g.id); resetRange() }
+}
+async function newGym() {
+  const { role, value } = await ask({ icon: businessOutline, title: 'Nowa siłownia', message: 'Zaczniesz ze standardowymi talerzami – potem zaznacz, co tam naprawdę jest.',
+    input: { value: '', placeholder: 'np. Dom, Praca, Wyjazd' }, buttons: [{ text: 'Dodaj', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (role === 'ok') { addGym(value || t('Siłownia') + ' ' + (gyms.value.length + 1)); resetRange() }
+}
+function resetRange() {
+  range.value = []
+  dbFrom.value = String(cur().length ? Math.round(toU(cur()[0])) : (isLb() ? 5 : 2))
+  dbTo.value = String(cur().length ? Math.round(toU(cur().at(-1))) : (isLb() ? 100 : 40))
+}
 // machine and cable exercises of the user's plan
 const machines = computed(() => {
   const out = new Set()
@@ -117,4 +149,11 @@ async function editMachine(m) {
 .g-clear { align-self: flex-start; border: 0; background: none; padding: 4px 0; font: inherit; font-size: 14px; color: var(--app-bad); }
 .g-h { margin: 0; font-size: 13px; color: var(--app-muted); }
 .mc-list { margin-top: 10px; }
+.gyms { display: flex; flex-direction: column; gap: 10px; }
+.gym-c { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; background: var(--app-field); color: var(--ion-text-color); }
+.gym-c ion-icon { font-size: 18px; color: var(--app-muted); }
+.gym-c.on { background: var(--accent); color: var(--on-accent, #fff); }
+.gym-c.on ion-icon { color: inherit; }
+.gym-c.add { background: transparent; color: var(--accent); border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent); }
+.gym-c.add ion-icon { color: var(--accent); }
 </style>

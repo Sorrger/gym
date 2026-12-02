@@ -14,8 +14,8 @@
           <SwitchRow v-if="!f.under || prefs[f.under]" :k="f.k" :t="f.t" :d="f.d" :i="f.i" :c="f.c" :class="{ nested: f.under }" />
         </template>
       </div>
+      <p v-if="g.foot && prefs.weightOn" class="section-foot">{{ g.foot }}</p>
     </template>
-    <p v-if="prefs.weightOn" class="section-foot">Cel (redukcja, utrzymanie, masa) i wagę docelową zmieniasz w Postępy → Ciało, przy wadze.</p>
 
     <h3 class="grp-h">Więcej</h3>
     <div class="ios-group icons">
@@ -39,8 +39,8 @@ import SwitchRow from './SwitchRow.vue'
 const router = useRouter()
 
 const FEATURE_GROUPS = [
-  { h: 'Ciało', rows: [
-    { k: 'weightOn', t: 'Waga ciała', d: 'Kafelek na Starcie, ekran Waga, tempo i cel', i: scaleOutline, c: '#30b0c7' },
+  { h: 'Ciało', foot: 'Cel (redukcja, masa, rekompozycja…) ustawiasz w profilu – Edytuj profil. Wagę docelową w Postępy → Ciało.', rows: [
+    { k: 'weightOn', t: 'Waga ciała', d: 'Kafelek na Starcie, waga w Postępy → Ciało, tempo', i: scaleOutline, c: '#30b0c7' },
     { k: 'kcalOn', t: 'Kalorie', d: 'Ile jeść, żeby iść w dobrym tempie', i: flameOutline, c: '#ff9500', under: 'weightOn' },
     { k: 'measuresOn', t: 'Obwody', d: 'Pas, klatka, ramię… w Postępy → Ciało', i: resizeOutline, c: '#5ac8fa' }] },
   { h: 'Ekran Start', rows: [

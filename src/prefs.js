@@ -29,7 +29,9 @@ export const DEFAULT_PREFS = {
   gearOn: false,    // Mój sprzęt: suggestions and ± only on weights the gym has (dumbbells, plates, machine steps)
   dbSet: [],        // dumbbells the gym has (kg); empty = any
   machines: {},     // machine / cable steps per exercise name: { name: { step, half } }
-  mcStep: null,     // step for every other machine / cable (kg), null = any
+  mcStep: null,
+  gyms: [],         // saved gyms [{ id, name, gear: { plateSet, barKg, …, machines } }]; the active one's gear lives in the keys above
+  gymId: '',        // active gym (id from gyms)     // step for every other machine / cable (kg), null = any
   restTimer: false, // rest timer starts by itself after a ticked set
   restSec: 120,     // … this long
   weightOn: true,   // body weight tracking (tile on Start, Waga page links); off = hidden everywhere

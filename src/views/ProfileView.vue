@@ -32,7 +32,7 @@
             </div>
           </div>
         </template>
-        <button v-else class="card fill press" @click="router.push('/profile/edit')">
+        <button v-if="aboutRows.length < 2" class="card fill press" @click="router.push('/profile/edit')">
           <ion-icon :icon="sparklesOutline" class="fill-ico" />
           <div class="grow"><b>Uzupełnij profil</b><span>Doświadczenie, cel, siłownia, wzrost</span></div>
           <ion-icon :icon="chevronForward" class="chev" />
@@ -70,7 +70,7 @@ import { chevronForward, settingsOutline, person, ribbonOutline, personOutline, 
 import { LOC } from '../i18n'
 import { doneSessions } from '../store'
 import { cloud } from '../cloud'
-import { account, initials, LEVELS, FOCUS, SEXES, AVATAR_COLORS } from '../account'
+import { account, initials, LEVELS, FOCUS, SEXES, AVATAR_COLORS, focusNow } from '../account'
 
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
@@ -83,7 +83,7 @@ const backupWarn = computed(() => cloud.token && cloud.error && cloud.error !== 
 const aboutRows = computed(() => [
   { t: 'Płeć', i: personOutline, v: SEXES.find(x => x.v === info.value.sex)?.t },
   { t: 'Doświadczenie', i: ribbonOutline, v: LEVELS.find(l => l.v === info.value.level)?.t },
-  { t: 'Cel treningowy', i: flagOutline, v: FOCUS.find(f => f.v === info.value.focus)?.t },
+  { t: 'Cel treningowy', i: flagOutline, v: FOCUS.find(f => f.v === (info.value.focus || focusNow()))?.t },
   { t: 'Wzrost', i: resizeOutline, v: info.value.height ? info.value.height + ' cm' : '' }
 ].filter(r => r.v))
 </script>

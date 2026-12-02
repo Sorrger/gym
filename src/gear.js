@@ -1,7 +1,8 @@
 // "Mój sprzęt" (Ustawienia → Trening → Mój sprzęt, optional): the weights the user's gym really has – dumbbells,
 // plates + bar, the step of each machine. When it is on, suggestions, the light week and the ± buttons land only on
 // weights that exist. Everything in kg (the screens convert to lb).
-import { prefs } from './prefs'
+import { prefs, DEFAULT_PREFS } from './prefs'
+import { setPref, account } from './account'
 import { barOf, isAssisted, canon } from './plan'
 
 const MC = /maszyn|wyciąg|linkach|bramie|butterfly|smith|suwnic|prasie|ściągan|wypychanie nóg|hack|prostowanie nóg|uginanie nóg|face pull/i
@@ -79,4 +80,48 @@ export function dbRange(from, to, step) {
   const out = []
   for (let w = from; w <= to + 1e-9; w += step) out.push(Math.round(w * 100) / 100)
   return out
+}
+
+// ---- several gyms (home, work, travel): each keeps its own plates, bar, dumbbells and machine steps.
+// The active gym's gear is the normal prefs keys (everything above reads them); switching saves it into its slot
+// and loads the other one.
+export const GEAR_KEYS = ['plateSet', 'barKg', 'plateSetLb', 'barLb', 'dbSet', 'mcStep', 'machines']
+const copy = v => JSON.parse(JSON.stringify(v ?? null))
+const gearNow = () => Object.fromEntries(GEAR_KEYS.map(k => [k, copy(prefs[k])]))
+const newId = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)
+/** saved gyms; before the first one is added there is one implicit gym named after the profile */
+export function gymsList() {
+  if (prefs.gyms?.length) return prefs.gyms
+  return [{ id: prefs.gymId || 'g1', name: account.info?.gym || 'Moja siłownia', gear: null }]
+}
+export const activeGym = () => gymsList().find(g => g.id === prefs.gymId) || gymsList()[0]
+// the list with the active gym's slot updated from the live settings
+function stored() {
+  const act = activeGym()
+  return gymsList().map(g => (g.id === act.id ? { ...g, gear: gearNow() } : g))
+}
+function load(list, id) {
+  const to = list.find(g => g.id === id)
+  if (!to) return
+  for (const k of GEAR_KEYS) setPref(k, copy(to.gear && to.gear[k] !== undefined ? to.gear[k] : DEFAULT_PREFS[k]))
+  setPref('gyms', list); setPref('gymId', id)
+}
+export function switchGym(id) { if (id !== activeGym().id) load(stored(), id) }
+/** new gym starting with full plates and any dumbbells / machines */
+export function addGym(name) {
+  const g = { id: newId(), name: String(name || '').trim().slice(0, 30) || 'Siłownia', gear: null }
+  load([...stored(), g], g.id)
+  return g.id
+}
+export function renameGym(id, name) {
+  const n = String(name || '').trim().slice(0, 30); if (!n) return
+  setPref('gyms', stored().map(g => (g.id === id ? { ...g, name: n } : g)))
+  if (!prefs.gymId) setPref('gymId', id)
+}
+/** the last gym can't be removed; removing the active one switches to the first other */
+export function removeGym(id) {
+  const list = stored(); if (list.length < 2) return false
+  const rest = list.filter(g => g.id !== id)
+  if (activeGym().id === id) load(rest, rest[0].id); else setPref('gyms', rest)
+  return true
 }

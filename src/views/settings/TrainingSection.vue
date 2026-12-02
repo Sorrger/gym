@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+import { activeGym } from '../../gear'
 import { computed } from 'vue'
 import { IonIcon, useIonRouter } from '@ionic/vue'
 import { chevronForward, trendingUpOutline, barbellOutline } from 'ionicons/icons'
@@ -73,7 +74,7 @@ const router = useIonRouter()
 const MODES = [...PRESETS, { v: 'custom', t: 'Własny', s: 'Ustawiasz sam, przełącznikami niżej', d: 'Zmień dowolny przełącznik niżej – tryb sam zmieni się na „Własny”.' }]
 const mode = computed(() => { void prefs.coach; return modeOf() })
 const num = n => NUMS.find(x => x.k === n)
-const gearSub = computed(() => (prefs.gearOn ? 'Włączone' + (prefs.dbSet?.length ? ' · hantle ' + prefs.dbSet.length : '') + (Object.keys(prefs.machines || {}).length ? ' · maszyny ' + Object.keys(prefs.machines).length : '') : 'Wyłączone – ciężary co dowolny krok'))
+const gearSub = computed(() => (prefs.gearOn ? (prefs.gyms?.length > 1 ? activeGym().name + ' – ' : '') + 'Włączone' + (prefs.dbSet?.length ? ' · hantle ' + prefs.dbSet.length : '') + (Object.keys(prefs.machines || {}).length ? ' · maszyny ' + Object.keys(prefs.machines).length : '') : 'Wyłączone – ciężary co dowolny krok'))
 const progSub = computed(() => 'Krok ' + num('stepKg').fmt(prefs.stepKg) + ' · zejście o ' + prefs.dropPct + '%')
 const isDefault = computed(rulesDefault)
 

@@ -152,6 +152,25 @@ ok(accountM.gw('zrobiłeś', 'zrobiłaś') === 'zrobiłeś', 'word forms: defaul
   prefsM.prefs.cheatDays = []
 }
 
+// several gyms: each keeps its own gear; switching saves and loads, removing the active one loads the next
+{
+  const pf = prefsM.prefs, keep = JSON.parse(JSON.stringify(pf))
+  pf.gyms = []; pf.gymId = ''; pf.plateSet = [20, 10, 5]; pf.dbSet = [10, 12]; pf.machines = { X: { step: 5 } }
+  ok(gearM.gymsList().length === 1 && gearM.activeGym().id === 'g1', 'gyms: one implicit gym before any is added')
+  const home = gearM.addGym('Dom')
+  ok(pf.gymId === home && pf.plateSet.length === 7 && !pf.dbSet.length && !Object.keys(pf.machines).length && pf.gyms.length === 2, 'gyms: a new gym starts with full plates, any dumbbells', JSON.stringify(pf.plateSet))
+  pf.dbSet = [5, 7.5]
+  gearM.switchGym('g1')
+  ok(pf.plateSet.join() === '20,10,5' && pf.dbSet.join() === '10,12' && pf.machines.X?.step === 5, 'gyms: switching back restores the first gym')
+  gearM.switchGym(home)
+  ok(pf.dbSet.join() === '5,7.5', 'gyms: the second gym kept its own dumbbells')
+  gearM.renameGym(home, '  Garaż ')
+  ok(gearM.activeGym().name === 'Garaż', 'gyms: rename')
+  ok(gearM.removeGym(home) && pf.gymId === 'g1' && pf.dbSet.join() === '10,12' && pf.gyms.length === 1, 'gyms: removing the active gym loads the other one')
+  ok(!gearM.removeGym('g1'), 'gyms: the last gym stays')
+  for (const k of Object.keys(keep)) pf[k] = keep[k]
+}
+
 // one workout to share: numbers, text, story picture
 {
   clear()

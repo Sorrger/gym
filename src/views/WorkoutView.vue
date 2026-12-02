@@ -46,6 +46,7 @@
                     <ion-icon :icon="linkOutline" /> {{ partner != null ? 'Superseria z ' + (partner + 1) : 'Superseria' }}
                   </button>
                   <button v-if="isExtra" class="xchip muted press" @click="dropExtra"><ion-icon :icon="trashOutline" /> Usuń z treningu</button>
+                  <button v-if="prefs.gearOn && prefs.gyms?.length > 1" class="xchip muted press" @click="gymAsk"><ion-icon :icon="businessOutline" /> {{ gymName }}</button>
                   <button v-if="!exNote.text" class="xchip muted press" @click="editNote"><ion-icon :icon="createOutline" /> Notatka</button>
                 </div>
                 <button v-if="exNote.text" class="note press" @click="editNote">
@@ -161,6 +162,8 @@
 </template>
 
 <script setup>
+import { businessOutline } from 'ionicons/icons'
+import { gymsList, activeGym, switchGym } from '../gear'
 import { fmtW } from '../units'
 import Ico from './Ico.vue'
 import WarmupCard from './workout/WarmupCard.vue'
@@ -329,6 +332,14 @@ function save() {
   router.navigate('/tabs/home', 'root', 'replace')
 }
 
+// several gyms (Mój sprzęt): switch where you train today, the plates/dumbbells/machines follow
+const gymName = computed(() => { void prefs.gymId; void prefs.gyms; return activeGym().name })
+async function gymAsk() {
+  const r = await ask({ icon: businessOutline, title: 'Gdzie dziś trenujesz?', message: 'Podpowiedzi i ± użyją talerzy, hantli i maszyn z tej siłowni.',
+    choices: [{ key: 'g', label: 'Siłownia', list: true, value: activeGym().id, options: gymsList().map(g => ({ value: g.id, label: g.name })) }],
+    buttons: [{ text: 'Zmień', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (r.role === 'ok' && r.picks.g) switchGym(r.picks.g)
+}
 </script>
 
 <style scoped>

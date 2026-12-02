@@ -43,7 +43,7 @@
             <div class="seg3 goal"><button v-for="o in FOCUS" :key="o.v" class="press" :class="{ on: f.focus === o.v }" @click="f.focus = f.focus === o.v ? '' : o.v">{{ o.t }}</button></div>
           </div>
         </div>
-        <p class="section-foot" :class="{ err: !!hErr }">{{ hErr || 'Wszystko opcjonalne. Płeć zmienia sylwetkę w apce, doświadczenie i cel pomogą lepiej dobrać podpowiedzi.' }}</p>
+        <p class="section-foot" :class="{ err: !!hErr }">{{ hErr || 'Wszystko opcjonalne. Płeć zmienia sylwetkę w apce. Cel ustawia też ocenę tempa wagi i kalorie (Postępy → Ciało).' }}</p>
       </div>
     </ion-content>
   </ion-page>

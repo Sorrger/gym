@@ -5,8 +5,7 @@
     <ion-content :fullscreen="true" :scroll-events="true" @ionScroll="onScroll">
       <header class="big-head sub-page">
         <button class="back press" @click="goBack"><ion-icon :icon="chevronBack" /> Postępy</button>
-        <h1 class="t-large">{{ title }}</h1>
-        <p class="sub">{{ kind === 'y' ? 'Raport roczny' : 'Raport miesięczny' }}</p>
+        <h1 class="t-large">{{ kind === 'y' ? 'Raport roczny' : 'Raport miesięczny' }}</h1>
       </header>
       <div class="page">
         <nav class="rtabs" role="tablist">
