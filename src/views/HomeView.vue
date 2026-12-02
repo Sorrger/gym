@@ -18,7 +18,7 @@
             <span class="logo" aria-hidden="true"><LogoMark /></span>
             <span class="b-name">Inch Up</span>
             <span class="b-date">{{ todayShort }}</span>
-            <span class="b-pill">{{ active ? 'W toku' : { today: 'Dziś', missed: 'Zaległy', next: 'Następny' }[sug.kind] }}</span>
+            <span class="b-pill" :class="{ paused: pauseNow && !active }">{{ active ? 'W toku' : pauseNow ? 'Przerwa' : { today: 'Dziś', missed: 'Zaległy', next: 'Następny' }[sug.kind] }}</span>
           </div>
           <div class="b-mid">
             <div class="b-text">
@@ -48,7 +48,7 @@
 
         <!-- quick numbers: streak, body weight, all trainings -->
         <div class="stats home-stats">
-          <div class="press s-tile" @click="pickStreak" aria-label="Ile treningów w tygodniu liczy się do serii"><span><Ico name="flame" /> Seria</span><b class="num">{{ streak }}<small>{{ streak === 1 ? 'tydz.' : 'tyg.' }}</small></b><em class="num">{{ streakNeed === 1 ? 'min. 1 trening/tydz.' : 'min. ' + streakNeed + (streakNeed < 5 ? ' treningi/tydz.' : ' treningów/tydz.') }}</em></div>
+          <div class="press s-tile" @click="pickStreak" aria-label="Ile treningów w tygodniu liczy się do serii"><span><Ico name="flame" /> Seria</span><b class="num">{{ streak }}<small>{{ streak === 1 ? 'tydz.' : 'tyg.' }}</small></b><em v-if="pauseNow" class="num paused"><Ico name="pause" /> {{ pauseText }}</em><em v-else class="num">{{ streakNeed === 1 ? 'min. 1 trening/tydz.' : 'min. ' + streakNeed + (streakNeed < 5 ? ' treningi/tydz.' : ' treningów/tydz.') }}</em></div>
           <div v-if="prefs.weightOn" class="press w-tile" @click="quickWeight" aria-label="Zapisz dzisiejszą wagę"><span><Ico name="scale" /> Waga<i class="w-plus" :class="{ done: weighedToday }">{{ weighedToday ? '✓' : '+' }}</i></span>
             <b v-if="wNow" class="num">{{ fmt(wNow) }}<small>{{ wu() }}</small></b><b v-else class="add">Dodaj</b>
             <em v-if="wTrend != null" class="num" :class="weightTone(wTrend)">{{ wTrend > 0 ? '+' : '' }}{{ fmt(wTrend, 2) }} {{ wu() }}/tydz.</em></div>
@@ -108,7 +108,7 @@ import BodyMap from './BodyMap.vue'
 import { dayMuscles, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, resizeOutline, createOutline, optionsOutline } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, resizeOutline, createOutline, optionsOutline, pauseCircleOutline } from 'ionicons/icons'
 import { addDoneDialog } from '../addDone'
 import { ui } from '../store'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
@@ -119,7 +119,7 @@ import { wu } from '../units'
 import { askWeight } from '../weightQuick'
 import { weekStreak, overview, volumeOf, fmtTon } from '../stats'
 import { sessionRecords } from './workout/records'
-import { state, activeSession, suggestion, deloadState, doneSessions, counts, iso, offMarks, remove, dropEmptyManual, ago } from '../store'
+import { state, activeSession, suggestion, deloadState, doneSessions, counts, iso, offMarks, remove, dropEmptyManual, ago, fmtShort } from '../store'
 import { ask } from '../dialog'
 
 const router = useIonRouter()
@@ -176,15 +176,39 @@ async function dayTap(d) {
 }
 // streak: how many trainings a week count (1 … the plan's count); 0 = the whole plan
 const streakNeed = computed(() => (prefs.streakWeek ? prefs.streakWeek : visiblePlans().length) || 1)
-const streak = computed(() => { void state.sessions; return weekStreak(streakNeed.value) })
+const streak = computed(() => { void state.sessions; return weekStreak(streakNeed.value, prefs.pauses || []) })
+// a break (injury, illness, holiday) freezes the streak: weeks that touch it don't break it
+const todayIso = () => iso(new Date())
+const pauseNow = computed(() => (prefs.pauses || []).find(p => p.from <= todayIso() && (!p.to || p.to >= todayIso())) || null)
+const pauseText = computed(() => (pauseNow.value ? (pauseNow.value.to ? 'do ' + fmtShort(pauseNow.value.to) : 'przerwa') : ''))
+const WHY = [{ value: 'injury', label: 'Kontuzja' }, { value: 'ill', label: 'Choroba' }, { value: 'away', label: 'Wyjazd' }, { value: 'other', label: 'Inne' }]
+async function askPause() {
+  const r = await ask({ icon: pauseCircleOutline, color: '#0a84ff', title: 'Przerwa od treningów', message: 'Seria się zatrzyma i nie spadnie do zera. Tygodnie przerwy nie liczą się ani na plus, ani na minus. Wrócisz wcześniej? Po prostu zacznij trening.',
+    choices: [{ key: 'why', label: 'Powód', value: 'injury', options: WHY }, { key: 'len', label: 'Na ile', value: 14,
+      options: [{ value: 7, label: '1 tydz.' }, { value: 14, label: '2 tyg.' }, { value: 28, label: '4 tyg.' }, { value: 0, label: 'Nie wiem', sub: 'do odwołania' }] }],
+    buttons: [{ text: 'Zacznij przerwę', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (r.role !== 'ok') return
+  const from = todayIso(), to = r.picks.len ? iso(new Date(Date.now() + (r.picks.len - 1) * 864e5)) : null
+  setPref('pauses', [...(prefs.pauses || []).slice(-30), { from, to, why: r.picks.why }])
+}
+function endPause() {
+  const p = pauseNow.value; if (!p) return
+  const y = iso(new Date(Date.now() - 864e5))
+  // started today → nothing to keep; else it ends yesterday (the past weeks stay frozen)
+  setPref('pauses', (prefs.pauses || []).flatMap(q => (q !== p ? [q] : q.from >= todayIso() ? [] : [{ ...q, to: y }])))
+}
 async function pickStreak() {
   const n = Math.max(1, visiblePlans().length), opts = []
   for (let k = 1; k <= Math.min(7, Math.max(n, 4)); k++) opts.push({ value: k === n ? 0 : k, label: String(k), sub: k === n ? 'cały plan' : '' })
   if (n > 7) opts.push({ value: 0, label: String(n), sub: 'cały plan' })
   const r = await ask({ icon: flame, title: 'Seria tygodni', message: 'Ile treningów w tygodniu ma się liczyć, żeby seria trwała dalej?',
     choices: [{ key: 'n', label: 'Treningów w tygodniu', value: prefs.streakWeek === n ? 0 : prefs.streakWeek, options: opts }],
-    buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+    buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' },
+      pauseNow.value ? { text: 'Zakończ przerwę', role: 'endpause', kind: 'soft' } : { text: 'Przerwa (kontuzja, choroba…)', role: 'pause', kind: 'soft' },
+      { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   if (r.role === 'ok' && r.picks) setPref('streakWeek', r.picks.n)
+  if (r.role === 'pause') setTimeout(askPause, 300)
+  if (r.role === 'endpause') endPause()
 }
 // the last finished workout: a quick look back + a way into its details
 const last = computed(() => { void state.sessions; return doneSessions().find(s => s.finished) || null })
@@ -302,6 +326,8 @@ const bSub = computed(() => {
 .home-stats span { font-size: 12.5px; }
 .home-stats b { font-size: 21px; }
 .home-stats b.add { color: var(--accent); font-size: 17px; padding-top: 3px; }
+.home-stats em.paused { color: #0a84ff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.b-pill.paused { color: #0a84ff; background: color-mix(in srgb, #0a84ff 14%, transparent); }
 .home-stats em { display: block; font-style: normal; font-size: 11.5px; color: var(--app-muted); margin-top: 1px; white-space: nowrap; }
 .w-plus { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: 15px; font-weight: 700; line-height: 1; color: #fff; background: var(--accent); }
 .w-plus.done { background: var(--app-ok); font-size: 12px; }

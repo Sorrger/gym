@@ -108,3 +108,63 @@ export function toPng(svg) {
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
   })
 }
+
+/** Story SVG of one workout (workoutShare.js workoutData). @param {any} D @param {{ style?: string, accent?: string }} [o] */
+export function workoutSvg(D, { style = 'dark', accent = '#7346f5' } = {}) {
+  const c = palette(style, accent)
+  const out = []
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${esc(FONT)}">`)
+  out.push(`<defs><linearGradient id="g" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${c.bg[0]}"/><stop offset="1" stop-color="${c.bg[1]}"/></linearGradient>`
+    + `<radialGradient id="r" cx="0.85" cy="0.12" r="0.7"><stop offset="0" stop-color="${accent}" stop-opacity="${style === 'dark' ? 0.45 : 0.18}"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs>`)
+  out.push(`<rect width="${W}" height="${H}" fill="url(#g)"/><rect width="${W}" height="${H}" fill="url(#r)"/>`)
+  out.push(`<g transform="translate(80 270) scale(0.9)" fill="${c.hi}"><g transform="translate(-10 -18)">${LOGO.replace('STROKE', c.hi)}</g></g>`)
+  out.push(`<text x="170" y="325" font-size="44" font-weight="800" fill="${c.text}">Inch Up</text>`)
+  out.push(`<text x="${W - 80}" y="325" font-size="34" font-weight="700" fill="${c.muted}" text-anchor="end" letter-spacing="3">${esc(t(D.deload ? 'TYDZIEŃ LŻEJSZY' : 'TRENING'))}</text>`)
+  const big = D.name.length > 14 ? 92 : 120
+  out.push(`<text x="80" y="470" font-size="${big}" font-weight="900" fill="${c.text}" letter-spacing="-2">${esc(cut(D.name, 20))}</text>`)
+  const sub = D.dateText.charAt(0).toUpperCase() + D.dateText.slice(1)
+  out.push(`<text x="84" y="535" font-size="40" font-weight="600" fill="${c.muted}">${esc(sub)}</text>`)
+
+  // trained muscles: main in the accent, helping faded (340 × 232 units)
+  const main = new Set(D.main), help = new Set(D.help)
+  out.push(`<g transform="translate(115 575) scale(2.5)">`)
+  const { BASE, VIEWS } = shapesFor(isFemale())
+  VIEWS.forEach((v, vi) => {
+    out.push(`<g transform="translate(${vi ? BACK_X : FRONT_X} ${TOP})">`)
+    for (const d of BASE) out.push(`<path d="${d}" fill="${c.base}"/>`)
+    for (const r of v.regions) {
+      const on = main.has(r.m), hp = help.has(r.m)
+      out.push(`<path d="${r.d}" fill="${on || hp ? c.hi : c.mus}" fill-opacity="${on ? 1 : hp ? 0.42 : 1}"/>`)
+    }
+    for (const d of v.hair || []) out.push(`<path d="${d}" fill="${c.text}" fill-opacity=".35"/>`)
+    out.push(`<text x="50" y="222" font-size="9" font-weight="700" fill="${c.muted}" text-anchor="middle">${esc(t(v.name))}</text></g>`)
+  })
+  out.push('</g>')
+
+  // numbers
+  const nums = [[D.minutes ? D.minutes + ' min' : '–', t('czas')], [D.sets, t('serie')], [D.vol ? fmtTon(D.vol) : '–', t('objętość')], [D.records, t('rekordy')]]
+  const ny = 1240, cw = (W - 160) / 4
+  out.push(`<rect x="60" y="${ny - 70}" width="${W - 120}" height="170" rx="44" fill="${c.card}"/>`)
+  nums.forEach(([v, l], i) => {
+    const x = 80 + cw * i + cw / 2
+    out.push(`<text x="${x}" y="${ny + 10}" font-size="54" font-weight="800" fill="${c.text}" text-anchor="middle">${esc(v)}</text>`)
+    out.push(`<text x="${x}" y="${ny + 58}" font-size="30" font-weight="600" fill="${c.muted}" text-anchor="middle">${esc(l)}</text>`)
+  })
+  let y = 1385
+  if (D.hr || D.kcal) {
+    const hr = [D.hr ? t('śr. tętno') + ' ' + D.hr + ' bpm' : '', D.kcal ? D.kcal + ' kcal' : ''].filter(Boolean).join('  ·  ')
+    out.push(`<text x="${W / 2}" y="${y - 30}" font-size="32" font-weight="600" fill="${c.muted}" text-anchor="middle">${esc(hr)}</text>`)
+    y += 25
+  }
+
+  // exercises with the best set (room until ~1620: Instagram covers the rest)
+  const max = Math.min(D.ex.length, 4), more = D.ex.length - max
+  for (let i = 0; i < max; i++) {
+    const e = D.ex[i], ly = y + 20 + i * 50
+    out.push(`<text x="80" y="${ly}" font-size="34" font-weight="600" fill="${c.text}">${esc(cut(e.name, e.best.length > 10 ? 30 : 34))}</text>`)
+    out.push(`<text x="${W - 80}" y="${ly}" font-size="36" font-weight="800" fill="${e.pr ? c.flat : c.text}" text-anchor="end">${esc((e.pr ? '★ ' : '') + e.best)}</text>`)
+  }
+  if (more > 0) out.push(`<text x="80" y="${y + 20 + max * 50}" font-size="30" font-weight="600" fill="${c.muted}">${esc(t('i jeszcze') + ' ' + more)}</text>`)
+  out.push('</svg>')
+  return out.join('')
+}

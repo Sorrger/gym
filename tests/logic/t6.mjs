@@ -1,5 +1,5 @@
 // Sixth set: monthly / yearly reports (src/report.js)
-const { store, plan, reportM, weight, measuresM, storyM, shapesM, accountM, rig, scenes, catalog, gearM, coach, prefsM } = await import('./b.mjs')
+const { shareM, store, plan, reportM, weight, measuresM, storyM, shapesM, accountM, rig, scenes, catalog, gearM, coach, prefsM } = await import('./b.mjs')
 const { state } = store
 const { report, periodOf, defaultMonth, lastMonth, reportList } = reportM
 let fails = 0, n = 0
@@ -134,5 +134,38 @@ for (const b of catalog.BASES) {
 ok(!bad && drawn > 100, 'animations: the female figure draws without broken shapes', bad + ' / ' + drawn)
 rig.setFigure(false); accountM.account.info = {}
 ok(accountM.gw('zrobiłeś', 'zrobiłaś') === 'zrobiłeś', 'word forms: default male')
+// cheat day: the next 3 weigh-ins are water – kept, but left out of averages and pace
+{
+  const L = [], kg = d => 90 - d * 0.07
+  for (let d = 0; d < 28; d++) L.push({ date: store.iso(new Date(Date.UTC(2026, 10, 1 + d, 12))), kg: kg(d) })
+  const base = weight.pace(L)
+  const spike = L.map((p, i) => (i >= 25 ? { ...p, kg: p.kg + 2.5 } : p))
+  const cheat = L[24].date
+  prefsM.prefs.cheatDays = []
+  const bad = weight.pace(spike)
+  prefsM.prefs.cheatDays = [cheat]
+  const good = weight.pace(spike)
+  ok(bad.kg > base.kg + 0.2 && Math.abs(good.kg - base.kg) < 0.05, 'cheat day: water weigh-ins leave the pace alone', [base.kg, bad.kg, good.kg].map(v => v.toFixed(2)))
+  const sm = weight.smooth(spike)
+  ok(sm.at(-1).water && Math.abs(sm.at(-1).avg - sm[24].avg) < 0.6 && !sm[24].water, 'cheat day: 7-day average skips water days', sm.slice(-4).map(p => p.avg.toFixed(2)))
+  ok(weight.waterFrom(L[24].date) === null && weight.waterFrom(L[27].date) === cheat && weight.waterFrom(store.iso(new Date(Date.UTC(2026, 10, 29, 12)))) === null, 'cheat day: window = the 3 days after')
+  prefsM.prefs.cheatDays = []
+}
+
+// one workout to share: numbers, text, story picture
+{
+  clear()
+  const g = plan.entriesOf(0)[0]
+  const s = { id: 'w1', date: '2026-12-01', day: 0, started: Date.parse('2026-12-01T18:00'), updated: Date.parse('2026-12-01T19:05'), finished: true,
+    ex: { [g.key]: [{ w: 60, r: 8, d: true }, { w: 60, r: 7, d: true }, { w: 40, r: 10, d: true, t: 'w' }] } }
+  state.sessions.w1 = s
+  const D = shareM.workoutData(s)
+  ok(D.minutes === 65 && D.sets === 3 && D.ex.length === 1 && /60.*× 8/.test(D.ex[0].best) && D.main.length, 'share: workout numbers + best set', JSON.stringify(D.ex))
+  const txt = shareM.workoutText(D)
+  ok(txt.startsWith('Inch Up · ' + plan.PLAN[0].name) && txt.includes('1. ' + g.name), 'share: text lists the exercises', txt)
+  const svg = storyM.workoutSvg(D, { style: 'light', accent: '#ff5a4f' })
+  ok(svg.startsWith('<svg') && svg.includes('TRENING') && !svg.includes('NaN') && !svg.includes('undefined'), 'share: story picture of a workout')
+  clear()
+}
 clear()
 globalThis.T6 = { n, fails }

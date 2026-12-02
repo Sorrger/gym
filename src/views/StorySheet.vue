@@ -1,4 +1,4 @@
-<!-- Story picture of a report: preview, look (dark / colour / light) and the share sheet (Instagram, Zapisz obraz…) -->
+<!-- Story picture of a report or one workout: preview, look (dark / colour / light) and the share sheet (Instagram, Zapisz obraz…) -->
 <template>
   <ion-modal :is-open="open" :initial-breakpoint="1" :breakpoints="[0, 1]" class="story-sheet" @didDismiss="emit('close')" @willPresent="make">
     <div class="ss">
@@ -24,32 +24,33 @@
 import { ref, watch, onUnmounted } from 'vue'
 import { IonModal, IonIcon } from '@ionic/vue'
 import { close, shareOutline, downloadOutline } from 'ionicons/icons'
-import { storySvg, toPng, STORY_STYLES } from '../story'
+import { storySvg, workoutSvg, toPng, STORY_STYLES } from '../story'
 import { t } from '../i18n'
 
-const props = defineProps({ open: Boolean, report: Object, title: String })
+const props = defineProps({ open: Boolean, report: Object, title: String, workout: Object })
 const emit = defineEmits(['close'])
 const style = ref((() => { try { return localStorage.getItem('storyStyle') || 'dark' } catch { return 'dark' } })())
 const url = ref(''), blob = ref(null), err = ref('')
 const canShare = (() => { try { return !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] }) } catch { return false } })()
 const accent = () => { const a = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); return /^#[0-9a-f]{6}$/i.test(a) ? a : '#7346f5' }
-const fileName = () => 'inch-up-' + (props.report?.p.key || 'raport') + '.png'
+const fileName = () => 'inch-up-' + (props.workout ? 'trening-' + props.workout.date : props.report?.p.key || 'raport') + '.png'
 
 // the picture is made as soon as the sheet opens, so the share button works inside the tap (iPhone needs that)
 let n = 0
 async function make() {
-  if (!props.report) return
+  if (!props.report && !props.workout) return
   const my = ++n
   err.value = ''
   try {
-    const b = await toPng(storySvg(props.report, { title: props.title, style: style.value, accent: accent() }))
+    const svg = props.workout ? workoutSvg(props.workout, { style: style.value, accent: /^#[0-9a-f]{6}$/i.test(props.workout.color) ? props.workout.color : accent() }) : storySvg(props.report, { title: props.title, style: style.value, accent: accent() })
+    const b = await toPng(svg)
     if (my !== n) return
     if (url.value) URL.revokeObjectURL(url.value)
     blob.value = b; url.value = URL.createObjectURL(b)
   } catch { err.value = t('Nie udało się stworzyć obrazka') }
 }
 function setStyle(v) { style.value = v; try { localStorage.setItem('storyStyle', v) } catch {} ; make() }
-watch(() => props.report, () => props.open && make())
+watch(() => [props.report, props.workout], () => props.open && make())
 
 function download() {
   const a = document.createElement('a'); a.href = url.value; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove()

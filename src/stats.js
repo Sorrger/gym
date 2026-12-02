@@ -178,7 +178,7 @@ function weekly_(n = 8) {
     const a = new Date(mon); a.setDate(mon.getDate() - (n - 1 - k) * 7)
     const b = new Date(a); b.setDate(a.getDate() + 7)
     const from = iso(a), to = iso(b)
-    return { from, n: all.filter(s => s.date >= from && s.date < to).length, label: a.getDate() + '.' + String(a.getMonth() + 1).padStart(2, '0'), now: k === n - 1 }
+    return { from, to, n: all.filter(s => s.date >= from && s.date < to).length, label: a.getDate() + '.' + String(a.getMonth() + 1).padStart(2, '0'), now: k === n - 1 }
   })
 }
 // overall strength trend: every workout (all plans) vs each exercise's first workout, averaged over the last 4 workouts
@@ -255,11 +255,16 @@ export function planMuscleSets() {
 }
 // weeks in a row (Mon–Sun) with at least one training; the current week only adds once it has one (it never breaks the streak)
 // weeks in a row with at least `need` trainings; the current week adds once it gets there, never breaks the streak
-function weekStreak_(need = 1) {
-  const w = weekly(104), k = Math.max(1, need || 1)
+// pauses (injury, illness, holiday: [{ from, to|null }]) freeze it: a short week that touches a pause is skipped
+function weekStreak_(need = 1, pauses = []) {
+  const w = weekly(104), k = Math.max(1, need || 1), today = iso(new Date())
+  const paused = x => (pauses || []).some(p => p.from < x.to && (p.to || today) >= x.from)
   let n = 0, i = w.length - 1
   if (w[i].n >= k) n++
-  for (i--; i >= 0 && w[i].n >= k; i--) n++
+  for (i--; i >= 0; i--) {
+    if (w[i].n >= k) n++
+    else if (!paused(w[i])) break
+  }
   return n
 }
 

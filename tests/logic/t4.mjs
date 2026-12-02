@@ -175,6 +175,14 @@ ok(prefsM.prefs.plates === false && prefsM.prefs.plateSet.join() === '25,20,15,1
   const add = date => { const x = store.startSession(0); const g = plan.entriesOf(0)[0]; x.ex[g.key][0].d = true; x.ex[g.key][0].w = 50; x.date = date; store.finishSession(x.id) }
   add(day(-1, 0)); add(day(-1, 2)); add(day(-2, 1)); add(day(-3, 0)); add(day(-3, 3))
   ok(stats.weekStreak(1) === 3 && stats.weekStreak(2) === 1 && stats.weekStreak(3) === 0, 'streak: weeks count only with enough trainings', [stats.weekStreak(1), stats.weekStreak(2), stats.weekStreak(3)])
+  // a break freezes it: 2 empty weeks inside the pause are skipped, the weeks before still count
+  for (const k of Object.keys(state.sessions)) delete state.sessions[k]
+  add(day(-4, 0)); add(day(-5, 0)); add(day(-1, 1))
+  ok(stats.weekStreak(1) === 1, 'streak: an empty week breaks it without a pause')
+  const P = [{ from: day(-3, 2), to: day(-2, 4), why: 'injury' }]
+  ok(stats.weekStreak(1, P) === 3, 'streak: weeks touching a pause are skipped, not counted', stats.weekStreak(1, P))
+  ok(stats.weekStreak(1, [{ from: day(-3, 2), to: day(-3, 4) }]) === 1, 'streak: a pause covers only its own weeks')
+  ok(stats.weekStreak(1, [{ from: day(-3, 0), to: null }]) === 3, 'streak: an open pause lasts until today')
   for (const k of Object.keys(state.sessions)) delete state.sessions[k]
 }
 

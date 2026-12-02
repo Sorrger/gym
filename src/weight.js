@@ -5,6 +5,7 @@ import { get, set } from './db'
 import { canSync, readFile, writeFile, onConnected } from './sync'
 import { iso } from './store'
 import { toU, fromU, isLb } from './units'
+import { prefs } from './prefs'
 
 const FILE = 'gym-weights.json'
 export const wstate = reactive({ entries: {}, loaded: false, syncing: false, error: '' })
@@ -78,12 +79,21 @@ export async function initWeights() {
 
 // ---- numbers for the screen ----
 const day = s => new Date(s + 'T12:00').getTime()
+// after a cheat day the body holds water for a few days: those weigh-ins stay in the log and the chart,
+// but averages and the pace skip them
+export const WATER_DAYS = 3
+/** cheat day the weigh-in on `date` is water from (null = a normal weigh-in) */
+export function waterFrom(date, cheats = prefs.cheatDays) {
+  const d = day(date)
+  return (cheats || []).find(c => d > day(c) && d - day(c) <= WATER_DAYS * 864e5 + 36e5) || null
+}
+const dry = list => { const out = list.filter(p => !waterFrom(p.date)); return out.length ? out : list }
 // 7-day moving average for each logged day (average of entries in the 7 days up to that day)
 export function smooth(list) {
   return list.map((p, i) => {
     const from = day(p.date) - 6 * 864e5
-    const win = list.slice(0, i + 1).filter(q => day(q.date) >= from)
-    return { ...p, avg: win.reduce((a, q) => a + q.kg, 0) / win.length }
+    const win = dry(list.slice(0, i + 1).filter(q => day(q.date) >= from))
+    return { ...p, water: !!waterFrom(p.date), avg: win.reduce((a, q) => a + q.kg, 0) / win.length }
   })
 }
 // Pace over the last `days` days from AVERAGES of weigh-ins: the average of the last half of the window against the
@@ -92,6 +102,7 @@ export function smooth(list) {
 // gives for the last day; lo/hi = pace ± its standard error (about 2 in 3 chance the real pace is inside).
 // Needs 4 weigh-ins spread over at least a week.
 export function pace(list, days = 28) {
+  list = dry(list)
   if (!list.length) return null
   const last = day(list[list.length - 1].date)
   const pts = list.filter(p => day(p.date) >= last - days * 864e5).map(p => ({ x: (day(p.date) - last) / 864e5, y: p.kg }))
@@ -115,6 +126,7 @@ export function pace(list, days = 28) {
 // `level` moves along the line to today, `level0` = at the last weigh-in, `ago` = days since it
 export function paceToday(list, now = Date.now(), fresh = 14) {
   const p = pace(list)
+  list = dry(list)
   if (!p) return null
   const ago = Math.max(0, Math.round((day(iso(new Date(now))) - day(list[list.length - 1].date)) / 864e5))
   return ago > fresh ? null : { ...p, ago, level0: p.level, level: p.level + p.kg / 7 * ago }
@@ -133,6 +145,7 @@ const r50 = v => Math.round(v / 50) * 50
 // list in kg. Burn (TDEE) = average intake over the pace window minus what the weight change stores/releases.
 // Needs a pace (paceToday) and an intake for 14+ days of that window.
 export function energy(list, log, goal = 'cut', paceGoal = null, now = Date.now()) {
+  list = dry(list)
   const p = paceToday(list, now)
   if (!p) return { need: 'weight' }
   const end = day(list[list.length - 1].date), days = []

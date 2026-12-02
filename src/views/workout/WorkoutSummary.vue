@@ -28,6 +28,8 @@
         </span>
       </div>
     </div>
+    <button v-if="c.n" class="share-btn press" @click="story = true"><ion-icon :icon="imageOutline" /> Obrazek na story</button>
+    <StorySheet :open="story" :workout="story ? workoutData(s) : null" @close="story = false" />
     <div class="done-foot">
       <button class="save-btn" @click="emit('save')">{{ c.n ? 'Zapisz trening' : 'Wyjdź bez zapisu' }}</button>
       <button class="back-btn" @click="emit('back')">Wróć do treningu</button>
@@ -36,9 +38,11 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import StorySheet from '../StorySheet.vue'
+import { workoutData } from '../../workoutShare'
 import { IonIcon } from '@ionic/vue'
-import { trophy, heart } from 'ionicons/icons'
+import { trophy, heart, imageOutline } from 'ionicons/icons'
 import Ico from '../Ico.vue'
 import { LOC } from '../../i18n'
 import { stravaFor, svText } from '../../strava'
@@ -54,10 +58,13 @@ const sv = computed(() => stravaFor(props.s.id))
 const niceDate = computed(() => new Date(props.s.date + 'T12:00:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'long' }))
 const rows = computed(() => sessionRecords(props.s, entriesOf(props.s.day, props.s)))
 const prs = computed(() => rows.value.filter(r => r.pr))
+const story = ref(false)
 const exDone = computed(() => new Set(rows.value.filter(r => r.done).map(r => r.ex)).size)
 </script>
 
 <style scoped>
+.share-btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px auto 14px; padding: 10px 18px; border: 0; border-radius: 999px; background: var(--app-field); color: var(--ion-text-color); font: inherit; font-size: 15px; font-weight: 600; }
+.share-btn ion-icon { font-size: 19px; }
 .done-sv { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.18); border-radius: 999px; padding: 4px 12px; font-weight: 600; margin-top: 8px !important; }
 .done-screen { position: absolute; inset: 0; z-index: 100; display: flex; flex-direction: column; color: #fff;
   background: linear-gradient(170deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 42%, color-mix(in srgb, var(--c) 60%, #000) 100%); }

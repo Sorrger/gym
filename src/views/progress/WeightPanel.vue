@@ -3,8 +3,13 @@
   <div class="wpanel">
     <p class="w-sub">{{ list.length ? 'Ostatni pomiar ' + ago(last.date) : 'Zapisuj wagę rano, na czczo' }}</p>
 
+        <div v-if="cheatNow" class="card cheat">
+          <span class="c-ico"><ion-icon :icon="pizzaOutline" /></span>
+          <div><b>Po cheat day</b><p>{{ cheatNow }}</p></div>
+          <button class="c-x press" @click="unCheat" aria-label="Usuń cheat day">Usuń</button>
+        </div>
         <div class="card stats4 num">
-          <div><small>Teraz</small><b>{{ last ? fmtKg(last.kg) : '–' }}<i v-if="last"> {{ wu() }}</i></b></div>
+          <div><small>{{ last?.water ? 'Teraz · woda' : 'Teraz' }}</small><b>{{ last ? fmtKg(last.kg) : '–' }}<i v-if="last"> {{ wu() }}</i></b></div>
           <div><small>Śr. 7 dni</small><b>{{ avg7 == null ? '–' : fmtKg(avg7.toFixed(1)) }}</b></div>
           <div><small>Od startu</small><b :class="tone(total)">{{ list.length > 1 ? sign(total) : '–' }}</b></div>
           <div><small>Na tydzień</small><b :class="wk == null ? '' : tone(wk)">{{ wk == null ? '–' : sign(wk) }}</b></div>
@@ -90,6 +95,7 @@
 
         <div class="btns">
           <button class="btn block primary-btn press" @click="add"><ion-icon :icon="add_" /> Dodaj dzisiejszą wagę</button>
+          <button class="btn block plain press" @click="markCheat"><ion-icon :icon="pizzaOutline" /> Był cheat day</button>
           <button class="btn block plain press" @click="paste"><ion-icon :icon="clipboardOutline" /> Wklej stare pomiary</button>
         </div>
 
@@ -107,7 +113,8 @@
           <button class="row press" v-for="r in rows" :key="r.date" @click="edit(r)">
             <div class="r-left"><b class="num">{{ fmtDate(r.date) }}</b><span>{{ dayName(r.date) }}</span></div>
             <div class="r-right num">
-              <small v-if="r.d" :class="{ ok: r.d < 0, bad: r.d > 0 }">{{ sign(r.d) }}</small>
+              <small v-if="r.water" class="wtag">woda</small>
+              <small v-else-if="r.d" :class="{ ok: r.d < 0, bad: r.d > 0 }">{{ sign(r.d) }}</small>
               <b>{{ fmtKg(r1(r.kg)) }}</b><small>{{ wu() }}</small>
             </div>
           </button>
@@ -125,10 +132,10 @@ import { setPref, FOCUS, GOAL_OF, focusNow, setFocus } from '../../account'
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { Chart, LineController, LineElement, PointElement, LinearScale, Filler, Tooltip } from 'chart.js'
-import { add as add_, clipboardOutline, scale, flag, chevronForward } from 'ionicons/icons'
+import { add as add_, clipboardOutline, scale, flag, chevronForward, pizzaOutline } from 'ionicons/icons'
 import { iso, fmtKg, fmtDate, fmtShort, ago } from '../../store'
 import { cloud } from '../../cloud'
-import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, daysSince, kcalPerDay, energy } from '../../weight'
+import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, daysSince, kcalPerDay, energy, WATER_DAYS } from '../../weight'
 import { wu, toU, fromU } from '../../units'
 import { askWeight, parseKg } from '../../weightQuick'
 import { ask } from '../../dialog'
@@ -265,6 +272,29 @@ const verdict = computed(() => {
 
 
 async function add() { await askWeight() }
+// cheat day: the next WATER_DAYS weigh-ins are mostly water – kept in the log, left out of averages and pace
+const dayMs = d => new Date(d + 'T12:00').getTime()
+const plusDays = (d, n) => iso(new Date(dayMs(d) + n * 864e5))
+const cheatNow = computed(() => {
+  const today = iso(new Date())
+  const c = [...(prefs.cheatDays || [])].sort().reverse().find(d => d <= today && plusDays(d, WATER_DAYS) >= today)
+  if (!c) return ''
+  return (c === today ? 'Dziś' : fmtShort(c)) + ' – pomiary do ' + fmtShort(plusDays(c, WATER_DAYS)) + ' to głównie woda. Są w historii, ale nie liczą się do średniej i tempa.'
+})
+async function markCheat() {
+  const today = iso(new Date())
+  const opts = [0, 1, 2, 3].map(n => { const d = plusDays(today, -n); return { value: d, label: n === 0 ? t('Dziś') : n === 1 ? t('Wczoraj') : new Date(d + 'T12:00').toLocaleDateString(LOC(), { weekday: 'short' }), sub: fmtShort(d) } })
+  const r = await ask({ icon: pizzaOutline, title: 'Cheat day', message: 'Po dużym, słonym jedzeniu waga skacze o 1–3 kg przez wodę. Pomiary przez ' + WATER_DAYS + ' kolejne dni zostaną w historii, ale nie zepsują średniej ani tempa.',
+    choices: [{ key: 'd', label: 'Kiedy', value: today, options: opts }],
+    buttons: [{ text: 'Oznacz', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (r.role !== 'ok' || !r.picks.d) return
+  const keep = (prefs.cheatDays || []).filter(d => d !== r.picks.d && d >= plusDays(today, -365))
+  setPref('cheatDays', [...keep, r.picks.d].sort())
+}
+function unCheat() {
+  const today = iso(new Date())
+  setPref('cheatDays', (prefs.cheatDays || []).filter(d => !(d <= today && plusDays(d, WATER_DAYS) >= today)))
+}
 async function edit(p) {
   const r = await ask({ icon: scale, title: fmtDate(p.date), message: 'Popraw wagę albo usuń pomiar', input: { mode: 'decimal', value: fmtKg(p.kg) },
     buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, { text: 'Usuń pomiar', role: 'del', kind: 'danger' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
@@ -312,7 +342,7 @@ function draw() {
         { label: 'Prognoza', data: proj.map(q => ({ x: q.x, y: q.y })), borderColor: c, borderDash: [5, 5], borderWidth: 2, pointRadius: 0, pointHitRadius: 0, fill: false },
         { label: 'Średnia 7 dni', data: avg, borderColor: c, backgroundColor: g, fill: true, tension: .3, borderWidth: 3, pointRadius: 0, pointHitRadius: 0, spanGaps: false },
         { label: 'Pomiar', data: pts.map(p => ({ x: dnum(p.date), y: p.kg })), showLine: false, pointRadius: pts.map((p, k) => (k === pts.length - 1 ? 5 : 3.5)),
-          pointBackgroundColor: muted, pointBorderWidth: 0, pointHoverRadius: 6, pointHitRadius: 12 }
+          pointBackgroundColor: pts.map(p => (p.water ? 'rgba(0,0,0,0)' : muted)), pointBorderColor: muted, pointBorderWidth: pts.map(p => (p.water ? 1.5 : 0)), pointHoverRadius: 6, pointHitRadius: 12 }
       ]
     },
     options: {
@@ -413,6 +443,13 @@ onBeforeUnmount(() => chart?.destroy())
 .r-right small.ok { color: var(--app-ok); margin-right: 8px; }
 .r-right small.bad { color: var(--app-bad); margin-right: 8px; }
 .note { margin: 4px 22px 0; color: var(--app-muted); font-size: 13px; line-height: 1.4; }
+.cheat { display: flex; align-items: center; gap: 12px; margin: 0 16px 10px; }
+.cheat .c-ico { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center; font-size: 19px; color: #ff9500; background: color-mix(in srgb, #ff9500 16%, transparent); }
+.cheat div { flex: 1; min-width: 0; }
+.cheat b { font-size: 15px; }
+.cheat p { margin: 2px 0 0; font-size: 13px; color: var(--app-muted); line-height: 1.35; }
+.cheat .c-x { border: 0; background: var(--app-field); color: var(--ion-text-color); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 9px; flex: none; }
+.wtag { color: #ff9500 !important; font-weight: 600; }
 .goal { display: flex; align-items: center; gap: 8px; width: calc(100% - 32px); margin: 0 16px 10px; padding: 11px 14px; border: var(--app-card-border, 0); border-radius: var(--r-md, 12px); background: var(--app-card); color: inherit; font: inherit; text-align: left; }
 .goal > span { font-size: 14px; color: var(--app-muted); flex: none; }
 .goal > b { font-size: 15px; }

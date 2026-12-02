@@ -64,8 +64,15 @@
           </div>
         </div>
 
+        <template v-if="s.finished && c.n">
+          <button class="btn block share press" @click="story = true"><ion-icon :icon="imageOutline" /> Obrazek na story</button>
+          <button class="btn block plain txt-share press" @click="shareText"><ion-icon :icon="shareOutline" /> Udostępnij jako tekst</button>
+          <p v-if="msg" class="share-msg">{{ msg }}</p>
+        </template>
+
       </div>
       <div v-else class="page"><div class="card empty">Nie ma takiego treningu.</div></div>
+      <StorySheet :open="story" :workout="story ? wd : null" @close="story = false" />
     </ion-content>
   </ion-page>
 </template>
@@ -74,12 +81,14 @@
 import { bestRecord, isWork } from '../recordRule'
 import { fmtW } from '../units'
 import { rirLabel, prefs } from '../prefs'
-import { LOC } from '../i18n'
+import { LOC, t } from '../i18n'
 import Ico from './Ico.vue'
 import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonContent, IonIcon, onIonViewDidEnter, useIonRouter } from '@ionic/vue'
-import { createOutline, trashOutline, chevronBack, chevronForward } from 'ionicons/icons'
+import { createOutline, trashOutline, chevronBack, chevronForward, imageOutline, shareOutline } from 'ionicons/icons'
+import StorySheet from './StorySheet.vue'
+import { workoutData, workoutText } from '../workoutShare'
 import { ask } from '../dialog'
 import { Chart, LineController, LineElement, PointElement, LinearScale, Filler, Tooltip } from 'chart.js'
 import { state, counts, fmtDate, sorted, remove } from '../store'
@@ -152,6 +161,16 @@ const TYPE_TXT = { w: 'rozgrzewka · ', d: 'drop set · ', f: 'do upadku · ' }
 const setText = (x, unit) => (TYPE_TXT[x.t] || '') + (x.w == null ? '✓' : unit === 'kg' ? fmtW(x.w) + ' × ' + (x.r ?? '–') : fmtNum(x.w) + ' ' + UNITS[unit].short) +
   (x.q != null ? ' · zapas ' + rirLabel(x.q) : '')
 
+// sharing: story picture + text
+const story = ref(false), msg = ref('')
+const wd = computed(() => (s.value ? workoutData(s.value) : null))
+async function shareText() {
+  const text = workoutText(wd.value)
+  try {
+    if (navigator.share) { await navigator.share({ text }); return }
+    await navigator.clipboard.writeText(text); msg.value = t('Skopiowano – wklej, gdzie chcesz')
+  } catch (e) { if (e?.name !== 'AbortError') msg.value = t('Nie udało się udostępnić') }
+}
 function edit() { router.push('/workout/' + s.value.id) }
 const ionRouter = useIonRouter()
 function goBack() { if (ionRouter.canGoBack()) ionRouter.back(); else ionRouter.navigate('/tabs/history', 'back', 'replace') }
@@ -195,6 +214,10 @@ onBeforeUnmount(() => chart?.destroy())
 </script>
 
 <style scoped>
+.share { margin: 22px 16px 0; width: calc(100% - 32px); background: var(--c, var(--accent)); color: #fff; font-weight: 700; }
+.txt-share { margin: 10px 16px 0; width: calc(100% - 32px); }
+.share ion-icon, .txt-share ion-icon { font-size: 20px; }
+.share-msg { text-align: center; color: var(--app-muted); font-size: 14px; margin: 10px 0 0; }
 .hero { display: flex; align-items: center; gap: 14px; background: color-mix(in srgb, var(--c) 14%, var(--app-card)); }
 .plan-ico.big { --c: inherit; width: 52px; height: 52px; font-size: 18px; border-radius: 15px; flex: none; }
 .hero-txt { flex: 1; min-width: 0; }
