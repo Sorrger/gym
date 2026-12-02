@@ -139,18 +139,30 @@ const next = computed(() => sug.value.day)
 const dlEnd = computed(() => dl.value.end ? dl.value.end.slice(8) + '.' + dl.value.end.slice(5, 7) : '')
 // last month's report, shown on Start for the first week of the new month until opened or hidden
 const repSeen = ref((() => { try { return localStorage.getItem('repSeen') || '' } catch { return '' } })())
+// the year's report from Dec 20 to Jan 10 (like a year-end recap), else last month's in the first 7 days
 const repCard = computed(() => {
   void state.sessions; void nowTick.value
-  const d = new Date(), key = lastMonth(d)
-  if (d.getDate() > 7 || repSeen.value === key) return null
+  const d = new Date(), mo = d.getMonth(), day = d.getDate()
+  if ((mo === 11 && day >= 20) || (mo === 0 && day <= 10)) {
+    const y = String(mo === 11 ? d.getFullYear() : d.getFullYear() - 1), key = 'y' + y
+    if (repSeen.value !== key) {
+      const r = report('y', y)
+      if (r.workouts) {
+        const n = r.workouts, sub = n + ' ' + (n === 1 ? 'trening' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'treningi' : 'treningów') + (r.avg != null ? ' · siła ' + (r.avg > 0 ? '+' : '') + String(r.avg).replace('.', ',') + ' %' : '')
+        return { key, kind: 'y', rk: y, sub, name: 'rok ' + y }
+      }
+    }
+  }
+  const key = lastMonth(d)
+  if (day > 7 || repSeen.value === key) return null
   const r = report('m', key)
   if (!r.workouts) return null
   const [y, m] = key.split('-').map(Number)
   const n = r.workouts, sub = n + ' ' + (n === 1 ? 'trening' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'treningi' : 'treningów') + (r.avg != null ? ' · siła ' + (r.avg > 0 ? '+' : '') + String(r.avg).replace('.', ',') + ' %' : '')
-  return { key, sub, name: new Date(y, m - 1, 1).toLocaleDateString(LOC(), { month: 'long' }) }
+  return { key, kind: 'm', rk: key, sub, name: new Date(y, m - 1, 1).toLocaleDateString(LOC(), { month: 'long' }) }
 })
 function hideReport() { const k = repCard.value?.key; if (!k) return; repSeen.value = k; try { localStorage.setItem('repSeen', k) } catch {} }
-function openReport() { const k = repCard.value.key; hideReport(); router.push('/tabs/progress/report/m/' + k) }
+function openReport() { const c = repCard.value; hideReport(); router.push('/tabs/progress/report/' + c.kind + '/' + c.rk) }
 const dl = computed(() => { void state.sessions; void nowTick.value; return deloadState() })
 const done = computed(() => { void state.sessions; return doneSessions() })
 

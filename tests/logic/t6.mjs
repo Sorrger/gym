@@ -1,5 +1,5 @@
 // Sixth set: monthly / yearly reports (src/report.js)
-const { store, plan, reportM, weight, measuresM } = await import('./b.mjs')
+const { store, plan, reportM, weight, measuresM, storyM } = await import('./b.mjs')
 const { state } = store
 const { report, periodOf, defaultMonth, lastMonth, reportList } = reportM
 let fails = 0, n = 0
@@ -55,6 +55,11 @@ r = report('m', '2026-11')
 ok(r.weight && r.weight.change === -1, 'weight: first vs last weigh-ins in the month', JSON.stringify(r.weight))
 const waist = r.measures.find(m => m.id === 'waist')
 ok(waist && waist.change === -1.5 && !r.measures.find(m => m.id === 'arm'), 'circumferences: vs the last one before; one value only = no change')
+// story picture: one self-contained SVG, every style, special characters escaped
+for (const style of ['dark', 'accent', 'light']) {
+  const svg = storyM.storySvg(r, { title: 'Listopad & <2026>', style, accent: '#7346f5' })
+  ok(svg.startsWith('<svg') && svg.endsWith('</svg>') && svg.includes('Listopad &amp; &lt;2026&gt;') && !svg.includes('var(--'), 'story: ' + style + ' SVG is self-contained and escaped')
+}
 weight.wstate.entries = {}; measuresM.mstate.entries = {}
 clear()
 globalThis.T6 = { n, fails }

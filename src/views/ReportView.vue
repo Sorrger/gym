@@ -100,11 +100,13 @@
             </div>
           </template>
 
-          <button class="btn block share press" @click="share"><ion-icon :icon="shareOutline" /> Udostępnij podsumowanie</button>
+          <button class="btn block share press" @click="story = true"><ion-icon :icon="imageOutline" /> Obrazek na story</button>
+          <button class="btn block plain txt-share press" @click="share"><ion-icon :icon="shareOutline" /> Udostępnij jako tekst</button>
           <p v-if="msg" class="section-foot center">{{ msg }}</p>
         </template>
       </div>
     </ion-content>
+    <StorySheet :open="story" :report="R" :title="title" @close="story = false" />
   </ion-page>
 </template>
 
@@ -112,7 +114,8 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
-import { chevronBack, chevronForward, shareOutline, resizeOutline } from 'ionicons/icons'
+import { chevronBack, chevronForward, shareOutline, resizeOutline, imageOutline } from 'ionicons/icons'
+import StorySheet from './StorySheet.vue'
 import Ico from './Ico.vue'
 import ReportBody from './ReportBody.vue'
 import { useScrolled } from '../useScrolled'
@@ -168,7 +171,7 @@ const exShown = computed(() => (allEx.value ? R.value.ex : [...R.value.ex.slice(
 const bodyW = computed(() => (prefs.weightOn ? R.value.weight : null))
 const bodyM = computed(() => (prefs.measuresOn ? R.value.measures : []))
 
-const msg = ref('')
+const msg = ref(''), story = ref(false)
 async function share() {
   const r = R.value, best = r.ex[0]
   const lines = ['Inch Up · ' + title.value,
@@ -240,6 +243,7 @@ async function share() {
 .p-foot { width: 100%; margin: 4px 0 0; font-size: 13px; color: var(--app-muted); }
 .body .sq { font-size: 16px; }
 .share { margin: 20px 16px 0; width: calc(100% - 32px); background: var(--accent); color: var(--on-accent, #fff); font-weight: 700; }
-.share ion-icon { font-size: 20px; }
+.share ion-icon, .txt-share ion-icon { font-size: 20px; }
+.txt-share { margin: 10px 16px 0; width: calc(100% - 32px); font-weight: 600; }
 .center { text-align: center; }
 </style>
