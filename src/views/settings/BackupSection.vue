@@ -83,15 +83,16 @@
 </template>
 
 <script setup>
+import { exportAll, askWipe as askWipe2 } from '../../dataTools'
 import { ref, computed } from 'vue'
 import { IonIcon } from '@ionic/vue'
-import { logoGithub, shareOutline, downloadOutline, cloudUploadOutline, cloudDoneOutline, cloudOfflineOutline, arrowUpOutline, arrowDownOutline, chevronForward, gridOutline, trashOutline } from 'ionicons/icons'
+import { logoGithub, shareOutline, downloadOutline, cloudUploadOutline, cloudDoneOutline, cloudOfflineOutline, arrowUpOutline, arrowDownOutline, chevronForward, gridOutline } from 'ionicons/icons'
 import { ask } from '../../dialog'
-import { accountData, importAccount } from '../../account'
+import { importAccount } from '../../account'
 import { state, iso, fmtDate, ago, doneSessions, mergeSessions } from '../../store'
-import { wstate, importWeights } from '../../weight'
-import { measuresData, importMeasures } from '../../measures'
-import { planData, importPlan } from '../../customPlan'
+import { importWeights } from '../../weight'
+import { importMeasures } from '../../measures'
+import { importPlan } from '../../customPlan'
 import { cloud, connect, syncNow, restoreNow, disconnect } from '../../cloud'
 import { useNow, agoMin } from './now'
 
@@ -107,18 +108,11 @@ const backupOld = computed(() => !lastBackup.value || (Date.now() - new Date(las
 const syncText = computed(() => (cloud.lastSync ? agoMin(cloud.lastSync, now.value) : '–'))
 function markBackup() { lastBackup.value = iso(new Date()); try { localStorage.setItem('lastBackup', lastBackup.value) } catch {} }
 
-// one JSON file with everything: workouts, weights, own plan, account + settings
+// one JSON file with everything (shared with Profil)
 async function exportData() {
-  const json = JSON.stringify({ app: 'silownia', v: 2, exported: new Date().toISOString(), sessions: state.sessions, deleted: state.deleted, weights: wstate.entries, measures: measuresData(), plan: await planData(), profile: accountData() }, null, 1)
-  const name = 'silownia-' + iso(new Date()) + '.json'
-  try {
-    const f = new File([json], name, { type: 'application/json' })
-    if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); markBackup(); say('Kopia zapisana'); return }
-  } catch (e) { if (e?.name === 'AbortError') return }
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
-  a.download = name; document.body.appendChild(a); a.click(); a.remove()
-  markBackup(); say('Kopia pobrana')
+  const r = await exportAll()
+  if (r === 'cancel') return
+  markBackup(); say(r === 'shared' ? 'Kopia zapisana' : 'Kopia pobrana')
 }
 // merges into what is on the phone (never deletes); a different own plan reloads the app
 function importData(e) {
@@ -175,21 +169,8 @@ function importCSV(e) {
   r.readAsText(file)
 }
 
-// everything off this phone; offers a backup file first, then asks once more
-async function askWipe() {
-  const { role } = await ask({ icon: trashOutline, color: '#ff3b30', title: 'Usunąć wszystkie dane?',
-    message: 'Z tego telefonu znikną treningi, pomiary wagi, Twój plan i ustawienia. Zapisz najpierw kopię, jeśli chcesz je kiedyś wczytać.' + (cloud.token ? ' Kopia na GitHubie zostanie – apka tylko się od niej odłączy.' : ''),
-    buttons: [{ text: 'Zapisz kopię do pliku', role: 'backup', kind: 'primary' }, { text: 'Usuń bez kopii', role: 'go', kind: 'danger' }, { text: 'Anuluj', role: 'cancel' }] })
-  if (role === 'cancel' || !role) return
-  if (role === 'backup') { await exportData(); return }
-  const { role: sure } = await ask({ icon: trashOutline, color: '#ff3b30', title: 'Na pewno?', message: 'Tego nie da się cofnąć.',
-    buttons: [{ text: 'Usuń wszystko', role: 'go', kind: 'danger' }, { text: 'Anuluj', role: 'cancel' }] })
-  if (sure !== 'go') return
-  const { wipeAll } = await import('../../wipe')
-  await wipeAll()
-  location.replace(location.pathname + '#/welcome')
-  setTimeout(() => location.reload(), 50)
-}
+// everything off this phone (asks twice, offers a backup file first)
+async function askWipe() { if (await askWipe2() === 'backup') markBackup() }
 
 async function askToken() {
   const { role, value: tok } = await ask({ icon: logoGithub, title: 'Token GitHub',
