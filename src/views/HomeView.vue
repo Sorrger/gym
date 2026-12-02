@@ -31,7 +31,7 @@
         </section>
 
         <!-- this week -->
-        <div class="card week">
+        <div v-if="prefs.weekOn" class="card week">
           <div class="week-head">
             <span class="t-head">Ten tydzień</span>
             <span class="t-foot num">{{ weekCount }} {{ weekCount === 1 ? 'trening' : weekCount >= 2 && weekCount <= 4 ? 'treningi' : 'treningów' }}</span>
@@ -56,7 +56,7 @@
           <div v-if="!prefs.weightOn" class="press" @click="router.push('/tabs/history')"><span><Ico name="dumbbell" /> Treningi</span><b class="num">{{ monthDone }}</b><em class="num">w tym miesiącu</em></div>
         </div>
 
-        <button v-if="last" class="card last press" :style="{ '--c': COLORS[PLAN[last.day].key] }" @click="router.push('/session/' + last.id)">
+        <button v-if="last && prefs.lastOn" class="card last press" :style="{ '--c': COLORS[PLAN[last.day].key] }" @click="router.push('/session/' + last.id)">
           <span class="plan-ico">{{ PLAN[last.day].abbr }}</span>
           <div class="grow">
             <span class="l-head">Ostatni trening · {{ ago(last.date) }}</span>
@@ -67,13 +67,15 @@
         </button>
 
         <!-- shortcuts: the one place that links everywhere -->
+        <template v-if="prefs.shortcutsOn">
         <h3 class="sc-h">Na skróty</h3>
         <div class="shortcuts">
           <button class="sc press" @click="addDoneDialog(router)"><span class="sc-ico" style="--c: #34c759"><ion-icon :icon="addCircleOutline" /></span><b>Dodaj zrobiony trening</b></button>
-          <button class="sc press" @click="router.push('/tabs/progress/measures')"><span class="sc-ico" style="--c: #30b0c7"><ion-icon :icon="resizeOutline" /></span><b>Obwody</b></button>
+          <button v-if="prefs.measuresOn" class="sc press" @click="router.push('/tabs/progress/measures')"><span class="sc-ico" style="--c: #30b0c7"><ion-icon :icon="resizeOutline" /></span><b>Obwody</b></button>
           <button class="sc press" @click="router.push('/plans')"><span class="sc-ico" style="--c: #ff9500"><ion-icon :icon="createOutline" /></span><b>Edytuj plan</b></button>
           <button class="sc press" @click="router.push('/settings/training')"><span class="sc-ico" style="--c: #8e8e93"><ion-icon :icon="optionsOutline" /></span><b>Ustawienia treningu</b></button>
         </div>
+        </template>
 
         <div v-if="dl.active || dl.due" class="card warn dl-card">
           <ion-icon :icon="trendingDown" />

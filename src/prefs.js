@@ -29,6 +29,15 @@ export const DEFAULT_PREFS = {
   restTimer: false, // rest timer starts by itself after a ticked set
   restSec: 120,     // … this long
   weightOn: true,   // body weight tracking (tile on Start, Waga page links); off = hidden everywhere
+  // Ustawienia → Funkcje: parts of the app that can be hidden (data stays, only the screens go)
+  kcalOn: true,     // calories card on the Waga page
+  measuresOn: true, // circumferences (Obwody card + shortcut)
+  weekOn: true,     // Start: "Ten tydzień" strip
+  lastOn: true,     // Start: last workout card
+  shortcutsOn: true,// Start: "Na skróty" grid
+  recordsOn: true,  // record pop-up during a workout + records card on the summary
+  howtoOn: true,    // "Jak to zrobić" (body map button on the workout screen, "?" in the plan preview)
+  stravaOn: true,   // heart rate / calories from Strava on workouts + the Strava settings row
   goalKg: null,     // target body weight (Waga page), optional
   kcalLog: [],      // what the user eats a day, as steps: [{ from: 'YYYY-MM-DD', kcal }] – each holds until the next one
   paceGoal: null,   // wanted pace in % of body weight a week (size only); null = 0,5 on a cut, 0,25 on a bulk
@@ -36,6 +45,8 @@ export const DEFAULT_PREFS = {
   setTypes: false   // mark sets as warm-up / drop set / to failure (tap the set number); warm-ups don't count
 }
 export const prefs = reactive({ ...DEFAULT_PREFS })
+/** parts of the app that Ustawienia → Funkcje can hide */
+export const FEATURE_KEYS = ['weightOn', 'kcalOn', 'measuresOn', 'weekOn', 'lastOn', 'shortcutsOn', 'recordsOn', 'howtoOn', 'stravaOn']
 bindPrefs(prefs)
 export const setPrefsLocal = p => Object.assign(prefs, JSON.parse(JSON.stringify(DEFAULT_PREFS)), p || {}, p && !p.quietCoach && p.coach === 'auto' ? { coach: 'set' } : {})
 export const prefsData = () => JSON.parse(JSON.stringify(prefs)) // plain copy: IndexedDB can't store reactive arrays

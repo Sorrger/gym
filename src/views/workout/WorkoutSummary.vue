@@ -12,7 +12,7 @@
         <div><b class="num">{{ prs.length }}</b><span>{{ prs.length === 1 ? 'rekord' : prs.length >= 2 && prs.length <= 4 ? 'rekordy' : 'rekordów' }}</span></div>
       </div>
     </div>
-    <div v-if="prs.length" class="rec-card">
+    <div v-if="prs.length && prefs.recordsOn" class="rec-card">
       <div class="rec-head"><Ico name="trophy" /> {{ prs.length === 1 ? 'Nowy rekord' : 'Nowe rekordy' }}</div>
       <div v-for="r in prs" :key="r.key" class="rec-row">
         <span class="rn">{{ r.name }}<template v-if="r.label"> · {{ r.label }}</template></span>
@@ -45,6 +45,7 @@ import { stravaFor, svText } from '../../strava'
 import { entriesOf, fmtVal } from '../../plan'
 import { counts } from '../../store'
 import { sessionRecords, recVal, recWas } from './records'
+import { prefs } from '../../prefs'
 
 const props = defineProps({ s: { type: Object, required: true }, plan: { type: Object, required: true } })
 const emit = defineEmits(['save', 'back'])

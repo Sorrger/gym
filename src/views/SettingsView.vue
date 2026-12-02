@@ -12,7 +12,7 @@
           <template v-for="g in GROUPS" :key="g.h">
             <h3 class="grp-h" :class="{ first: g === GROUPS[0] }">{{ g.h }}</h3>
             <div class="ios-group menu icons">
-              <button v-for="m in g.rows" :key="m.k" class="row press" @click="router.push(m.to || '/settings/' + m.k)">
+              <button v-for="m in g.rows.filter(m => !m.hide?.())" :key="m.k" class="row press" @click="router.push(m.to || '/settings/' + m.k)">
                 <span class="sq" :style="{ '--c': m.c }"><ion-icon :icon="m.i" /></span>
                 <div class="grow"><b>{{ m.t }}</b><span>{{ m.sub() }}</span></div>
                 <span v-if="m.warn && m.warn()" class="dot-warn"></span>
@@ -49,10 +49,10 @@
 import { ref } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter } from '@ionic/vue'
 import { useRoute } from 'vue-router'
-import { personCircleOutline, keyOutline, cloudUploadOutline, chevronForward, chevronBack, colorPaletteOutline, languageOutline, barbellOutline, scaleOutline, heartOutline, warningOutline, shieldCheckmarkOutline, documentTextOutline, medkitOutline } from 'ionicons/icons'
+import { personCircleOutline, keyOutline, cloudUploadOutline, chevronForward, chevronBack, colorPaletteOutline, languageOutline, barbellOutline, optionsOutline, heartOutline, warningOutline, shieldCheckmarkOutline, documentTextOutline, medkitOutline } from 'ionicons/icons'
 import { t, lang, LANGS } from '../i18n'
 import { useScrolled } from '../useScrolled'
-import { prefs } from '../prefs'
+import { prefs, FEATURE_KEYS } from '../prefs'
 import { VERSION, readErrors, clearErrors } from '../errors'
 import { ask } from '../dialog'
 import { look, ACCENTS, styleOf } from '../theme'
@@ -64,12 +64,12 @@ import LookSection from './settings/LookSection.vue'
 import LangSection from './settings/LangSection.vue'
 import TrainingSection from './settings/TrainingSection.vue'
 import TrainingDetail from './settings/TrainingDetail.vue'
-import WeightSection from './settings/WeightSection.vue'
+import FeaturesSection from './settings/FeaturesSection.vue'
 import BackupSection from './settings/BackupSection.vue'
 import StravaSection from './settings/StravaSection.vue'
 import AccountSection from './settings/AccountSection.vue'
 
-const SECTIONS = { look: LookSection, lang: LangSection, training: TrainingSection, details: TrainingSection, progress: TrainingDetail, weight: WeightSection, backup: BackupSection, strava: StravaSection, account: AccountSection }
+const SECTIONS = { look: LookSection, lang: LangSection, training: TrainingSection, details: TrainingSection, progress: TrainingDetail, weight: FeaturesSection, features: FeaturesSection, backup: BackupSection, strava: StravaSection, account: AccountSection }
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
 const route = useRoute()
@@ -89,14 +89,14 @@ const MENU = [
   { k: 'profile', to: '/profile/edit?from=settings', t: 'Edytuj profil', i: personCircleOutline, c: '#7346f5', sub: () => (account.nick || 'Bez nazwy') + (account.username ? ' · @' + account.username : '') },
   { k: 'account', t: 'Konto i dane', i: keyOutline, c: '#8e8e93', sub: () => 'Konto lokalne · ID ' + (account.uid || '').replace(/-/g, '').slice(0, 8).toUpperCase() },
   { k: 'look', t: 'Wygląd', i: colorPaletteOutline, c: '#af52de', sub: () => ({ system: 'Jak telefon', light: 'Jasny', dark: 'Ciemny' })[look.mode] + ' · ' + styleOf(look.style).name + ' · ' + (look.accent === 'custom' ? 'Własny' : ACCENTS.find(a => a.id === look.accent)?.name || '') },
+  { k: 'features', t: 'Funkcje', i: optionsOutline, c: '#34c759', sub: () => { const n = FEATURE_KEYS.filter(k => prefs[k]).length; return n === FEATURE_KEYS.length ? 'Wszystkie włączone' : 'Włączone ' + n + ' z ' + FEATURE_KEYS.length } },
   { k: 'lang', t: 'Język · Language', i: languageOutline, c: '#5856d6', sub: () => LANGS[lang].name + ' · ' + prefs.units },
   { k: 'training', t: 'Trening', i: barbellOutline, c: '#ff3b30', sub: () => (PRESETS.find(m => m.v === modeOf())?.t || 'Własny') + (prefs.restTimer ? ' · przerwa ' + REST.fmt(prefs.restSec) : '') + (prefs.deload ? ' · lżejszy tydzień co ' + prefs.deloadEvery + ' tyg.' : '') },
-  { k: 'weight', t: 'Waga ciała', i: scaleOutline, c: '#30b0c7', sub: () => (prefs.weightOn ? ({ cut: 'Redukcja', maintain: 'Utrzymanie', bulk: 'Masa' })[prefs.goal] : 'Wyłączone') },
   { k: 'backup', t: 'Kopia zapasowa', i: cloudUploadOutline, c: '#0a84ff', sub: () => (cloud.token ? (cloud.error ? 'Błąd kopii' : 'GitHub · automatycznie') : 'Tylko w telefonie'), warn: () => cloud.token && cloud.error && cloud.error !== 'Brak połączenia' },
-  { k: 'strava', t: 'Strava', i: heartOutline, c: '#fc4c02', sub: () => ({ on: 'Połączona', waiting: 'Czeka' })[stravaStatus()] || 'Niepołączona' }]
+  { k: 'strava', hide: () => !prefs.stravaOn, t: 'Strava', i: heartOutline, c: '#fc4c02', sub: () => ({ on: 'Połączona', waiting: 'Czeka' })[stravaStatus()] || 'Niepołączona' }]
 const LEGAL_ROWS = [{ k: 'privacy', t: 'Polityka prywatności', i: shieldCheckmarkOutline }, { k: 'terms', t: 'Regulamin', i: documentTextOutline }, { k: 'health', t: 'Zdrowie i bezpieczeństwo', i: medkitOutline }]
-const GROUPS = [{ h: 'Konto', rows: MENU.slice(0, 2) }, { h: 'Aplikacja', rows: MENU.slice(2, 4) }, { h: 'Trening i ciało', rows: MENU.slice(4, 6) }, { h: 'Dane i połączenia', rows: MENU.slice(6) }]
-const title = sec === 'progress' ? 'Zasady progresji' : sec === 'details' ? 'Trening' : sec ? MENU.find(m => m.k === sec)?.t : 'Ustawienia'
+const GROUPS = [{ h: 'Konto', rows: MENU.slice(0, 2) }, { h: 'Aplikacja', rows: MENU.slice(2, 5) }, { h: 'Trening', rows: MENU.slice(5, 6) }, { h: 'Dane i połączenia', rows: MENU.slice(6) }]
+const title = sec === 'progress' ? 'Zasady progresji' : sec === 'details' ? 'Trening' : sec === 'weight' ? 'Funkcje' : sec ? MENU.find(m => m.k === sec)?.t : 'Ustawienia'
 </script>
 
 <style scoped>

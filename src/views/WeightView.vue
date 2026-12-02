@@ -41,7 +41,7 @@
         </div>
 
         <!-- calories: a steady daily intake (counted elsewhere) + the weight trend → burn → how much to eat -->
-        <div v-if="list.length" class="card kcal">
+        <div v-if="list.length && prefs.kcalOn" class="card kcal">
           <div class="card-title">Kalorie</div>
           <template v-if="!prefs.kcalLog.length">
             <p class="k-intro">Wpisz, ile średnio jesz kcal dziennie (liczysz w innej apce). Gdy jesz podobnie przez ok. 2 tygodnie, policzę Twoje spalanie i powiem, ile jeść, żeby iść w dobrym tempie.</p>

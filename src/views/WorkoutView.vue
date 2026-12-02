@@ -53,7 +53,7 @@
                   <span>{{ exNote.text }}<small v-if="!exNote.own && exNote.date"> · {{ fmtShort(exNote.date) }}</small></span>
                 </button>
               </div>
-              <button class="ex-body press" @click="howOpen = true" aria-label="Jak to zrobić"><BodyMap v-bind="exMuscles" /><span class="how-q" aria-hidden="true">?</span></button>
+              <button class="ex-body press" :disabled="!prefs.howtoOn" @click="howOpen = true" aria-label="Jak to zrobić"><BodyMap v-bind="exMuscles" /><span v-if="prefs.howtoOn" class="how-q" aria-hidden="true">?</span></button>
               <HowToSheet :open="howOpen" :name="exName" :color="color" :muscles="exMuscles" @close="howOpen = false" />
             </div>
             <div class="groups" :class="{ multi: groups.length > 1 }">
@@ -266,7 +266,7 @@ function toggle(g, si) {
   touch()
   if (x.d && x.w != null && x.t !== 'w' && !s.value.deload) {
     const rec = setRecord(s.value, g, si), as = isAssisted(g)
-    if (rec) {
+    if (rec && prefs.recordsOn) {
       const val = fmtVal(x.w, g.unit) + (g.unit === 'kg' && x.r ? ' × ' + x.r : '')
       const was = rec.kind === 'r' ? 'było ' + fmtVal(x.w, g.unit) + ' × ' + rec.prev : (as ? 'pomoc było ' : 'było ') + fmtVal(rec.prev, g.unit)
       recPop.value = { name: g.label || g.name, val, was, kind: rec.kind }

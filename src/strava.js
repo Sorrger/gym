@@ -4,6 +4,7 @@ import { reactive } from 'vue'
 import { get, set } from './db'
 import { canSync, hasBackend, readFile, writeFile, cloudLoaded } from './sync'
 import { ask } from './dialog'
+import { prefs } from './prefs'
 
 export const STRAVA_ICON = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' class='ionicon' viewBox='0 0 512 512'><path d='M226 32 90 294h80l56-105 55 105h80zm110 262-40 78-40-78h-60l100 186 100-186z'/></svg>"
 
@@ -13,7 +14,7 @@ const persist = () => set('strava', { clientId: strava.clientId, code: strava.co
 // workout id -> Strava numbers (heart rate, kcal, time)
 export const stravaFor = id => {
   const acts = strava.data?.acts
-  if (!acts) return null
+  if (!acts || !prefs.stravaOn) return null
   for (const k in acts) if (acts[k].session === id) return acts[k]
   return null
 }

@@ -46,7 +46,7 @@
           <div class="card-title">Tętno <span class="muted">ze Stravy</span></div>
           <div class="hr-wrap"><canvas ref="cv"></canvas></div>
         </div>
-        <p v-else-if="!sv && strava.data" class="note">Brak danych ze Stravy dla tego treningu (jeszcze się nie zsynchronizował albo zegarek nie był włączony).</p>
+        <p v-else-if="!sv && strava.data && prefs.stravaOn" class="note">Brak danych ze Stravy dla tego treningu (jeszcze się nie zsynchronizował albo zegarek nie był włączony).</p>
 
         <h3 class="section-title">Ćwiczenia</h3>
         <div class="card exs">
@@ -73,7 +73,7 @@
 <script setup>
 import { bestRecord, isWork } from '../recordRule'
 import { fmtW } from '../units'
-import { rirLabel } from '../prefs'
+import { rirLabel, prefs } from '../prefs'
 import { LOC } from '../i18n'
 import Ico from './Ico.vue'
 import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'

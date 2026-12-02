@@ -39,7 +39,7 @@
                 <span class="last none" v-else>jeszcze nie było</span>
               </div>
             </div>
-            <button class="how press" @click="how = ex.name" :aria-label="'Jak to zrobić: ' + ex.name">?</button>
+            <button v-if="prefs.howtoOn" class="how press" @click="how = ex.name" :aria-label="'Jak to zrobić: ' + ex.name">?</button>
           </div>
         </div>
         <div class="spacer"></div>
@@ -57,7 +57,7 @@
 
 <script setup>
 import { fmtW, fmtWU } from '../units'
-import { deloadWords } from '../prefs'
+import { deloadWords, prefs } from '../prefs'
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'

@@ -11,7 +11,7 @@
       <ion-icon :icon="chevronForward" class="pc-chev" />
     </button>
     <!-- circumferences (Obwody page) -->
-    <button class="card wcard mcard press" @click="router.push('/tabs/progress/measures')">
+    <button v-if="prefs.measuresOn" class="card wcard mcard press" @click="router.push('/tabs/progress/measures')">
       <div class="wc-l">
         <small>Obwody</small>
         <template v-if="mTop.length">
