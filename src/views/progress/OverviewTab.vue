@@ -25,7 +25,7 @@
       <button v-for="r in reps" :key="r.kind" class="rep press" @click="router.push('/tabs/progress/report/' + r.kind + '/' + r.key)">
         <span class="rep-ico"><Ico name="chart" /></span>
         <span class="rep-t"><small>{{ r.kind === 'y' ? 'Raport roczny' : 'Raport miesięczny' }}</small><b>{{ r.label }}</b>
-          <em class="num">{{ r.avg != null ? signed(Math.round(r.avg)) + ' siły · ' : '' }}{{ r.n }} {{ r.n === 1 ? 'trening' : 'tren.' }}</em></span>
+          <em class="num">{{ r.avg != null ? signed(r.avg) + ' siły · ' : '' }}{{ r.n }} {{ r.n === 1 ? 'trening' : 'tren.' }}</em></span>
       </button>
     </div>
 
@@ -75,7 +75,7 @@ import Ico from '../Ico.vue'
 import { LOC } from '../../i18n'
 import { PLAN, COLORS, fmtVal } from '../../plan'
 import { state } from '../../store'
-import { overview, recentPRs, weekly, strengthTrend, fmtTon } from '../../stats'
+import { overview, recentPRs, weekly, strengthTrend, strengthGain, fmtTon } from '../../stats'
 import { usePlans, signed } from './plans'
 import { report, defaultMonth } from '../../report'
 
@@ -83,7 +83,7 @@ const props = defineProps({ period: Number }) // days, or null = all time
 const router = useIonRouter()
 const plans = usePlans()
 const nPlans = computed(() => plans.value.length)
-const avgGain = computed(() => { const g = plans.value.map(p => p.s.gain).filter(x => x != null); return g.length ? Math.round(g.reduce((a, b) => a + b, 0) / g.length) : null })
+const avgGain = computed(() => { void state.sessions; return strengthGain() })
 const ov = computed(() => { void state.sessions; return overview(props.period) })
 const prs = computed(() => { void state.sessions; return recentPRs(5, props.period) })
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1)

@@ -3,6 +3,7 @@ import { fmtVol } from './units'
 import { PLAN, isAssisted, entriesOf, rangeOf } from './plan'
 import { sorted, dataRev, iso } from './store'
 import { musclesOf } from './muscles'
+import { weights } from './weight'
 import { bestRecord, isWork } from './recordRule'
 
 // results are kept until finished workouts change (store.dataRev) or the day changes; taps in an open workout don't
@@ -81,6 +82,42 @@ export function bestValue(g, arr) {
   return Math.max(...done.map(x => x.w * (1 + (x.r ?? lo) / 30)))
 }
 
+// one comparable "strength" number per exercise and workout, so different exercises can be averaged fairly:
+// kg → estimated 1-rep max (Epley); assisted machine → (body weight − help) × Epley (more = stronger);
+// reps without weight → 1 + reps/30 (the same Epley step as with a bar: 8 → 10 reps ≈ +5 %, not +25 %);
+// seconds held → 1 + s/90 (20 → 30 s ≈ +9 %). Raw values (bestValue) stay for showing numbers.
+let bodyKg = () => weights.value.at(-1)?.kg ?? null
+export const setBodyKg = fn => { bodyKg = fn }
+export function strengthVal(g, arr) {
+  const done = (arr || []).filter(x => x.d && x.w != null && x.t !== 'w' && x.t !== 'd')
+  if (!done.length) return null
+  if (g.unit === 's') return Math.max(...done.map(x => 1 + x.w / 90))
+  if (g.unit !== 'kg') return Math.max(...done.map(x => 1 + x.w / 30))
+  const lo = rangeOf(g.target)?.lo || 6
+  if (isAssisted(g)) { const bw = bodyKg() || 75; return Math.max(...done.map(x => Math.max(bw * 0.2, bw - x.w) * (1 + (x.r ?? lo) / 30))) }
+  return Math.max(...done.map(x => x.w * (1 + (x.r ?? lo) / 30)))
+}
+
+/** % change per exercise between a base and the end of a period (same rule everywhere: Postępy, plan pages, reports):
+ *  base = the last workout before `from` (none → the first one inside); now = the better of the last 2 inside.
+ *  groups = [{ g, d, i }], from/to = 'YYYY-MM-DD' ('' / null = open). Light weeks and warm-ups never count. */
+export function gainsOf(groups, from = '', to = '9999') {
+  const all = sorted().filter(s => ticked(s) && !s.deload && !s.offApp).reverse(), out = []
+  for (const { g, d, i } of groups) {
+    const pts = []
+    for (const s of all) { const v = strengthVal(g, s.ex?.[g.key]); if (v != null && v > 0) pts.push({ date: s.date, v, raw: bestValue(g, s.ex?.[g.key]) }) }
+    const inside = pts.filter(x => x.date >= (from || '') && x.date <= to)
+    if (!inside.length) continue
+    const before = from ? pts.filter(x => x.date < from).at(-1) : null
+    const base = before || (inside.length > 1 ? inside[0] : null)
+    if (!base) continue
+    const tail = (before ? inside : inside.slice(1)).slice(-2), best = tail.reduce((a, b) => (b.v > a.v ? b : a))
+    out.push({ key: g.key, g, d, i, from: base.raw, to: best.raw, pct: Math.round((best.v / base.v - 1) * 1000) / 10 })
+  }
+  return out.sort((a, b) => b.pct - a.pct)
+}
+export const avgPct = ex => (ex.length ? Math.round(ex.reduce((a, e) => a + e.pct, 0) / ex.length * 10) / 10 : null)
+
 // strength index of a plan per workout: average of every exercise vs its first workout (100 = start)
 function strength_(day) {
   const groups = entriesOf(day, 'all')
@@ -91,12 +128,11 @@ function strength_(day) {
   for (const s of list) {
     const rel = []
     for (const g of groups) {
-      const v = bestValue(g, s.ex?.[g.key])
+      const v = strengthVal(g, s.ex?.[g.key])
       if (v == null) continue
       if (first[g.key] == null) first[g.key] = v
       prev[g.key] = last[g.key]; last[g.key] = v
-      const as = isAssisted(g)
-      rel.push(as ? (v > 0 ? first[g.key] / v : 1) : (first[g.key] > 0 ? v / first[g.key] : 1))
+      rel.push(first[g.key] > 0 ? v / first[g.key] : 1)
     }
     if (rel.length) index.push(rel.reduce((a, b) => a + b, 0) / rel.length * 100)
   }
@@ -105,9 +141,11 @@ function strength_(day) {
   for (const g of groups) {
     if (last[g.key] == null || prev[g.key] == null) continue
     tracked++
-    if (isAssisted(g) ? last[g.key] < prev[g.key] : last[g.key] > prev[g.key]) up++
+    if (last[g.key] > prev[g.key]) up++
   }
-  return { index, gain: index.length ? Math.round(index[index.length - 1] - 100) : null, up, tracked }
+  // the headline number = the same rule as everywhere else (each exercise: first workout vs the better of the last 2)
+  const gain = avgPct(gainsOf(groups.map((g, i) => ({ g, d: day, i }))))
+  return { index, gain, up, tracked }
 }
 
 function planSummary_(day) {
@@ -149,10 +187,10 @@ function strengthTrend_(max = 16) {
   for (const s of sorted().filter(s => ticked(s) && !s.deload).reverse()) {
     const rel = []
     for (const g of entriesOf(s.day, s)) {
-      const v = bestValue(g, s.ex?.[g.key])
+      const v = strengthVal(g, s.ex?.[g.key])
       if (v == null) continue
       if (first[g.key] == null) first[g.key] = v
-      rel.push(isAssisted(g) ? (v > 0 ? first[g.key] / v : 1) : (first[g.key] > 0 ? v / first[g.key] : 1))
+      rel.push(first[g.key] > 0 ? v / first[g.key] : 1)
     }
     if (rel.length) per.push(rel.reduce((a, b) => a + b, 0) / rel.length * 100)
   }
@@ -232,6 +270,8 @@ export const planSummary = memo(planSummary_)
 export const recentPRs = memo(recentPRs_)
 export const weekly = memo(weekly_)
 export const strengthTrend = memo(strengthTrend_)
+/** "Siła od startu" in Postępy: every exercise once, first workout vs the better of the last 2 */
+export const strengthGain = memo(() => avgPct(gainsOf(plansGroups(null))))
 export const overview = memo(overview_)
 export const muscleSets = memo(muscleSets_)
 export const muscleWeek = memo(muscleWeek_)

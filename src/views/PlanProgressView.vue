@@ -20,7 +20,7 @@
             </div>
           </div>
           <div class="sum-stats num">
-            <div><small>Siła od startu</small><b>{{ summary.gain == null ? '–' : (summary.gain > 0 ? '+' : summary.gain < 0 ? '−' : '±') + Math.abs(summary.gain) + '%' }}</b></div>
+            <div><small>Siła od startu</small><b>{{ signed(summary.gain) }}</b></div>
             <div><small>W górę</small><b>{{ summary.tracked ? summary.up + '/' + summary.tracked : '–' }}</b></div>
             <div><small>Rekordy</small><b>{{ summary.prs }}</b></div>
             <div><small>Treningi</small><b>{{ summary.count }}</b></div>
@@ -48,8 +48,8 @@
               </div>
             </div>
             <div class="rc-side">
-              <span class="delta num" v-if="t.pts.length > 1" :class="t.diff > 0 ? 'up' : t.diff < 0 ? 'down' : 'flat'">
-                {{ t.diff > 0 ? '+' : t.diff < 0 ? '−' : '±' }}{{ fmtNum(Math.abs(t.unit === 'kg' ? toU(t.diff) : t.diff)) }}
+              <span class="delta num" v-if="t.nReal > 1" :class="t.better > 0 ? 'up' : t.better < 0 ? 'down' : 'flat'">
+                {{ t.diff > 0 ? '+' : t.diff < 0 ? '−' : '±' }}{{ fmtNum(Math.abs(t.unit === 'kg' ? toU(t.diff) : t.diff)) }} {{ UNITS[t.unit].short }}
               </span>
               <svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none" v-if="t.pts.length > 1" aria-hidden="true">
                 <path :d="t.area" class="area" /><path :d="t.line" class="line" />
@@ -67,6 +67,7 @@
 
 <script setup>
 import { t } from '../i18n'
+import { signed } from './progress/plans'
 import Ico from './Ico.vue'
 import { computed } from 'vue'
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonIcon, IonButtons, IonBackButton, useIonRouter } from '@ionic/vue'
@@ -90,8 +91,12 @@ const tiles = computed(() => {
   return entriesOf(day.value, 'all').map(g => {
     const pts = series(g.key)
     const ws = pts.map(p => p.w)
+    // change since the first workout: light weeks don't count (they are lighter on purpose); for assisted pull-ups less help = better
+    const real = pts.filter(p => !p.dl), rw = real.map(p => p.w), as = ASS.has(g)
+    const diff = rw.length ? rw[rw.length - 1] - rw[0] : 0
     const t = { ...g, pts, pr: pts.length > 1 && recordsOf(g.key, g).some(e => e.id === pts[pts.length - 1].id), status: now.has(g.key) || g.alt ? statusOf(g) : { kind: 'up', text: '✓ Etap zaliczony' },
-      last: ws[ws.length - 1], lastR: pts.length ? pts[pts.length - 1].r : null, best: ws.length ? (ASS.has(g) ? Math.min(...ws) : Math.max(...ws)) : null, diff: ws.length ? ws[ws.length - 1] - ws[0] : 0 }
+      last: ws[ws.length - 1], lastR: pts.length ? pts[pts.length - 1].r : null, best: ws.length ? (as ? Math.min(...ws) : Math.max(...ws)) : null,
+      diff, better: as ? -diff : diff, nReal: rw.length }
     if (pts.length > 1) {
       const lo = Math.min(...ws), hi = Math.max(...ws), span = hi - lo || 1
       const xy = ws.map((w, i) => [i * 100 / (ws.length - 1), 28 - ((w - lo) / span) * 24])
@@ -111,7 +116,7 @@ function statusOf(g) {
   if (x.kind === 'stage') return { kind: 'up', text: 'Nowy etap' }
   if (x.kind === 'up') return { kind: 'up', text: g.unit === 'kg' ? (ASS.has(g) ? '↑ Mniej wspomagania' : '↑ Gotowe na więcej') : '↑ Utrudnij' }
   if (x.kind === 'down') return { kind: 'down', text: '↓ Zejdź z ciężaru' }
-  return { kind: 'same', text: 'Dobijaj powtórzenia' }
+  return { kind: 'same', text: g.unit === 's' ? 'Dobijaj sekundy' : 'Dobijaj powtórzenia' }
 }
 
 const summary = computed(() => { void state.sessions; return planSummary(day.value) })
@@ -159,7 +164,7 @@ function open(i) { router.push(`/exercise/${day.value}/${i}`) }
 .status.down { color: var(--app-bad); background: color-mix(in srgb, var(--app-bad) 12%, transparent); }
 .rc-side { flex: none; width: 104px; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 6px; position: relative; padding-right: 18px; }
 .rc-side .chev { position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--app-faint); font-size: 16px; }
-.delta { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+.delta { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 .delta.up { color: var(--app-ok); background: color-mix(in srgb, var(--app-ok) 14%, transparent); }
 .delta.down { color: var(--app-bad); background: color-mix(in srgb, var(--app-bad) 12%, transparent); }
 .delta.flat { color: var(--app-muted); background: var(--app-field); }

@@ -238,7 +238,7 @@ export function series(name) {
     if (!done.length) return null
     const w = isAssisted({ key: name, name: name.split(' · ')[0] }) ? Math.min(...done.map(x => x.w)) : Math.max(...done.map(x => x.w))
     const r = Math.max(0, ...done.filter(x => x.w === w).map(x => x.r || 0)) || null // reps of the heaviest set (kg exercises)
-    return { id: s.id, date: s.date, w, r }
+    return { id: s.id, date: s.date, w, r, ...(s.deload ? { dl: true } : {}) }
   }).filter(Boolean)
 }
 

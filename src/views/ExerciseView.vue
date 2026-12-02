@@ -16,7 +16,7 @@
       <div class="stats wrap2">
         <div><span>Rekord</span><b class="num">{{ pts.length ? fmtNum(best) : '–' }}<small v-if="pts.length"> {{ UNITS[unit].short }}</small></b></div>
         <div><span>Ostatnio</span><b class="num">{{ pts.length ? fmtNum(last) : '–' }}<small v-if="pts.length"> {{ UNITS[unit].short }}</small></b></div>
-        <div><span>Od startu</span><b class="num" :class="{ up: diff > 0, down: diff < 0 }">{{ pts.length > 1 ? (diff > 0 ? '+' : diff < 0 ? '−' : '') + fmtNum(Math.abs(diff)) : '–' }}<small v-if="pts.length > 1"> {{ UNITS[unit].short }}</small></b></div>
+        <div><span>Od startu</span><b class="num" :class="{ up: better > 0, down: better < 0 }">{{ realPts.length > 1 ? (diff > 0 ? '+' : diff < 0 ? '−' : '') + fmtNum(Math.abs(diff)) : '–' }}<small v-if="realPts.length > 1"> {{ UNITS[unit].short }}</small></b></div>
         <div><span>Treningów</span><b class="num">{{ pts.length }}</b></div>
       </div>
 
@@ -78,7 +78,7 @@ const pts = computed(() => {
   sorted().slice().reverse().forEach(s => {
     const done = (s.ex?.[name.value] || []).filter(x => x.d && x.w != null && x.t !== 'w')
     if (!done.length) return
-    out.push({ id: s.id, date: s.date, w: cv(as.value ? Math.min(...done.map(x => x.w)) : Math.max(...done.map(x => x.w))), sets: done.map(x => fmtNum(cv(x.w)) + (x.r ? ' × ' + x.r : '')).join(' · ') })
+    out.push({ id: s.id, date: s.date, dl: !!s.deload, w: cv(as.value ? Math.min(...done.map(x => x.w)) : Math.max(...done.map(x => x.w))), sets: done.map(x => fmtNum(cv(x.w)) + (x.r ? ' × ' + x.r : '')).join(' · ') })
   })
   // records: the same rule as the workout pop-up (heavier, or more reps at a weight done before)
   const recIds = new Set(entry.value ? recordsOf(name.value, entry.value).map(e => e.id) : [])
@@ -88,7 +88,10 @@ const pts = computed(() => {
 const rows = computed(() => pts.value.slice().reverse())
 const best = computed(() => (as.value ? Math.min : Math.max)(...pts.value.map(p => p.w)))
 const last = computed(() => pts.value[pts.value.length - 1]?.w)
-const diff = computed(() => (pts.value.length ? last.value - pts.value[0].w : 0))
+// since the first workout, light weeks left out (lighter on purpose); for assisted pull-ups less help = better
+const realPts = computed(() => pts.value.filter(p => !p.dl))
+const diff = computed(() => (realPts.value.length ? realPts.value.at(-1).w - realPts.value[0].w : 0))
+const better = computed(() => (as.value ? -diff.value : diff.value))
 
 const cv = ref(null)
 let chart = null

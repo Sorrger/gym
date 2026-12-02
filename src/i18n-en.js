@@ -611,6 +611,7 @@ export const EN = {
   "do upadku": "to failure",
   "do upadku · ": "to failure · ",
   "Dobijaj powtórzenia": "Add reps",
+  "Dobijaj sekundy": "Add seconds",
   "Dobranoc": "Good night",
   "Dobry wieczór": "Good evening",
   "Dodaj": "Add",

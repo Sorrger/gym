@@ -48,6 +48,30 @@ clear(); W('2026-03-04', 60, [8]); W('2026-03-11', 60, [8]); W('2026-07-01', 65,
 r = report('y', '2026'); ok(r.months[2] === 2 && r.months[6] === 1 && r.months.length === 12, 'year: workouts per month')
 const L = reportList(); ok(L.months[0] === '2026-07' && L.years[0] === '2026', 'list of reports, newest first')
 
+// one strength scale for every unit (stats.strengthVal): reps and seconds don't blow up the average
+const { stats } = await import('./b.mjs')
+const hang = plan.entriesOf(1, 'all').find(g => g.unit === 's'), neg = plan.entriesOf(1, 'all').find(g => g.unit === 'reps')
+clear()
+const P = (date, key, vals) => { const s = { id: 'p' + (++id), date, day: 1, finished: true, ex: { [key]: vals.map(w => ({ w, d: true })) } }; s.started = Date.parse(date + 'T18:00'); state.sessions[s.id] = s }
+P('2026-11-01', neg.key, [8, 8]); P('2026-11-08', neg.key, [10, 9])
+P('2026-11-01', hang.key, [20]); P('2026-11-08', hang.key, [30])
+let G = stats.gainsOf([{ g: neg, d: 1, i: 0 }, { g: hang, d: 1, i: 1 }])
+const gn = G.find(e => e.key === neg.key), gh = G.find(e => e.key === hang.key)
+ok(Math.abs(gn.pct - 5.3) < 0.1 && gn.from === 8 && gn.to === 10, 'gains: reps 8 → 10 = +5,3 % (Epley step), raw values kept', JSON.stringify(gn))
+ok(Math.abs(gh.pct - 9.1) < 0.1, 'gains: hold 20 → 30 s = +9,1 %', gh.pct)
+// assisted: (body weight − help) × Epley, more = stronger
+const asg = { key: 'Podciąganie nachwytem (wspomagane)', name: 'Podciąganie nachwytem (wspomagane)', unit: 'kg', target: '3 × 6-8' }
+stats.setBodyKg(() => 80)
+const a1 = stats.strengthVal(asg, [{ w: 40, r: 8, d: true }]), a2 = stats.strengthVal(asg, [{ w: 30, r: 8, d: true }])
+ok(a2 > a1 && Math.abs((a2 / a1 - 1) * 100 - 25) < 0.1, 'assisted: 40 → 30 kg help at 80 kg body = +25 % (not +33 %)')
+stats.setBodyKg(() => null)
+// drop sets and warm-ups never lift the strength number
+ok(stats.strengthVal({ unit: 'kg', target: '3 × 6-8', name: 'x' }, [{ w: 60, r: 8, d: true }, { w: 100, r: 1, d: true, t: 'w' }, { w: 40, r: 20, d: true, t: 'd' }]) === 60 * (1 + 8 / 30), 'strength value: warm-ups and drop sets ignored')
+// Postępy headline = the plan pages = the reports: one rule
+clear(); W('2026-10-01', 60, [8, 8, 8]); W('2026-11-20', 65, [8, 8, 8])
+const gain = stats.strengthGain(), pg = stats.strength(0).gain, rp = report('y', '2026').avg
+ok(gain === pg && gain === rp, 'one rule: Postępy hero = plan page = yearly report', gain + ' ' + pg + ' ' + rp)
+
 // body: weight + circumferences in the month
 weight.wstate.entries = { '2026-11-02': { kg: 90, t: 1 }, '2026-11-05': { kg: 89.6, t: 1 }, '2026-11-20': { kg: 89, t: 1 }, '2026-11-28': { kg: 88.6, t: 1 } }
 measuresM.mstate.entries = { '2026-10-20': { v: { waist: 92 }, t: 1 }, '2026-11-25': { v: { waist: 90.5, arm: 40 }, t: 1 } }

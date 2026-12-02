@@ -4,7 +4,7 @@
 import { PLAN, isAssisted } from './plan'
 import { sorted, hasData, iso } from './store'
 import { musclesOf, MUSCLE_NAMES } from './muscles'
-import { plansGroups, bestValue, volumeOf, setsOf, recordsOf } from './stats'
+import { plansGroups, gainsOf, avgPct, volumeOf, setsOf, recordsOf } from './stats'
 import { weights } from './weight'
 import { measures, PART } from './measures'
 
@@ -41,25 +41,10 @@ function totals(p) {
   return { workouts: list.length, vol: Math.round(vol), sets, mins: Math.round(mins), weeks: weeks.size, list }
 }
 
-// strength change of every exercise done in the period
+// strength change of every exercise done in the period (the shared rule in stats.js gainsOf)
 function strengthOf(p) {
-  const out = []
-  const all = sorted().filter(s => real(s) && !s.deload).reverse() // oldest first
-  for (const { g, d, i } of plansGroups(null)) {
-    const pts = []
-    for (const s of all) { const v = bestValue(g, s.ex?.[g.key]); if (v != null && v > 0) pts.push({ date: s.date, v }) }
-    const inside = pts.filter(x => x.date >= p.from && x.date <= p.to)
-    if (!inside.length) continue
-    const before = pts.filter(x => x.date < p.from).at(-1)
-    const base = before || (inside.length > 1 ? inside[0] : null)
-    if (!base) continue
-    const tail = (before ? inside : inside.slice(1)).slice(-2)
-    const as = isAssisted(g)
-    const now = as ? Math.min(...tail.map(x => x.v)) : Math.max(...tail.map(x => x.v))
-    const pct = as ? (base.v / now - 1) * 100 : (now / base.v - 1) * 100
-    out.push({ key: g.key, name: g.label ? g.name + ' · ' + g.label : g.name, unit: g.unit, as, from: base.v, to: now, pct: Math.round(pct * 10) / 10, day: d, i, main: musclesOf(g.name).main })
-  }
-  return out.sort((a, b) => b.pct - a.pct)
+  return gainsOf(plansGroups(null), p.from, p.to).map(e => ({ key: e.key, name: e.g.label ? e.g.name + ' · ' + e.g.label : e.g.name, unit: e.g.unit,
+    as: isAssisted(e.g), from: e.from, to: e.to, pct: e.pct, day: e.d, i: e.i, main: musclesOf(e.g.name).main }))
 }
 
 // average change per muscle (main muscles of each exercise)
@@ -119,7 +104,7 @@ export function report(kind, key) {
   const p = periodOf(kind, key)
   const t = totals(p), prev = totals(periodOf(kind, p.prev))
   const ex = strengthOf(p)
-  const avg = ex.length ? Math.round(ex.reduce((a, e) => a + e.pct, 0) / ex.length * 10) / 10 : null
+  const avg = avgPct(ex)
   const recs = recordsIn(p)
   return {
     p, ...t, prev: { workouts: prev.workouts, vol: prev.vol, sets: prev.sets, mins: prev.mins },
