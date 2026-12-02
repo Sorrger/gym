@@ -43,8 +43,13 @@
         <div class="grow"><b>Zasady progresji</b><span>{{ progSub }}</span></div>
         <ion-icon :icon="chevronForward" class="chev" />
       </button>
+      <button class="row press detail-row gear-row" @click="router.push('/settings/gear')">
+        <span class="sq" style="--c: #ff9500"><ion-icon :icon="barbellOutline" /></span>
+        <div class="grow"><b>Mój sprzęt</b><span>{{ gearSub }}</span></div>
+        <ion-icon :icon="chevronForward" class="chev" />
+      </button>
     </div>
-    <p class="section-foot">Kiedy dodać ciężar, o ile i kiedy zejść niżej.</p>
+    <p class="section-foot">Kiedy dodać ciężar, o ile i kiedy zejść niżej. Mój sprzęt (dodatkowo): hantle, talerze i krok maszyn z Twojej siłowni.</p>
 
     <button v-if="!isDefault" class="reset-btn press bottom" @click="resetAsk">Przywróć domyślne zasady treningu</button>
   </div>
@@ -53,7 +58,7 @@
 <script setup>
 import { computed } from 'vue'
 import { IonIcon, useIonRouter } from '@ionic/vue'
-import { chevronForward, trendingUpOutline } from 'ionicons/icons'
+import { chevronForward, trendingUpOutline, barbellOutline } from 'ionicons/icons'
 import { prefs } from '../../prefs'
 import { setPref } from '../../account'
 import { ask } from '../../dialog'
@@ -68,6 +73,7 @@ const router = useIonRouter()
 const MODES = [...PRESETS, { v: 'custom', t: 'Własny', s: 'Ustawiasz sam, przełącznikami niżej', d: 'Zmień dowolny przełącznik niżej – tryb sam zmieni się na „Własny”.' }]
 const mode = computed(() => { void prefs.coach; return modeOf() })
 const num = n => NUMS.find(x => x.k === n)
+const gearSub = computed(() => (prefs.gearOn ? 'Włączone' + (prefs.dbSet?.length ? ' · hantle ' + prefs.dbSet.length : '') + (Object.keys(prefs.machines || {}).length ? ' · maszyny ' + Object.keys(prefs.machines).length : '') : 'Wyłączone – ciężary co dowolny krok'))
 const progSub = computed(() => 'Krok ' + num('stepKg').fmt(prefs.stepKg) + ' · zejście o ' + prefs.dropPct + '%')
 const isDefault = computed(rulesDefault)
 

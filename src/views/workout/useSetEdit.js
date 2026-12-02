@@ -1,4 +1,5 @@
 // Editing sets on the Workout screen: ± steps, sets, set types, value picker, hang timer, warm-up and plates per side
+import { stepOnLadder } from '../../gear'
 import { ref } from 'vue'
 import { prefs, SET_TYPES } from '../../prefs'
 import { UNITS, DEF_REPS, fmtNum, WARMUP, warmupSets, platesPerSide, canon, barOf, PLATES } from '../../plan'
@@ -22,7 +23,11 @@ export function useSetEdit(ctx) {
     const a = sets(g.key), x = a[si], u = UNITS[g.unit]
     const base = x.w ?? [...a].slice(0, si).reverse().find(y => y.w != null)?.w ?? 0
     // kg exercises step in the shown unit (2,5 kg or 5 lb) and are stored back in kg
-    const kg = g.unit === 'kg', shown = kg ? toU(base) : base
+    const kg = g.unit === 'kg'
+    // own equipment set: jump to the next weight the gym really has
+    const own = kg ? stepOnLadder(g, x.w ?? base ?? null, dirn) : null
+    if (own != null) { x.w = own; touch(); return }
+    const shown = kg ? toU(base) : base
     const v = Math.max(0, Math.min(u.max, Math.round((shown + dirn * u.step) * 4) / 4))
     x.w = kg ? fromU(v) : v; touch()
   }

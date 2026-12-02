@@ -24,7 +24,7 @@ if (await on() !== 'Zaawansowany' || await feat('Talerze na stronę') !== 'Włą
 await p.locator('.toggles button.row:visible', { hasText: 'Rodzaje serii' }).click(); await p.waitForTimeout(400)
 console.log('after a change:', await on())
 if (await on() !== 'Własny') fail('changing a switch should give Własny')
-await p.locator('.detail-row:visible').click(); await p.waitForTimeout(1200)
+await p.locator('.detail-row:not(.gear-row):visible').click(); await p.waitForTimeout(1200)
 await p.locator('h1.t-large:visible', { hasText: 'Zasady progresji' }).waitFor()
 if (!(await p.locator('.row.every:visible', { hasText: 'Krok ciężaru' }).count())) fail('progression numbers on their page')
 await p.locator('.back:visible').click(); await p.waitForTimeout(1200)

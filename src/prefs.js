@@ -26,6 +26,10 @@ export const DEFAULT_PREFS = {
   dropPct: 10,      // … by this much
   deloadPct: 10,    // light week: this much lighter
   deloadHalf: true, // light week: half the sets
+  gearOn: false,    // Mój sprzęt: suggestions and ± only on weights the gym has (dumbbells, plates, machine steps)
+  dbSet: [],        // dumbbells the gym has (kg); empty = any
+  machines: {},     // machine / cable steps per exercise name: { name: { step, half } }
+  mcStep: null,     // step for every other machine / cable (kg), null = any
   restTimer: false, // rest timer starts by itself after a ticked set
   restSec: 120,     // … this long
   weightOn: true,   // body weight tracking (tile on Start, Waga page links); off = hidden everywhere

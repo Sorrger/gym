@@ -3,7 +3,7 @@
     <div class="mini-bar" :class="{ on: scrolled }"><button class="mb-back press" @click="goBack" aria-label="Wróć"><ion-icon :icon="chevronBack" /></button><span>{{ title }}</span></div>
     <ion-content :fullscreen="true" :scroll-events="true" @ionScroll="onScroll">
       <header class="big-head sub-page">
-        <button class="back press" @click="goBack"><ion-icon :icon="chevronBack" /> {{ sec === 'progress' ? 'Trening' : sec ? 'Ustawienia' : 'Profil' }}</button>
+        <button class="back press" @click="goBack"><ion-icon :icon="chevronBack" /> {{ sec === 'progress' || sec === 'gear' ? 'Trening' : sec ? 'Ustawienia' : 'Profil' }}</button>
         <h1 class="t-large">{{ title }}</h1>
       </header>
       <div class="page">
@@ -63,18 +63,19 @@ import { REST, modeOf, PRESETS } from './settings/rules'
 import LookSection from './settings/LookSection.vue'
 import LangSection from './settings/LangSection.vue'
 import TrainingSection from './settings/TrainingSection.vue'
+import GearSection from './settings/GearSection.vue'
 import TrainingDetail from './settings/TrainingDetail.vue'
 import FeaturesSection from './settings/FeaturesSection.vue'
 import BackupSection from './settings/BackupSection.vue'
 import StravaSection from './settings/StravaSection.vue'
 import AccountSection from './settings/AccountSection.vue'
 
-const SECTIONS = { look: LookSection, lang: LangSection, training: TrainingSection, details: TrainingSection, progress: TrainingDetail, weight: FeaturesSection, features: FeaturesSection, backup: BackupSection, strava: StravaSection, account: AccountSection }
+const SECTIONS = { look: LookSection, lang: LangSection, training: TrainingSection, details: TrainingSection, progress: TrainingDetail, gear: GearSection, weight: FeaturesSection, features: FeaturesSection, backup: BackupSection, strava: StravaSection, account: AccountSection }
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
 const route = useRoute()
 const sec = SECTIONS[route.params.sec] ? String(route.params.sec) : '' // fixed per page (Ionic keeps hidden pages alive)
-const goBack = () => (router.canGoBack() ? router.back() : router.navigate(sec === 'progress' ? '/settings/training' : sec ? '/settings' : '/tabs/profile', 'back', 'replace'))
+const goBack = () => (router.canGoBack() ? router.back() : router.navigate(sec === 'progress' || sec === 'gear' ? '/settings/training' : sec ? '/settings' : '/tabs/profile', 'back', 'replace'))
 const msg = ref('')
 
 const errs = ref(readErrors())
@@ -96,7 +97,7 @@ const MENU = [
   { k: 'strava', hide: () => !prefs.stravaOn, t: 'Strava', i: heartOutline, c: '#fc4c02', sub: () => ({ on: 'Połączona', waiting: 'Czeka' })[stravaStatus()] || 'Niepołączona' }]
 const LEGAL_ROWS = [{ k: 'privacy', t: 'Polityka prywatności', i: shieldCheckmarkOutline }, { k: 'terms', t: 'Regulamin', i: documentTextOutline }, { k: 'health', t: 'Zdrowie i bezpieczeństwo', i: medkitOutline }]
 const GROUPS = [{ h: 'Konto', rows: MENU.slice(0, 2) }, { h: 'Aplikacja', rows: MENU.slice(2, 5) }, { h: 'Trening', rows: MENU.slice(5, 6) }, { h: 'Dane i połączenia', rows: MENU.slice(6) }]
-const title = sec === 'progress' ? 'Zasady progresji' : sec === 'details' ? 'Trening' : sec === 'weight' ? 'Funkcje' : sec ? MENU.find(m => m.k === sec)?.t : 'Ustawienia'
+const title = sec === 'progress' ? 'Zasady progresji' : sec === 'gear' ? 'Mój sprzęt' : sec === 'details' ? 'Trening' : sec === 'weight' ? 'Funkcje' : sec ? MENU.find(m => m.k === sec)?.t : 'Ustawienia'
 </script>
 
 <style scoped>

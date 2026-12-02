@@ -1,5 +1,5 @@
 // Sixth set: monthly / yearly reports (src/report.js)
-const { store, plan, reportM, weight, measuresM, storyM, shapesM, accountM, rig, scenes, catalog } = await import('./b.mjs')
+const { store, plan, reportM, weight, measuresM, storyM, shapesM, accountM, rig, scenes, catalog, gearM, coach, prefsM } = await import('./b.mjs')
 const { state } = store
 const { report, periodOf, defaultMonth, lastMonth, reportList } = reportM
 let fails = 0, n = 0
@@ -85,6 +85,37 @@ for (const style of ['dark', 'accent', 'light']) {
   ok(svg.startsWith('<svg') && svg.endsWith('</svg>') && svg.includes('Listopad &amp; &lt;2026&gt;') && !svg.includes('var(--'), 'story: ' + style + ' SVG is self-contained and escaped')
 }
 weight.wstate.entries = {}; measuresM.mstate.entries = {}
+
+// Mój sprzęt: weights the gym has
+const pf = prefsM.prefs, keepP = JSON.parse(JSON.stringify(pf))
+const DB = { key: 'Wyciskanie hantli na ławce skośnej', name: 'Wyciskanie hantli na ławce skośnej', unit: 'kg', target: '4 × 8-10' }
+const BB = { key: bench, name: bench, unit: 'kg', target: '3 × 6-8' }
+const MCx = { key: 'Ściąganie drążka szerokim chwytem', name: 'Ściąganie drążka szerokim chwytem', unit: 'kg', target: '3 × 8-10' }
+ok(gearM.gearKind(DB) === 'db' && gearM.gearKind(BB) === 'bb' && gearM.gearKind(MCx) === 'mc', 'gear: kinds of equipment')
+pf.gearOn = false; ok(gearM.ladder(DB) === null && gearM.heavier(DB, 22, 1, 2.5) === 24.5, 'gear: off = normal steps')
+pf.gearOn = true; pf.dbSet = [20, 22.5, 25, 27.5, 30, 32.5]
+ok(gearM.heavier(DB, 22.5, 1, 2.5) === 25 && gearM.heavier(DB, 23, 1, 2.5) === 25 && gearM.heavier(DB, 22.5, 2, 2.5) === 27.5, 'gear: dumbbells – next existing, double step')
+ok(gearM.lighter(DB, 30, 27, 2.5) === 25 && gearM.lighter(DB, 22.5, 22, 2.5) === 20, 'gear: dumbbells – lighter lands on one that exists')
+ok(gearM.heavier(DB, 32.5, 1, 2.5) === 32.5, 'gear: heaviest dumbbell – stays')
+pf.plateSet = [20, 10, 5, 2.5]; pf.barKg = 20
+ok(gearM.heavier(BB, 60, 1, 2.5) === 65, 'gear: barbell without 1,25 kg plates → +5 kg')
+pf.plateSet = [20, 10, 5, 2.5, 1.25]; ok(gearM.heavier(BB, 60, 1, 2.5) === 62.5, 'gear: with 1,25 kg plates → +2,5 kg')
+pf.machines = { [MCx.name]: { step: 7 } }
+ok(gearM.heavier(MCx, 49, 1, 2.5) === 56 && gearM.snap(MCx, 50) === 49, 'gear: machine stack of 7 kg')
+pf.machines = { [MCx.name]: { step: 5, half: true } }
+ok(gearM.heavier(MCx, 50, 1, 2.5) === 52.5, 'gear: machine with half plates')
+ok(gearM.stepOnLadder(DB, 25, 1) === 27.5 && gearM.stepOnLadder(DB, 25, -1) === 22.5, 'gear: ± buttons follow the dumbbells')
+// the coach uses it: all sets at the top → next dumbbell that exists, not +2,5
+clear()
+const dbs = (w, r) => r.map(x => ({ w, r: x, d: true }))
+const H2 = (...ws) => ws.forEach((sets, i) => { const s = { id: 'g' + i, date: '2026-11-1' + i, day: 0, finished: true, ex: { [DB.key]: sets } }; s.started = Date.parse(s.date + 'T18:00'); state.sessions[s.id] = s })
+pf.dbSet = [20, 24, 28, 32]
+H2(dbs(24, [10, 10, 10, 10]))
+const DBg = plan.entriesOf(0, 'all').find(g => g.key === DB.key) || { ...DB, sets: 4 }
+const sg = coach.suggest(DBg, { id: 'now', date: '2026-12-02', started: Date.parse('2026-12-02T18:00'), day: 0, ex: {} })
+ok(sg.kind === 'up' && sg.sets[0].w === 28, 'coach: up to the next dumbbell the gym has (24 → 28)', JSON.stringify(sg))
+ok(store.deloadKg(28, DB) === 24, 'light week: lands on an existing dumbbell')
+for (const k of Object.keys(keepP)) pf[k] = keepP[k]
 
 // female figure: same muscle ids on both bodies, every animation still draws, Polish word forms follow the setting
 const ids = v => v.regions.map(r => r.m).sort().join()

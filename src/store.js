@@ -1,3 +1,4 @@
+import { ladder, lighter } from './gear'
 import { prefs } from './prefs'
 import { reactive, watch, computed, ref } from 'vue'
 import { get, set, keys, getMany, setMany, delMany } from './db'
@@ -173,7 +174,12 @@ export function prefill(g, n, deload, self = null) {
 }
 const roundTo = (v, st) => Math.round(v / st) * st
 // light week: prefs.deloadPct less (default 10 %) (assisted machine: one step more help)
-export function deloadKg(w, g) { const inc = incOf(g, prefs.stepKg); return isAssisted(g) ? w + inc : Math.max(0, roundTo(w * (1 - prefs.deloadPct / 100), inc)) }
+export function deloadKg(w, g) {
+  const inc = incOf(g, prefs.stepKg)
+  if (isAssisted(g)) return w + inc
+  const t = Math.max(0, roundTo(w * (1 - prefs.deloadPct / 100), inc))
+  return ladder(g) ? lighter(g, w, t, inc) : t
+}
 export const deloadSets = n => (prefs.deloadHalf ? Math.max(1, Math.ceil(n / 2)) : n)
 
 export function startSession(day) {

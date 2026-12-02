@@ -10,6 +10,7 @@ import { sorted, deloadKg, deloadSets } from './store'
 import { prefs, rirLabel, deloadWords } from './prefs'
 import { fmtWU } from './units'
 import { gw } from './account'
+import { heavier, lighter } from './gear'
 
 const roundTo = (v, st) => Math.round(v / st) * st
 const gain = q => (q == null ? prefs.repsGain : q >= prefs.rirUp ? prefs.repsGain + 1 : q >= 1 ? prefs.repsGain : 0)
@@ -94,8 +95,8 @@ export function suggest(g, session) {
   const top = work.length >= n && (reps.every(r => r >= hi) || easy)
   if (top) {
     // way above the range (every set 3+ reps over the top) → a double step, otherwise one step
-    const step = reps.every(r => r >= hi + 3) ? 2 * inc : inc
-    const w = Math.max(0, W + (assist ? -step : step))
+    const k = reps.every(r => r >= hi + 3) ? 2 : 1
+    const w = assist ? Math.max(0, W - k * inc) : heavier(g, W, k, inc)
     return { kind: 'up', title: assist ? 'Mniej wspomagania' : 'Dodaj ciężar', short: `${fmtWU(w)} × ${lo}`,
       text: `Ostatnio ${lastTxt} – ${!reps.every(r => r >= hi) ? `za lekko, w każdej serii zostało ${prefs.rirUp}+ powtórzeń` : `wszystkie serie na górze zakresu (${lo}-${hi})`}. Dziś ${fmtWU(w)} i celuj w ${lo}, potem z treningu na trening dochodź do ${hi}.`,
       sets: Array.from({ length: n }, () => ({ w, r: lo })) }
@@ -107,7 +108,7 @@ export function suggest(g, session) {
   const failed = reps.some(r => r < lo) && runs.length === prefs.failN && runs.every(a => a.length && a.some(x => x.r != null && x.r < lo)) &&
     runs.every((a, k) => !k || sum(runs[k - 1].map(x => x.r).slice(0, a.length)) <= sum(a.map(x => x.r).slice(0, runs[k - 1].length)))
   if (failed) {
-    const w = assist ? W + 2 * inc : Math.max(0, Math.min(W - inc, roundTo(W * (1 - prefs.dropPct / 100), inc)))
+    const w = assist ? W + 2 * inc : lighter(g, W, roundTo(W * (1 - prefs.dropPct / 100), inc), inc)
     return { kind: 'down', title: 'Lżej, żeby ruszyć dalej', short: `${fmtWU(w)} × ${lo}`,
       text: `${prefs.failN === 1 ? 'Trening' : prefs.failN + ' treningi z rzędu'} poniżej ${lo} powtórzeń na ${fmtWU(W)}. Zejdź na ${fmtWU(w)}, zrób ${lo}-${hi} czysto i buduj od nowa.`,
       sets: Array.from({ length: n }, () => ({ w, r: lo })) }
@@ -119,7 +120,7 @@ export function suggest(g, session) {
   const left = hi * n - target.reduce((a, b) => a + b, 0)
   return { kind: 'same', title: 'Ten sam ciężar, więcej powtórzeń', short: `${fmtWU(W)} × ${target.join(', ')}`,
     text: `Ostatnio ${lastTxt}. Zostań na ${fmtWU(W)} i zrób ${target.join(', ')}. ` +
-      (left > 0 ? `Gdy zrobisz ${n} × ${hi}, dodasz ${fmtWU(inc)}.` : `Jak się uda, następnym razem ${assist ? 'mniej wspomagania' : 'więcej kilogramów'}.`),
+      (left > 0 ? `Gdy zrobisz ${n} × ${hi}, dodasz ${fmtWU(assist ? inc : heavier(g, W, 1, inc) - W)}.` : `Jak się uda, następnym razem ${assist ? 'mniej wspomagania' : 'więcej kilogramów'}.`),
     sets: target.map(r => ({ w: W, r })) }
 }
 
@@ -140,13 +141,13 @@ export function live(g, session) {
   const { lo, hi } = range, r = last.r ?? DEF_REPS, q = last.q, inc = incOf(g, prefs.stepKg), assist = isAssisted(g)
   const kg = v => fmtWU(v)
   if (r < lo && (q == null || q === 0)) {
-    const w = assist ? last.w + inc : Math.max(0, Math.min(last.w - inc, roundTo(last.w * (1 - prefs.dropPct / 100), inc)))
+    const w = assist ? last.w + inc : lighter(g, last.w, roundTo(last.w * (1 - prefs.dropPct / 100), inc), inc)
     if (rest.every(x => x.w != null && (assist ? x.w >= w : x.w <= w))) return null
     return { kind: 'down', w, r: lo, short: `${kg(w)} × ${lo}`,
       text: `Za ciężko (${r} z ${lo}-${hi}). ${assist ? 'Więcej pomocy' : 'Kolejne serie'}: ${kg(w)} × ${lo}` }
   }
   if ((q != null && q >= prefs.rirUp && r >= hi) || r >= hi + 3) {
-    const w = assist ? Math.max(0, last.w - inc) : last.w + inc
+    const w = assist ? Math.max(0, last.w - inc) : heavier(g, last.w, 1, inc)
     if (rest.every(x => x.w != null && (assist ? x.w <= w : x.w >= w))) return null
     return { kind: 'up', w, r: lo, short: `${kg(w)} × ${lo}`,
       text: `Za lekko (${r}${q != null && q >= prefs.rirUp ? ', zapas ' + rirLabel(q) : ''}). ${assist ? 'Mniej pomocy' : 'Kolejne serie'}: ${kg(w)} × ${lo}` }

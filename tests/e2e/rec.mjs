@@ -20,7 +20,7 @@ await p.goto('http://localhost:4173/#/settings'); await p.reload(); await p.wait
 console.log('menu:', (await p.locator('.menu .row b').allInnerTexts()).join(' | '))
 await p.screenshot({ path: 'set-menu.png' })
 await p.locator('.menu .row', { hasText: 'Trening' }).click(); await p.waitForTimeout(1200)
-await p.locator('.detail-row:visible').click(); await p.waitForTimeout(1200)
+await p.locator('.detail-row:not(.gear-row):visible').click(); await p.waitForTimeout(1200)
 console.log('progress page:', p.url().split('#')[1], await p.locator('h1.t-large:visible').innerText(), 'rows', await p.locator('.row.every:visible').count())
 await p.locator('.back:visible').click(); await p.waitForTimeout(1000); await p.locator('.back:visible').click(); await p.waitForTimeout(1000); console.log('back →', p.url().split('#')[1])
 await p.locator('.menu .row', { hasText: 'Kopia' }).click(); await p.waitForTimeout(1200); console.log('backup page has export:', await p.locator('.row:visible', { hasText: 'Zapisz kopię do pliku' }).count())
