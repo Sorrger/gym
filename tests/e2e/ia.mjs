@@ -12,13 +12,24 @@ const at = () => p.url().split('#')[1]
 await home()
 if (await p.locator('.home-stats:visible', { hasText: 'Treningi' }).count()) fail('Start: no total-workouts tile while weight is on (Historia/Postępy have it)')
 // shortcuts
-for (const [t, url] of [['Obwody', '/tabs/progress/measures'], ['Edytuj plan', '/plans'], ['Ustawienia treningu', '/settings/training']]) {
+for (const [t, url] of [['Obwody', '/tabs/progress/measures']]) {
   await home(); await p.locator('.sc:visible', { hasText: t }).click(); await p.waitForTimeout(1300)
   console.log('shortcut', t, '→', at()); if (at() !== url) fail('shortcut ' + t)
 }
 await home(); await p.locator('.sc:visible', { hasText: 'Dodaj zrobiony' }).click(); await p.waitForTimeout(500)
 if (!(await p.locator('.dlg:visible').count())) fail('shortcut: add a done workout opens its dialog')
 await p.locator('.dlg-btn:visible').last().click(); await p.waitForTimeout(300)
+// weight + break shortcuts open their dialogs; a break shows on the Seria tile and the shortcut ends it
+await home(); await p.locator('.sc-weight:visible').click(); await p.waitForTimeout(500)
+if (!(await p.locator('.dlg:visible').count())) fail('shortcut: weight dialog')
+await p.locator('.dlg-btn:visible').last().click(); await p.waitForTimeout(300)
+await p.locator('.sc-pause:visible').click(); await p.waitForTimeout(500)
+await p.locator('.dlg-btn:visible', { hasText: 'Zacznij przerwę' }).click(); await p.waitForTimeout(500)
+if (!(await p.locator('.home-stats em.paused:visible').count())) fail('shortcut: break shows on the streak tile')
+if (!/Zakończ przerwę/.test(await p.locator('.sc-pause').innerText())) fail('shortcut: end break')
+await p.locator('.sc-pause:visible').click(); await p.waitForTimeout(500)
+await p.locator('.dlg-btn:visible', { hasText: 'Zakończ przerwę' }).click(); await p.waitForTimeout(500)
+if (await p.locator('.home-stats em.paused:visible').count()) fail('shortcut: break ended')
 // records tile → Postępy, overview, last 4 weeks
 await home(); const n = await p.locator('.r-tile b').innerText(); await p.locator('.r-tile').click(); await p.waitForTimeout(1400)
 const sub = await p.locator('.sub:visible').first().innerText(); console.log('records tile', n, '→', at(), sub)

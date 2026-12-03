@@ -1267,9 +1267,16 @@ export const EN = {
   "Odznacz obrazek": "Deselect picture",
   "Zaznacz obrazek": "Select picture",
   "Przesuń w bok i zaznacz kółkiem obrazki, które chcesz wysłać.": "Swipe sideways and tick the circle on the pictures you want to send.",
+  "Zapisz wagę": "Log weight",
+  "Waga zapisana dziś": "Weight logged today",
+  "Przerwa / kontuzja": "Break / injury",
+  "Zakończyć przerwę?": "End the break?",
+  "Seria liczy się znowu od tego tygodnia.": "The streak counts again from this week.",
+  "Przerwa trwa do odwołania. Seria liczy się znowu od tego tygodnia.": "The break runs until you end it. The streak counts again from this week.",
 }
 
 export const PATTERNS = [
+  ["^Przerwa trwa do (\\d{1,2}\\.\\d{2})\\. Seria liczy się znowu od tego tygodnia\\.$","Break until $1. The streak counts again from this week."],
   ["^Udostępnij zaznaczone \\((\\d+)\\)$","Share selected ($1)"],
   ["^Zapisz zaznaczone \\((\\d+)\\)$","Save selected ($1)"],
   ["^ok\\. (\\d+) godzin[ay]? na siłowni$","about $1 hours at the gym"],

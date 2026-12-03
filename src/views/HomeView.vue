@@ -79,9 +79,9 @@
         <h3 class="sc-h">Na skróty</h3>
         <div class="shortcuts">
           <button class="sc press" @click="addDoneDialog(router)"><span class="sc-ico" style="--c: #34c759"><ion-icon :icon="addCircleOutline" /></span><b>Dodaj zrobiony trening</b></button>
-          <button v-if="prefs.measuresOn" class="sc press" @click="router.push('/tabs/progress/measures')"><span class="sc-ico" style="--c: #30b0c7"><ion-icon :icon="resizeOutline" /></span><b>Obwody</b></button>
-          <button class="sc press" @click="router.push('/plans')"><span class="sc-ico" style="--c: #ff9500"><ion-icon :icon="createOutline" /></span><b>Edytuj plan</b></button>
-          <button class="sc press" @click="router.push('/settings/training')"><span class="sc-ico" style="--c: #8e8e93"><ion-icon :icon="optionsOutline" /></span><b>Ustawienia treningu</b></button>
+          <button v-if="prefs.weightOn" class="sc press sc-weight" @click="quickWeight"><span class="sc-ico" style="--c: #30b0c7"><ion-icon :icon="scaleOutline" /></span><b>{{ weighedToday ? 'Waga zapisana dziś' : 'Zapisz wagę' }}</b></button>
+          <button class="sc press sc-pause" @click="pauseNow ? endPauseAsk() : askPause()"><span class="sc-ico" style="--c: #0a84ff"><ion-icon :icon="pauseCircleOutline" /></span><b>{{ pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja' }}</b></button>
+          <button v-if="prefs.measuresOn" class="sc press" @click="router.push('/tabs/progress/measures')"><span class="sc-ico" style="--c: #5ac8fa"><ion-icon :icon="resizeOutline" /></span><b>Obwody</b></button>
         </div>
         </template>
 
@@ -108,7 +108,7 @@ import BodyMap from './BodyMap.vue'
 import { dayMuscles, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, resizeOutline, createOutline, optionsOutline, pauseCircleOutline } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, resizeOutline, pauseCircleOutline, scaleOutline } from 'ionicons/icons'
 import { addDoneDialog } from '../addDone'
 import { ui } from '../store'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
@@ -190,6 +190,11 @@ async function askPause() {
   if (r.role !== 'ok') return
   const from = todayIso(), to = r.picks.len ? iso(new Date(Date.now() + (r.picks.len - 1) * 864e5)) : null
   setPref('pauses', [...(prefs.pauses || []).slice(-30), { from, to, why: r.picks.why }])
+}
+async function endPauseAsk() {
+  const r = await ask({ icon: pauseCircleOutline, color: '#0a84ff', title: 'Zakończyć przerwę?', message: (pauseNow.value?.to ? 'Przerwa trwa do ' + fmtShort(pauseNow.value.to) + '.' : 'Przerwa trwa do odwołania.') + ' Seria liczy się znowu od tego tygodnia.',
+    buttons: [{ text: 'Zakończ przerwę', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (r.role === 'ok') endPause()
 }
 function endPause() {
   const p = pauseNow.value; if (!p) return
