@@ -83,6 +83,7 @@
 </template>
 
 <script setup>
+import { saveFile } from '../../files'
 import { exportAll, askWipe as askWipe2 } from '../../dataTools'
 import { ref, computed } from 'vue'
 import { IonIcon } from '@ionic/vue'
@@ -135,16 +136,6 @@ function importData(e) {
 }
 
 // save a file: share sheet on the phone (Files / AirDrop), plain download elsewhere
-async function saveFile(text, name, type) {
-  try {
-    const f = new File([text], name, { type })
-    if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return 'shared' }
-  } catch (e) { if (e?.name === 'AbortError') return 'cancel' }
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([text], { type }))
-  a.download = name; document.body.appendChild(a); a.click(); a.remove()
-  return 'downloaded'
-}
 async function exportCSV() {
   const { toCSV } = await import('../../csv')
   const r = await saveFile('\uFEFF' + toCSV(state.sessions), 'inch-up-serie-' + iso(new Date()) + '.csv', 'text/csv')

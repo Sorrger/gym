@@ -11,7 +11,8 @@ export * from './cycle'
 export * from './schedule'
 export * from './sessionEdit'
 
-export const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+import { iso } from './dates'
+export { iso }
 export const fmtDate = s => { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}` }
 export const fmtShort = s => { const [, m, d] = s.split('-'); return `${d}.${m}` }
 export const fmtKg = w => (w == null ? '–' : String(+(+w).toFixed(2)).replace('.', ','))

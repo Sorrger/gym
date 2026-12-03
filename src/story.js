@@ -5,6 +5,7 @@ import { shapesFor } from './views/bodyShapes'
 import { isFemale } from './account'
 import { callouts, FRONT_X, BACK_X, TOP } from './views/reportFigure'
 import { t, LOC } from './i18n'
+import { iso } from './dates'
 import { fmtTon } from './stats'
 import { PLAN, COLORS, fmtVal } from './plan'
 
@@ -181,7 +182,6 @@ function shell(style, accent, eyebrow) {
   return [out, c]
 }
 const planColor = d => { const k = PLAN[d]?.key, v = COLORS[k]; return /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#8e8e93' }
-const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
 const monthName = (y, m, /** @type {any} */ f = 'long') => new Date(y, m - 1, 1).toLocaleDateString(LOC(), { month: f })
 const plural = (n, one, few, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many)
 

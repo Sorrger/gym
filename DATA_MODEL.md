@@ -21,7 +21,6 @@ Today the cloud is the user's own secret GitHub Gist; next it is **Firebase (Fir
 | Profile + preferences (+ `info`: name, level, focus, gym, height, color) | `profile` | gym-profile.json | `users/{uid}` | `updated` |
 | Body weight (per day) | `weights` | gym-weights.json | `users/{uid}/weights/{YYYY-MM-DD}` | `t`; `del: true` |
 | Measurements (per day) | `measures` | gym-measures.json | `users/{uid}/measures/{YYYY-MM-DD}` | `t`; `del: true` |
-| Strava link | – (Gist only) | strava-auth.json, strava.json | `users/{uid}/private/strava` (server only) | – |
 
 Workout shape (v2): `{ id, v, date, day, plan, ex: { key: [{ w, r?, d, q?, t? }] }, xid: { key: id }, started, finished, updated,
 cur?, deload?, noDeload?, offApp?, manual?, swap?, extra?, ss?, notes?, tipped?, hr?… }` (see `src/types.d.ts`).
@@ -32,8 +31,8 @@ cur?, deload?, noDeload?, offApp?, manual?, swap?, extra?, ss?, notes?, tipped?,
   thousands of active users.
 - Free projects are not paused (Supabase Free pauses a project after a week without activity – bad for a small live app).
 - The web config (apiKey, projectId…) is public by design; access is guarded by Security Rules → nothing secret in this repo.
-- Downsides: Cloud Functions need the Blaze plan (card, still a free quota) – needed later for Strava for other users and
-  for deleting accounts server-side; vendor lock-in is limited because all cloud calls go through `src/sync.js` + `cloud.js`.
+- Downsides: Cloud Functions need the Blaze plan (card, still a free quota) – needed later for deleting accounts
+  server-side; vendor lock-in is limited because all cloud calls go through `src/sync.js` + `cloud.js`.
 
 ## Security rules (draft, `firestore.rules` later)
 ```
@@ -59,3 +58,20 @@ service cloud.firestore {
 4. Tombstones older than a year can be dropped by the server once every device synced after them.
 5. Several accounts on one phone: one IndexedDB store per uid (`createStore('gym-' + uid, 'keyval')`) – only in `src/db.js`.
 6. Delete account: delete `users/{uid}` with all sub-collections (Cloud Function) + the local wipe that exists today.
+
+## Readiness check (Dec 3 2026)
+Ready:
+- Every record type has its own merge rule (`updated` / `t` + tombstones) – per-record sync can reuse them as they are.
+- All cloud calls go through `src/sync.js` (files) and `src/cloud.js` (workout backup); swap these two for Firestore.
+- Ids: sessions `newId()`, exercise ids in `xid`, plan keys, account `uid`; records carry `v`.
+- Account data (profile + prefs) lives in one record; device-only things stay in localStorage (look, lang, onboarded,
+  repSeen, storyStyle, lastBackup) and are NOT synced on purpose.
+To do with the database:
+1. `sync.js`: add per-record calls (`putRecord(kind, id, data)`, `pullSince(kind, t)`) next to the file calls; cloud.js keeps
+   its upload rhythm (`nextDelay`) and calls them instead of one big gist file.
+2. First sign-in: adopt this phone's `uid` (or the account's), upload everything, then keep IndexedDB as the offline cache.
+3. Several accounts on one phone: `db.js` → idb-keyval `createStore('gym-' + uid, 'keyval')`; move keys only with a
+   copy kept (like `sessions-v1`).
+4. CSP in vite.config.js: add the Firebase hosts to connect-src (`firestore.googleapis.com`, `identitytoolkit.googleapis.com`,
+   `securetoken.googleapis.com`) and the sign-in frame host to frame-src.
+5. Legal texts (`src/legal.js`): describe the server, ask consent before the first upload of health data.

@@ -2,6 +2,8 @@
 // If there is one, show a full-screen "Aktualizacja" with a progress bar, then reload into the new version.
 // Workout data is saved before reloading (store writes on every change), so nothing is lost.
 
+import { isNative } from './platform'
+
 let overlay = null, bar = null, label = null, showing = false
 
 function show() {
@@ -33,7 +35,7 @@ function setProgress(p, text) {
 function hide() { if (!overlay) return; overlay.remove(); overlay = null; showing = false }
 
 export function initUpdater() {
-  if (!('serviceWorker' in navigator)) return
+  if (!('serviceWorker' in navigator) || isNative()) return
   let reloading = false
   const hadController = !!navigator.serviceWorker.controller // false on the very first install: nothing to update
 

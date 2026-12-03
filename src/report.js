@@ -7,8 +7,8 @@ import { musclesOf, MUSCLE_NAMES } from './muscles'
 import { plansGroups, gainsOf, avgPct, volumeOf, setsOf, recordsOf } from './stats'
 import { weights } from './weight'
 import { measures, PART } from './measures'
+import { pad } from './dates'
 
-const pad = n => String(n).padStart(2, '0')
 const lastDay = (y, m) => new Date(y, m, 0).getDate() // m = 1..12
 
 /** kind 'm' (key 'YYYY-MM') or 'y' (key 'YYYY') → dates + neighbours */

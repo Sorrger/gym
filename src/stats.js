@@ -172,7 +172,6 @@ function recentPRs_(limit = 5, days = null) {
 // workouts per week (Mon–Sun), oldest first, last n weeks incl. this one; marks "done without the app" count too
 function weekly_(n = 8) {
   const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7))
-  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
   const all = sorted().filter(s => ticked(s) || s.offApp)
   return Array.from({ length: n }, (_, k) => {
     const a = new Date(mon); a.setDate(mon.getDate() - (n - 1 - k) * 7)

@@ -1,3 +1,4 @@
+import { saveFile } from './files'
 // Everything of this person in one file, and "delete everything" – used by Kopia (settings) and Profil.
 import { trashOutline } from 'ionicons/icons'
 import { state, iso } from './store'
@@ -14,14 +15,9 @@ export async function exportAll() {
   const json = JSON.stringify({ app: 'silownia', v: 2, exported: new Date().toISOString(), sessions: state.sessions, deleted: state.deleted, weights: wstate.entries, measures: measuresData(), plan: await planData(), profile: accountData() }, null, 1)
   const name = 'silownia-' + iso(new Date()) + '.json'
   const mark = () => { try { localStorage.setItem('lastBackup', iso(new Date())) } catch {} }
-  try {
-    const f = new File([json], name, { type: 'application/json' })
-    if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); mark(); return 'shared' }
-  } catch (e) { if (e?.name === 'AbortError') return 'cancel' }
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
-  a.download = name; document.body.appendChild(a); a.click(); a.remove()
-  mark(); return 'downloaded'
+  const r = await saveFile(json, name, 'application/json')
+  if (r !== 'cancel') mark()
+  return r
 }
 
 // everything off this phone; offers a backup file first, then asks once more → 'backup' | 'cancel' (else the app restarts)

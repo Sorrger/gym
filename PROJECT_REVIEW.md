@@ -3,7 +3,7 @@
 ## 1. Jak jest zbudowany projekt teraz
 - `src/` – logika w zwykłych modułach JS: `store.js` (treningi, IndexedDB, podpowiedzi dnia, deload), `coach.js` (progresja), `plan.js` (plan, etapy), `stats.js`, `prefs.js` (ustawienia), `account.js`, `cloud.js` (kopia GitHub), `weight.js`, `strava.js`, `i18n.js` + `i18n-en.js`, `theme.js`.
 - `src/views/` – ~22 ekrany Vue (Ionic). Największy: `WorkoutView.vue` (~800 linii) – kandydat do podziału na komponenty (seria, minutnik, podsumowanie, rozgrzewka).
-- `scripts/` – deploy + Strava (GitHub Action). `tests/` – testy logiki (`npm test`, 154 przypadki) i skrypty Playwright (od 25.11 w repo, wcześniej tylko w /tmp).
+- `scripts/` – deploy. `tests/` – testy logiki (`npm test`, 154 przypadki) i skrypty Playwright (od 25.11 w repo, wcześniej tylko w /tmp).
 - Dane: offline-first (IndexedDB), każda jednostka danych ma zasady łączenia (nowszy wygrywa / nagrobki) → gotowe pod bazę danych per konto.
 
 ## 2. Co poprawić w strukturze (kolejność od najważniejszego)
