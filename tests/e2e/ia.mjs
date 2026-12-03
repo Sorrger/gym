@@ -23,8 +23,29 @@ await p.locator('.dlg-btn:visible').last().click(); await p.waitForTimeout(300)
 await home(); await p.locator('.sc-weight:visible').click(); await p.waitForTimeout(500)
 if (!(await p.locator('.dlg:visible').count())) fail('shortcut: weight dialog')
 await p.locator('.dlg-btn:visible').last().click(); await p.waitForTimeout(300)
-await p.locator('.sc-pause:visible').click(); await p.waitForTimeout(500)
-await p.locator('.dlg-btn:visible', { hasText: 'Zacznij przerwę' }).click(); await p.waitForTimeout(500)
+await p.waitForTimeout(500); await p.locator('.sc-pause:visible').click(); await p.locator('.ps-go').waitFor({ state: 'visible' }); await p.waitForTimeout(300)
+// range on the calendar: 5 days back → yesterday; 8+ days back can't be picked
+const iso = n => { const d = new Date(Date.now() - n * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
+const dayBtn = async n => {
+  const sel = `.ps-day[data-d="${iso(n)}"]`
+  for (const b of ['first', 'last', 'last']) {
+    if (await p.locator(sel).count()) break
+    const btn = p.locator('.ps-mon button')[b]()
+    if (!(await btn.isDisabled())) { await btn.click(); await p.waitForTimeout(200) }
+  }
+  return p.locator(sel)
+}
+const far = await dayBtn(9); if (!(await far.isDisabled())) fail('break: more than a week back is blocked')
+await (await dayBtn(5)).click(); await (await dayBtn(1)).click(); await p.waitForTimeout(200)
+console.log('break range:', await p.locator('.ps-range').innerText())
+if (!(await p.locator('.ps-day.mid').count()) || (await p.locator('.ps-day.e').count()) !== 1) fail('break: days between are marked')
+await p.locator('.ps-go').click(); await p.waitForTimeout(600)
+const pz = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(q.result?.prefs?.pauses) } }))
+console.log('pauses', JSON.stringify(pz))
+if (!pz?.some(x => x.from === iso(5) && x.to === iso(1))) fail('break: backdated range saved')
+// a running break from the quick chips
+await p.locator('.sc-pause:visible').click(); await p.waitForTimeout(700)
+await p.locator('.ps-quick button', { hasText: '2 tyg.' }).click(); await p.locator('.ps-go').click(); await p.waitForTimeout(600)
 if (!(await p.locator('.home-stats em.paused:visible').count())) fail('shortcut: break shows on the streak tile')
 if (!/Zakończ przerwę/.test(await p.locator('.sc-pause').innerText())) fail('shortcut: end break')
 await p.locator('.sc-pause:visible').click(); await p.waitForTimeout(500)

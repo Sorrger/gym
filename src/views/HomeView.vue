@@ -92,6 +92,7 @@
         </div>
       </div>
 
+      <PauseSheet :open="pauseOpen" @close="pauseOpen = false" @saved="state.flash = 'Przerwa zapisana – seria stoi'" />
       <ion-toast :is-open="!!state.flash" :message="t(state.flash)" :duration="2500" position="top" @didDismiss="state.flash = ''" />
     </ion-content>
   </ion-page>
@@ -117,6 +118,7 @@ import { cloud } from '../cloud'
 import { weights, weightsU, smooth, paceToday } from '../weight'
 import { wu } from '../units'
 import { askWeight } from '../weightQuick'
+import PauseSheet from './PauseSheet.vue'
 import { weekStreak, overview, volumeOf, fmtTon } from '../stats'
 import { sessionRecords } from './workout/records'
 import { state, activeSession, suggestion, deloadState, doneSessions, counts, iso, offMarks, remove, dropEmptyManual, ago, fmtShort } from '../store'
@@ -181,16 +183,9 @@ const streak = computed(() => { void state.sessions; return weekStreak(streakNee
 const todayIso = () => iso(new Date())
 const pauseNow = computed(() => (prefs.pauses || []).find(p => p.from <= todayIso() && (!p.to || p.to >= todayIso())) || null)
 const pauseText = computed(() => (pauseNow.value ? (pauseNow.value.to ? 'do ' + fmtShort(pauseNow.value.to) : 'przerwa') : ''))
-const WHY = [{ value: 'injury', label: 'Kontuzja' }, { value: 'ill', label: 'Choroba' }, { value: 'away', label: 'Wyjazd' }, { value: 'other', label: 'Inne' }]
-async function askPause() {
-  const r = await ask({ icon: pauseCircleOutline, color: '#0a84ff', title: 'Przerwa od treningów', message: 'Seria się zatrzyma i nie spadnie do zera. Tygodnie przerwy nie liczą się ani na plus, ani na minus. Wrócisz wcześniej? Po prostu zacznij trening.',
-    choices: [{ key: 'why', label: 'Powód', value: 'injury', options: WHY }, { key: 'len', label: 'Na ile', value: 14,
-      options: [{ value: 7, label: '1 tydz.' }, { value: 14, label: '2 tyg.' }, { value: 28, label: '4 tyg.' }, { value: 0, label: 'Nie wiem', sub: 'do odwołania' }] }],
-    buttons: [{ text: 'Zacznij przerwę', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
-  if (r.role !== 'ok') return
-  const from = todayIso(), to = r.picks.len ? iso(new Date(Date.now() + (r.picks.len - 1) * 864e5)) : null
-  setPref('pauses', [...(prefs.pauses || []).slice(-30), { from, to, why: r.picks.why }])
-}
+// the break sheet: reason, quick lengths or any range on a calendar (up to a week back)
+const pauseOpen = ref(false)
+function askPause() { pauseOpen.value = true }
 async function endPauseAsk() {
   const r = await ask({ icon: pauseCircleOutline, color: '#0a84ff', title: 'Zakończyć przerwę?', message: (pauseNow.value?.to ? 'Przerwa trwa do ' + fmtShort(pauseNow.value.to) + '.' : 'Przerwa trwa do odwołania.') + ' Seria liczy się znowu od tego tygodnia.',
     buttons: [{ text: 'Zakończ przerwę', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })

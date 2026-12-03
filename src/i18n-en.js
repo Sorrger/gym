@@ -1273,6 +1273,14 @@ export const EN = {
   "Zakończyć przerwę?": "End the break?",
   "Seria liczy się znowu od tego tygodnia.": "The streak counts again from this week.",
   "Przerwa trwa do odwołania. Seria liczy się znowu od tego tygodnia.": "The break runs until you end it. The streak counts again from this week.",
+  "Do odwołania": "Until I end it",
+  "Wybierz pierwszy dzień przerwy": "Pick the first day of the break",
+  "wybierz ostatni dzień": "pick the last day",
+  "dzień": "day",
+  "dni": "days",
+  "Przerwa zapisana – seria stoi": "Break saved – the streak is on hold",
+  "Seria się zatrzyma i nie spadnie do zera. Tygodnie przerwy nie liczą się ani na plus, ani na minus.": "Your streak freezes instead of dropping to zero. Break weeks count neither for nor against it.",
+  "Zapisz przerwę": "Save the break",
 }
 
 export const PATTERNS = [
