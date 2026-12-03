@@ -9,7 +9,7 @@ await load(p, seed())
 for (const [kind, key] of [['y', '2026'], ['m', '2026-11']]) {
   await p.goto(`http://localhost:4173/#/tabs/progress/report/${kind}/${key}`); await p.reload(); await p.waitForTimeout(1600)
   await p.locator('button:has-text("Obrazek na story"):visible').click(); await p.waitForTimeout(4000)
-  if (kind === 'y') await p.screenshot({ path: '/tmp/shots/sheet.png' })
+  if (kind === 'y') { await p.locator('.ss-check').first().click(); await p.waitForTimeout(300); await p.screenshot({ path: '/tmp/shots/sheet.png' }) }
   const srcs = await p.locator('.ss-pic img').evaluateAll(a => a.map(i => i.src))
   for (let i = 0; i < srcs.length; i++) {
     const png = await p.evaluate(async s => { const i = new Image(); i.src = s; await i.decode(); const c = document.createElement('canvas'); c.width = 540; c.height = 960; c.getContext('2d').drawImage(i, 0, 0, 540, 960); return c.toDataURL('image/png') }, srcs[i])
