@@ -1260,9 +1260,18 @@ export const EN = {
   "Udostępnij wszystkie": "Share all",
   "Zapisz wszystkie": "Save all",
   "Przesuń w bok, żeby zobaczyć kolejne obrazki.": "Swipe sideways to see the other pictures.",
+  "Zapisz zaznaczone": "Save selected",
+  "Udostępnij zaznaczone": "Share selected",
+  "Zaznacz wszystkie": "Select all",
+  "Odznacz wszystkie": "Deselect all",
+  "Odznacz obrazek": "Deselect picture",
+  "Zaznacz obrazek": "Select picture",
+  "Przesuń w bok i zaznacz kółkiem obrazki, które chcesz wysłać.": "Swipe sideways and tick the circle on the pictures you want to send.",
 }
 
 export const PATTERNS = [
+  ["^Udostępnij zaznaczone \\((\\d+)\\)$","Share selected ($1)"],
+  ["^Zapisz zaznaczone \\((\\d+)\\)$","Save selected ($1)"],
   ["^ok\\. (\\d+) godzin[ay]? na siłowni$","about $1 hours at the gym"],
   ["^(\\d+) minut na siłowni$","$1 minutes at the gym"],
   ["^trening w (\\d+) z (\\d+) tygodni$","trained in $1 of $2 weeks"],
