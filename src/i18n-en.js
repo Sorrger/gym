@@ -1281,7 +1281,6 @@ export const EN = {
   "Przerwa zapisana – seria stoi": "Break saved – the streak is on hold",
   "Seria się zatrzyma i nie spadnie do zera. Tygodnie przerwy nie liczą się ani na plus, ani na minus.": "Your streak freezes instead of dropping to zero. Break weeks count neither for nor against it.",
   "Zapisz przerwę": "Save the break",
-  "Seria zamrożona": "Streak frozen",
 }
 
 export const PATTERNS = [
@@ -1296,7 +1295,7 @@ export const PATTERNS = [
   ["^Twój ogień: Niebieski ogień\\. Następny: Legenda za 1 tydz\\. Ile treningów w tygodniu ma się liczyć, żeby seria trwała dalej\\?$","Your fire: Blue fire. Next: Legend in 1 week. How many workouts a week keep the streak going?"],
   ["^Twój ogień: Niebieski ogień\\. Następny: Legenda za (\\d+) tyg\\. Ile treningów w tygodniu ma się liczyć, żeby seria trwała dalej\\?$","Your fire: Blue fire. Next: Legend in $1 weeks. How many workouts a week keep the streak going?"],
   ["^Twój ogień: Legenda\\. Ile treningów w tygodniu ma się liczyć, żeby seria trwała dalej\\?$","Your fire: Legend. How many workouts a week keep the streak going?"],
-  ["^Zamrożona do (\\d{1,2}\\.\\d{2})$","Frozen until $1"],
+  ["^przerwa do (\\d{1,2}\\.\\d{2})$","break until $1"],
   ["^Przerwa trwa do (\\d{1,2}\\.\\d{2})\\. Seria liczy się znowu od tego tygodnia\\.$","Break until $1. The streak counts again from this week."],
   ["^Udostępnij zaznaczone \\((\\d+)\\)$","Share selected ($1)"],
   ["^Zapisz zaznaczone \\((\\d+)\\)$","Save selected ($1)"],

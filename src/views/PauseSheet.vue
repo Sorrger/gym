@@ -118,7 +118,7 @@ function save() {
 
 <style>
 .pause-sheet { --height: auto; --background: var(--app-bg); --border-radius: 22px; }
-.pause-sheet .ps { padding: 14px 18px calc(env(safe-area-inset-bottom) + 18px); display: flex; flex-direction: column; gap: 12px; }
+.pause-sheet .ps { padding: 14px 18px calc(env(safe-area-inset-bottom) + 18px); display: flex; flex-direction: column; gap: 12px; max-height: calc(100dvh - env(safe-area-inset-top) - 40px); overflow-y: auto; overscroll-behavior: contain; }
 .pause-sheet .ps-head { display: flex; align-items: center; justify-content: space-between; }
 .pause-sheet .ps-head b { font-size: 19px; }
 .pause-sheet .ps-x { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--app-field); color: var(--app-muted); font-size: 18px; display: grid; place-items: center; }

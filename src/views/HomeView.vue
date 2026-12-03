@@ -183,7 +183,7 @@ const streak = computed(() => { void state.sessions; return weekStreak(streakNee
 // a break (injury, illness, holiday) freezes the streak: weeks that touch it don't break it
 const todayIso = () => iso(new Date())
 const pauseNow = computed(() => (prefs.pauses || []).find(p => p.from <= todayIso() && (!p.to || p.to >= todayIso())) || null)
-const pauseText = computed(() => (pauseNow.value ? (pauseNow.value.to ? 'Zamrożona do ' + fmtShort(pauseNow.value.to) : 'Seria zamrożona') : ''))
+const pauseText = computed(() => (pauseNow.value ? (pauseNow.value.to ? 'przerwa do ' + fmtShort(pauseNow.value.to) : 'przerwa') : ''))
 // the break sheet: reason, quick lengths or any range on a calendar (up to a week back)
 const pauseOpen = ref(false)
 function askPause() { pauseOpen.value = true }
@@ -332,7 +332,7 @@ const bSub = computed(() => {
 .home-stats span { font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
 .home-stats b { font-size: 21px; }
 .home-stats b.add { color: var(--accent); font-size: 17px; padding-top: 3px; }
-.home-stats em.paused { color: #0a84ff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.home-stats em.paused { color: #0a84ff; font-weight: 600; white-space: normal; line-height: 1.25; }
 .b-pill.paused { color: #0a84ff; background: color-mix(in srgb, #0a84ff 14%, transparent); }
 .home-stats em { display: block; font-style: normal; font-size: 11.5px; color: var(--app-muted); margin-top: 1px; white-space: nowrap; }
 .w-plus { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: 15px; font-weight: 700; line-height: 1; color: #fff; background: var(--accent); }
