@@ -152,6 +152,18 @@ ok(accountM.gw('zrobiłeś', 'zrobiłaś') === 'zrobiłeś', 'word forms: defaul
   prefsM.prefs.cheatDays = []
 }
 
+// Wrapped slides of a report: strength, trainings, calendar, best (+ body with weight data)
+{
+  const r = reportM.report('m', '2026-11')
+  const sl = storyM.storySlides(r, { title: 'Listopad 2026', style: 'dark', accent: '#7346f5' })
+  ok(sl.length >= 4 && sl.map(x => x.k).slice(0, 4).join() === 'main,count,cal,top', 'slides: four slides in order', sl.map(x => x.k))
+  ok(sl.every(x => x.svg.startsWith('<svg') && x.svg.endsWith('</svg>') && !/NaN|undefined/.test(x.svg)), 'slides: every slide is a clean SVG')
+  const y = storyM.storySlides(reportM.report('y', '2026'), { title: '2026' })
+  const cal = y.find(x => x.k === 'cal').svg
+  ok((cal.match(/<circle/g) || []).length >= 365, 'slides: year calendar has a dot for every day', (cal.match(/<circle/g) || []).length)
+  ok(!storyM.storySlides(r, { body: false }).some(x => x.k === 'body'), 'slides: body slide can be left out')
+}
+
 // several gyms: each keeps its own gear; switching saves and loads, removing the active one loads the next
 {
   const pf = prefsM.prefs, keep = JSON.parse(JSON.stringify(pf))

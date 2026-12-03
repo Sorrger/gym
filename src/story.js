@@ -6,6 +6,7 @@ import { isFemale } from './account'
 import { callouts, FRONT_X, BACK_X, TOP } from './views/reportFigure'
 import { t, LOC } from './i18n'
 import { fmtTon } from './stats'
+import { PLAN, COLORS, fmtVal } from './plan'
 
 export const STORY_STYLES = [{ v: 'dark', t: 'Ciemny' }, { v: 'accent', t: 'Kolor' }, { v: 'light', t: 'Jasny' }]
 const W = 1080, H = 1920
@@ -167,4 +168,194 @@ export function workoutSvg(D, { style = 'dark', accent = '#7346f5' } = {}) {
   if (more > 0) out.push(`<text x="80" y="${y + 20 + max * 50}" font-size="30" font-weight="600" fill="${c.muted}">${esc(t('i jeszcze') + ' ' + more)}</text>`)
   out.push('</svg>')
   return out.join('')
+}
+
+// ---- Wrapped-style slides of a report: the user swipes through them and shares the one(s) they like
+
+// background + header shared by every slide; returns [parts, colours]
+/** @returns {[string[], any]} */
+function shell(style, accent, eyebrow) {
+  const c = palette(style, accent), out = []
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${esc(FONT)}">`)
+  out.push(`<defs><linearGradient id="g" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${c.bg[0]}"/><stop offset="1" stop-color="${c.bg[1]}"/></linearGradient>`
+    + `<radialGradient id="r" cx="0.85" cy="0.12" r="0.7"><stop offset="0" stop-color="${accent}" stop-opacity="${style === 'dark' ? 0.45 : 0.18}"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs>`)
+  out.push(`<rect width="${W}" height="${H}" fill="url(#g)"/><rect width="${W}" height="${H}" fill="url(#r)"/>`)
+  out.push(`<g transform="translate(80 270) scale(0.9)" fill="${c.hi}"><g transform="translate(-10 -18)">${LOGO.replace('STROKE', c.hi)}</g></g>`)
+  out.push(`<text x="170" y="325" font-size="44" font-weight="800" fill="${c.text}">Inch Up</text>`)
+  out.push(`<text x="${W - 80}" y="325" font-size="34" font-weight="700" fill="${c.muted}" text-anchor="end" letter-spacing="3">${esc(t(eyebrow))}</text>`)
+  return [out, c]
+}
+const planColor = d => { const k = PLAN[d]?.key, v = COLORS[k]; return /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#8e8e93' }
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+const monthName = (y, m, /** @type {any} */ f = 'long') => new Date(y, m - 1, 1).toLocaleDateString(LOC(), { month: f })
+const plural = (n, one, few, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many)
+
+// legend under calendars: plan colour + name + count (2 per row)
+function legend(out, c, plans, y) {
+  plans.slice(0, 6).forEach((p, i) => {
+    const x = 80 + (i % 2) * 470, yy = y + Math.floor(i / 2) * 58
+    out.push(`<circle cx="${x + 16}" cy="${yy - 12}" r="16" fill="${planColor(p.day)}"/>`)
+    out.push(`<text x="${x + 46}" y="${yy}" font-size="36" font-weight="700" fill="${c.text}">${esc(cut(p.name, 14))}</text>`)
+    out.push(`<text x="${x + 430}" y="${yy}" font-size="36" font-weight="800" fill="${c.muted}" text-anchor="end">${p.n}×</text>`)
+  })
+}
+
+// days → trainings done that day (first one gives the colour)
+function dayMap(R) {
+  const m = {}
+  for (const s of R.list || []) (m[s.date] ||= []).push(s.day)
+  return m
+}
+
+function countSlide(R, title, o) {
+  const [out, c] = shell(o.style, o.accent, R.p.kind === 'y' ? 'TWÓJ ROK' : 'TWÓJ MIESIĄC')
+  out.push(`<text x="80" y="460" font-size="64" font-weight="800" fill="${c.muted}">${esc(title)}</text>`)
+  out.push(`<text x="70" y="720" font-size="300" font-weight="900" fill="${c.hi}" letter-spacing="-10">${R.workouts}</text>`)
+  out.push(`<text x="84" y="800" font-size="56" font-weight="800" fill="${c.text}">${esc(t(plural(R.workouts, 'trening', 'treningi', 'treningów')))}</text>`)
+  const lines = []
+  const h = Math.round(R.mins / 60)
+  if (R.mins) lines.push(h >= 2 ? 'ok. ' + h + ' ' + plural(h, 'godzina', 'godziny', 'godzin') + ' na siłowni' : R.mins + ' minut na siłowni')
+  // weeks of the period so far (a running year/month counts only the weeks until today)
+  const end = Math.min(Date.now(), new Date(R.p.to + 'T12:00').getTime()), start = new Date(R.p.from + 'T12:00').getTime()
+  const allWeeks = Math.max(R.weeks, Math.min(R.p.kind === 'y' ? 53 : 6, Math.ceil((end - start + 864e5) / (7 * 864e5))))
+  if (R.weeks) lines.push('trening w ' + R.weeks + ' z ' + allWeeks + ' tygodni')
+  if (R.plans[0]) lines.push('najczęściej: ' + R.plans[0].name + ' · ' + R.plans[0].n + '×')
+  const wd = Array(7).fill(0)
+  for (const s of R.list || []) wd[(new Date(s.date + 'T12:00').getDay() + 6) % 7]++
+  const best = wd.indexOf(Math.max(...wd))
+  const dayN = d => new Date(2026, 10, 30 + d).toLocaleDateString(LOC(), { weekday: 'long' })
+  if (R.workouts > 1) lines.push('ulubiony dzień: ' + dayN(best))
+  const diff = R.workouts - (R.prev?.workouts || 0)
+  if (R.prev?.workouts && diff) lines.push((diff > 0 ? '+' : '−') + Math.abs(diff) + ' vs poprzedni okres')
+  lines.slice(0, 5).forEach((l, i) => out.push(`<text x="84" y="${905 + i * 66}" font-size="42" font-weight="600" fill="${/vs poprzedni/.test(l) ? (diff > 0 ? c.up : c.down) : c.text}">${esc(t(l))}</text>`))
+
+  // bars: months of the year, or weekdays of the month
+  const vals = R.p.kind === 'y' && R.months ? R.months : wd
+  const labels = R.p.kind === 'y' ? vals.map((_, i) => monthName(2026, i + 1, 'narrow')) : wd.map((_, i) => new Date(2026, 10, 30 + i).toLocaleDateString(LOC(), { weekday: 'short' }).replace('.', ''))
+  const max = Math.max(1, ...vals), bx = 80, bw = W - 160, top = 1270, bh = 260, n = vals.length, gap = 18, w1 = (bw - gap * (n - 1)) / n
+  vals.forEach((v, i) => {
+    const hh = v ? Math.max(10, v / max * bh) : 6, x = bx + i * (w1 + gap)
+    out.push(`<rect x="${x}" y="${top + bh - hh}" width="${w1}" height="${hh}" rx="${Math.min(14, w1 / 2)}" fill="${v === max && v ? c.hi : c.mus}"/>`)
+    if (v) out.push(`<text x="${x + w1 / 2}" y="${top + bh - hh - 14}" font-size="28" font-weight="700" fill="${c.muted}" text-anchor="middle">${v}</text>`)
+    out.push(`<text x="${x + w1 / 2}" y="${top + bh + 46}" font-size="30" font-weight="600" fill="${c.muted}" text-anchor="middle">${esc(labels[i])}</text>`)
+  })
+  out.push('</svg>')
+  return out.join('')
+}
+
+function calSlide(R, title, o) {
+  const [out, c] = shell(o.style, o.accent, R.p.kind === 'y' ? 'KALENDARZ ROKU' : 'KALENDARZ')
+  out.push(`<text x="80" y="420" font-size="${R.p.kind === 'y' ? 80 : 92}" font-weight="900" fill="${c.text}" letter-spacing="-2">${esc(title)}</text>`)
+  const days = dayMap(R), today = iso(new Date())
+  const dot = (date, cx, cy, r, num) => {
+    const d = days[date]
+    if (d) {
+      out.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${planColor(d[0])}"/>`)
+      if (d.length > 1) out.push(`<circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="none" stroke="${planColor(d[1])}" stroke-width="4"/>`)
+      if (num) out.push(`<text x="${cx}" y="${cy + 14}" font-size="40" font-weight="800" fill="#ffffff" text-anchor="middle">${num}</text>`)
+    } else if (num) {
+      out.push(`<text x="${cx}" y="${cy + 14}" font-size="40" font-weight="600" fill="${date > today ? c.line : c.muted}" text-anchor="middle">${num}</text>`)
+    } else out.push(`<circle cx="${cx}" cy="${cy}" r="${Math.max(3, r * 0.28)}" fill="${date > today ? c.line : c.mus}"/>`)
+  }
+  const first = (y, m) => (new Date(y, m - 1, 1).getDay() + 6) % 7, len = (y, m) => new Date(y, m, 0).getDate()
+  const ds = (y, m, d) => y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0')
+  if (R.p.kind === 'y') {
+    const y = R.p.y, cell = 32, bw = 7 * cell, colW = (W - 160) / 3
+    for (let m = 1; m <= 12; m++) {
+      const col = (m - 1) % 3, row = Math.floor((m - 1) / 3)
+      const x0 = 80 + col * colW + (colW - bw) / 2, y0 = 450 + row * 268
+      const n = Object.keys(days).filter(d => d.startsWith(ds(y, m, 1).slice(0, 8))).length
+      out.push(`<text x="${x0}" y="${y0 + 26}" font-size="30" font-weight="800" fill="${c.text}">${esc(monthName(y, m))}</text>`)
+      if (n) out.push(`<text x="${x0 + bw}" y="${y0 + 26}" font-size="26" font-weight="700" fill="${c.muted}" text-anchor="end">${n}</text>`)
+      const f = first(y, m)
+      for (let d = 1; d <= len(y, m); d++) {
+        const k = f + d - 1
+        dot(ds(y, m, d), x0 + (k % 7) * cell + cell / 2, y0 + 58 + Math.floor(k / 7) * cell, 12)
+      }
+    }
+    legend(out, c, R.plans, 1545)
+  } else {
+    const { y, m } = R.p, cell = (W - 160) / 7, f = first(y, m)
+    for (let i = 0; i < 7; i++) {
+      const wn = new Date(2026, 10, 30 + i).toLocaleDateString(LOC(), { weekday: 'short' })
+      out.push(`<text x="${80 + i * cell + cell / 2}" y="540" font-size="30" font-weight="700" fill="${c.muted}" text-anchor="middle">${esc(wn)}</text>`)
+    }
+    for (let d = 1; d <= len(y, m); d++) {
+      const k = f + d - 1
+      dot(ds(y, m, d), 80 + (k % 7) * cell + cell / 2, 640 + Math.floor(k / 7) * 150, 56, d)
+    }
+    legend(out, c, R.plans, 1600 - Math.ceil(Math.min(6, R.plans.length) / 2) * 58 + 58)
+  }
+  out.push('</svg>')
+  return out.join('')
+}
+
+function topSlide(R, title, o) {
+  const [out, c] = shell(o.style, o.accent, 'NAJLEPSZE')
+  const nf = new Intl.NumberFormat(LOC(), { maximumFractionDigits: 1 })
+  out.push(`<text x="80" y="440" font-size="76" font-weight="900" fill="${c.text}" letter-spacing="-2">${esc(t('Największy postęp'))}</text>`)
+  const top = R.ex.filter(e => e.pct > 0.5).slice().sort((a, b) => b.pct - a.pct).slice(0, 5)
+  const max = Math.max(1, ...top.map(e => e.pct))
+  let y = 540
+  if (!top.length) { out.push(`<text x="80" y="${y + 30}" font-size="40" font-weight="600" fill="${c.muted}">${esc(t('Siła trzyma się równo – to też wynik.'))}</text>`); y += 90 }
+  top.forEach((e, i) => {
+    out.push(`<text x="80" y="${y + 40}" font-size="38" font-weight="900" fill="${c.muted}">${i + 1}</text>`)
+    out.push(`<text x="130" y="${y + 40}" font-size="38" font-weight="700" fill="${c.text}">${esc(cut(e.name, 30))}</text>`)
+    out.push(`<rect x="130" y="${y + 62}" width="${Math.max(20, (W - 430) * e.pct / max)}" height="22" rx="11" fill="${c.up}"/>`)
+    out.push(`<text x="${W - 80}" y="${y + 84}" font-size="40" font-weight="900" fill="${c.up}" text-anchor="end">+${nf.format(e.pct)} %</text>`)
+    y += 128
+  })
+  // records
+  y += 40
+  out.push(`<text x="80" y="${y + 40}" font-size="34" font-weight="800" fill="${c.muted}" letter-spacing="2">${esc(t('REKORDY'))}</text>`)
+  out.push(`<text x="${W - 80}" y="${y + 40}" font-size="64" font-weight="900" fill="${c.hi}" text-anchor="end">${R.records.length}</text>`)
+  y += 70
+  const seen = new Set()
+  R.records.filter(r => !seen.has(r.name) && seen.add(r.name)).slice(0, Math.max(0, Math.floor((1610 - y) / 66))).forEach(r => {
+    y += 66
+    const v = fmtVal(r.w, r.unit) + (r.unit === 'kg' && r.r ? ' × ' + r.r : '')
+    out.push(`<text x="80" y="${y}" font-size="36" font-weight="600" fill="${c.text}">${esc('★ ' + cut(r.name, 28))}</text>`)
+    out.push(`<text x="${W - 80}" y="${y}" font-size="36" font-weight="800" fill="${c.flat}" text-anchor="end">${esc(v)}</text>`)
+  })
+  out.push('</svg>')
+  return out.join('')
+}
+
+function bodySlide(R, title, o) {
+  const [out, c] = shell(o.style, o.accent, 'CIAŁO')
+  const nf = new Intl.NumberFormat(LOC(), { maximumFractionDigits: 1 })
+  const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + nf.format(Math.abs(v))
+  out.push(`<text x="80" y="440" font-size="76" font-weight="900" fill="${c.text}" letter-spacing="-2">${esc(title)}</text>`)
+  let y = 560
+  if (R.weight) {
+    const w = R.weight
+    out.push(`<text x="80" y="${y}" font-size="34" font-weight="800" fill="${c.muted}" letter-spacing="2">${esc(t('WAGA'))}</text>`)
+    out.push(`<text x="70" y="${y + 200}" font-size="200" font-weight="900" fill="${c.hi}" letter-spacing="-6">${esc(sg(w.change))}</text>`)
+    out.push(`<text x="84" y="${y + 270}" font-size="44" font-weight="600" fill="${c.muted}">${esc('kg · ' + nf.format(w.from) + ' → ' + nf.format(w.to) + ' kg')}</text>`)
+    y += 380
+  }
+  if (R.measures?.length) {
+    out.push(`<text x="80" y="${y}" font-size="34" font-weight="800" fill="${c.muted}" letter-spacing="2">${esc(t('OBWODY'))}</text>`)
+    R.measures.slice(0, Math.floor((1610 - y) / 74)).forEach((m, i) => {
+      const yy = y + 80 + i * 74, good = m.up === true ? m.change > 0 : m.up === false ? m.change < 0 : null
+      out.push(`<text x="80" y="${yy}" font-size="42" font-weight="700" fill="${c.text}">${esc(t(m.name))}</text>`)
+      out.push(`<text x="${W - 300}" y="${yy}" font-size="36" font-weight="600" fill="${c.muted}" text-anchor="end">${esc(nf.format(m.to) + ' cm')}</text>`)
+      out.push(`<text x="${W - 80}" y="${yy}" font-size="42" font-weight="900" fill="${!m.change ? c.muted : good === null ? c.flat : good ? c.up : c.down}" text-anchor="end">${esc(sg(m.change))}</text>`)
+    })
+  }
+  out.push('</svg>')
+  return out.join('')
+}
+
+/** the slides of a report: [{ k, t, svg }] (body only with weight / circumferences) */
+export function storySlides(R, { title = '', style = 'dark', accent = '#7346f5', body = true } = {}) {
+  const o = { style, accent }
+  const out = [
+    { k: 'main', t: 'Siła', svg: storySvg(R, { title, style, accent }) },
+    { k: 'count', t: 'Treningi', svg: countSlide(R, title, o) },
+    { k: 'cal', t: 'Kalendarz', svg: calSlide(R, title, o) },
+    { k: 'top', t: 'Najlepsze', svg: topSlide(R, title, o) }
+  ]
+  if (body && (R.weight || R.measures?.length)) out.push({ k: 'body', t: 'Ciało', svg: bodySlide(R, title, o) })
+  return out
 }

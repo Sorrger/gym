@@ -9,12 +9,19 @@
       <div class="ss-styles">
         <button v-for="s in STORY_STYLES" :key="s.v" class="press" :class="{ on: style === s.v }" @click="setStyle(s.v)">{{ s.t }}</button>
       </div>
-      <div class="ss-prev">
-        <img v-if="url" :src="url" alt="Podgląd obrazka" />
-        <span v-else class="ss-wait">Tworzę obrazek…</span>
+      <div ref="strip" class="ss-prev" data-noswipe @scroll.passive="onScroll">
+        <div v-for="x in pics" :key="x.k" class="ss-pic">
+          <img v-if="x.url" :src="x.url" :alt="x.t" />
+          <span v-else class="ss-wait">Tworzę obrazek…</span>
+        </div>
+        <span v-if="!pics.length" class="ss-wait">Tworzę obrazek…</span>
       </div>
-      <button class="btn block ss-share press" :disabled="!blob" @click="share"><ion-icon :icon="canShare ? shareOutline : downloadOutline" /> {{ canShare ? 'Udostępnij' : 'Zapisz obrazek' }}</button>
-      <p class="ss-hint">{{ canShare ? 'W menu wybierz Instagram → Relacja albo „Zapisz obraz”, żeby trafił do Zdjęć.' : 'Obrazek zapisze się jako plik PNG.' }}</p>
+      <div v-if="pics.length > 1" class="ss-dots">
+        <button v-for="(x, i) in pics" :key="x.k" class="press" :class="{ on: i === cur }" :aria-label="x.t" @click="go(i)"><span />{{ i === cur ? t(x.t) : '' }}</button>
+      </div>
+      <button class="btn block ss-share press" :disabled="!pics[cur]?.blob" @click="share()"><ion-icon :icon="canShare ? shareOutline : downloadOutline" /> {{ canShare ? (pics.length > 1 ? 'Udostępnij ten obrazek' : 'Udostępnij') : 'Zapisz obrazek' }}</button>
+      <button v-if="pics.length > 1" class="btn block plain ss-all press" :disabled="!pics.every(x => x.blob)" @click="share(true)">{{ canShare ? 'Udostępnij wszystkie' : 'Zapisz wszystkie' }} ({{ pics.length }})</button>
+      <p class="ss-hint"><span v-if="pics.length > 1">Przesuń w bok, żeby zobaczyć kolejne obrazki.</span> <span>{{ canShare ? 'W menu wybierz Instagram → Relacja albo „Zapisz obraz”, żeby trafił do Zdjęć.' : 'Obrazek zapisze się jako plik PNG.' }}</span></p>
       <p v-if="err" class="ss-err">{{ err }}</p>
     </div>
   </ion-modal>
@@ -24,16 +31,17 @@
 import { ref, watch, onUnmounted } from 'vue'
 import { IonModal, IonIcon } from '@ionic/vue'
 import { close, shareOutline, downloadOutline } from 'ionicons/icons'
-import { storySvg, workoutSvg, toPng, STORY_STYLES } from '../story'
+import { storySlides, workoutSvg, toPng, STORY_STYLES } from '../story'
+import { prefs } from '../prefs'
 import { t } from '../i18n'
 
 const props = defineProps({ open: Boolean, report: Object, title: String, workout: Object })
 const emit = defineEmits(['close'])
 const style = ref((() => { try { return localStorage.getItem('storyStyle') || 'dark' } catch { return 'dark' } })())
-const url = ref(''), blob = ref(null), err = ref('')
+const pics = ref([]), cur = ref(0), err = ref(''), strip = ref(null)
 const canShare = (() => { try { return !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] }) } catch { return false } })()
 const accent = () => { const a = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); return /^#[0-9a-f]{6}$/i.test(a) ? a : '#7346f5' }
-const fileName = () => 'inch-up-' + (props.workout ? 'trening-' + props.workout.date : props.report?.p.key || 'raport') + '.png'
+const fileName = (x = pics.value[cur.value]) => 'inch-up-' + (props.workout ? 'trening-' + props.workout.date : (props.report?.p.key || 'raport') + '-' + (x?.k || '')) + '.png'
 
 // the picture is made as soon as the sheet opens, so the share button works inside the tap (iPhone needs that)
 let n = 0
@@ -42,27 +50,38 @@ async function make() {
   const my = ++n
   err.value = ''
   try {
-    const svg = props.workout ? workoutSvg(props.workout, { style: style.value, accent: /^#[0-9a-f]{6}$/i.test(props.workout.color) ? props.workout.color : accent() }) : storySvg(props.report, { title: props.title, style: style.value, accent: accent() })
-    const b = await toPng(svg)
-    if (my !== n) return
-    if (url.value) URL.revokeObjectURL(url.value)
-    blob.value = b; url.value = URL.createObjectURL(b)
+    const list = props.workout
+      ? [{ k: 'w', t: 'Trening', svg: workoutSvg(props.workout, { style: style.value, accent: /^#[0-9a-f]{6}$/i.test(props.workout.color) ? props.workout.color : accent() }) }]
+      : storySlides(props.report, { title: props.title, style: style.value, accent: accent(), body: prefs.weightOn || prefs.measuresOn })
+    free()
+    pics.value = list.map(x => ({ k: x.k, t: x.t, url: '', blob: null }))
+    if (cur.value >= list.length) cur.value = 0
+    for (let i = 0; i < list.length; i++) {
+      const b = await toPng(list[i].svg)
+      if (my !== n) return
+      pics.value[i] = { ...pics.value[i], blob: b, url: URL.createObjectURL(b) }
+    }
   } catch { err.value = t('Nie udało się stworzyć obrazka') }
 }
 function setStyle(v) { style.value = v; try { localStorage.setItem('storyStyle', v) } catch {} ; make() }
 watch(() => [props.report, props.workout], () => props.open && make())
 
-function download() {
-  const a = document.createElement('a'); a.href = url.value; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove()
+function free() { for (const x of pics.value) if (x.url) URL.revokeObjectURL(x.url) }
+// swiping the strip: which picture is in the middle
+function onScroll() { const el = strip.value; if (el) cur.value = Math.max(0, Math.min(pics.value.length - 1, Math.round(el.scrollLeft / el.clientWidth))) }
+function go(i) { strip.value?.scrollTo({ left: i * strip.value.clientWidth, behavior: 'smooth' }); cur.value = i }
+function download(x) {
+  const a = document.createElement('a'); a.href = x.url; a.download = fileName(x); document.body.appendChild(a); a.click(); a.remove()
 }
-async function share() {
-  if (!blob.value) return
-  const file = new File([blob.value], fileName(), { type: 'image/png' })
-  if (canShare) {
-    try { await navigator.share({ files: [file] }) } catch (e) { if (e?.name !== 'AbortError') download() }
-  } else download()
+async function share(all = false) {
+  const list = all ? pics.value : [pics.value[cur.value]]
+  if (!list.every(x => x?.blob)) return
+  const files = list.map(x => new File([x.blob], fileName(x), { type: 'image/png' }))
+  if (canShare && (files.length === 1 || navigator.canShare?.({ files }))) {
+    try { await navigator.share({ files }) } catch (e) { if (e?.name !== 'AbortError') list.forEach(download) }
+  } else list.forEach(download)
 }
-onUnmounted(() => url.value && URL.revokeObjectURL(url.value))
+onUnmounted(free)
 </script>
 
 <style>
@@ -75,8 +94,16 @@ onUnmounted(() => url.value && URL.revokeObjectURL(url.value))
 .story-sheet .ss-styles button { flex: 1; border: 0; padding: 7px 4px; border-radius: 7px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ion-text-color); background: transparent; }
 .story-sheet .ss-styles button.on { background: var(--app-card); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
 .ion-palette-dark .story-sheet .ss-styles button.on { background: #636366; }
-.story-sheet .ss-prev { height: min(50vh, 440px); display: flex; justify-content: center; align-items: center; }
-.story-sheet .ss-prev img { height: min(50vh, 440px); width: auto; max-width: 100%; object-fit: contain; border-radius: 18px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.story-sheet .ss-prev { height: min(50vh, 440px); display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -18px; }
+.story-sheet .ss-prev::-webkit-scrollbar { display: none; }
+.story-sheet .ss-pic { flex: 0 0 100%; scroll-snap-align: center; display: flex; justify-content: center; align-items: center; padding: 6px 0 12px; }
+.story-sheet .ss-pic img { height: 100%; width: auto; max-width: calc(100% - 36px); object-fit: contain; border-radius: 18px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.story-sheet .ss-prev > .ss-wait { margin: auto; }
+.story-sheet .ss-dots { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 26px; }
+.story-sheet .ss-dots button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 4px; font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); }
+.story-sheet .ss-dots span { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--app-muted) 45%, transparent); }
+.story-sheet .ss-dots .on span { width: 22px; border-radius: 4px; background: var(--accent); }
+.story-sheet .ss-all { margin-top: -4px; }
 .story-sheet .ss-wait { color: var(--app-muted); font-size: 14px; }
 .story-sheet .ss-share { background: var(--accent); color: var(--on-accent, #fff); font-weight: 700; }
 .story-sheet .ss-share ion-icon { font-size: 20px; }
