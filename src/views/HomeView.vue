@@ -46,14 +46,31 @@
           </div>
         </div>
 
-        <!-- quick numbers: streak, body weight, all trainings -->
-        <div class="stats home-stats">
-          <div class="press s-tile" @click="pickStreak" aria-label="Ile treningów w tygodniu liczy się do serii"><span><StatIco name="flame" :streak="streak" :paused="!!pauseNow" /> Seria</span><b class="num">{{ streak }}<small>{{ streak === 1 ? 'tydz.' : 'tyg.' }}</small></b><em v-if="pauseNow" class="num paused">{{ pauseText }}</em><em v-else class="num">{{ streakNeed === 1 ? 'min. 1 trening/tydz.' : 'min. ' + streakNeed + (streakNeed < 5 ? ' treningi/tydz.' : ' treningów/tydz.') }}</em></div>
-          <div v-if="prefs.weightOn" class="press w-tile" @click="quickWeight" aria-label="Zapisz dzisiejszą wagę"><span><StatIco name="scale" /> Waga<i class="w-plus" :class="{ done: weighedToday }">{{ weighedToday ? '✓' : '+' }}</i></span>
-            <b v-if="wNow" class="num">{{ fmt(wNow) }}<small>{{ wu() }}</small></b><b v-else class="add">Dodaj</b>
-            <em v-if="wTrend != null" class="num" :class="weightTone(wTrend)">{{ wTrend > 0 ? '+' : '' }}{{ fmt(wTrend, 2) }} {{ wu() }}/tydz.</em></div>
-          <div class="press r-tile" @click="openRecords" aria-label="Rekordy"><span><StatIco name="trophy" /> Rekordy</span><b class="num">{{ pr30 }}</b><em class="num">ostatnie 4 tyg.</em></div>
-          <div v-if="!prefs.weightOn" class="press" @click="router.push('/tabs/history')"><span><StatIco name="dumbbell" /> Treningi</span><b class="num">{{ monthDone }}</b><em class="num">w tym miesiącu</em></div>
+        <!-- widgets: streak (tall, flame colour, last 8 weeks), body weight, records -->
+        <div class="widgets home-stats">
+          <div class="wg wg-streak press s-tile" :class="{ paused: !!pauseNow }" :style="{ '--c': flameCol }" role="button" @click="pickStreak" aria-label="Ile treningów w tygodniu liczy się do serii">
+            <div class="wg-top"><StatIco name="flame" :streak="streak" :paused="!!pauseNow" big /><span class="wg-l">Seria</span></div>
+            <b class="wg-n num">{{ streak }}</b>
+            <span class="wg-u">{{ streak === 1 ? 'tydzień z rzędu' : streak >= 2 && streak <= 4 ? 'tygodnie z rzędu' : 'tygodni z rzędu' }}</span>
+            <div class="wg-weeks" aria-hidden="true"><i v-for="w in streakWeeks" :key="w.from" :class="{ ok: w.ok, pz: w.pz, now: w.now }" /></div>
+            <em v-if="pauseNow" class="wg-s num paused">{{ pauseText }}</em>
+            <template v-else><em class="wg-s num">{{ flameName }}</em>
+            <em class="wg-s num">{{ streakNeed === 1 ? 'min. 1 trening/tydz.' : 'min. ' + streakNeed + (streakNeed < 5 ? ' treningi/tydz.' : ' treningów/tydz.') }}</em></template>
+          </div>
+          <div v-if="prefs.weightOn" class="wg wg-small press w-tile" role="button" @click="quickWeight" aria-label="Zapisz dzisiejszą wagę">
+            <div class="wg-top"><StatIco name="scale" /><span class="wg-l">Waga</span><i class="w-plus" :class="{ done: weighedToday }">{{ weighedToday ? '✓' : '+' }}</i></div>
+            <b v-if="wNow" class="wg-v num">{{ fmt(wNow) }}<small>{{ wu() }}</small></b><b v-else class="wg-v add">Dodaj</b>
+            <em v-if="wTrend != null" class="wg-s num" :class="weightTone(wTrend)">{{ wTrend > 0 ? '+' : '' }}{{ fmt(wTrend, 2) }} {{ wu() }}/tydz.</em>
+            <em v-else class="wg-s">{{ weighedToday ? 'zapisana dziś' : 'dotknij, żeby wpisać' }}</em>
+          </div>
+          <div class="wg wg-small press r-tile" role="button" @click="openRecords" aria-label="Rekordy">
+            <div class="wg-top"><StatIco name="trophy" /><span class="wg-l">Rekordy</span></div>
+            <b class="wg-v num">{{ pr30 }}</b><em class="wg-s num">ostatnie 4 tyg.</em>
+          </div>
+          <div v-if="!prefs.weightOn" class="wg wg-small press" role="button" @click="router.push('/tabs/history')">
+            <div class="wg-top"><StatIco name="dumbbell" /><span class="wg-l">Treningi</span></div>
+            <b class="wg-v num">{{ monthDone }}</b><em class="wg-s num">w tym miesiącu</em>
+          </div>
         </div>
 
         <button v-if="last && prefs.lastOn" class="card last press" :style="{ '--c': COLORS[PLAN[last.day].key] }" @click="router.push('/session/' + last.id)">
@@ -76,12 +93,10 @@
 
         <!-- shortcuts: the one place that links everywhere -->
         <template v-if="prefs.shortcutsOn">
-        <h3 class="sc-h">Na skróty</h3>
+        <div class="sc-h"><h3>Na skróty</h3><button class="sc-edit press" aria-label="Edytuj skróty" @click="scOpen = true"><ion-icon :icon="optionsOutline" /> Edytuj</button></div>
         <div class="shortcuts">
-          <button class="sc press" @click="addDoneDialog(router)"><span class="sc-ico" style="--c: #34c759"><ion-icon :icon="addCircleOutline" /></span><b>Dodaj zrobiony trening</b></button>
-          <button v-if="prefs.weightOn" class="sc press sc-weight" @click="quickWeight"><span class="sc-ico" style="--c: #30b0c7"><ion-icon :icon="scaleOutline" /></span><b>{{ weighedToday ? 'Waga zapisana dziś' : 'Zapisz wagę' }}</b></button>
-          <button class="sc press sc-pause" @click="pauseNow ? endPauseAsk() : askPause()"><span class="sc-ico" style="--c: #0a84ff"><ion-icon :icon="pauseCircleOutline" /></span><b>{{ pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja' }}</b></button>
-          <button v-if="prefs.measuresOn" class="sc press" @click="router.push('/tabs/progress/measures')"><span class="sc-ico" style="--c: #5ac8fa"><ion-icon :icon="resizeOutline" /></span><b>Obwody</b></button>
+          <button v-for="x in shortcuts" :key="x.id" class="sc press" :class="'sc-' + x.id" @click="runShortcut(x.id)"><span class="sc-ico" :style="{ '--c': x.c }"><ion-icon :icon="x.i" /></span><b>{{ scLabel(x) }}</b></button>
+          <button v-if="!shortcuts.length" class="sc sc-empty press" @click="scOpen = true"><span class="sc-ico" style="--c: var(--app-faint)"><ion-icon :icon="addCircleOutline" /></span><b>Dodaj skróty</b></button>
         </div>
         </template>
 
@@ -92,6 +107,7 @@
         </div>
       </div>
 
+      <ShortcutsSheet :open="scOpen" @close="scOpen = false" />
       <PauseSheet :open="pauseOpen" @close="pauseOpen = false" @saved="state.flash = 'Przerwa zapisana – seria stoi'" />
       <ion-toast :is-open="!!state.flash" :message="t(state.flash)" :duration="2500" position="top" @didDismiss="state.flash = ''" />
     </ion-content>
@@ -101,7 +117,7 @@
 <script setup>
 import { LOC, t } from '../i18n'
 import { weightTone, deloadWords, prefs } from '../prefs'
-import { report, lastMonth } from '../report'
+import { report, lastMonth, defaultMonth } from '../report'
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
 import StatIco from './StatIco.vue'
 import { flameLevel, nextFlame } from '../flame'
@@ -110,7 +126,7 @@ import BodyMap from './BodyMap.vue'
 import { dayMuscles, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, resizeOutline, pauseCircleOutline, scaleOutline, statsChart } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, pauseCircleOutline, statsChart, optionsOutline } from 'ionicons/icons'
 import { addDoneDialog } from '../addDone'
 import { ui } from '../store'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
@@ -120,7 +136,9 @@ import { weights, weightsU, smooth, paceToday } from '../weight'
 import { wu } from '../units'
 import { askWeight } from '../weightQuick'
 import PauseSheet from './PauseSheet.vue'
-import { weekStreak, overview, volumeOf, fmtTon } from '../stats'
+import ShortcutsSheet from './ShortcutsSheet.vue'
+import { chosenShortcuts } from '../shortcuts'
+import { weekStreak, weekly, overview, volumeOf, fmtTon } from '../stats'
 import { sessionRecords } from './workout/records'
 import { state, activeSession, suggestion, deloadState, doneSessions, counts, iso, offMarks, remove, dropEmptyManual, ago, fmtShort } from '../store'
 import { ask } from '../dialog'
@@ -187,6 +205,32 @@ const pauseText = computed(() => (pauseNow.value ? (pauseNow.value.to ? 'przerwa
 // the break sheet: reason, quick lengths or any range on a calendar (up to a week back)
 const pauseOpen = ref(false)
 function askPause() { pauseOpen.value = true }
+// "Na skróty": the user's own tiles
+const scOpen = ref(false)
+const shortcuts = computed(() => { void prefs.shortcuts; void prefs.weightOn; void prefs.measuresOn; return chosenShortcuts() })
+const scLabel = x => x.id === 'weight' && weighedToday.value ? 'Waga zapisana dziś' : x.id === 'pause' && pauseNow.value ? 'Zakończ przerwę' : x.t
+const GO = { measures: '/tabs/progress/measures', trainings: '/tabs/train', plan: '/plans', history: '/tabs/history', gear: '/settings/gear', training: '/settings/training', look: '/settings/look', backup: '/settings/backup' }
+function runShortcut(id) {
+  if (id === 'add') addDoneDialog(router)
+  else if (id === 'weight') quickWeight()
+  else if (id === 'pause') pauseNow.value ? endPauseAsk() : askPause()
+  else if (id === 'records') openRecords()
+  else if (id === 'report') router.push('/tabs/progress/report/m/' + defaultMonth())
+  else if (id === 'body') { ui.ptab = 'body'; router.push('/tabs/progress') }
+  else if (GO[id]) router.push(GO[id])
+}
+// streak widget: flame colour, its name and the last 8 weeks as dots
+const flameCol = computed(() => (pauseNow.value ? '#5ac8fa' : streak.value ? flameLevel(streak.value).c : '#8e8e93'))
+const flameName = computed(() => { const n = nextFlame(streak.value), f = flameLevel(streak.value); return streak.value ? f.name + (n ? ' · ' + n.name + ' za ' + n.left + ' ' + (n.left === 1 ? 'tydz.' : 'tyg.') : '') : 'Zacznij serię' })
+const streakWeeks = computed(() => {
+  void state.sessions
+  const ps = prefs.pauses || []
+  return weekly(8).map(w => {
+    const ok = w.n >= streakNeed.value
+    const pz = !ok && ps.some(p => p.from < w.to && (!p.to || p.to >= w.from))
+    return { from: w.from, ok, pz, now: w.now }
+  })
+})
 async function endPauseAsk() {
   const r = await ask({ icon: pauseCircleOutline, color: '#0a84ff', title: 'Zakończyć przerwę?', message: (pauseNow.value?.to ? 'Przerwa trwa do ' + fmtShort(pauseNow.value.to) + '.' : 'Przerwa trwa do odwołania.') + ' Seria liczy się znowu od tego tygodnia.',
     buttons: [{ text: 'Zakończ przerwę', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
@@ -270,7 +314,11 @@ const bSub = computed(() => {
 <style scoped>
 .eyebrow { margin: 0 0 2px; color: var(--app-muted); font-size: 15px; font-weight: 600;  }
 
-.sc-h { margin: 18px 20px 8px; font-size: 15px; font-weight: 600; color: var(--app-muted); }
+.sc-h { display: flex; align-items: center; justify-content: space-between; margin: 18px 16px 8px 20px; }
+.sc-h h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--app-muted); }
+.sc-edit { display: inline-flex; align-items: center; gap: 4px; border: 0; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; }
+.sc-edit ion-icon { font-size: 15px; }
+.sc-empty b { color: var(--app-muted); }
 .shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 14px; }
 .sc { display: flex; align-items: center; gap: 10px; padding: 12px; border: 0; border-radius: var(--r-md); background: var(--app-card); font: inherit; color: var(--ion-text-color); text-align: left; min-height: 58px; }
 .sc b { font-size: 14px; font-weight: 600; line-height: 1.2; }
@@ -327,19 +375,33 @@ const bSub = computed(() => {
 .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 16px; }
 .plans.solo { grid-template-columns: 1fr; }
 .plans.solo .plan-body { height: 96px; }
-.home-stats { margin: 0 16px 12px; padding: 13px 0; }
-.home-stats > div { padding: 0 12px; }
-.home-stats span { font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
-.home-stats b { font-size: 21px; }
-.home-stats b.add { color: var(--accent); font-size: 17px; padding-top: 3px; }
-.home-stats em.paused { color: #0a84ff; font-weight: 600; white-space: normal; line-height: 1.25; }
+/* widgets: tall streak card on the left, two small cards on the right */
+.widgets { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 10px; margin: 0 16px 12px; }
+.wg { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 12px 13px 11px; border-radius: var(--r-lg); background: var(--app-card);
+  border: var(--app-card-border, 0); box-shadow: var(--app-shadow); color: var(--ion-text-color); overflow: hidden; }
+.wg-top { display: flex; align-items: center; gap: 7px; }
+.wg-l { font-size: 13px; font-weight: 600; color: var(--app-muted); }
+.wg em { font-style: normal; }
+.wg-s { display: block; font-size: 12px; color: var(--app-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wg-v { display: block; margin-top: 8px; font-size: 26px; font-weight: 700; letter-spacing: -.4px; line-height: 1.05; font-family: var(--num-font); white-space: nowrap; }
+.wg-v small { font-size: 14px; color: var(--app-muted); font-weight: 600; margin-left: 2px; letter-spacing: 0; }
+.wg-v.add { color: var(--accent); font-size: 20px; }
+.wg-s.dn { color: var(--app-ok); }
+.wg-s.upw { color: var(--app-bad); }
+.wg-streak { grid-row: span 2; background: color-mix(in srgb, var(--c) 13%, var(--app-card)); }
+.ion-palette-dark .wg-streak { background: color-mix(in srgb, var(--c) 20%, var(--app-card)); }
+.wg-streak .wg-l { color: var(--c); }
+.wg-n { display: block; margin-top: auto; padding-top: 10px; font-size: 54px; font-weight: 800; letter-spacing: -2px; line-height: .95; color: var(--c); font-family: var(--num-font); }
+.wg-u { font-size: 13px; font-weight: 600; color: var(--ion-text-color); margin-top: 2px; }
+.wg-weeks { display: flex; gap: 4px; margin: 10px 0 2px; }
+.wg-weeks i { flex: 1; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--c) 18%, transparent); }
+.wg-weeks i.ok { background: var(--c); }
+.wg-weeks i.pz { background: repeating-linear-gradient(135deg, #5ac8fa 0 3px, transparent 3px 6px); opacity: .8; }
+.wg-weeks i.now:not(.ok) { box-shadow: inset 0 0 0 1.5px var(--c); background: transparent; }
+.wg-streak .wg-s.paused { color: #0a84ff; font-weight: 600; white-space: normal; line-height: 1.25; }
 .b-pill.paused { color: #0a84ff; background: color-mix(in srgb, #0a84ff 14%, transparent); }
-.home-stats em { display: block; font-style: normal; font-size: 11.5px; color: var(--app-muted); margin-top: 1px; white-space: nowrap; }
-.w-plus { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: 15px; font-weight: 700; line-height: 1; color: #fff; background: var(--accent); }
-.w-plus.done { background: var(--app-ok); font-size: 12px; }
-.w-tile span { display: flex; align-items: center; gap: 6px; }
-.home-stats em.dn { color: var(--app-ok); }
-.home-stats em.upw { color: var(--app-bad); }
+.w-plus { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: 16px; font-weight: 700; line-height: 1; color: var(--on-accent, #fff); background: var(--accent); }
+.w-plus.done { background: var(--app-ok); font-size: 12px; color: #fff; }
 .plan { text-align: left; border: 0; color: var(--ion-text-color); border-radius: var(--r-lg); padding: 14px; display: flex; flex-direction: column;
   gap: 2px; font: inherit; min-height: 128px; background: var(--app-card); box-shadow: var(--app-shadow); }
 .plan.next { box-shadow: none; }

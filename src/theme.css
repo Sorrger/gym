@@ -153,12 +153,7 @@ button.row:active, .row.tap:active { background: var(--app-field); }
 .press { transition: transform .15s cubic-bezier(.2, .8, .2, 1); }
 .press:active { transform: scale(.97); }
 
-/* tab bar */
-ion-tab-bar { --background: color-mix(in srgb, var(--app-card) 72%, transparent); --border: 0.5px solid var(--app-line);
-  backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); padding-top: 2px; }
-ion-tab-button { --color: #999; --color-selected: var(--accent); }
-ion-tab-button ion-label { font-size: 10px; font-weight: 500; margin-top: 3px; }
-ion-tab-button ion-icon { font-size: 26px; }
+/* tab bar: see Tabs.vue (floating capsule) */
 
 ion-toast { --border-radius: 14px; --background: var(--app-card-2); --color: var(--ion-text-color); --box-shadow: 0 10px 30px rgba(0,0,0,.18); font-weight: 500; }
 ion-alert { --background: color-mix(in srgb, var(--app-card) 88%, transparent); }

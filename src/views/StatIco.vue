@@ -1,6 +1,6 @@
 <template>
   <!-- small tinted tile with a one-colour glyph (Start number tiles); `bare` = glyph only -->
-  <i class="st-ico" :class="[{ bare }, 'lv' + lvl]" :style="{ '--c': col }" aria-hidden="true">
+  <i class="st-ico" :class="[{ bare, big }, 'lv' + lvl]" :style="{ '--c': col }" aria-hidden="true">
     <svg ref="svg" :viewBox="vb">
       <template v-if="name === 'flame'">
         <!-- 0: no streak – outline only -->
@@ -50,7 +50,7 @@
 <script setup>
 import { computed, ref, watch, nextTick, onMounted } from 'vue'
 import { flameLevel } from '../flame'
-const props = defineProps({ name: String, streak: { type: Number, default: 0 }, paused: Boolean, bare: Boolean })
+const props = defineProps({ name: String, streak: { type: Number, default: 0 }, paused: Boolean, bare: Boolean, big: Boolean })
 const lvl = computed(() => props.name !== 'flame' ? 9 : props.paused ? -1 : flameLevel(props.streak).lv)
 const COL = { scale: '#30b0c7', trophy: '#f5a300', dumbbell: 'var(--accent)' }
 const col = computed(() => props.name === 'flame' ? (props.paused ? '#5ac8fa' : flameLevel(props.streak).c) : COL[props.name] || 'var(--accent)')
@@ -75,6 +75,8 @@ i.st-ico { font-style: normal; }
   width: 24px; height: 24px; border-radius: 7px; display: inline-grid; place-items: center; flex: none;
   color: var(--c); background: var(--tile); vertical-align: -7px; }
 .st-ico svg { width: 16px; height: 16px; display: block; overflow: visible; }
+.st-ico.big { width: 28px; height: 28px; border-radius: 9px; vertical-align: -8px; }
+.st-ico.big svg { width: 19px; height: 19px; }
 .st-ico.bare { width: auto; height: auto; background: none; vertical-align: -2px; --tile: var(--app-card); }
 .st-ico.bare svg { width: 1.05em; height: 1.05em; }
 .st-ico.lv4 { --core: #dff3ff; }
