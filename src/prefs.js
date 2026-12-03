@@ -43,7 +43,6 @@ export const DEFAULT_PREFS = {
   shortcutsOn: true,// Start: "Na skróty" grid
   recordsOn: true,  // record pop-up during a workout + records card on the summary
   howtoOn: true,    // "Jak to zrobić" (body map button on the workout screen, "?" in the plan preview)
-  stravaOn: true,   // heart rate / calories from Strava on workouts + the Strava settings row
   goalKg: null,     // target body weight (Waga page), optional
   cheatDays: [],    // 'YYYY-MM-DD' of cheat days: weigh-ins the next WATER_DAYS days are water, left out of averages and pace
   pauses: [],       // training breaks (injury, illness, holiday): [{ from, to, why }] – weeks inside don't break the streak
@@ -56,7 +55,7 @@ export const DEFAULT_PREFS = {
 }
 export const prefs = reactive({ ...DEFAULT_PREFS })
 /** parts of the app that Ustawienia → Funkcje can hide */
-export const FEATURE_KEYS = ['weightOn', 'kcalOn', 'measuresOn', 'weekOn', 'lastOn', 'shortcutsOn', 'recordsOn', 'howtoOn', 'stravaOn']
+export const FEATURE_KEYS = ['weightOn', 'kcalOn', 'measuresOn', 'weekOn', 'lastOn', 'shortcutsOn', 'recordsOn', 'howtoOn']
 bindPrefs(prefs)
 export const setPrefsLocal = p => Object.assign(prefs, JSON.parse(JSON.stringify(DEFAULT_PREFS)), p || {}, p && !p.quietCoach && p.coach === 'auto' ? { coach: 'set' } : {})
 export const prefsData = () => JSON.parse(JSON.stringify(prefs)) // plain copy: IndexedDB can't store reactive arrays

@@ -32,7 +32,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { IonIcon } from '@ionic/vue'
-import { scaleOutline, flameOutline, resizeOutline, calendarOutline, timeOutline, appsOutline, trophyOutline, helpCircleOutline, heartOutline, barbellOutline, chevronForward } from 'ionicons/icons'
+import { scaleOutline, flameOutline, resizeOutline, calendarOutline, timeOutline, appsOutline, trophyOutline, helpCircleOutline, barbellOutline, chevronForward } from 'ionicons/icons'
 import { prefs, FEATURE_KEYS } from '../../prefs'
 import { setPref } from '../../account'
 import SwitchRow from './SwitchRow.vue'
@@ -49,9 +49,7 @@ const FEATURE_GROUPS = [
     { k: 'shortcutsOn', t: 'Na skróty', d: 'Dodaj zrobiony trening, waga, przerwa, Obwody', i: appsOutline, c: '#ff9500' }] },
   { h: 'Trening', rows: [
     { k: 'recordsOn', t: 'Okienko „Nowy rekord!”', d: 'W trakcie treningu i na podsumowaniu', i: trophyOutline, c: '#ffcc00' },
-    { k: 'howtoOn', t: 'Jak to zrobić', d: 'Animacja i wskazówki po dotknięciu sylwetki', i: helpCircleOutline, c: '#5856d6' }] },
-  { h: 'Połączenia', rows: [
-    { k: 'stravaOn', t: 'Strava', d: 'Tętno i kalorie z zegarka przy treningach', i: heartOutline, c: '#fc4c02' }] }]
+    { k: 'howtoOn', t: 'Jak to zrobić', d: 'Animacja i wskazówki po dotknięciu sylwetki', i: helpCircleOutline, c: '#5856d6' }] }]
 const allOn = computed(() => FEATURE_KEYS.every(k => prefs[k]))
 const minOn = computed(() => FEATURE_KEYS.every(k => !prefs[k]))
 function setAll(v) { for (const k of FEATURE_KEYS) if (prefs[k] !== v) setPref(k, v) }

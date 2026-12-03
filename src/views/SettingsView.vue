@@ -49,7 +49,7 @@
 import { ref } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter } from '@ionic/vue'
 import { useRoute } from 'vue-router'
-import { personCircleOutline, keyOutline, cloudUploadOutline, chevronForward, chevronBack, colorPaletteOutline, languageOutline, barbellOutline, optionsOutline, heartOutline, warningOutline, shieldCheckmarkOutline, documentTextOutline, medkitOutline } from 'ionicons/icons'
+import { personCircleOutline, keyOutline, cloudUploadOutline, chevronForward, chevronBack, colorPaletteOutline, languageOutline, barbellOutline, optionsOutline, warningOutline, shieldCheckmarkOutline, documentTextOutline, medkitOutline } from 'ionicons/icons'
 import { t, lang, LANGS } from '../i18n'
 import { useScrolled } from '../useScrolled'
 import { prefs, FEATURE_KEYS } from '../prefs'
@@ -58,7 +58,6 @@ import { ask } from '../dialog'
 import { look, ACCENTS, styleOf } from '../theme'
 import { cloud } from '../cloud'
 import { account } from '../account'
-import { status as stravaStatus } from '../strava'
 import { REST, modeOf, PRESETS } from './settings/rules'
 import LookSection from './settings/LookSection.vue'
 import LangSection from './settings/LangSection.vue'
@@ -67,10 +66,9 @@ import GearSection from './settings/GearSection.vue'
 import TrainingDetail from './settings/TrainingDetail.vue'
 import FeaturesSection from './settings/FeaturesSection.vue'
 import BackupSection from './settings/BackupSection.vue'
-import StravaSection from './settings/StravaSection.vue'
 import AccountSection from './settings/AccountSection.vue'
 
-const SECTIONS = { look: LookSection, lang: LangSection, training: TrainingSection, details: TrainingSection, progress: TrainingDetail, gear: GearSection, weight: FeaturesSection, features: FeaturesSection, backup: BackupSection, strava: StravaSection, account: AccountSection }
+const SECTIONS = { look: LookSection, lang: LangSection, training: TrainingSection, details: TrainingSection, progress: TrainingDetail, gear: GearSection, weight: FeaturesSection, features: FeaturesSection, backup: BackupSection, account: AccountSection }
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
 const route = useRoute()
@@ -93,8 +91,7 @@ const MENU = [
   { k: 'features', t: 'Funkcje', i: optionsOutline, c: '#34c759', sub: () => { const n = FEATURE_KEYS.filter(k => prefs[k]).length; return n === FEATURE_KEYS.length ? 'Wszystkie włączone' : 'Włączone ' + n + ' z ' + FEATURE_KEYS.length } },
   { k: 'lang', t: 'Język · Language', i: languageOutline, c: '#5856d6', sub: () => LANGS[lang].name + ' · ' + prefs.units },
   { k: 'training', t: 'Trening', i: barbellOutline, c: '#ff3b30', sub: () => (PRESETS.find(m => m.v === modeOf())?.t || 'Własny') + (prefs.restTimer ? ' · przerwa ' + REST.fmt(prefs.restSec) : '') + (prefs.deload ? ' · lżejszy tydzień co ' + prefs.deloadEvery + ' tyg.' : '') },
-  { k: 'backup', t: 'Kopia zapasowa', i: cloudUploadOutline, c: '#0a84ff', sub: () => (cloud.token ? (cloud.error ? 'Błąd kopii' : 'GitHub · automatycznie') : 'Tylko w telefonie'), warn: () => cloud.token && cloud.error && cloud.error !== 'Brak połączenia' },
-  { k: 'strava', hide: () => !prefs.stravaOn, t: 'Strava', i: heartOutline, c: '#fc4c02', sub: () => ({ on: 'Połączona', waiting: 'Czeka' })[stravaStatus()] || 'Niepołączona' }]
+  { k: 'backup', t: 'Kopia zapasowa', i: cloudUploadOutline, c: '#0a84ff', sub: () => (cloud.token ? (cloud.error ? 'Błąd kopii' : 'GitHub · automatycznie') : 'Tylko w telefonie'), warn: () => cloud.token && cloud.error && cloud.error !== 'Brak połączenia' }]
 const LEGAL_ROWS = [{ k: 'privacy', t: 'Polityka prywatności', i: shieldCheckmarkOutline }, { k: 'terms', t: 'Regulamin', i: documentTextOutline }, { k: 'health', t: 'Zdrowie i bezpieczeństwo', i: medkitOutline }]
 const GROUPS = [{ h: 'Konto', rows: MENU.slice(0, 2) }, { h: 'Aplikacja', rows: MENU.slice(2, 5) }, { h: 'Trening', rows: MENU.slice(5, 6) }, { h: 'Dane i połączenia', rows: MENU.slice(6) }]
 const title = sec === 'progress' ? 'Zasady progresji' : sec === 'gear' ? 'Mój sprzęt' : sec === 'details' ? 'Trening' : sec === 'weight' ? 'Funkcje' : sec ? MENU.find(m => m.k === sec)?.t : 'Ustawienia'

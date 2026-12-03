@@ -1,4 +1,4 @@
-// What counts as a record – one rule for the workout pop-up, the summary, Postępy and the Strava description.
+// What counts as a record – one rule for the workout pop-up, the summary and Postępy.
 // • weight record: heavier than ever (assisted machine: less help than ever); reps-only / seconds exercises: more than ever
 // • reps record (kg exercises): a weight done before, now for more reps than ever at that weight or heavier
 //   (double progression mostly adds reps, so this is the usual progress). Drop sets don't count for reps records.

@@ -152,11 +152,6 @@ export function workoutSvg(D, { style = 'dark', accent = '#7346f5' } = {}) {
     out.push(`<text x="${x}" y="${ny + 58}" font-size="30" font-weight="600" fill="${c.muted}" text-anchor="middle">${esc(l)}</text>`)
   })
   let y = 1385
-  if (D.hr || D.kcal) {
-    const hr = [D.hr ? t('śr. tętno') + ' ' + D.hr + ' bpm' : '', D.kcal ? D.kcal + ' kcal' : ''].filter(Boolean).join('  ·  ')
-    out.push(`<text x="${W / 2}" y="${y - 30}" font-size="32" font-weight="600" fill="${c.muted}" text-anchor="middle">${esc(hr)}</text>`)
-    y += 25
-  }
 
   // exercises with the best set (room until ~1620: Instagram covers the rest)
   const max = Math.min(D.ex.length, 4), more = D.ex.length - max

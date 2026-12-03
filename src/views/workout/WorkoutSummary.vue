@@ -5,7 +5,6 @@
       <div class="done-badge"><ion-icon :icon="trophy" /></div>
       <h1>{{ c.n ? 'Trening zrobiony!' : 'Nic nie odhaczone' }}</h1>
       <p>{{ plan.name }} · {{ niceDate }}</p>
-      <p v-if="sv" class="done-sv num"><ion-icon :icon="heart" /> {{ svText(sv) }}</p>
       <div class="done-stats">
         <div><b class="num">{{ c.n }}<small>/{{ c.t }}</small></b><span>serii</span></div>
         <div><b class="num">{{ exDone }}<small>/{{ plan.ex.length + (s.extra?.length || 0) }}</small></b><span>ćwiczeń</span></div>
@@ -42,10 +41,9 @@ import { computed, ref } from 'vue'
 import StorySheet from '../StorySheet.vue'
 import { workoutData } from '../../workoutShare'
 import { IonIcon } from '@ionic/vue'
-import { trophy, heart, imageOutline } from 'ionicons/icons'
+import { trophy, imageOutline } from 'ionicons/icons'
 import Ico from '../Ico.vue'
 import { LOC } from '../../i18n'
-import { stravaFor, svText } from '../../strava'
 import { entriesOf, fmtVal } from '../../plan'
 import { counts } from '../../store'
 import { sessionRecords, recVal, recWas } from './records'
@@ -54,7 +52,6 @@ import { prefs } from '../../prefs'
 const props = defineProps({ s: { type: Object, required: true }, plan: { type: Object, required: true } })
 const emit = defineEmits(['save', 'back'])
 const c = computed(() => counts(props.s))
-const sv = computed(() => stravaFor(props.s.id))
 const niceDate = computed(() => new Date(props.s.date + 'T12:00:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'long' }))
 const rows = computed(() => sessionRecords(props.s, entriesOf(props.s.day, props.s)))
 const prs = computed(() => rows.value.filter(r => r.pr))
@@ -65,7 +62,6 @@ const exDone = computed(() => new Set(rows.value.filter(r => r.done).map(r => r.
 <style scoped>
 .share-btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px auto 14px; padding: 10px 18px; border: 0; border-radius: 999px; background: var(--app-field); color: var(--ion-text-color); font: inherit; font-size: 15px; font-weight: 600; }
 .share-btn ion-icon { font-size: 19px; }
-.done-sv { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.18); border-radius: 999px; padding: 4px 12px; font-weight: 600; margin-top: 8px !important; }
 .done-screen { position: absolute; inset: 0; z-index: 100; display: flex; flex-direction: column; color: #fff;
   background: linear-gradient(170deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 42%, color-mix(in srgb, var(--c) 60%, #000) 100%); }
 .done-hero { flex: none; text-align: center; padding: calc(env(safe-area-inset-top, 0px) + 32px) 20px 6px; }

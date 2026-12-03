@@ -1,6 +1,5 @@
 // Weight units. Everything is STORED in kg; only what is shown and typed follows prefs.units ('kg' | 'lb').
-// prefs.js hands its reactive object in (bindPrefs) – no import here, so plan.js (and the Strava script that
-// imports it in a bare node without node_modules) doesn't pull in vue
+// prefs.js hands its reactive object in (bindPrefs) – no import here, so plan.js doesn't pull in vue
 let prefs = { units: 'kg', barKg: 20, barLb: 45, plateSet: null, plateSetLb: null }
 export const bindPrefs = p => { prefs = p }
 

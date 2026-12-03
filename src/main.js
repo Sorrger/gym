@@ -7,7 +7,6 @@ import App from './App.vue'
 import Tabs from './views/Tabs.vue'
 import { load, state, ui } from './store'
 import { initCloud } from './cloud'
-import { initStrava } from './strava'
 import { initWeights } from './weight'
 import { initMeasures } from './measures'
 import { initAccount, account } from './account'
@@ -29,6 +28,7 @@ import '@ionic/vue/css/flex-utils.css'
 import '@ionic/vue/css/display.css'
 import '@ionic/vue/css/palettes/dark.class.css'
 import { vNum, installNumpad } from './numpad'
+import { dropStrava } from './legacyCleanup'
 import { installNoSwipe } from './noswipe'
 import './theme.css'
 
@@ -105,9 +105,9 @@ enableStatsCache()
 const langReady = loadLang().catch(() => {}) // English dictionary only on English phones
 initPlan().then(load).then(() => initAccount().catch(() => {})).then(() => langReady).then(() => {
   initCloud()
-  initStrava()
   initWeights()
   initMeasures()
+  dropStrava()
   const app = createApp(App).use(IonicVue, { mode: 'ios', navAnimation: pageAnim }).use(router).directive('num', vNum)
   router.isReady().then(() => {
     // errors inside Vue (render, watchers, handlers) never reach window.onerror – keep them in the local error log

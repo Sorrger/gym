@@ -34,19 +34,8 @@
           <div><small>Serie</small><b>{{ c.n }}<i>/{{ c.t }}</i></b></div>
           <div><small>Objętość</small><b>{{ vol ? fmtTon(vol) : '–' }}</b></div>
           <div><small>Rekordy</small><b>{{ prN || '–' }}<i v-if="prN"> <Ico name="trophy" /></i></b></div>
-          <template v-if="sv">
-            <div><small>Śr. tętno</small><b>{{ sv.hr ? Math.round(sv.hr) : '–' }}<i v-if="sv.hr"> bpm</i></b></div>
-            <div><small>Max tętno</small><b>{{ sv.hrMax ? Math.round(sv.hrMax) : '–' }}<i v-if="sv.hrMax"> bpm</i></b></div>
-            <div><small>Kalorie</small><b>{{ sv.kcal ? Math.round(sv.kcal) : '–' }}<i v-if="sv.kcal"> kcal</i></b></div>
-            <div><small>Ćwiczenia</small><b>{{ exDone }}<i>/{{ exTotal }}</i></b></div>
-          </template>
         </div>
 
-        <div v-if="sv?.hrs?.length > 3" class="card">
-          <div class="card-title">Tętno <span class="muted">ze Stravy</span></div>
-          <div class="hr-wrap"><canvas ref="cv"></canvas></div>
-        </div>
-        <p v-else-if="!sv && strava.data && prefs.stravaOn" class="note">Brak danych ze Stravy dla tego treningu (jeszcze się nie zsynchronizował albo zegarek nie był włączony).</p>
 
         <h3 class="section-title">Ćwiczenia</h3>
         <div class="card exs">
@@ -80,41 +69,35 @@
 <script setup>
 import { bestRecord, isWork } from '../recordRule'
 import { fmtW } from '../units'
-import { rirLabel, prefs } from '../prefs'
+import { rirLabel } from '../prefs'
 import { LOC, t } from '../i18n'
 import Ico from './Ico.vue'
-import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { IonPage, IonHeader, IonToolbar, IonContent, IonIcon, onIonViewDidEnter, useIonRouter } from '@ionic/vue'
+import { IonPage, IonHeader, IonToolbar, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { createOutline, trashOutline, chevronBack, chevronForward, imageOutline, shareOutline } from 'ionicons/icons'
 import StorySheet from './StorySheet.vue'
 import { workoutData, workoutText } from '../workoutShare'
 import { ask } from '../dialog'
-import { Chart, LineController, LineElement, PointElement, LinearScale, Filler, Tooltip } from 'chart.js'
 import { state, counts, fmtDate, sorted, remove } from '../store'
 import { PLAN, COLORS, UNITS, isAssisted, entriesOf, fmtNum, unitOfKey } from '../plan'
 import { musclesOf } from '../muscles'
 import { volumeOf, fmtTon } from '../stats'
-import { strava, stravaFor } from '../strava'
 import BodyMap from './BodyMap.vue'
 
-Chart.register(LineController, LineElement, PointElement, LinearScale, Filler, Tooltip)
 
 const route = useRoute(), router = useRouter()
 const s = computed(() => state.sessions[route.params.id] || null)
 const plan = computed(() => (s.value ? PLAN[s.value.day] : null))
 const color = computed(() => (plan.value ? COLORS[plan.value.key] : 'var(--accent)'))
-const sv = computed(() => (s.value ? stravaFor(s.value.id) : null))
 const c = computed(() => (s.value ? counts(s.value) : { n: 0, t: 0 }))
 const vol = computed(() => (s.value ? volumeOf(s.value) : 0))
 const dayName = computed(() => (s.value ? new Date(s.value.date + 'T12:00').toLocaleDateString(LOC(), { weekday: 'long' }) : ''))
 const hm = t => new Date(t).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' })
 const timeRange = computed(() => {
-  if (sv.value?.start) { const a = Date.parse(sv.value.start); return hm(a) + '–' + hm(a + (sv.value.elapsed || 0) * 1000) }
   return s.value?.started ? hm(s.value.started) + (s.value.finished && s.value.updated ? '–' + hm(s.value.updated) : '') : ''
 })
 const minutes = computed(() => {
-  if (sv.value?.elapsed) return Math.round(sv.value.elapsed / 60)
   const m = s.value?.finished && s.value.updated && s.value.started ? Math.round((s.value.updated - s.value.started) / 60000) : 0
   return m > 0 && m < 300 ? m : 0
 })
@@ -148,9 +131,7 @@ const exList = computed(() => {
     return { ...g, done, pr, rec, diff, ix: all.findIndex(x => x.key === g.key) }
   })
 })
-const exTotal = computed(() => new Set(exList.value.filter(e => e.ex != null).map(e => e.ex)).size)
 const prN = computed(() => exList.value.filter(e => e.pr).length)
-const exDone = computed(() => new Set(exList.value.filter(e => e.done.length && e.ex != null).map(e => e.ex)).size)
 const muscles = computed(() => {
   const main = new Set(), help = new Set()
   exList.value.filter(e => e.done.length).forEach(e => { const m = musclesOf(e.name); m.main.forEach(x => main.add(x)); m.help.forEach(x => help.add(x)) })
@@ -184,33 +165,6 @@ async function del() {
 }
 const fmtShortDay = computed(() => s.value ? new Date(s.value.date + 'T12:00').toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short' }) : '')
 
-// heart-rate chart
-const cv = ref(null)
-let chart = null
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim()
-function draw() {
-  const pts = sv.value?.hrs
-  if (!cv.value || !pts || pts.length < 4) return
-  const red = '#ff375f', muted = css('--app-muted') || '#8a8a8e', line = css('--app-line') || 'rgba(0,0,0,.1)'
-  const g = cv.value.getContext('2d').createLinearGradient(0, 0, 0, 200)
-  g.addColorStop(0, red + '55'); g.addColorStop(1, red + '00')
-  chart?.destroy()
-  chart = new Chart(cv.value, {
-    type: 'line',
-    data: { datasets: [{ data: pts.map(([t, v]) => ({ x: t / 60, y: v })), borderColor: red, backgroundColor: g, fill: true, tension: .3, borderWidth: 2, pointRadius: 0, pointHitRadius: 8 }] },
-    options: {
-      responsive: true, maintainAspectRatio: false, animation: { duration: 400 }, interaction: { mode: 'nearest', axis: 'x', intersect: false },
-      plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { title: x => Math.round(x[0].parsed.x) + ' min', label: x => x.parsed.y + ' bpm' } } },
-      scales: {
-        x: { type: 'linear', min: 0, max: pts[pts.length - 1][0] / 60, grid: { display: false }, ticks: { color: muted, maxTicksLimit: 6, callback: v => Math.round(+v) + "'" } },
-        y: { grid: { color: line }, border: { display: false }, ticks: { color: muted, maxTicksLimit: 5 }, grace: '5%' }
-      }
-    }
-  })
-}
-watch(() => sv.value?.hrs, () => nextTick(draw))
-onIonViewDidEnter(() => nextTick(draw))
-onBeforeUnmount(() => chart?.destroy())
 </script>
 
 <style scoped>
@@ -234,7 +188,6 @@ onBeforeUnmount(() => chart?.destroy())
 .grid b i { font-style: normal; font-size: 12px; color: var(--app-muted); font-weight: 600; }
 .card-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
 .muted { color: var(--app-muted); font-weight: 500; font-size: 13px; }
-.hr-wrap { position: relative; height: 180px; }
 .note { margin: 0 22px 12px; color: var(--app-muted); font-size: 13px; line-height: 1.4; }
 .section-title { margin: 18px 22px 8px; }
 .exs { padding-top: 4px; padding-bottom: 4px; }

@@ -36,7 +36,7 @@ async function findGist() {
   return ''
 }
 
-// other files in the same gist (Strava link + data written by the GitHub Action)
+// other files in the same gist (weights, plan, profile, measures)
 export async function readGistFile(name) {
   if (!cloud.token || !cloud.gistId) return null
   const g = await api('/gists/' + cloud.gistId)

@@ -60,7 +60,6 @@
                   <span v-if="info[s.id].minutes"><ion-icon :icon="timeOutline" />{{ info[s.id].minutes }} min</span>
                   <span><ion-icon :icon="layersOutline" />{{ counts(s).n }}/{{ counts(s).t }}</span>
                   <span v-if="info[s.id].vol"><ion-icon :icon="barbellOutline" />{{ fmtVolS(info[s.id].vol) }}</span>
-                  <span v-if="info[s.id].hr" class="hr"><ion-icon :icon="heart" />{{ info[s.id].hr }}</span>
                 </div>
               </div>
             </ion-item>
@@ -87,7 +86,7 @@ import { ask as askDialog } from '../dialog'
 import { computed, ref } from 'vue'
 import { IonPage, IonContent, IonList, IonItem, IonItemSliding,
   IonItemOptions, IonItemOption, IonIcon, useIonRouter } from '@ionic/vue'
-import { chevronBack, chevronForward, trashOutline, heart, calendarOutline, timeOutline, layersOutline, barbellOutline } from 'ionicons/icons'
+import { chevronBack, chevronForward, trashOutline, calendarOutline, timeOutline, layersOutline, barbellOutline } from 'ionicons/icons'
 import Ico from './Ico.vue'
 import { fmtVolS } from '../units'
 import { workoutData } from '../workoutShare'
@@ -142,8 +141,6 @@ async function ask(s) {
 </script>
 
 <style scoped>
-.sv { color: #fc4c02 !important; font-weight: 500; display: flex; align-items: center; gap: 4px; }
-.sv ion-icon { font-size: 12px; }
 .cal { padding: 14px 10px 12px; }
 .cal-head { display: flex; justify-content: space-between; align-items: center; margin: 0 6px 12px; }
 .cal-head b { font-size: 17px; font-weight: 600; letter-spacing: -.2px; }
@@ -188,7 +185,6 @@ async function ask(s) {
 .hs { display: flex; gap: 11px; margin-top: 5px; font-size: 13px; color: var(--app-muted); white-space: nowrap; overflow: hidden; }
 .hs span { display: inline-flex; align-items: center; gap: 4px; flex: none; }
 .hs ion-icon { font-size: 14px; opacity: .8; }
-.hs .hr { color: #ff3b5c; }
 .trash { width: 32px; height: 32px; margin-left: 8px; border: 0; border-radius: 50%; background: none; color: var(--app-faint);
   display: grid; place-items: center; font-size: 18px; flex: none; }
 .trash:active { background: color-mix(in srgb, var(--app-bad) 14%, transparent); color: var(--app-bad); }
