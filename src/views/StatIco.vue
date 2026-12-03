@@ -1,7 +1,7 @@
 <template>
   <!-- small tinted tile with a one-colour glyph (Start number tiles); `bare` = glyph only -->
-  <span class="st-ico" :class="[{ bare }, 'lv' + lvl]" :style="{ '--c': col }" aria-hidden="true">
-    <svg viewBox="0 0 24 24">
+  <i class="st-ico" :class="[{ bare }, 'lv' + lvl]" :style="{ '--c': col }" aria-hidden="true">
+    <svg ref="svg" :viewBox="vb">
       <template v-if="name === 'flame'">
         <!-- 0: no streak – outline only -->
         <path v-if="lvl === 0" d="M12.1 3c.7 2.9 4.6 4.8 4.6 9.1a4.7 4.7 0 0 1-9.4 0c0-2 .9-3.4 2-4.3.2 1.5.9 2.4 1.9 2.7-.4-2.7-.1-5.3.9-7.5z"
@@ -44,23 +44,37 @@
         </g>
       </template>
     </svg>
-  </span>
+  </i>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch, nextTick, onMounted } from 'vue'
 import { flameLevel } from '../flame'
 const props = defineProps({ name: String, streak: { type: Number, default: 0 }, paused: Boolean, bare: Boolean })
 const lvl = computed(() => props.name !== 'flame' ? 9 : props.paused ? -1 : flameLevel(props.streak).lv)
 const COL = { scale: '#30b0c7', trophy: '#f5a300', dumbbell: 'var(--accent)' }
 const col = computed(() => props.name === 'flame' ? (props.paused ? '#5ac8fa' : flameLevel(props.streak).c) : COL[props.name] || 'var(--accent)')
+// centre every glyph in its tile by its real outline (paths are drawn on a 24 grid, not all centred);
+// a minimum box keeps small glyphs (the first spark) smaller than big ones
+const svg = ref(null), vb = ref('0 0 24 24')
+async function fit() {
+  await nextTick()
+  try {
+    const b = svg.value?.getBBox(); if (!b || !b.width) return
+    const side = Math.max(b.width, b.height, 17) * 1.22
+    vb.value = `${(b.x + b.width / 2 - side / 2).toFixed(2)} ${(b.y + b.height / 2 - side / 2).toFixed(2)} ${side.toFixed(2)} ${side.toFixed(2)}`
+  } catch { /* not rendered yet */ }
+}
+onMounted(fit)
+watch(() => [props.name, lvl.value], () => { vb.value = '0 0 24 24'; fit() })
 </script>
 
 <style scoped>
+i.st-ico { font-style: normal; }
 .st-ico { --tile: color-mix(in srgb, var(--c) 15%, var(--app-card)); --core: #ffd60a;
-  width: 22px; height: 22px; border-radius: 7px; display: inline-grid; place-items: center; flex: none;
-  color: var(--c); background: var(--tile); vertical-align: -6px; }
-.st-ico svg { width: 15px; height: 15px; display: block; }
+  width: 24px; height: 24px; border-radius: 7px; display: inline-grid; place-items: center; flex: none;
+  color: var(--c); background: var(--tile); vertical-align: -7px; }
+.st-ico svg { width: 16px; height: 16px; display: block; overflow: visible; }
 .st-ico.bare { width: auto; height: auto; background: none; vertical-align: -2px; --tile: var(--app-card); }
 .st-ico.bare svg { width: 1.05em; height: 1.05em; }
 .st-ico.lv4 { --core: #dff3ff; }
