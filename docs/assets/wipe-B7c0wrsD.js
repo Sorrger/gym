@@ -1,1 +1,0 @@
-import{Nt as e,kt as t,x as n}from"./store-Dz4fmVPA.js";async function r(){n.loadError=!0,await t().catch(()=>{}),await e();try{localStorage.clear()}catch{}try{sessionStorage.clear()}catch{}}export{r as wipeAll};
