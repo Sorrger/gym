@@ -1,0 +1,40 @@
+// Own number keypad: weight dialog, −/+, Gotowe, "Dalej" between circumference fields, switch back to the phone keyboard
+import { launch } from './lib.mjs'
+import { devices } from 'playwright-core'
+import { seed, load } from './seed.mjs'
+const b = await launch()
+const ctx = await b.newContext({ ...devices['iPhone SE'] }); await ctx.addInitScript(() => localStorage.setItem('onboarded', '1'))
+const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message))
+const fail = m => console.log('FAIL ' + m)
+const key = k => p.locator(`.np [data-k="${k}"]`).dispatchEvent('pointerdown')
+await load(p, seed())
+await p.locator('.sc-weight:visible').click(); await p.waitForTimeout(900)
+if (await p.locator('.dlg-in').getAttribute('inputmode') !== 'none') fail('weight field keeps the phone keyboard away')
+if (!(await p.locator('.np:visible').count())) fail('keypad opens with the weight dialog')
+for (const k of ['8', '2', 'sep', '4']) await key(k)
+await p.locator('.np-step').nth(1).dispatchEvent('pointerdown')
+const v = await p.locator('.dlg-in').inputValue(); console.log('weight', v); if (v !== '82,5') fail('typed 82,4 + 0,1')
+const box = await p.locator('.dlg-btn', { hasText: 'Zapisz' }).boundingBox(), padTop = (await p.locator('.np').boundingBox()).y
+if (box.y + box.height > padTop) fail('dialog buttons sit above the keypad')
+await p.locator('.np-done').dispatchEvent('pointerdown'); await p.waitForTimeout(400)
+if (await p.locator('.np').count()) fail('Gotowe hides the keypad')
+await p.locator('.dlg-btn', { hasText: 'Zapisz' }).click(); await p.waitForTimeout(500)
+// circumferences: Dalej moves to the next field
+await p.goto('http://localhost:4173/#/measures'); await p.waitForTimeout(1500)
+await p.locator('button', { hasText: 'Dodaj obwody' }).first().click(); await p.waitForTimeout(500)
+await p.locator('.ed-in input').first().focus(); await p.waitForTimeout(400)
+for (const k of ['1', '0', '5']) await key(k)
+await p.locator('.np-next').dispatchEvent('pointerdown'); await p.waitForTimeout(300)
+for (const k of ['9', '8']) await key(k)
+const a = await p.locator('.ed-in input').nth(0).inputValue(), c = await p.locator('.ed-in input').nth(1).inputValue()
+console.log('cm', a, c); if (a !== '105' || c !== '98') fail('Dalej goes to the next circumference')
+// switched off → phone keyboard again
+await p.goto('http://localhost:4173/#/settings/lang'); await p.waitForTimeout(1500)
+await p.locator('.sw-row', { hasText: 'Klawiatura apki do liczb' }).click(); await p.waitForTimeout(400)
+await p.goto('http://localhost:4173/#/measures'); await p.reload(); await p.waitForTimeout(1500)
+await p.locator('button', { hasText: 'Dodaj obwody' }).first().click(); await p.waitForTimeout(500)
+await p.locator('.ed-in input').first().focus(); await p.waitForTimeout(400)
+if (await p.locator('.np').count()) fail('keypad off: no keypad')
+if (await p.locator('.ed-in input').first().getAttribute('inputmode') !== 'decimal') fail('keypad off: phone decimal keyboard')
+console.log('errs', errs); if (errs.length) fail('page errors')
+await b.close()

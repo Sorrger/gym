@@ -1,5 +1,5 @@
 // Obwody: card in Postępy → Ciało, add / validate / edit / move day / delete, saved to IndexedDB, in the file export, English
-import { launch } from './lib.mjs'
+import { launch, padDone } from './lib.mjs'
 import { devices } from 'playwright-core'
 import { seed, load } from './seed.mjs'
 const b = await launch()
@@ -15,17 +15,17 @@ ok((await p.locator('.mcard:visible').innerText()).includes('Dodaj obwody'), 'em
 await p.locator('.mcard:visible').click(); await p.waitForTimeout(1200)
 ok(p.url().endsWith('#/tabs/progress/measures') && await p.locator('ion-tab-bar:visible').count() > 0, 'card opens the page', p.url())
 await p.locator('.btns button:has-text("Dodaj obwody")').click(); await p.waitForTimeout(300)
-await p.locator('.btn:has-text("Zapisz")').click(); await p.waitForTimeout(200)
+await padDone(p); await p.locator('.btn:has-text("Zapisz")').click(); await p.waitForTimeout(200)
 ok((await p.locator('.ed-err').innerText()).includes('przynajmniej'), 'empty form refused')
 const inp = name => p.locator('.ed-row', { has: p.locator('.ed-name b', { hasText: new RegExp('^' + name + '$') }) }).locator('input')
-await inp('Talia').fill('5'); await p.locator('.btn:has-text("Zapisz")').click(); await p.waitForTimeout(200)
+await inp('Talia').fill('5'); await padDone(p); await p.locator('.btn:has-text("Zapisz")').click(); await p.waitForTimeout(200)
 ok((await p.locator('.ed-err').innerText()).includes('Talia'), 'out-of-range value refused')
 await p.locator('.ed-date').fill('2026-10-01')
 await inp('Talia').fill('95'); await inp('Ramię').fill('40,5')
-await p.locator('.btn:has-text("Zapisz")').click(); await p.waitForTimeout(400)
+await padDone(p); await p.locator('.btn:has-text("Zapisz")').click(); await p.waitForTimeout(400)
 await p.locator('.btns button:has-text("Dodaj obwody")').click(); await p.waitForTimeout(300)
 await inp('Talia').fill('92,5'); await inp('Ramię').fill('41')
-await p.locator('.btn:has-text("Zapisz")').click(); await p.waitForTimeout(600)
+await padDone(p); await p.locator('.btn:has-text("Zapisz")').click(); await p.waitForTimeout(600)
 const parts = (await p.locator('.parts').innerText()).replace(/\s+/g, ' ')
 ok(/Talia.*92,5 cm.*−2,5/.test(parts) && /Ramię.*41 cm.*\+0,5/.test(parts), 'per part: last value and change', parts)
 ok(await p.locator('.parts .ok').count() === 2, 'both changes green (waist down, arm up)')
@@ -35,7 +35,7 @@ ok(st && st['2026-10-01']?.v.waist === 95 && Object.keys(st).length === 2, 'save
 // edit the old day: move it to another date
 await p.locator('.row', { hasText: '01.10' }).click(); await p.waitForTimeout(300)
 ok((await p.locator('.editor').innerText()).includes('Popraw'), 'editor for an existing day')
-await p.locator('.ed-date').fill('2026-10-02'); await p.locator('.btn:has-text("Zapisz")').click(); await p.waitForTimeout(400)
+await p.locator('.ed-date').fill('2026-10-02'); await padDone(p); await p.locator('.btn:has-text("Zapisz")').click(); await p.waitForTimeout(400)
 const st2 = await idb('measures')
 ok(st2['2026-10-01'].del && st2['2026-10-02']?.v.waist === 95, 'moved day: old one tombstoned', st2)
 await p.locator('.row', { hasText: '02.10' }).click(); await p.waitForTimeout(300)

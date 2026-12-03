@@ -14,7 +14,7 @@
           <SwitchRow v-if="!f.under || prefs[f.under]" :k="f.k" :t="f.t" :d="f.d" :i="f.i" :c="f.c" :class="{ nested: f.under }" />
         </template>
       </div>
-      <p v-if="g.foot && prefs.weightOn" class="section-foot">{{ g.foot }}</p>
+      <p v-if="g.foot && (g.h !== 'Ciało' || prefs.weightOn)" class="section-foot">{{ g.foot }}</p>
     </template>
 
     <h3 class="grp-h">Więcej</h3>
@@ -46,7 +46,7 @@ const FEATURE_GROUPS = [
   { h: 'Ekran Start', rows: [
     { k: 'weekOn', t: 'Ten tydzień', d: 'Pasek dni z treningami', i: calendarOutline, c: '#34c759' },
     { k: 'lastOn', t: 'Ostatni trening', i: timeOutline, c: '#8e8e93' },
-    { k: 'shortcutsOn', t: 'Na skróty', d: 'Dodaj zrobiony trening, Obwody, Edytuj plan…', i: appsOutline, c: '#ff9500' }] },
+    { k: 'shortcutsOn', t: 'Na skróty', d: 'Dodaj zrobiony trening, waga, przerwa, Obwody', i: appsOutline, c: '#ff9500' }] },
   { h: 'Trening', rows: [
     { k: 'recordsOn', t: 'Okienko „Nowy rekord!”', d: 'W trakcie treningu i na podsumowaniu', i: trophyOutline, c: '#ffcc00' },
     { k: 'howtoOn', t: 'Jak to zrobić', d: 'Animacja i wskazówki po dotknięciu sylwetki', i: helpCircleOutline, c: '#5856d6' }] },

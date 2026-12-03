@@ -17,7 +17,7 @@
         <span class="lbl">Co zapisujesz</span>
         <div class="ochips"><button v-for="(t, u) in UNIT_TEXT" :key="u" class="ochip press" :class="{ on: mk.unit === u }" @click="mk.unit = u">{{ t }}</button></div>
         <span class="lbl">{{ mk.unit === 's' ? 'Zakres sekund' : 'Zakres powtórzeń' }}</span>
-        <div class="mk-rng num"><input v-model.number="mk.lo" inputmode="numeric" aria-label="Od" /><span>–</span><input v-model.number="mk.hi" inputmode="numeric" aria-label="Do" /></div>
+        <div class="mk-rng num"><input v-model.number="mk.lo" v-num:int="1" maxlength="3" aria-label="Od" /><span>–</span><input v-model.number="mk.hi" v-num:int="1" maxlength="3" aria-label="Do" /></div>
         <span class="lbl">Mięśnie (dotknij: główny → pomocniczy → brak)</span>
         <div class="ochips"><button v-for="(lbl, id) in MUSCLE_NAMES" :key="id" class="ochip mchip press" :class="{ on: mk.m[id] === 1, half: mk.m[id] === 2 }" @click="cycleM(id)">{{ lbl }}</button></div>
         <div class="card ep-prev">

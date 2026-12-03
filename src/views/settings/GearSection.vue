@@ -26,8 +26,8 @@
         <span class="g-l">Co ile {{ wu() }}</span>
         <div class="g-chips"><button v-for="s in DB_STEPS" :key="s" class="g-c num press" :class="{ on: dbStep === s }" @click="dbStep = s">{{ fmtNum(s) }}</button></div>
         <div class="g-range">
-          <label><span>od</span><input v-model="dbFrom" class="num" inputmode="decimal" /></label>
-          <label><span>do</span><input v-model="dbTo" class="num" inputmode="decimal" /></label>
+          <label><span>od</span><input v-model="dbFrom" class="num" v-num:decimal="1" /></label>
+          <label><span>do</span><input v-model="dbTo" class="num" v-num:decimal="1" /></label>
           <button class="btn plain press" @click="makeDb">Utwórz listę</button>
         </div>
         <template v-if="dbShow.length">
@@ -124,7 +124,7 @@ function mcText(m) {
 async function editMachine(m) {
   const x = prefs.machines?.[m]
   const { role, value } = await ask({ icon: settingsOutline, title: m, message: 'Co ile ' + wu() + ' skacze stos tej maszyny?',
-    input: { value: x?.step ? String(fmtW(x.step)) : '', placeholder: 'np. 5', mode: 'decimal' },
+    input: { value: x?.step ? String(fmtW(x.step)) : '', placeholder: 'np. 5', mode: 'decimal', step: 0.5 },
     buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, { text: 'Zapisz z połówkami', role: 'half', kind: 'soft' }, { text: 'Jak domyślnie', role: 'reset', kind: 'plain' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   const all = { ...(prefs.machines || {}) }
   if (role === 'reset') { delete all[m]; setPref('machines', all); return }

@@ -33,7 +33,7 @@
             <div class="seg3 sex"><button v-for="o in SEXES" :key="o.v" class="press" :class="{ on: f.sex === o.v }" @click="f.sex = f.sex === o.v ? '' : o.v">{{ o.t }}</button></div>
           </div>
           <label class="row in-row"><span class="lab">Siłownia</span><input v-model="f.gym" class="inp" maxlength="40" placeholder="np. nazwa klubu" /></label>
-          <label class="row in-row"><span class="lab">Wzrost</span><input v-model="f.height" class="inp num" inputmode="numeric" maxlength="3" placeholder="np. 180" /><span class="unit">cm</span></label>
+          <label class="row in-row"><span class="lab">Wzrost</span><input v-model="f.height" class="inp num" v-num:int="1" maxlength="3" placeholder="np. 180" /><span class="unit">cm</span></label>
           <div class="row pick-row">
             <span class="lab">Doświadczenie</span>
             <div class="seg3 lvl"><button v-for="o in LEVELS" :key="o.v" class="press" :class="{ on: f.level === o.v }" @click="f.level = f.level === o.v ? '' : o.v">{{ o.t }}</button></div>

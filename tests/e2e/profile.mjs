@@ -1,5 +1,5 @@
 // Profil (read-only) → Edytuj profil (one form, @username check, unsaved-changes question) ; Ustawienia → Konto i dane
-import { launch } from './lib.mjs'
+import { launch, padDone } from './lib.mjs'
 import { devices } from 'playwright-core'
 import { seed, load } from './seed.mjs'
 const b = await launch()
@@ -24,9 +24,9 @@ await inp('Użytkownik').fill('@Sorrger.PL!'); await p.waitForTimeout(200)
 if (await save.isEnabled()) fail('bad characters accepted')
 await inp('Użytkownik').fill('@Sorrger'); await p.waitForTimeout(200)
 await inp('Siłownia').fill('Calypso')
-await inp('Wzrost').fill('90'); await p.waitForTimeout(200)
+await inp('Wzrost').fill('90'); await padDone(p); await p.waitForTimeout(200)
 if (await save.isEnabled()) fail('height 90 accepted')
-await inp('Wzrost').fill('182')
+await inp('Wzrost').fill('182'); await padDone(p)
 await p.locator('.lvl button:visible', { hasText: 'Średni' }).click()
 await p.locator('.goal button:visible', { hasText: 'Rekompozycja' }).click()
 await p.locator('.dot:visible').nth(3).click()

@@ -38,6 +38,7 @@ export const EN = {
   "Do roku treningu": "Under a year of training",
   "Dodaj notatkę": "Add a note",
   "Dodaj obwody": "Add measurements",
+  "Dodaj zrobiony trening, waga, przerwa, Obwody": "Add a done workout, weight, break, circumferences",
   "Dodaj zrobiony trening, Obwody, Edytuj plan…": "Add a done workout, Measurements, Edit plan…",
   "Dodane dziś": "Added today",
   "Domyślnie stos skacze co": "By default the stack goes up by",
@@ -1281,6 +1282,10 @@ export const EN = {
   "Przerwa zapisana – seria stoi": "Break saved – the streak is on hold",
   "Seria się zatrzyma i nie spadnie do zera. Tygodnie przerwy nie liczą się ani na plus, ani na minus.": "Your streak freezes instead of dropping to zero. Break weeks count neither for nor against it.",
   "Zapisz przerwę": "Save the break",
+  "Wpisywanie liczb": "Typing numbers",
+  "Klawiatura apki do liczb": "App keypad for numbers",
+  "Zamiast klawiatury telefonu": "Instead of the phone keyboard",
+  "Waga, kalorie, obwody, wzrost i zakresy powtórzeń wpisujesz klawiaturą apki: duże cyfry i przyciski −/+. Wyłącz, żeby wrócić do klawiatury iPhone’a.": "Weight, calories, circumferences, height and rep ranges are typed on the app's keypad: big digits and −/+ buttons. Switch off to go back to the iPhone keyboard.",
 }
 
 export const PATTERNS = [

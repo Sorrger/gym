@@ -1,5 +1,5 @@
 // Sixth set: monthly / yearly reports (src/report.js)
-const { flameM, shareM, store, plan, reportM, weight, measuresM, storyM, shapesM, accountM, rig, scenes, catalog, gearM, coach, prefsM } = await import('./b.mjs')
+const { numpadM, flameM, shareM, store, plan, reportM, weight, measuresM, storyM, shapesM, accountM, rig, scenes, catalog, gearM, coach, prefsM } = await import('./b.mjs')
 const { state } = store
 const { report, periodOf, defaultMonth, lastMonth, reportList } = reportM
 let fails = 0, n = 0
@@ -201,5 +201,17 @@ ok(accountM.gw('zrobiłeś', 'zrobiłaś') === 'zrobiłeś', 'word forms: defaul
 // streak flame grows with the weeks; next level counts down
 ok([0, 1, 3, 4, 7, 8, 15, 16, 25, 26, 80].map(w => flameM.flameLevel(w).lv).join() === '0,1,1,2,2,3,3,4,4,5,5', 'flame: levels by weeks')
 ok(flameM.nextFlame(5).name === 'Pożar' && flameM.nextFlame(5).left === 3 && flameM.nextFlame(30) === null, 'flame: next level')
+// own keypad: first key replaces the value, one separator, two decimals, −/+ by step
+{
+  const { pad, press, nudge } = numpadM
+  const el = { value: '82,0', placeholder: '', maxLength: -1, dispatchEvent() {}, setSelectionRange() {} }
+  Object.assign(pad, { el, mode: 'decimal', step: 0.1, fresh: true })
+  for (const k of ['8', '3', 'sep', 'sep', '4', '5', '6']) press(k)
+  ok(el.value === '83,45', 'numpad: replace, one comma, two decimals')
+  press('del'); nudge(1); ok(el.value === '83,5', 'numpad: delete + step')
+  Object.assign(pad, { mode: 'int', step: 1, fresh: true }); el.value = '12'
+  press('sep'); press('0'); press('7'); ok(el.value === '7', 'numpad: whole numbers, no leading zero')
+  pad.el = null
+}
 clear()
 globalThis.T6 = { n, fails }

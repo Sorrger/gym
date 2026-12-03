@@ -49,7 +49,7 @@
                 <div class="st"><button class="press" @click="e.sets = Math.max(1, e.sets - 1)">−</button><b class="num">{{ e.sets }}</b><button class="press" @click="e.sets = Math.min(8, e.sets + 1)">+</button></div>
               </div>
               <div class="stp"><small>{{ e.unit === 's' ? 'Sekundy' : 'Powtórzenia' }}</small>
-                <div class="rng num"><input v-model.number="e.lo" inputmode="numeric" /><span>–</span><input v-model.number="e.hi" inputmode="numeric" /></div>
+                <div class="rng num"><input v-model.number="e.lo" v-num:int="1" maxlength="3" /><span>–</span><input v-model.number="e.hi" v-num:int="1" maxlength="3" /></div>
               </div>
             </div>
             <div class="seg">

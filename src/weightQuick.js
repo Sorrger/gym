@@ -16,7 +16,7 @@ export async function askWeight({ details = false } = {}) {
   if (details) buttons.push({ text: 'Wykres i szczegóły', role: 'details', kind: 'soft' })
   buttons.push({ text: 'Anuluj', role: 'cancel', kind: 'plain' })
   const r = await ask({ icon: scale, title: 'Dzisiejsza waga', message: cur ? 'Dziś już zapisane – możesz poprawić.' : (isLb() ? 'W funtach, rano na czczo, np. 181,6' : 'W kilogramach, rano na czczo, np. 82,4'),
-    input: { mode: 'decimal', value: cur ? fmtKg(toU(cur.kg)) : '', placeholder: last ? fmtKg(toU(last.kg)) : '0,0' }, buttons })
+    input: { mode: 'decimal', step: 0.1, value: cur ? fmtKg(toU(cur.kg)) : '', placeholder: last ? fmtKg(toU(last.kg)) : '0,0' }, buttons })
   if (r.role === 'details') return 'details'
   if (r.role !== 'ok') return null
   const kg = parseKg(r.value)

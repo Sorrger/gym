@@ -8,19 +8,19 @@
           <p v-if="o.message">{{ o.message }}</p>
           <textarea v-if="o.input?.multi" ref="inp" class="dlg-in dlg-ta" v-model="dialog.value" :placeholder="o.input.placeholder" rows="5"
             autocomplete="off" autocapitalize="off" spellcheck="false" />
-          <input v-else-if="o.input" ref="inp" :inputmode="o.input.mode" class="dlg-in" v-model="dialog.value" :type="o.input.type || 'text'" :placeholder="o.input.placeholder"
+          <input v-else-if="o.input" ref="inp" v-num:[numMode]="o.input.step" :inputmode="o.input.mode" class="dlg-in" v-model="dialog.value" :type="o.input.type || 'text'" :placeholder="o.input.placeholder"
             autocomplete="off" autocapitalize="off" spellcheck="false" @keyup.enter="closeDialog(main?.role || 'ok')" />
           <div v-for="c in o.choices || []" :key="c.key" class="dlg-ch">
             <span class="dlg-ch-l">{{ c.label }}</span>
             <div class="dlg-chips" :class="{ list: c.list }">
-              <button v-for="op in c.options" :key="op.value" class="dlg-chip press" :class="{ on: dialog.picks[c.key] === op.value }"
+              <button v-for="op in c.options" :key="op.value" class="dlg-chip press" @mousedown.prevent :class="{ on: dialog.picks[c.key] === op.value }"
                 :aria-pressed="dialog.picks[c.key] === op.value" @click="dialog.picks[c.key] = op.value">
                 <b>{{ op.label }}</b><small v-if="op.sub">{{ op.sub }}</small>
               </button>
             </div>
           </div>
           <div class="dlg-btns">
-            <button v-for="b in btns" :key="b.role" class="dlg-btn press" :class="b.kind || 'plain'" @click="closeDialog(b.role)">{{ b.text }}</button>
+            <button v-for="b in btns" :key="b.role" class="dlg-btn press" :class="b.kind || 'plain'" @mousedown.prevent @click="closeDialog(b.role)">{{ b.text }}</button>
           </div>
         </div>
       </div>
@@ -38,12 +38,21 @@ const btns = computed(() => o.value?.buttons || [{ text: 'OK', role: 'ok', kind:
 const main = computed(() => btns.value.find(b => b.kind === 'primary' || b.kind === 'danger'))
 const isDanger = computed(() => btns.value.some(b => b.kind === 'danger'))
 const inp = ref(null)
+const numMode = computed(() => o.value?.input?.mode === 'decimal' ? 'decimal' : o.value?.input?.mode === 'numeric' ? 'int' : undefined)
 watch(() => dialog.open, async v => { if (v && o.value?.input) { await nextTick(); setTimeout(() => inp.value?.focus(), 250) } })
 </script>
 
+<style>
+/* keypad up: the dialog drops its big icon so it fits above the keys on small phones */
+body.np-open .dlg-wrap .dlg-ico { display: none; }
+body.np-open .dlg-wrap .dlg > * { flex-shrink: 0; }
+body.np-open .dlg-wrap .dlg { max-height: calc(100dvh - var(--np-h, 0px) - env(safe-area-inset-top) - 24px); overflow-y: auto; padding-top: 20px; }
+.dlg-in[data-numpad] { height: 58px; font-size: 28px; font-weight: 600; text-align: center; font-family: var(--num-font, inherit); caret-color: var(--dc); }
+</style>
+
 <style scoped>
 .dlg-wrap { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: flex-end; justify-content: center;
-  padding: 0 10px calc(10px + env(safe-area-inset-bottom)); background: rgba(0, 0, 0, .38);
+  padding: 0 10px calc(10px + max(env(safe-area-inset-bottom), var(--np-h, 0px))); transition: padding-bottom .22s cubic-bezier(.3, .7, .2, 1); background: rgba(0, 0, 0, .38);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .dlg { width: 100%; max-width: 440px; background: var(--app-card); color: var(--ion-text-color); border-radius: 28px;
   padding: 26px 18px 14px; display: flex; flex-direction: column; align-items: center; text-align: center;

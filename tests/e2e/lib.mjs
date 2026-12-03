@@ -13,3 +13,8 @@ export async function launch() {
   }
   return b
 }
+
+/** the app's own number keypad covers the bottom of the screen like a phone keyboard: tap "Gotowe" to put it away */
+export async function padDone(p) {
+  if (await p.locator('.np-done').count()) { await p.locator('.np-done').dispatchEvent('pointerdown'); await p.waitForTimeout(300) }
+}

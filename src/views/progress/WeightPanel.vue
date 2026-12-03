@@ -171,7 +171,7 @@ const adviceText = computed(() => {
 async function setKcal() {
   const today = iso(new Date()), ago = n => iso(new Date(Date.now() - n * 864e5))
   const cur = E.value.current
-  const r = await ask({ icon: scale, title: 'Ile jesz dziennie?', message: 'Średnio, w kcal – tak jak liczysz w swojej apce do kalorii.', input: { mode: 'numeric', value: cur ? String(cur) : '', placeholder: 'np. 2400' },
+  const r = await ask({ icon: scale, title: 'Ile jesz dziennie?', message: 'Średnio, w kcal – tak jak liczysz w swojej apce do kalorii.', input: { mode: 'numeric', step: 50, value: cur ? String(cur) : '', placeholder: 'np. 2400' },
     choices: [{ key: 'from', label: 'Od kiedy tak jesz?', value: prefs.kcalLog.length ? today : ago(14), options: [{ value: today, label: 'Od dziś' }, { value: ago(7), label: 'Od tygodnia' }, { value: ago(14), label: 'Od 2 tyg.' }, { value: ago(28), label: 'Od miesiąca' }] }],
     buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, ...(prefs.kcalLog.length ? [{ text: 'Wyczyść kalorie', role: 'clear', kind: 'danger' }] : []), { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   if (r.role === 'clear') return setPref('kcalLog', [])
@@ -230,7 +230,7 @@ const target = computed(() => {
   return { left, pct, eta }
 })
 async function setTarget() {
-  const r = await ask({ icon: scale, title: 'Cel wagi', message: 'Ile chcesz ważyć? Zostaw puste, żeby usunąć cel.', input: { mode: 'decimal', value: prefs.goalKg ? fmtKg(r1(toU(prefs.goalKg))) : '', placeholder: 'np. 80' },
+  const r = await ask({ icon: scale, title: 'Cel wagi', message: 'Ile chcesz ważyć? Zostaw puste, żeby usunąć cel.', input: { mode: 'decimal', step: 0.5, value: prefs.goalKg ? fmtKg(r1(toU(prefs.goalKg))) : '', placeholder: 'np. 80' },
     buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   if (r.role !== 'ok') return
   const v = String(r.value || '').trim() ? parseKg(r.value) : null
@@ -296,7 +296,7 @@ function unCheat() {
   setPref('cheatDays', (prefs.cheatDays || []).filter(d => !(d <= today && plusDays(d, WATER_DAYS) >= today)))
 }
 async function edit(p) {
-  const r = await ask({ icon: scale, title: fmtDate(p.date), message: 'Popraw wagę albo usuń pomiar', input: { mode: 'decimal', value: fmtKg(p.kg) },
+  const r = await ask({ icon: scale, title: fmtDate(p.date), message: 'Popraw wagę albo usuń pomiar', input: { mode: 'decimal', step: 0.1, value: fmtKg(p.kg) },
     buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, { text: 'Usuń pomiar', role: 'del', kind: 'danger' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   if (r.role === 'del') return delWeight(p.date)
   if (r.role !== 'ok') return

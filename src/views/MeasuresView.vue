@@ -17,7 +17,7 @@
           </div>
           <label v-for="p in PARTS" :key="p.id" class="ed-row">
             <span class="ed-name"><b>{{ p.name }}</b><small>{{ p.how }}</small></span>
-            <span class="ed-in"><input inputmode="decimal" :placeholder="byPart[p.id] ? fmt(byPart[p.id].last.cm) : '–'" v-model="form.v[p.id]" :class="{ bad: isNaN(parseCm(form.v[p.id])) }" /><i>cm</i></span>
+            <span class="ed-in"><input v-num:decimal="0.5" :placeholder="byPart[p.id] ? fmt(byPart[p.id].last.cm) : '–'" v-model="form.v[p.id]" :class="{ bad: isNaN(parseCm(form.v[p.id])) }" /><i>cm</i></span>
           </label>
           <p v-if="err" class="ed-err">{{ err }}</p>
           <div class="ed-btns">
