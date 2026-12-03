@@ -48,12 +48,12 @@
 
         <!-- quick numbers: streak, body weight, all trainings -->
         <div class="stats home-stats">
-          <div class="press s-tile" @click="pickStreak" aria-label="Ile treningów w tygodniu liczy się do serii"><span><Ico name="flame" /> Seria</span><b class="num">{{ streak }}<small>{{ streak === 1 ? 'tydz.' : 'tyg.' }}</small></b><em v-if="pauseNow" class="num paused"><Ico name="pause" /> {{ pauseText }}</em><em v-else class="num">{{ streakNeed === 1 ? 'min. 1 trening/tydz.' : 'min. ' + streakNeed + (streakNeed < 5 ? ' treningi/tydz.' : ' treningów/tydz.') }}</em></div>
-          <div v-if="prefs.weightOn" class="press w-tile" @click="quickWeight" aria-label="Zapisz dzisiejszą wagę"><span><Ico name="scale" /> Waga<i class="w-plus" :class="{ done: weighedToday }">{{ weighedToday ? '✓' : '+' }}</i></span>
+          <div class="press s-tile" @click="pickStreak" aria-label="Ile treningów w tygodniu liczy się do serii"><span><StatIco name="flame" :streak="streak" :paused="!!pauseNow" /> Seria</span><b class="num">{{ streak }}<small>{{ streak === 1 ? 'tydz.' : 'tyg.' }}</small></b><em v-if="pauseNow" class="num paused">{{ pauseText }}</em><em v-else class="num">{{ streakNeed === 1 ? 'min. 1 trening/tydz.' : 'min. ' + streakNeed + (streakNeed < 5 ? ' treningi/tydz.' : ' treningów/tydz.') }}</em></div>
+          <div v-if="prefs.weightOn" class="press w-tile" @click="quickWeight" aria-label="Zapisz dzisiejszą wagę"><span><StatIco name="scale" /> Waga<i class="w-plus" :class="{ done: weighedToday }">{{ weighedToday ? '✓' : '+' }}</i></span>
             <b v-if="wNow" class="num">{{ fmt(wNow) }}<small>{{ wu() }}</small></b><b v-else class="add">Dodaj</b>
             <em v-if="wTrend != null" class="num" :class="weightTone(wTrend)">{{ wTrend > 0 ? '+' : '' }}{{ fmt(wTrend, 2) }} {{ wu() }}/tydz.</em></div>
-          <div class="press r-tile" @click="openRecords" aria-label="Rekordy"><span><Ico name="trophy" /> Rekordy</span><b class="num">{{ pr30 }}</b><em class="num">ostatnie 4 tyg.</em></div>
-          <div v-if="!prefs.weightOn" class="press" @click="router.push('/tabs/history')"><span><Ico name="dumbbell" /> Treningi</span><b class="num">{{ monthDone }}</b><em class="num">w tym miesiącu</em></div>
+          <div class="press r-tile" @click="openRecords" aria-label="Rekordy"><span><StatIco name="trophy" /> Rekordy</span><b class="num">{{ pr30 }}</b><em class="num">ostatnie 4 tyg.</em></div>
+          <div v-if="!prefs.weightOn" class="press" @click="router.push('/tabs/history')"><span><StatIco name="dumbbell" /> Treningi</span><b class="num">{{ monthDone }}</b><em class="num">w tym miesiącu</em></div>
         </div>
 
         <button v-if="last && prefs.lastOn" class="card last press" :style="{ '--c': COLORS[PLAN[last.day].key] }" @click="router.push('/session/' + last.id)">
@@ -61,14 +61,14 @@
           <div class="grow">
             <span class="l-head">Ostatni trening · {{ ago(last.date) }}</span>
             <b>{{ PLAN[last.day].name }}</b>
-            <span class="l-nums num">{{ counts(last).n }} serii · {{ fmtTon(volumeOf(last)) }}<template v-if="lastPRs"> · <Ico name="trophy" /> {{ lastPRs }} {{ lastPRs === 1 ? 'rekord' : lastPRs <= 4 ? 'rekordy' : 'rekordów' }}</template></span>
+            <span class="l-nums num">{{ counts(last).n }} serii · {{ fmtTon(volumeOf(last)) }}<template v-if="lastPRs"> · <StatIco name="trophy" bare /> {{ lastPRs }} {{ lastPRs === 1 ? 'rekord' : lastPRs <= 4 ? 'rekordy' : 'rekordów' }}</template></span>
           </div>
           <ion-icon :icon="chevronForward" class="chev" />
         </button>
 
         <!-- first week of a month: last month's report is ready -->
         <div v-if="repCard" class="card rep-card press" role="button" @click="openReport">
-          <span class="rc-ico"><Ico name="chart" /></span>
+          <span class="rc-ico"><ion-icon :icon="statsChart" /></span>
           <div class="grow"><small>Raport gotowy</small><b>Twój {{ repCard.name }} w liczbach</b>
             <span class="num">{{ repCard.sub }}</span></div>
           <button class="rc-x press" aria-label="Ukryj" @click.stop="hideReport">×</button>
@@ -103,13 +103,14 @@ import { LOC, t } from '../i18n'
 import { weightTone, deloadWords, prefs } from '../prefs'
 import { report, lastMonth } from '../report'
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
-import Ico from './Ico.vue'
+import StatIco from './StatIco.vue'
+import { flameLevel, nextFlame } from '../flame'
 import LogoMark from './LogoMark.vue'
 import BodyMap from './BodyMap.vue'
 import { dayMuscles, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, resizeOutline, pauseCircleOutline, scaleOutline } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, resizeOutline, pauseCircleOutline, scaleOutline, statsChart } from 'ionicons/icons'
 import { addDoneDialog } from '../addDone'
 import { ui } from '../store'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
@@ -182,7 +183,7 @@ const streak = computed(() => { void state.sessions; return weekStreak(streakNee
 // a break (injury, illness, holiday) freezes the streak: weeks that touch it don't break it
 const todayIso = () => iso(new Date())
 const pauseNow = computed(() => (prefs.pauses || []).find(p => p.from <= todayIso() && (!p.to || p.to >= todayIso())) || null)
-const pauseText = computed(() => (pauseNow.value ? (pauseNow.value.to ? 'do ' + fmtShort(pauseNow.value.to) : 'przerwa') : ''))
+const pauseText = computed(() => (pauseNow.value ? (pauseNow.value.to ? 'Zamrożona do ' + fmtShort(pauseNow.value.to) : 'Seria zamrożona') : ''))
 // the break sheet: reason, quick lengths or any range on a calendar (up to a week back)
 const pauseOpen = ref(false)
 function askPause() { pauseOpen.value = true }
@@ -197,11 +198,16 @@ function endPause() {
   // started today → nothing to keep; else it ends yesterday (the past weeks stay frozen)
   setPref('pauses', (prefs.pauses || []).flatMap(q => (q !== p ? [q] : q.from >= todayIso() ? [] : [{ ...q, to: y }])))
 }
+function flameMsg() {
+  const f = flameLevel(streak.value), n = nextFlame(streak.value)
+  const now = streak.value ? 'Twój ogień: ' + f.name + '.' : 'Zacznij serię, a ogień zacznie rosnąć.'
+  return now + (n ? ' Następny: ' + n.name + ' za ' + n.left + ' ' + (n.left === 1 ? 'tydz.' : 'tyg.') : '')
+}
 async function pickStreak() {
   const n = Math.max(1, visiblePlans().length), opts = []
   for (let k = 1; k <= Math.min(7, Math.max(n, 4)); k++) opts.push({ value: k === n ? 0 : k, label: String(k), sub: k === n ? 'cały plan' : '' })
   if (n > 7) opts.push({ value: 0, label: String(n), sub: 'cały plan' })
-  const r = await ask({ icon: flame, title: 'Seria tygodni', message: 'Ile treningów w tygodniu ma się liczyć, żeby seria trwała dalej?',
+  const r = await ask({ icon: flame, color: pauseNow.value ? '#5ac8fa' : streak.value ? flameLevel(streak.value).c : '#8e8e93', title: 'Seria tygodni', message: flameMsg() + ' Ile treningów w tygodniu ma się liczyć, żeby seria trwała dalej?',
     choices: [{ key: 'n', label: 'Treningów w tygodniu', value: prefs.streakWeek === n ? 0 : prefs.streakWeek, options: opts }],
     buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' },
       pauseNow.value ? { text: 'Zakończ przerwę', role: 'endpause', kind: 'soft' } : { text: 'Przerwa (kontuzja, choroba…)', role: 'pause', kind: 'soft' },
@@ -323,7 +329,7 @@ const bSub = computed(() => {
 .plans.solo .plan-body { height: 96px; }
 .home-stats { margin: 0 16px 12px; padding: 13px 0; }
 .home-stats > div { padding: 0 12px; }
-.home-stats span { font-size: 12.5px; }
+.home-stats span { font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
 .home-stats b { font-size: 21px; }
 .home-stats b.add { color: var(--accent); font-size: 17px; padding-top: 3px; }
 .home-stats em.paused { color: #0a84ff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
@@ -331,7 +337,7 @@ const bSub = computed(() => {
 .home-stats em { display: block; font-style: normal; font-size: 11.5px; color: var(--app-muted); margin-top: 1px; white-space: nowrap; }
 .w-plus { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: 15px; font-weight: 700; line-height: 1; color: #fff; background: var(--accent); }
 .w-plus.done { background: var(--app-ok); font-size: 12px; }
-.w-tile span { display: flex; align-items: center; gap: 4px; }
+.w-tile span { display: flex; align-items: center; gap: 6px; }
 .home-stats em.dn { color: var(--app-ok); }
 .home-stats em.upw { color: var(--app-bad); }
 .plan { text-align: left; border: 0; color: var(--ion-text-color); border-radius: var(--r-lg); padding: 14px; display: flex; flex-direction: column;
