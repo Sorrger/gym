@@ -44,14 +44,25 @@
         </div>
         <ion-list :inset="true" v-if="shown.length" class="hist-list">
           <ion-item-sliding v-for="s in shown" :key="s.id">
-            <ion-item button :detail="false" @click="open(s)">
-              <span class="plan-ico" slot="start" :style="{ '--c': COLORS[PLAN[s.day].key] }">{{ PLAN[s.day].abbr }}</span>
-              <ion-label>
-                <h2>{{ PLAN[s.day].name }}</h2>
-                <p class="num">{{ dayName(s.date) }}, {{ fmtDate(s.date) }}<span v-if="!s.finished"> · w toku</span></p>
-                <p v-if="stravaFor(s.id)" class="sv num"><ion-icon :icon="heart" /> {{ svText(stravaFor(s.id)) }}</p>
-              </ion-label>
-              <ion-note slot="end" class="num">{{ counts(s).n }}/{{ counts(s).t }}</ion-note>
+            <ion-item button :detail="false" lines="none" class="hrow" @click="open(s)" :style="{ '--c': COLORS[PLAN[s.day].key] }">
+              <div class="hd" slot="start">
+                <b class="num">{{ +s.date.slice(8) }}</b>
+                <span>{{ dayName(s.date) }}</span>
+              </div>
+              <div class="hb">
+                <div class="ht">
+                  <b>{{ PLAN[s.day].name }}</b>
+                  <span v-if="!s.finished" class="live">W toku</span>
+                  <span v-else-if="info[s.id].records" class="pr num"><Ico name="trophy" /> {{ info[s.id].records }}</span>
+                  <span v-if="s.deload" class="dl">Lżej</span>
+                </div>
+                <div class="hs num">
+                  <span v-if="info[s.id].minutes"><ion-icon :icon="timeOutline" />{{ info[s.id].minutes }} min</span>
+                  <span><ion-icon :icon="layersOutline" />{{ counts(s).n }}/{{ counts(s).t }}</span>
+                  <span v-if="info[s.id].vol"><ion-icon :icon="barbellOutline" />{{ fmtVolS(info[s.id].vol) }}</span>
+                  <span v-if="info[s.id].hr" class="hr"><ion-icon :icon="heart" />{{ info[s.id].hr }}</span>
+                </div>
+              </div>
             </ion-item>
             <ion-item-options side="end">
               <ion-item-option color="danger" @click="ask(s)">Usuń</ion-item-option>
@@ -75,9 +86,11 @@ import { useScrolled } from '../useScrolled'
 import { ask as askDialog } from '../dialog'
 import { computed, ref } from 'vue'
 import { IonPage, IonContent, IonList, IonItem, IonItemSliding,
-  IonItemOptions, IonItemOption, IonLabel, IonNote, IonIcon, useIonRouter  } from '@ionic/vue'
-import { chevronBack, chevronForward, trashOutline, heart, calendarOutline } from 'ionicons/icons'
-import { stravaFor, svText } from '../strava'
+  IonItemOptions, IonItemOption, IonIcon, useIonRouter } from '@ionic/vue'
+import { chevronBack, chevronForward, trashOutline, heart, calendarOutline, timeOutline, layersOutline, barbellOutline } from 'ionicons/icons'
+import Ico from './Ico.vue'
+import { fmtVolS } from '../units'
+import { workoutData } from '../workoutShare'
 import { PLAN, COLORS } from '../plan'
 import { state, doneSessions, counts, fmtDate, remove, iso } from '../store'
 
@@ -102,6 +115,8 @@ const cells = computed(() => {
 const monthList = computed(() => all.value.filter(s => s.date.startsWith(prefix.value)))
 const monthVol = computed(() => monthList.value.reduce((a, s) => a + volumeOf(s), 0))
 const monthSets = computed(() => monthList.value.reduce((a, s) => a + counts(s).n, 0))
+// numbers per listed workout (time, volume, records, heart rate)
+const info = computed(() => Object.fromEntries(shown.value.map(s => [s.id, workoutData(s)])))
 const shown = computed(() => (selected.value ? monthList.value.filter(s => s.date === selected.value) : monthList.value))
 
 // time at the gym this month (same rule as the workout summary: start → last change, sessions over 5 h left out)
@@ -115,7 +130,7 @@ function pick(c) {
   if (c.items.length === 1 && selected.value === c.date) { open(c.items[0]); return }
   selected.value = selected.value === c.date ? null : c.date
 }
-const dayName = d => { const s = new Date(d + 'T12:00:00').toLocaleDateString(LOC(), { weekday: 'short' }); return s.charAt(0).toUpperCase() + s.slice(1) }
+const dayName = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC(), { weekday: 'short' }).replace('.', '').slice(0, 3)
 
 function open(s) { router.push((s.finished ? '/session/' : '/workout/') + s.id) }
 async function ask(s) {
@@ -155,11 +170,25 @@ async function ask(s) {
 .list-head { display: flex; justify-content: space-between; align-items: baseline; padding-right: 20px; }
 .clear { border: 0; background: none; color: var(--accent); font-size: 15px; }
 .hist-list { margin: 0 16px; border-radius: var(--r-lg); box-shadow: var(--app-shadow); }
-.hist-list ion-item { --padding-start: 14px; --inner-padding-end: 12px; --min-height: 62px; }
-.hist-list .plan-ico { --s: 36px; margin-right: 12px; }
-.hist-list h2 { font-weight: 600; font-size: 17px; letter-spacing: -.2px; }
-.hist-list p { font-size: 13px !important; }
-.hist-list ion-note { font-size: 15px; color: var(--app-muted); }
+.hist-list .hrow { --padding-start: 12px; --inner-padding-end: 12px; --min-height: 70px; }
+.hist-list ion-item-sliding:not(:last-child) .hb { border-bottom: 0.5px solid var(--app-line); }
+.hd { width: 46px; height: 50px; border-radius: 13px; margin: 10px 12px 10px 0; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c); }
+.hd b { font-size: 20px; font-weight: 800; line-height: 1; font-family: var(--num-font); }
+.hd span { font-size: 11px; font-weight: 700; text-transform: uppercase; margin-top: 3px; letter-spacing: .3px; }
+.hb { flex: 1; min-width: 0; padding: 13px 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.ht { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ht > b { font-size: 17px; font-weight: 650; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ht .live, .ht .pr, .ht .dl { flex: none; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; display: inline-flex; align-items: center; gap: 3px; }
+.ht .live { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.ht .pr { background: color-mix(in srgb, #f5a524 18%, transparent); color: #c98200; }
+.ht .pr :deep(svg) { width: 12px; height: 12px; }
+.ht .dl { background: color-mix(in srgb, #0a84ff 15%, transparent); color: #0a84ff; }
+.ion-palette-dark .ht .pr { color: #ffc247; }
+.hs { display: flex; gap: 11px; margin-top: 5px; font-size: 13px; color: var(--app-muted); white-space: nowrap; overflow: hidden; }
+.hs span { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.hs ion-icon { font-size: 14px; opacity: .8; }
+.hs .hr { color: #ff3b5c; }
 .trash { width: 32px; height: 32px; margin-left: 8px; border: 0; border-radius: 50%; background: none; color: var(--app-faint);
   display: grid; place-items: center; font-size: 18px; flex: none; }
 .trash:active { background: color-mix(in srgb, var(--app-bad) 14%, transparent); color: var(--app-bad); }

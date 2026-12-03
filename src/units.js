@@ -34,6 +34,12 @@ export function barU(kgBar) {
 }
 export const plateSetU = def => (isLb() ? (prefs.plateSetLb?.length ? prefs.plateSetLb : ALL_PLATES_LB.slice(0, 6)) : prefs.plateSet?.length ? prefs.plateSet : def)
 // volume (kg × reps): tonnes in kg, thousands in lb
+/** short volume for tight rows: 4,1 t / 9,0k lb (under 1000: as fmtVol) */
+export function fmtVolS(kg) {
+  const v = isLb() ? kg * LB : kg
+  if (v < 1000) return fmtVol(kg)
+  return (Math.round(v / 100) / 10).toFixed(1).replace('.', ',') + (isLb() ? 'k lb' : ' t')
+}
 export function fmtVol(kg) {
   if (isLb()) { const v = kg * LB; return v >= 10000 ? Math.round(v / 1000).toLocaleString('pl-PL') + 'k lb' : Math.round(v).toLocaleString('pl-PL') + ' lb' }
   return kg >= 10000 ? (Math.round(kg / 100) / 10).toFixed(1).replace('.', ',') + ' t' : Math.round(kg).toLocaleString('pl-PL') + ' kg'
