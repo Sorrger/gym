@@ -1,0 +1,46 @@
+// Back after an injury: the break sheet asks how bad and where, the next workout starts lighter on the hurt part,
+// the "Bolało?" chip is there and is saved with the workout.
+import { launch } from './lib.mjs'
+import { devices } from 'playwright-core'
+import { seed, load, getSessions } from './seed.mjs'
+const b = await launch()
+const ctx = await b.newContext({ ...devices['iPhone 15'] }); await ctx.addInitScript(() => localStorage.setItem('onboarded', '1'))
+const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message))
+const fail = m => console.log('FAIL ' + m)
+const data = seed(); await load(p, data)
+// 1) the sheet: injury → severity + area + what will happen
+await p.locator('.sc-pause:visible').click(); await p.waitForTimeout(700)
+if (!(await p.locator('.ps-sev button:visible').count())) fail('severity choice shown for an injury')
+await p.locator('.ps-sev button:visible', { hasText: 'Średnia' }).click()
+await p.locator('.ps-area button:visible', { hasText: 'Bark' }).click()
+const how = await p.locator('.ps-how:visible').innerText(); console.log('how:', how.slice(0, 60))
+if (!/60%/.test(how)) fail('the plan for a moderate injury is explained')
+await p.locator('.ps-why button:visible', { hasText: 'Choroba' }).click()
+if (await p.locator('.ps-sev button:visible').count()) fail('no severity for an illness')
+await p.locator('.ps-why button:visible', { hasText: 'Kontuzja' }).click(); await p.waitForTimeout(200)
+await p.locator('.ps-sev button:visible', { hasText: 'Średnia' }).click()
+await p.locator('.ps-go').click(); await p.waitForTimeout(600)
+const pauses = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const g = r.result.transaction('keyval').objectStore('keyval').get('profile'); g.onsuccess = () => res(g.result?.prefs?.pauses) } }))
+const last = pauses?.[pauses.length - 1]; console.log('saved:', JSON.stringify(last))
+if (!(last?.why === 'injury' && last.sev === 'mid' && last.area?.join() === 'shoulder')) fail('severity + area saved with the break')
+// 2) make it a break that ended yesterday (4 days), then start Push
+await p.evaluate(async () => { await new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const tx = r.result.transaction('keyval', 'readwrite'); const st = tx.objectStore('keyval'); const g = st.get('profile'); g.onsuccess = () => { const pr = g.result; const d = k => { const x = new Date(Date.now() - k * 864e5); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0') }; pr.prefs.pauses = [{ from: d(4), to: d(1), why: 'injury', sev: 'mid', area: ['shoulder'] }]; st.put(pr, 'profile') }; tx.oncomplete = res } }) })
+const before = Object.values(await getSessions(p)).filter(s => s.day === 0 && s.finished).sort((a, b) => (a.date < b.date ? 1 : -1))[0]
+const key = Object.keys(before.ex)[0], W0 = Math.max(...before.ex[key].filter(x => x.d).map(x => x.w))
+await p.goto('http://localhost:4173/#/plan/0'); await p.reload(); await p.waitForTimeout(1500)
+await p.locator('.go:visible').click(); await p.waitForTimeout(1200)
+const shown = await p.evaluate(() => [...document.querySelectorAll('.weight b')].find(e => e.offsetParent)?.textContent)
+const w = parseFloat(String(shown).replace(',', '.')); console.log('before the break', W0, '→ first set now', w)
+if (!(w <= W0 * 0.65 && w >= W0 * 0.5)) fail('first exercise for the hurt shoulder starts at about 60%')
+const chip = await p.locator('.tip-chip:visible').innerText().catch(() => ''); console.log('chip:', chip)
+if (!/Powrót/.test(chip)) fail('coach chip says Powrót')
+const pain = p.locator('.xchip.pain:visible')
+if (!(await pain.count())) fail('"Bolało?" chip on the hurt exercise')
+else {
+  await pain.click(); await p.waitForTimeout(500)
+  if (!/Bolało – nie przyspieszam/.test(await pain.innerText())) fail('"Bolało" turns on')
+  const open = Object.values(await getSessions(p)).find(s => !s.finished)
+  if (!open?.pain?.[key]) fail('pain saved with the workout')
+}
+console.log('errs', errs); if (errs.length) fail('page errors')
+await b.close()

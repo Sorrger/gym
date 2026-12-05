@@ -191,6 +191,8 @@ ok(E('Ostatnio: 10, 9, 9 powt. (zapas 1, 2, 3+) – wszystkie serie na górze za
 ok(E('Od następnego treningu – 6 tygodni ciężkich treningów. Połowa serii, ok. 10% lżej, potem wracasz do normy.') === 'From the next workout – 6 weeks of hard training. Half the sets, about 10% lighter, then back to normal.', 'light week notice')
 { const o = E('Ostatni trening (03.12) był słabszy, więc liczę od wcześniejszego – wracasz do swoich ciężarów. Ostatnio 60 kg: 8, 8, 8 powtórzeń – wszystkie serie na górze zakresu (6-8). Dziś 62,5 kg i celuj w 6, potem z treningu na trening dochodź do 8.')
   ok(o.startsWith('Your last workout (03.12) was weaker') && !PLx.test(o), 'coach off-day note + the advice both in English', o) }
+{ const o = E('Ból w trakcie do 3 na 10, który mija do rana, jest w porządku – następnym razem krok dalej. Mocniejszy ból albo nie mija do rana – zaznacz „Bolało”, a zostaniesz na lżejszym.\n\nKrok 1 z 3: 80% ciężaru sprzed przerwy (60 kg → 47,5 kg) × 6, zostaw 2–3 powtórzenia w zapasie.')
+  ok(!PLx.test(o) && o.includes('\n\nStep 1 of 3: 80% of the weight before the break (60 kg → 47.5 kg) × 6'), 'comeback note + step: two paragraphs, both in English', o) }
 ok(E('Wyciskanie sztangi na ławce płaskiej') !== 'Wyciskanie sztangi na ławce płaskiej', 'exercise names are shown in English')
 ok(E('8, 8, 7') === '8, 8, 7' && E('102,8 kg') === '102.8 kg', 'number lists keep their commas, decimals get a dot')
 ok(E('Coś zupełnie nowego') === 'Coś zupełnie nowego', 'unknown text stays as it is')

@@ -13,6 +13,18 @@
         <button v-for="w in WHY" :key="w.v" class="press" :class="{ on: why === w.v }" @click="why = w.v">{{ w.t }}</button>
       </div>
 
+      <template v-if="why === 'injury'">
+        <p class="ps-lbl">Jak poważna?</p>
+        <div class="ps-sev">
+          <button v-for="x in SEVERITY" :key="x.k" class="press" :class="[x.k, { on: sev === x.k }]" @click="sev = x.k"><b>{{ x.t }}</b><small>{{ x.d }}</small></button>
+        </div>
+        <p class="ps-lbl">Co boli? <small>(nic nie zaznaczysz = całe ciało)</small></p>
+        <div class="ps-area">
+          <button v-for="a in AREAS" :key="a.k" class="press" :class="{ on: area.includes(a.k) }" @click="flipArea(a.k)">{{ a.t }}</button>
+        </div>
+        <p class="ps-how">{{ HOW[sev] }}</p>
+      </template>
+
       <div class="ps-quick">
         <button v-for="q in QUICK" :key="q.d" class="press" :class="{ on: quickOn(q.d) }" @click="setQuick(q.d)">{{ q.t }}</button>
       </div>
@@ -46,6 +58,7 @@ import { LOC, t } from '../i18n'
 import { prefs } from '../prefs'
 import { setPref } from '../account'
 import { iso } from '../dates'
+import { AREAS, SEVERITY } from '../comeback'
 
 defineProps({ open: Boolean })
 const emit = defineEmits(['close', 'saved'])
@@ -59,12 +72,19 @@ const fmt = s => new Date(s + 'T12:00').toLocaleDateString(LOC(), { day: 'numeri
 const today = ref(iso(new Date()))
 const minDay = computed(() => addD(today.value, -BACK_DAYS))
 const maxDay = computed(() => addD(today.value, 180))
-const why = ref('injury'), from = ref(''), to = ref(''), open_ = ref(false)
+const why = ref('injury'), from = ref(''), to = ref(''), open_ = ref(false), sev = ref('light'), area = ref([])
+const flipArea = k => { area.value = area.value.includes(k) ? area.value.filter(x => x !== k) : [...area.value, k] }
+// what the app will do after the break (comeback.js); the rest of the body trains as usual
+const HOW = {
+  light: 'Po powrocie ćwiczenia na tę partię zaczną od ok. 80% ciężaru i w 2 treningi wrócą do normy. Ból w trakcie do 3/10, który mija do rana, jest w porządku.',
+  mid: 'Po powrocie ćwiczenia na tę partię zaczną od ok. 60% i w 4 treningi dojdą do normy. Jeśli coś boli mocniej albo ból nie mija do rana, zaznacz „Bolało” – zostaniesz na lżejszym.',
+  hard: 'Przy zerwaniu, operacji albo silnym bólu ciężary ustala lekarz lub fizjoterapeuta. Apka zacznie od ok. 50% i będzie dochodzić powoli – trenuj tę partię tylko za ich zgodą.'
+}
 const view = ref(new Date())
 
 function reset() {
   today.value = iso(new Date())
-  why.value = 'injury'; from.value = today.value; to.value = addD(today.value, 13); open_.value = false
+  why.value = 'injury'; sev.value = 'light'; area.value = []; from.value = today.value; to.value = addD(today.value, 13); open_.value = false
   view.value = new Date()
 }
 function setQuick(d) {
@@ -110,7 +130,7 @@ const rangeText = computed(() => {
 function save() {
   if (!from.value) return
   const end = open_.value ? null : (to.value || from.value)
-  setPref('pauses', [...(prefs.pauses || []).slice(-30), { from: from.value, to: end, why: why.value }])
+  setPref('pauses', [...(prefs.pauses || []).slice(-30), { from: from.value, to: end, why: why.value, ...(why.value === 'injury' ? { sev: sev.value, area: [...area.value] } : {}) }])
   emit('saved'); emit('close')
 }
 </script>
@@ -125,6 +145,19 @@ function save() {
 .pause-sheet .ps-why, .pause-sheet .ps-quick { display: flex; gap: 6px; flex-wrap: wrap; }
 .pause-sheet .ps-why button, .pause-sheet .ps-quick button { border: 0; border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 14px; font-weight: 600; background: var(--app-field); color: var(--ion-text-color); }
 .pause-sheet .ps-why button.on { background: #0a84ff; color: #fff; }
+.pause-sheet .ps-lbl { margin: 2px 2px -4px; font-size: 13px; font-weight: 600; color: var(--app-muted); }
+.pause-sheet .ps-lbl small { font-weight: 400; }
+.pause-sheet .ps-sev { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pause-sheet .ps-sev button { border: 0; border-radius: 14px; padding: 8px 8px 9px; font: inherit; text-align: left; background: var(--app-field); color: var(--ion-text-color); display: flex; flex-direction: column; gap: 2px; }
+.pause-sheet .ps-sev b { font-size: 14px; }
+.pause-sheet .ps-sev small { font-size: 11.5px; line-height: 1.25; color: var(--app-muted); }
+.pause-sheet .ps-sev button.on.light { background: color-mix(in srgb, #34c759 18%, var(--app-field)); box-shadow: inset 0 0 0 1.5px #34c759; }
+.pause-sheet .ps-sev button.on.mid { background: color-mix(in srgb, #ff9f0a 18%, var(--app-field)); box-shadow: inset 0 0 0 1.5px #ff9f0a; }
+.pause-sheet .ps-sev button.on.hard { background: color-mix(in srgb, #ff3b30 16%, var(--app-field)); box-shadow: inset 0 0 0 1.5px #ff3b30; }
+.pause-sheet .ps-area { display: flex; gap: 6px; flex-wrap: wrap; }
+.pause-sheet .ps-area button { border: 0; border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 13.5px; font-weight: 600; background: var(--app-field); color: var(--ion-text-color); }
+.pause-sheet .ps-area button.on { background: #ff3b30; color: #fff; }
+.pause-sheet .ps-how { margin: 0 2px; font-size: 12.5px; line-height: 1.35; color: var(--app-muted); }
 .pause-sheet .ps-quick button.on { background: color-mix(in srgb, #0a84ff 18%, transparent); color: #0a84ff; }
 .pause-sheet .ps-cal { background: var(--app-card); border-radius: var(--r-lg, 18px); padding: 10px 10px 12px; border: var(--app-card-border, 0); }
 .pause-sheet .ps-mon { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }

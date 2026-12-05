@@ -1,5 +1,6 @@
 import { ladder, lighter } from './gear'
 import { pickHistory } from './offday'
+import { comeback, comebackSets } from './comeback'
 import { prefs } from './prefs'
 import { reactive, watch, computed, ref } from 'vue'
 import { get, set, keys, getMany, setMany, delMany } from './db'
@@ -181,6 +182,12 @@ export function prefill(g, n, deload, self = null) {
   // first time on the assisted machine in pull-up stage 2: start from the old assisted pull-up numbers, if any
   const prev = find(g.key) || (g.key === 'Nauka podciągania · Ze wspomaganiem' ? find('Podciąganie nachwytem (wspomagane)') : null)
   const lo = rangeOf(g.target)?.lo
+  // back after a break / an injury: the lighter comeback step instead of the old numbers
+  const cb = !deload && lo != null && comeback(g, iso(new Date()), sorted())
+  if (cb) {
+    const { sets } = comebackSets(g, cb, lo)
+    return Array.from({ length: n }, (_, i) => ({ ...(sets[i] || sets[sets.length - 1]), d: false }))
+  }
   return Array.from({ length: n }, (_, i) => {
     let w = prev ? (prev[i]?.w ?? [...prev].reverse().find(x => x.w != null)?.w ?? null) : null
     if (deload && w != null) w = g.unit === 'kg' ? deloadKg(w, g) : lo != null ? Math.min(w, lo) : w

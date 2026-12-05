@@ -22,8 +22,8 @@ export function useTips(ctx) {
     const multi = list.length > 1
     const main = list.find(x => x.sug.kind === 'stage') || list.find(x => x.sug.kind === 'up') || list.find(x => x.sug.kind === 'down') || list[0]
     const can = list.some(x => x.sug.sets)
-    const { role } = await ask({ icon: kindIcon(main.sug.kind), color: main.sug.kind === 'deload' ? '#0a84ff' : main.sug.kind === 'stage' ? '#ff9f0a' : color.value,
-      title: multi ? (main.sug.kind === 'stage' || main.sug.kind === 'deload' ? main.sug.title : 'Podpowiedź na dziś') : main.sug.title,
+    const { role } = await ask({ icon: kindIcon(main.sug.kind), color: main.sug.kind === 'deload' || main.sug.kind === 'comeback' ? '#0a84ff' : main.sug.kind === 'stage' ? '#ff9f0a' : color.value,
+      title: multi ? (main.sug.kind === 'stage' || main.sug.kind === 'deload' || main.sug.kind === 'comeback' ? main.sug.title : 'Podpowiedź na dziś') : main.sug.title,
       message: [...new Set(list.map(x => x.sug.note).filter(Boolean)), ...list.map(x => (multi ? x.g.label + ': ' : '') + x.sug.text)].join('\n\n'),
       buttons: can ? [{ text: multi ? 'Ustaw w seriach' : 'Ustaw: ' + main.sug.short, role: 'apply', kind: 'primary' }, { text: 'Zostaw jak jest', role: 'cancel' }]
         : [{ text: 'OK', role: 'cancel', kind: 'primary' }] })
@@ -37,7 +37,7 @@ export function useTips(ctx) {
     sets(g.key).forEach(x => { if (!x.d && x.t !== 'w' && x.t !== 'd') { x.w = t.w; x.r = t.r } })
     touch()
   }
-  function kindIcon(k) { return k === 'up' ? trendingUp : k === 'down' || k === 'deload' ? trendingDown : k === 'stage' ? trophyOutline : bulbOutline }
+  function kindIcon(k) { return k === 'up' ? trendingUp : k === 'down' || k === 'deload' || k === 'comeback' ? trendingDown : k === 'stage' ? trophyOutline : bulbOutline }
   async function deloadInfo() {
     const { role } = await ask({ icon: trendingDown, color: '#0a84ff', title: 'Tydzień lżejszy (deload)',
       message: 'Co kilka tygodni apka sama robi lżejszy tydzień: te same ćwiczenia, ' + deloadWords() + ' i 3-4 powtórzenia w zapasie. Zmęczenie schodzi, stawy odpoczywają, a po nim wracasz do normalnych ciężarów – zwykle z nową siłą.',

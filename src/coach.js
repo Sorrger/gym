@@ -12,6 +12,7 @@ import { fmtWU } from './units'
 import { gw } from './account'
 import { heavier, lighter } from './gear'
 import { pickHistory, stuck } from './offday'
+import { comeback, comebackSets } from './comeback'
 
 const roundTo = (v, st) => Math.round(v / st) * st
 const gain = q => (q == null ? prefs.repsGain : q >= prefs.rirUp ? prefs.repsGain + 1 : q >= 1 ? prefs.repsGain : 0)
@@ -52,11 +53,36 @@ export function suggest(g, session) {
   const hist = picked.hist
   const why = picked.skipped ? `Ostatni trening (${dm(picked.skipped.date)}) był słabszy, więc liczę od wcześniejszego – wracasz do swoich ciężarów. `
     : picked.paused ? 'Treningi z przerwy (kontuzja, choroba) nie zmieniają podpowiedzi. ' : ''
+  // back after a break / an injury: a few lighter workouts first (comeback.js)
+  const cb = !session.deload && comeback(g, session.date, sorted())
+  if (cb) return comebackTip(g, cb, range)
   const res = suggestFrom(g, session, hist, range)
   if (res && why && res.kind !== 'first' && res.kind !== 'stage') { res.text = why + res.text; res.offday = true }
   return res
 }
 const dm = d => d.slice(8, 10) + '.' + d.slice(5, 7)
+const pctTxt = p => Math.round(p * 100) + '%'
+
+// the comeback step as a suggestion: share of the weight (or reps/seconds) from before the break, bottom of the range
+export function comebackTip(g, cb, { lo }) {
+  const title = cb.injured ? 'Powrót po kontuzji' : 'Powrót po przerwie'
+  const stepTxt = cb.pct >= 1 ? 'Ostatni krok powrotu' : `Krok ${cb.step + 1} z ${cb.steps}`
+  const pain = cb.injured ? (cb.sev === 'hard' ? 'Po poważnej kontuzji ćwicz tę partię tylko za zgodą lekarza lub fizjoterapeuty i trzymaj się ich zaleceń. ' : '') +
+    'Ból w trakcie do 3 na 10, który mija do rana, jest w porządku – następnym razem krok dalej. Mocniejszy ból albo nie mija do rana – zaznacz „Bolało”, a zostaniesz na lżejszym.'
+    : 'Po przerwie siła szybko wraca – kilka lżejszych treningów chroni stawy i ścięgna, które odzwyczaiły się od ciężaru.'
+  const { sets, from, to } = comebackSets(g, cb, lo)
+  let short, what
+  if (g.unit === 'kg') {
+    short = `${fmtWU(to)} × ${lo}`
+    what = cb.pct >= 1 ? `wracasz do ciężaru sprzed przerwy: ${fmtWU(to)} × ${lo}` : `${pctTxt(cb.pct)} ciężaru sprzed przerwy (${fmtWU(from)} → ${fmtWU(to)}) × ${lo}`
+  } else {
+    const unit = UNITS[g.unit].short
+    short = `${to} ${unit}`
+    what = cb.pct >= 1 ? `wracasz do ${to} ${unit} jak przed przerwą` : `${pctTxt(cb.pct)} tego, co przed przerwą (${from} → ${to} ${unit})`
+  }
+  return { kind: 'comeback', title, short, note: pain, comeback: cb,
+    text: `${stepTxt}: ${what}, zostaw 2–3 powtórzenia w zapasie.`, sets }
+}
 
 function suggestFrom(g, session, hist, range) {
   const { lo, hi } = range
@@ -155,7 +181,7 @@ export function live(g, session) {
     return { kind: 'down', w, r: lo, short: `${kg(w)} × ${lo}`,
       text: `Za ciężko (${r} z ${lo}-${hi}). ${assist ? 'Więcej pomocy' : 'Kolejne serie'}: ${kg(w)} × ${lo}` }
   }
-  if ((q != null && q >= prefs.rirUp && r >= hi) || r >= hi + 3) {
+  if (((q != null && q >= prefs.rirUp && r >= hi) || r >= hi + 3) && !comeback(g, session.date, sorted())) {
     const w = assist ? Math.max(0, last.w - inc) : heavier(g, last.w, 1, inc)
     if (rest.every(x => x.w != null && (assist ? x.w <= w : x.w >= w))) return null
     return { kind: 'up', w, r: lo, short: `${kg(w)} × ${lo}`,

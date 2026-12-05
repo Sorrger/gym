@@ -40,6 +40,8 @@ export function tr(s) {
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(String(s))
   const core = m[2]
   if (!core || !/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]/.test(core)) return fixNum(String(s))
+  // several paragraphs (dialog messages): each one on its own
+  if (core.includes('\n\n')) return m[1] + core.split('\n\n').map(tr).join('\n\n') + m[3]
   let out = cache.get(core)
   if (out === undefined) {
     out = DICT.EN[core] ?? extra?.(core)

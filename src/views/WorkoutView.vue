@@ -47,6 +47,7 @@
                   </button>
                   <button v-if="isExtra" class="xchip muted press" @click="dropExtra"><ion-icon :icon="trashOutline" /> Usuń z treningu</button>
                   <button v-if="prefs.gearOn && prefs.gyms?.length > 1" class="xchip muted press" @click="gymAsk"><ion-icon :icon="businessOutline" /> {{ gymName }}</button>
+                  <button v-if="hurt.length" class="xchip press pain" :class="{ on: sore }" @click="togglePain"><ion-icon :icon="bandageOutline" /> {{ sore ? 'Bolało – nie przyspieszam' : 'Bolało?' }}</button>
                   <button v-if="!exNote.text" class="xchip muted press" @click="editNote"><ion-icon :icon="createOutline" /> Notatka</button>
                 </div>
                 <button v-if="exNote.text" class="note press" @click="editNote">
@@ -68,7 +69,7 @@
                 </div>
                 <button v-if="prefs.coach !== 'off' && sugOf(g)" class="tip-chip press" :class="sugOf(g).kind" @click="showTip(sugList())">
                   <ion-icon :icon="kindIcon(sugOf(g).kind)" />
-                  <span>{{ { up: 'Dodaj', down: 'Lżej', deload: 'Lżej', stage: 'Nowy' }[sugOf(g).kind] || 'Cel' }}: <b>{{ sugOf(g).short }}</b></span>
+                  <span>{{ { up: 'Dodaj', down: 'Lżej', deload: 'Lżej', stage: 'Nowy', comeback: 'Powrót' }[sugOf(g).kind] || 'Cel' }}: <b>{{ sugOf(g).short }}</b></span>
                 </button>
                 <WarmupCard v-if="warm(g)" :info="warm(g)" />
                 <div class="sets">
@@ -162,7 +163,8 @@
 </template>
 
 <script setup>
-import { businessOutline } from 'ionicons/icons'
+import { businessOutline, bandageOutline } from 'ionicons/icons'
+import { comeback } from '../comeback'
 import { gymsList, activeGym, switchGym } from '../gear'
 import { fmtW } from '../units'
 import Ico from './Ico.vue'
@@ -192,7 +194,7 @@ import { checkmark, trashOutline, createOutline, timeOutline, chevronBack, chevr
 import { prefs, rirTop, rirLabel, SET_TYPE_LABEL } from '../prefs'
 import { PLAN, COLORS, UNITS, DEF_REPS, groupsOf, fmtNum, fmtVal, targetOf, isAssisted, nameIn, exOf } from '../plan'
 import { cloud } from '../cloud'
-import { state, finishSession, remove, fmtShort, fmtDate, counts, dropEmptyManual } from '../store'
+import { state, finishSession, remove, fmtShort, fmtDate, counts, dropEmptyManual, sorted } from '../store'
 
 const route = useRoute()
 const router = useIonRouter()
@@ -236,6 +238,16 @@ function sets(key) {
 }
 const isComplete = i => groupsOf(exList.value[i], s.value).every(g => (s.value.ex[g.key] || []).length > 0 && s.value.ex[g.key].every(x => x.d))
 const touch = () => { s.value.updated = Date.now() }
+// back after an injury: "Bolało" on the hurt exercise keeps the next workout on the lighter step (comeback.js)
+const hurt = computed(() => { const sess = s.value; void state.sessions; return sess ? groups.value.filter(g => comeback(g, sess.date, sorted())?.injured) : [] })
+const sore = computed(() => hurt.value.some(g => s.value?.pain?.[g.key]))
+function togglePain() {
+  const sess = s.value; if (!sess) return
+  const on = !sore.value
+  sess.pain ||= {}
+  for (const g of hurt.value) { if (on) sess.pain[g.key] = true; else delete sess.pain[g.key] }
+  touch()
+}
 
 const dir = ref('next')
 function go(i) {
@@ -409,6 +421,9 @@ h1 { margin: 6px 4px 4px; font-size: 28px; font-weight: 700; line-height: 1.15; 
 .live-tip.up button { background: var(--app-ok); }
 .tip-chip.deload { color: #0a84ff; background: color-mix(in srgb, #0a84ff 12%, transparent); }
 .tip-chip.stage { color: #ff9f0a; background: color-mix(in srgb, #ff9f0a 14%, transparent); }
+.tip-chip.comeback { color: #0a84ff; background: color-mix(in srgb, #0a84ff 12%, transparent); }
+.xchip.pain { color: #ff3b30; background: color-mix(in srgb, #ff3b30 10%, transparent); }
+.xchip.pain.on { color: #fff; background: #ff3b30; }
 .tag.dl { border: 0; font-family: inherit; color: #0a84ff; background: color-mix(in srgb, #0a84ff 13%, transparent); }
 .last ion-icon { flex: none; font-size: 15px; }
 
