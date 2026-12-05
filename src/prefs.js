@@ -26,6 +26,7 @@ export const DEFAULT_PREFS = {
   dropPct: 10,      // … by this much
   deloadPct: 10,    // light week: this much lighter
   deloadHalf: true, // light week: half the sets
+  bigJump: true,    // next weight too big a jump (small dumbbells) → more reps first, then the jump
   comeback: true,   // lighter workouts after time off / an injury (comeback.js)
   comebackPace: 'normal', // 'slow' | 'normal' | 'fast': how quickly the ramp gets back to the old weights
   comebackAuto: true, // notice a long gap by itself (no break marked)

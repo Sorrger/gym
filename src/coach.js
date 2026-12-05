@@ -10,11 +10,18 @@ import { sorted, deloadKg, deloadSets } from './store'
 import { prefs, rirLabel, deloadWords } from './prefs'
 import { fmtWU } from './units'
 import { gw } from './account'
-import { heavier, lighter } from './gear'
+import { heavier, lighter, floorOf } from './gear'
 import { pickHistory, stuck } from './offday'
 import { comeback, comebackSets } from './comeback'
 
 const roundTo = (v, st) => Math.round(v / st) * st
+// a jump to the next weight is too big when it wouldn't allow the bottom of the range any more (small dumbbells:
+// 8 → 10 kg is +25 %); then more reps first, up to MAX_REPS (growth works up to ~30 reps near failure)
+export const MAX_REPS = 30
+const repsAt = (W, r, w) => Math.floor(30 * (W * (1 + r / 30) / w - 1) + 1e-9) // Epley: reps a set at w would give
+// one rep under the bottom right after a jump is normal (8, 7, 6), so lo − 1 is still fine
+export const jumpOk = (W, w, r, lo) => prefs.bigJump === false || w <= W || repsAt(W, r, w) >= lo - 1
+const needAt = (W, w, lo) => Math.ceil(30 * (w * (1 + (lo - 1) / 30) / W - 1) - 1e-9) // reps at W that make the jump fine
 const gain = q => (q == null ? prefs.repsGain : q >= prefs.rirUp ? prefs.repsGain + 1 : q >= 1 ? prefs.repsGain : 0)
 const qTxt = sets => (sets.some(x => x.q != null) ? ` (zapas ${sets.map(x => (x.q == null ? '?' : rirLabel(x.q))).join(', ')})` : '')
 const repsWord = n => (n === 1 ? 'powtórzenie' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'powtórzenia' : 'powtórzeń')
@@ -27,7 +34,7 @@ function history(key, session, max = 4, unit = null) {
     if (o.deload || o.id === session.id || o.date > session.date || (o.date === session.date && o.started >= session.started)) continue
     let done = (o.ex?.[key] || []).filter(x => x.d && x.w != null && x.t !== 'w')
     if (unit && done.length && (unit === 'kg') !== done.some(x => x.r != null)) done = []
-    if (done.length) out.push({ date: o.date, sets: done })
+    if (done.length) out.push({ date: o.date, sets: done, ramp: !!o.ramp?.[key], rng: o.rng?.[key] })
     if (out.length >= max) break
   }
   return out
@@ -50,12 +57,22 @@ export function suggest(g, session) {
   const { lo } = range
   // a single weaker workout (bad day, first one back after an injury) or workouts during a break don't count
   const picked = pickHistory(history(g.key, session, Math.max(3, prefs.failN + 1) + 2, g.unit), { unit: g.unit, sets: g.sets, lo, assist: isAssisted(g), name: g.name || g.key })
-  const hist = picked.hist
+  // a comeback step was lighter on purpose and told to keep 2-3 reps in reserve: its "Zapas" says nothing about the weight
+  const hist = picked.hist[0]?.ramp ? [{ ...picked.hist[0], sets: picked.hist[0].sets.map(({ q, ...x }) => x) }, ...picked.hist.slice(1)] : picked.hist
   const why = picked.skipped ? `Ostatni trening (${dm(picked.skipped.date)}) był słabszy, więc liczę od wcześniejszego – wracasz do swoich ciężarów. `
     : picked.paused ? 'Treningi z przerwy (kontuzja, choroba) nie zmieniają podpowiedzi. ' : ''
   // back after a break / an injury: a few lighter workouts first (comeback.js)
-  const cb = !session.deload && comeback(g, session.date, sorted(), session.id)
-  if (cb) return comebackTip(g, cb, range)
+  // in a light week the lighter of the two
+  const cb = comeback(g, session.date, sorted(), session.id)
+  if (cb && (!session.deload || cb.pct < 1 - prefs.deloadPct / 100)) {
+    const tip = comebackTip(g, cb, range)
+    if (session.deload) tip.sets = tip.sets.slice(0, deloadSets(g.sets || 1))
+    return tip
+  }
+  // the rep range of this exercise was changed in the plan since last time (e.g. 6-8 → 10-12): a new weight from
+  // the estimated max, for the bottom of the new range with ~2 reps in reserve
+  const rb = !session.deload && hist[0]?.rng && hist[0].rng !== `${range.lo}-${range.hi}` && rebase(g, hist[0], range)
+  if (rb) return rb
   const res = suggestFrom(g, session, hist, range)
   if (res && why && res.kind !== 'first' && res.kind !== 'stage') { res.text = why + res.text; res.offday = true }
   return res
@@ -65,10 +82,11 @@ const pctTxt = p => Math.round(p * 100) + '%'
 
 // the comeback step as a suggestion: share of the weight (or reps/seconds) from before the break, bottom of the range
 export function comebackTip(g, cb, { lo }) {
-  const title = cb.injured ? 'Powrót po kontuzji' : 'Powrót po przerwie'
+  const title = cb.injured ? 'Powrót po kontuzji' : cb.ill ? 'Powrót po chorobie' : 'Powrót po przerwie'
   const stepTxt = cb.pct >= 1 ? 'Ostatni krok powrotu' : `Krok ${cb.step + 1} z ${cb.steps}`
   const pain = cb.injured ? (cb.sev === 'hard' ? 'Po poważnej kontuzji ćwicz tę partię tylko za zgodą lekarza lub fizjoterapeuty i trzymaj się ich zaleceń. ' : '') +
-    'Ból w trakcie do 3 na 10, który mija do rana, jest w porządku – następnym razem krok dalej. Mocniejszy ból albo nie mija do rana – zaznacz „Bolało”, a zostaniesz na lżejszym.'
+    'Ból w trakcie do 3 na 10, który mija do rana, jest w porządku – następnym razem krok dalej. Mocniejszy ból albo nie mija do rana – zaznacz „Bolało”: zostaniesz na tym kroku, a gdy zaboli znowu, wrócisz krok niżej.'
+    : cb.ill ? 'Po chorobie organizm jeszcze się regeneruje – jeden lżejszy trening, potem normalnie. Jeśli w ostatnich dniach była gorączka, odpuść jeszcze dzień lub dwa.'
     : 'Po przerwie siła szybko wraca – kilka lżejszych treningów chroni stawy i ścięgna, które odzwyczaiły się od ciężaru.'
   const { sets, from, to } = comebackSets(g, cb, lo)
   let short, what
@@ -82,6 +100,25 @@ export function comebackTip(g, cb, { lo }) {
   }
   return { kind: 'comeback', title, short, note: pain, comeback: cb,
     text: `${stepTxt}: ${what}, zostaw 2–3 powtórzenia w zapasie.`, sets }
+}
+
+function rebase(g, h, { lo, hi }) {
+  const n = g.sets || 1, unit = UNITS[g.unit].short, work = h.sets.filter(working)
+  if (!work.length) return null
+  if (g.unit !== 'kg') {
+    const v = Math.min(hi, Math.max(lo, Math.max(...work.map(x => x.w))))
+    return { kind: 'same', title: 'Nowy zakres', short: `${v} ${unit}`, text: `Zakres zmienił się na ${lo}-${hi}. Dziś ${n} × ${v} ${unit}${unit.endsWith('.') ? '' : '.'}`, sets: Array.from({ length: n }, () => ({ w: v })) }
+  }
+  const assist = isAssisted(g), inc = incOf(g, prefs.stepKg)
+  const W = workWeight(work, assist), was = h.rng
+  if (assist) return { kind: 'same', title: 'Nowy zakres', short: `${fmtWU(W)} × ${lo}`, text: `Zakres zmienił się z ${was} na ${lo}-${hi}. Zostań na ${fmtWU(W)} i celuj w ${lo}.`, sets: Array.from({ length: n }, () => ({ w: W, r: lo })) }
+  const e1 = Math.max(...work.filter(x => x.w === W).map(x => W * (1 + ((x.r ?? lo) + (x.q ?? 0)) / 30)))
+  let w = Math.floor(e1 / (1 + (lo + 2) / 30) / inc + 1e-9) * inc
+  w = w < W ? lighter(g, W, w, inc) : w > W ? Math.min(heavier(g, W, Math.max(1, Math.round((w - W) / inc)), inc), w) : W
+  w = Math.max(floorOf(g) && W >= floorOf(g) ? floorOf(g) : 0, w)
+  return { kind: 'same', title: 'Nowy zakres', short: `${fmtWU(w)} × ${lo}`,
+    text: `Zakres zmienił się z ${was} na ${lo}-${hi}. Z ${fmtWU(W)} × ${work.map(x => x.r).join(', ')} wychodzi dziś ok. ${fmtWU(w)} × ${lo} – potem normalnie dochodź do ${hi}.`,
+    sets: Array.from({ length: n }, () => ({ w, r: lo })) }
 }
 
 function suggestFrom(g, session, hist, range) {
@@ -135,14 +172,26 @@ function suggestFrom(g, session, hist, range) {
   if (top) {
     // way above the range (every set 3+ reps over the top) → a double step, otherwise one step
     const k = reps.every(r => r >= hi + 3) ? 2 : 1
-    const w = assist ? Math.max(0, W - k * inc) : heavier(g, W, k, inc)
+    let w = assist ? Math.max(0, W - k * inc) : heavier(g, W, k, inc)
+    const able = Math.min(...work.map(x => (x.r ?? lo) + (x.q ?? 0))) // reps that were possible, reserve included
+    if (!assist && k === 2 && !jumpOk(W, w, able, lo)) w = heavier(g, W, 1, inc)
+    if (!assist && !jumpOk(W, w, able, lo) && Math.min(...reps) < MAX_REPS) {
+      const need = Math.min(MAX_REPS, needAt(W, w, lo))
+      const target = Array.from({ length: n }, (_, i) => {
+        const x = work[i] ?? work[work.length - 1], r = x.r ?? lo
+        return Math.min(MAX_REPS, Math.max(r, Math.min(need, r + Math.max(1, gain(x.q)))))
+      })
+      return { kind: 'same', title: 'Najpierw więcej powtórzeń', short: `${fmtWU(W)} × ${target.join(', ')}`,
+        text: `Ostatnio ${lastTxt} – góra zakresu zrobiona, ale ${fmtWU(w)} to duży skok (+${Math.round((w / W - 1) * 100)}%). Zostań na ${fmtWU(W)} i zrób ${target.join(', ')}. Przy ${need} powtórzeniach w każdej serii przejdziesz na ${fmtWU(w)} × ${lo}.`,
+        sets: target.map(r => ({ w: W, r })) }
+    }
     return { kind: 'up', title: assist ? 'Mniej wspomagania' : 'Dodaj ciężar', short: `${fmtWU(w)} × ${lo}`,
       text: `Ostatnio ${lastTxt} – ${!reps.every(r => r >= hi) ? `za lekko, w każdej serii zostało ${prefs.rirUp}+ powtórzeń` : `wszystkie serie na górze zakresu (${lo}-${hi})`}. Dziś ${fmtWU(w)} i celuj w ${lo}, potem z treningu na trening dochodź do ${hi}.`,
       sets: Array.from({ length: n }, () => ({ w, r: lo })) }
   }
   // stuck: prefs.failN workouts in a row at this weight with a set under the bottom of the range AND no more total reps
   // than the time before (a normal 8, 7, 6 right after adding weight, then 8, 8, 7, is progress – not a reason to go lighter)
-  if (reps.some(r => r < lo) && stuck(hist, lo, assist)) {
+  if (reps.some(r => r < lo) && !hist[0].ramp && stuck(hist.filter(h => !h.ramp), lo, assist)) {
     const w = assist ? W + 2 * inc : lighter(g, W, roundTo(W * (1 - prefs.dropPct / 100), inc), inc)
     return { kind: 'down', title: 'Lżej, żeby ruszyć dalej', short: `${fmtWU(w)} × ${lo}`,
       text: `${prefs.failN === 1 ? 'Trening' : prefs.failN + ' treningi z rzędu'} poniżej ${lo} powtórzeń na ${fmtWU(W)}. Zejdź na ${fmtWU(w)}, zrób ${lo}-${hi} czysto i buduj od nowa.`,
@@ -150,7 +199,8 @@ function suggestFrom(g, session, hist, range) {
   }
   const target = Array.from({ length: n }, (_, i) => {
     const x = work[i] ?? work[work.length - 1]
-    return Math.min(hi, Math.max(lo, (x.r ?? lo) + gain(x.q)))
+    // above the top only while building up to a big jump: never ask for fewer reps than were done
+    return Math.min(Math.max(hi, x.r ?? lo), Math.max(lo, (x.r ?? lo) + gain(x.q)))
   })
   const left = hi * n - target.reduce((a, b) => a + b, 0)
   return { kind: 'same', title: 'Ten sam ciężar, więcej powtórzeń', short: `${fmtWU(W)} × ${target.join(', ')}`,
@@ -161,7 +211,7 @@ function suggestFrom(g, session, hist, range) {
 
 // during the workout: after a ticked set, advice for the sets still to do.
 // Only for clear cases, a normal drop like 8, 7, 6 says nothing:
-//  - below the range with 0 (or unknown) left → lighter (~10 %, at least one step) and the bottom of the range
+//  - 2+ reps under the range, or under it with 0 left → lighter (~10 %, at least one step) and the bottom of the range
 //  - 3+ left at the top of the range, or 3+ reps over it → one step heavier
 // Assisted machine: the other way round. Not in a deload week (it is light on purpose). Null when nothing to say
 // or the remaining sets already have that weight.
@@ -175,7 +225,8 @@ export function live(g, session) {
   if (!last || last.w == null || !rest.length || !range) return null
   const { lo, hi } = range, r = last.r ?? DEF_REPS, q = last.q, inc = incOf(g, prefs.stepKg), assist = isAssisted(g)
   const kg = v => fmtWU(v)
-  if (r < lo && (q == null || q === 0)) {
+  // one rep short with no reserve logged is a normal set; 2+ short, or short with 0 left marked, is too heavy
+  if ((r < lo && q === 0) || (r <= lo - 2 && (q == null || q === 0))) {
     const w = assist ? last.w + inc : lighter(g, last.w, roundTo(last.w * (1 - prefs.dropPct / 100), inc), inc)
     if (rest.every(x => x.w != null && (assist ? x.w >= w : x.w <= w))) return null
     return { kind: 'down', w, r: lo, short: `${kg(w)} × ${lo}`,
@@ -183,6 +234,7 @@ export function live(g, session) {
   }
   if (((q != null && q >= prefs.rirUp && r >= hi) || r >= hi + 3) && !comeback(g, session.date, sorted(), session.id)) {
     const w = assist ? Math.max(0, last.w - inc) : heavier(g, last.w, 1, inc)
+    if (!assist && !jumpOk(last.w, w, r + (q ?? 0), lo)) return null
     if (rest.every(x => x.w != null && (assist ? x.w <= w : x.w >= w))) return null
     return { kind: 'up', w, r: lo, short: `${kg(w)} × ${lo}`,
       text: `Za lekko (${r}${q != null && q >= prefs.rirUp ? ', zapas ' + rirLabel(q) : ''}). ${assist ? 'Mniej pomocy' : 'Kolejne serie'}: ${kg(w)} × ${lo}` }

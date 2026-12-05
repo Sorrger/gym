@@ -40,7 +40,7 @@ function stalled(from) {
   const list = sorted().filter(s => hasData(s) && !s.deload && s.date >= from).reverse()
   const seen = new Map()
   for (const s of list) for (const g of entriesOf(s.day, s)) {
-    const done = (s.ex?.[g.key] || []).filter(x => x.d && x.w != null)
+    const done = s.ramp?.[g.key] ? [] : (s.ex?.[g.key] || []).filter(x => x.d && x.w != null)
     if (!done.length) continue
     const as = isAssisted(g), lo = rangeOf(g.target)?.lo || 6
     const v = g.unit !== 'kg' ? Math.max(...done.map(x => x.w)) : as ? -Math.min(...done.map(x => x.w)) : Math.max(...done.map(x => x.w * (1 + (x.r ?? lo) / 30)))

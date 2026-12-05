@@ -12,7 +12,8 @@ await import('./t3.mjs')
 await import('./t4.mjs')
 await import('./t5.mjs')
 await import('./t6.mjs')
-const { T1, T2, T3, T4, T5, T6 } = globalThis
-const n = T1.n + T2.n + T3.n + T4.n + T5.n + T6.n, fails = T1.fails + T2.fails + T3.fails + T4.fails + T5.fails + T6.fails
+await import('./t7.mjs')
+const { T1, T2, T3, T4, T5, T6, T7 } = globalThis
+const n = T1.n + T2.n + T3.n + T4.n + T5.n + T6.n + T7.n, fails = T1.fails + T2.fails + T3.fails + T4.fails + T5.fails + T6.fails + T7.fails
 console.log(`\n${n - fails}/${n} passed`)
 process.exitCode = fails ? 1 : 0

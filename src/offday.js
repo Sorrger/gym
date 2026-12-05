@@ -36,13 +36,15 @@ function mainWeight(sets, assist) {
 }
 
 /** the coach's "stuck" rule on a history (hist[0] = the workout just done): prefs.failN workouts in a row at the
- *  working weight with a set under the bottom of the range and no more total reps than the time before */
+ *  working weight at least 2 reps short of the bottom of the range and no more total reps than the time before */
 export function stuck(hist, lo, assist = false) {
   if (!hist.length) return false
   const W = mainWeight(hist[0].sets, assist)
   const sum = a => a.reduce((t, r) => t + (r ?? 0), 0)
   const runs = hist.slice(0, prefs.failN).map(h => h.sets.filter(x => x.w === W && working(x)))
-  return runs.length === prefs.failN && runs.every(a => a.length && a.some(x => x.r != null && x.r < lo)) &&
+  // one rep short in one set (6, 6, 5 at 6-8) is a normal day, not a failure: at least 2 reps missing in total
+  const short = a => a.reduce((t, x) => t + (x.r != null && x.r < lo ? lo - x.r : 0), 0)
+  return runs.length === prefs.failN && runs.every(a => a.length && short(a) >= 2) &&
     runs.every((a, k) => !k || sum(runs[k - 1].map(x => x.r).slice(0, a.length)) <= sum(a.map(x => x.r).slice(0, runs[k - 1].length)))
 }
 

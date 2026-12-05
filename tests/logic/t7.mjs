@@ -1,0 +1,198 @@
+// Whole-chain simulation: a lifter follows the coach for weeks (strength model = Epley, reps in reserve logged or not)
+// and the run is checked for sense: weights on the steps, no going down while getting stronger, comeback / light week /
+// bad day / big dumbbell jumps / injury / lb all fit together.
+const { store, plan, coach, prefsM } = await import('./b.mjs')
+const { state } = store
+const { prefs, DEFAULT_PREFS } = prefsM
+let n = 0, fails = 0
+const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra ?? '') } else console.log('ok  ', m) }
+const keep = JSON.parse(JSON.stringify(prefs))
+for (const k of Object.keys(DEFAULT_PREFS)) prefs[k] = JSON.parse(JSON.stringify(DEFAULT_PREFS[k]))
+prefs.pauses = []
+const clear = () => { for (const k of Object.keys(state.sessions)) delete state.sessions[k] }
+const addD = (d, k) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + k); return store.iso(x) }
+const bench = plan.entriesOf(0).find(x => /ławce płaskiej/.test(x.key))
+const lat = plan.entriesOf(0).find(x => /bokiem/.test(x.key))
+const day = 0
+let id = 0
+
+/** run n workouts of g. opt: S (e1RM), grow per workout, rir (log reserve), gap(i) days before workout i,
+ *  at(i, ctx) hook (change S, flag deload, mark pain…), start weight. → log of { i, date, kind, w, t (targets), done } */
+function sim(g, opt) {
+  clear()
+  let S = opt.S, date = opt.from || '2026-01-05'
+  const log = []
+  for (let i = 0; i < opt.n; i++) {
+    if (i) date = addD(date, opt.gap ? opt.gap(i) : 3)
+    const s = { id: 'w' + (++id), date, started: Date.parse(date + 'T18:00'), day, ex: {}, finished: false }
+    const ctx = { S, s, i, today: 1 }
+    opt.at?.(i, ctx); S = ctx.S
+    state.sessions[s.id] = s
+    store.markRamp(s)
+    const gg = plan.entriesOf(day).find(x => x.key === g.key) || g // the plan may have changed (rep range)
+    const { lo } = plan.rangeOf(gg.target)
+    const sg = coach.suggest(gg, s)
+    const pre = store.prefill(gg, s.deload ? store.deloadSets(gg.sets) : gg.sets, !!s.deload, s.id)
+    const targets = sg?.sets || pre.map(x => ({ w: x.w ?? opt.w0, r: x.r ?? lo }))
+    const sets = targets.map((t, k) => {
+      const w = t.w ?? opt.w0
+      const can = Math.floor(30 * (S * ctx.today / w - 1)) - (k >= 2 ? 1 : 0)
+      const r = Math.max(1, Math.min(can, t.r ?? lo))
+      return { w, r, d: true, ...(opt.rir !== false ? { q: Math.max(0, Math.min(3, can - r)) } : {}) }
+    })
+    s.ex[g.key] = sets; s.finished = true; s.updated = s.started + 3600e3
+    if (ctx.pain) s.pain = { [g.key]: true }
+    log.push({ i, date, kind: sg?.kind, w: sets[0].w, t: targets.map(x => x.r), done: sets.map(x => x.r), pre: pre[0]?.w, ramp: s.ramp?.[g.key], dl: !!s.deload })
+    S *= 1 + (opt.grow ?? 0.004)
+  }
+  return log
+}
+const onStep = (w, st) => Math.abs(w / st - Math.round(w / st)) < 1e-6
+const show = log => log.map(x => `${x.i}:${x.kind || '-'} ${x.w}×${x.done.join(',')}`).join(' | ')
+
+// 1) steady lifter, reserve logged: only up / same, weights on 2,5 kg, never down, e1RM follows real strength
+for (const rir of [true, false]) {
+  const L = sim(bench, { S: 80, w0: 60, n: 40, rir })
+  const ws = L.map(x => x.w)
+  ok(L.every(x => x.kind !== 'down'), `chain ${rir ? 'with' : 'without'} reserve: never "lighter" while getting stronger`, show(L))
+  ok(ws.every((w, i) => !i || w >= ws[i - 1]), `chain ${rir ? 'with' : 'without'} reserve: weights only go up`, ws.join(' '))
+  ok(ws.every(w => onStep(w, 2.5)), `chain ${rir ? 'with' : 'without'} reserve: every weight on a 2,5 kg step`)
+  const e1 = L.at(-1).w * (1 + Math.min(...L.at(-1).done) / 30), S = 80 * 1.004 ** 39
+  ok(e1 > S * 0.85 && e1 <= S * 1.01, `chain ${rir ? 'with' : 'without'} reserve: what is lifted tracks real strength (${e1.toFixed(1)} of ${S.toFixed(1)})`)
+  ok(L.every(x => x.t.every(r => r >= 6 && r <= 8)), `chain ${rir ? 'with' : 'without'} reserve: targets inside 6-8`, L.map(x => x.t.join(',')).join(' '))
+  ok(L.filter((x, i) => i && x.w > L[i - 1].w).length >= 4, `chain ${rir ? 'with' : 'without'} reserve: weight added several times`)
+}
+// 2) strength stops (plateau): no ping-pong between weights, few drops
+{
+  const L = sim(bench, { S: 80, w0: 62.5, n: 30, grow: 0 })
+  const downs = L.filter(x => x.kind === 'down').length, changes = L.filter((x, i) => i && x.w !== L[i - 1].w).length
+  ok(downs <= 2 && changes <= 6, `plateau: at most 2 drops and few weight changes (drops ${downs}, changes ${changes})`, show(L))
+}
+// 3) one bad day (sleep, illness) → the next workout isn't lighter
+{
+  const L = sim(bench, { S: 80, w0: 60, n: 20, at: (i, c) => { if (i === 12) c.today = 0.85 } })
+  ok(L[13].w >= L[11].w && L[13].kind !== 'down', 'bad day: the workout after it is not lighter', show(L.slice(10, 15)))
+}
+// 4) six weeks off: 80 / 90 / 100 % ramp, prefill = coach, no jump from the ramp's reserve, back to the old weight soon
+{
+  let preW
+  // detrained strength comes back faster than it was first built ("muscle memory"): +2 % a workout until the old level
+  let old = 0
+  const L = sim(bench, { S: 80, w0: 60, n: 34, gap: i => (i === 20 ? 42 : 3), at: (i, c) => { if (i === 20) { old = c.S; c.S *= 0.93 } else if (i > 20 && c.S < old) c.S = Math.min(old, c.S * 1.02) } })
+  preW = L[19].w
+  const R = L.slice(20, 23)
+  ok(R.map(x => x.kind).join() === 'comeback,comeback,comeback', 'six weeks off: three comeback workouts', show(R))
+  ok(Math.abs(R[0].w - preW * 0.8) <= 2.5 && Math.abs(R[1].w - preW * 0.9) <= 2.5 && R[2].w === preW, `six weeks off: 80 % → 90 % → the old ${preW} kg`, R.map(x => x.w).join(' '))
+  ok(R.every(x => x.pre === x.w), 'six weeks off: the new workout is prefilled with the same numbers as the coach says')
+  ok(R.every(x => x.ramp), 'six weeks off: the comeback steps are marked (not in strength stats / stuck rule)')
+  ok(L[23].kind !== 'up' || L[23].w <= preW + 2.5, 'after the ramp: the 3+ reserve of the light steps does not jump the weight', show(L.slice(22, 25)))
+  ok(L.slice(23).every(x => x.kind !== 'down' && x.kind !== 'comeback'), 'after the ramp: normal progression, no drops', show(L.slice(23)))
+  ok(L.at(-1).w >= preW, `after the ramp: back at or above ${preW} kg within ~10 workouts (${L.at(-1).w})`)
+}
+// 5) light week every 6th workout: lighter, half the sets, then the numbers come back
+prefs.deloadHalf = true
+{
+  const L = sim(bench, { S: 80, w0: 60, n: 25, at: (i, c) => { if (i % 8 === 7) c.s.deload = true } })
+  const D = L.filter(x => x.dl)
+  ok(D.every(x => x.kind === 'deload' && x.done.length === 2 && x.w < L[x.i - 1].w), 'light week: lighter and half the sets', show(D))
+  ok(D.every(x => L[x.i + 1] && L[x.i + 1].w >= L[x.i - 1].w), 'light week: the next workout is back on (or above) the weight before it', D.map(x => L[x.i - 1].w + '→' + L[x.i + 1]?.w).join(' '))
+}
+// 6) a light week that falls inside a comeback ramp: the lighter of the two
+{
+  const L = sim(bench, { S: 80, w0: 60, n: 24, gap: i => (i === 20 ? 42 : 3), at: (i, c) => { if (i === 21) c.s.deload = true } })
+  const pre = L[19].w
+  ok(L[21].w <= Math.max(L[20].w, pre * 0.9) && L[21].done.length === 2, 'comeback + light week: not heavier than the comeback step, half the sets', show(L.slice(19, 24)))
+}
+// 7) small dumbbells (8 → 10 kg = +25 %): reps above the range first, every jump lands near the bottom of the range
+prefs.gearOn = true; prefs.dbSet = [2, 4, 6, 8, 10, 12, 14, 16]
+{
+  const L = sim(lat, { S: 12, w0: 8, n: 45, grow: 0.006 })
+  const jumps = L.filter((x, i) => i && x.w > L[i - 1].w)
+  ok(jumps.length >= 1 && jumps.every(x => x.done[0] >= 9), 'small dumbbells: after each jump the first set still reaches ~the bottom (9+ of 10-15)', show(jumps))
+  ok(L.every(x => prefs.dbSet.includes(x.w)), 'small dumbbells: only dumbbells the gym has')
+  ok(L.some(x => x.t.some(r => r > 15)), 'small dumbbells: reps above 15 while building up to the big jump', show(L.slice(0, 12)))
+  ok(L.every(x => x.t.every(r => r <= 30)), 'small dumbbells: never more than 30 reps')
+  prefs.bigJump = false
+  const L2 = sim(lat, { S: 12, w0: 8, n: 12, grow: 0.006 })
+  ok(L2.some(x => x.w === 10) && L2.every(x => x.t.every(r => r <= 15)), 'small dumbbells, rule off: jump at the top of the range as before', show(L2))
+  prefs.bigJump = true
+}
+prefs.gearOn = false; prefs.dbSet = []
+// 8) medium shoulder injury while training on: 60 % … 100 %, "Bolało" holds a step, never heavier than before the injury during the ramp
+{
+  let pre = 0
+  const L = sim(bench, { S: 80, w0: 60, n: 32, at: (i, c) => {
+    if (i === 20) prefs.pauses = [{ from: c.s.date, to: addD(c.s.date, 10), why: 'injury', sev: 'mid', area: ['shoulder'] }]
+    if (i >= 20 && i <= 21) c.S *= 0.97
+    if (i === 22) c.pain = true
+  } })
+  pre = L[19].w
+  const R = L.slice(20, 27)
+  ok(R[0].kind === 'comeback' && Math.abs(R[0].w - pre * 0.6) <= 2.5, `injury: first workout ~60 % of ${pre}`, show(R))
+  ok(R[3].w === R[2].w, '"Bolało" on a step → the next workout stays on that step', show(R))
+  ok(R.every(x => x.w <= pre), 'injury: never above the weight before it during the ramp', R.map(x => x.w).join(' '))
+  ok(L.slice(28).every(x => x.kind !== 'comeback'), 'injury: back to normal progression after the ramp', show(L.slice(26)))
+  prefs.pauses = []
+}
+// 9) lb: every weight on a 5 lb step, light week too
+prefs.units = 'lb'
+{
+  const LB = 0.45359237
+  const L = sim(bench, { S: 80, w0: 135 * LB, n: 25, at: (i, c) => { if (i === 15) c.s.deload = true } })
+  ok(L.every(x => Math.abs(x.w / LB / 5 - Math.round(x.w / LB / 5)) < 1e-3), 'lb: every weight on a 5 lb step (light week included)', L.map(x => (x.w / LB).toFixed(1)).join(' '))
+}
+prefs.units = 'kg'
+// 10) barbell never below the empty bar (comeback 50 % of a light barbell lift)
+{
+  prefs.pauses = []
+  const L = sim(bench, { S: 32, w0: 25, n: 14, gap: i => (i === 10 ? 70 : 3), at: (i, c) => { if (i === 10) prefs.pauses = [{ from: addD(c.s.date, -60), to: addD(c.s.date, -1), why: 'injury', sev: 'hard', area: [] }] } })
+  ok(L.every(x => x.w >= 20), 'barbell: never lighter than the empty 20 kg bar', show(L.slice(9)))
+  prefs.pauses = []
+}
+
+// 11) illness: 7 days marked (gap 9 days) → one 90 % workout, then normal; 3 days ill → nothing
+{
+  const L = sim(bench, { S: 80, w0: 60, n: 24, gap: i => (i === 20 ? 9 : 3), at: (i, c) => { if (i === 20) prefs.pauses = [{ from: addD(c.s.date, -8), to: addD(c.s.date, -2), why: 'ill' }] } })
+  const pre = L[19].w
+  ok(L[20].kind === 'comeback' && Math.abs(L[20].w - pre * 0.9) <= 2.5 && L[21].w === pre && L[22].kind !== 'comeback', `illness 7 days: one workout at ~90 % of ${pre}, back to it, then normal`, show(L.slice(19, 23)))
+  prefs.pauses = []
+  const L2 = sim(bench, { S: 80, w0: 60, n: 22, gap: i => (i === 20 ? 5 : 3), at: (i, c) => { if (i === 20) prefs.pauses = [{ from: addD(c.s.date, -4), to: addD(c.s.date, -2), why: 'ill' }] } })
+  ok(L2[20].kind !== 'comeback', 'illness 3 days: no lighter workout', show(L2.slice(19, 22)))
+  prefs.pauses = []
+}
+// 12) half a year away: starts at 60 %, five steps
+{
+  const L = sim(bench, { S: 80, w0: 60, n: 22, gap: i => (i === 20 ? 180 : 3) })
+  const pre = L[19].w
+  ok(L[20].kind === 'comeback' && Math.abs(L[20].w - pre * 0.6) <= 2.5, `half a year away: first workout ~60 % of ${pre}`, show(L.slice(19)))
+}
+// 13) rep range changed in the plan (6-8 → 10-12, later 10-12 → 4-6): a new weight from the estimated max, then normal
+{
+  const row = plan.PLAN[0].ex.find(e => e[0] === bench.key), was = row[1]
+  const L = sim(bench, { S: 80, w0: 60, n: 26, at: (i, c) => { if (i === 15) row[1] = '3 × 10-12'; if (i === 22) row[1] = '3 × 4-6' } })
+  row[1] = was
+  const a = L[15], b = L[22]
+  ok(a.w < L[14].w && a.t.every(r => r === 10) && a.done.every(r => r >= 10), `range 6-8 → 10-12: lighter (${L[14].w} → ${a.w}) and 10 reps really possible`, show(L.slice(14, 18)))
+  ok(L.slice(16, 22).every(x => x.t.every(r => r >= 10 && r <= 12)), 'range 10-12: then normal targets inside 10-12', show(L.slice(16, 22)))
+  ok(b.w > L[21].w && b.t.every(r => r === 4) && b.done.every(r => r >= 4), `range 10-12 → 4-6: heavier (${L[21].w} → ${b.w}), 4 reps possible`, show(L.slice(21, 24)))
+}
+// 14) a break with a hotel-gym workout in the middle (lighter dumbbells): it doesn't count, no comeback (no real gap)
+{
+  const L = sim(bench, { S: 80, w0: 60, n: 24, gap: i => (i === 20 || i === 21 ? 7 : 3), at: (i, c) => {
+    if (i === 20) { prefs.pauses = [{ from: addD(c.s.date, -6), to: addD(c.s.date, 6), why: 'away' }]; c.today = 0.7 }
+  } })
+  ok(L[21].kind !== 'comeback' && L[21].w >= L[19].w, 'holiday with one light hotel workout → afterwards back on the weight before, no ramp', show(L.slice(19, 23)))
+  prefs.pauses = []
+}
+// 15) the same exercise in two trainings shares one history
+{
+  clear()
+  const s1 = { id: 'x1', date: '2026-03-02', started: Date.parse('2026-03-02T18:00'), day: 3, ex: { [bench.key]: [{ w: 70, r: 8, d: true }, { w: 70, r: 8, d: true }, { w: 70, r: 8, d: true }] }, finished: true }
+  state.sessions.x1 = s1
+  const sg = coach.suggest(bench, { id: 'x2', date: '2026-03-05', started: Date.parse('2026-03-05T18:00'), day: 0, ex: {} })
+  ok(sg.kind === 'up' && sg.sets[0].w === 72.5, 'shared exercise: done in another training → the next one builds on it', JSON.stringify(sg.sets?.[0]))
+}
+
+for (const k of Object.keys(keep)) prefs[k] = keep[k]
+clear()
+globalThis.T7 = { n, fails }

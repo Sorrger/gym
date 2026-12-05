@@ -20,8 +20,10 @@ function gapShape(days) {
   if (days < (prefs.comebackGap ?? 14)) return null
   if (days < 28) return [0.9, 2]
   if (days < 56) return [0.8, 3]
-  return [0.7, 4]
+  if (days < 120) return [0.7, 4]
+  return [0.6, 5] // months away: more is lost
 }
+const ILL = [0.9, 2] // a marked illness of 5+ days: one easier workout, even when the gap itself is short
 const r20 = v => Math.round(v * 20) / 20
 /** the shares of the old weight, one per comeback workout, shaped by prefs.comebackPace */
 export function ramp(shape, pace = prefs.comebackPace) {
@@ -36,6 +38,7 @@ export const injuryRamp = sev => ramp(INJURY[sev] || INJURY.light)
 
 const DAY = 864e5
 const days = (a, b) => Math.round((new Date(b + 'T12:00').getTime() - new Date(a + 'T12:00').getTime()) / DAY)
+const addDay = d => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0') }
 const working = x => x.d && x.w != null && x.t !== 'w'
 const trained = o => o.offApp || Object.values(o.ex || {}).some(a => (a || []).some(x => x.d))
 const did = (o, key) => !o.deload && (o.ex?.[key] || []).some(working)
@@ -46,12 +49,12 @@ export function comeback(g, date, list, self = null) {
   if (prefs.comeback === false) return null
   const key = g.key, name = g.name || g.key
   const earlier = list.filter(o => o.id !== self && o.date <= date)
-  // workouts of this exercise since `from` (comeback steps); a painful one cancels a good one
+  // workouts of this exercise since `from` (comeback steps); a painful one doesn't move on, every further one goes back a step
   /** @param {string} from @param {(o: any) => boolean} [pre] */
   const steps = (from, pre = undefined) => {
     let ok = 0, sore = 0
     for (const o of earlier) if (o.date >= from && !pre?.(o) && did(o, key)) { if (o.pain?.[key]) sore++; else ok++ }
-    return Math.max(0, ok - sore)
+    return Math.max(0, ok - Math.max(0, sore - 1))
   }
   const cands = []
   const add = (r, from, ref, extra, pre) => {
@@ -74,6 +77,12 @@ export function comeback(g, date, list, self = null) {
       break
     }
     next = d
+  }
+  // a marked illness (5+ days): the first workout after it a bit lighter, for everything
+  for (const p of (prefs.pauses || []).filter(p => p && p.why === 'ill' && p.from <= date && p.to && p.to < date)) {
+    if (days(p.from, p.to) + 1 < 5 || days(p.to, date) > 30) continue
+    const ref = earlier.find(o => o.date < p.from && did(o, key))
+    add(ramp(ILL), addDay(p.to), ref, { injured: false, sev: null, pause: p, days: null, ill: true })
   }
   // injuries that touch this exercise, newest first, ignored half a year after they ended
   for (const p of (prefs.pauses || []).filter(p => p && p.why === 'injury' && p.from <= date)) {

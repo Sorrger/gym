@@ -1,7 +1,7 @@
 // Changing one workout: swap a busy machine, cancel the light week, exercises added on the spot, notes, supersets
 import { MUSCLES } from './muscles'
 import { PLAN, exOf, entriesOf, groupsOf } from './plan'
-import { sorted, prefill, deloadSets } from './store'
+import { sorted, prefill, deloadSets, markRamp } from './store'
 
 // swap a plan exercise for its alternative in this workout (machine busy). Untouched sets of the old one are dropped,
 // the new one starts from its own history (deload rules too).
@@ -14,6 +14,7 @@ export function swapExercise(s, orig, to) {
   if (!Object.keys(s.swap).length) delete s.swap
   for (const g of before) if (!(s.ex[g.key] || []).some(x => x.d)) delete s.ex[g.key]
   for (const g of groupsOf(ex, s)) if (!s.ex[g.key]) { const n = g.sets || 1; s.ex[g.key] = prefill(g, s.deload ? deloadSets(n) : n, !!s.deload, s.id) }
+  markRamp(s)
   s.updated = Date.now()
 }
 // "Dziś trenuj normalnie" in a light-week workout: back to the full plan and numbers; the deload waits one more week
@@ -25,6 +26,7 @@ export function cancelDeload(s) {
     const full = prefill(g, g.sets || 1, false, s.id)
     full.forEach((v, i) => { if (!arr[i]) arr.push(v); else if (!arr[i].d) Object.assign(arr[i], v) })
   })
+  markRamp(s)
   s.updated = Date.now()
 }
 
@@ -41,6 +43,7 @@ export function addExtra(s, { name, unit, range, main = [], help = [] }) {
   s.extra = [...(s.extra || []), ex]
   extraMuscles(s)
   for (const g of groupsOf(ex, s)) if (!s.ex[g.key]) s.ex[g.key] = prefill(g, s.deload ? deloadSets(g.sets || 1) : g.sets || 1, !!s.deload, s.id)
+  markRamp(s)
   s.updated = Date.now()
   return true
 }

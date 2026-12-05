@@ -114,7 +114,14 @@ pf.dbSet = [20, 24, 28, 32]
 H2(dbs(24, [10, 10, 10, 10]))
 const DBg = plan.entriesOf(0, 'all').find(g => g.key === DB.key) || { ...DB, sets: 4 }
 const sg = coach.suggest(DBg, { id: 'now', date: '2026-12-02', started: Date.parse('2026-12-02T18:00'), day: 0, ex: {} })
-ok(sg.kind === 'up' && sg.sets[0].w === 28, 'coach: up to the next dumbbell the gym has (24 → 28)', JSON.stringify(sg))
+ok(sg.kind === 'same' && sg.sets[0].w === 24 && sg.sets[0].r === 11 && /duży skok/.test(sg.text), 'coach: 24 → 28 kg is +17 % (8-10) → more reps first', JSON.stringify(sg))
+pf.bigJump = false
+{ const s2 = coach.suggest(DBg, { id: 'now', date: '2026-12-02', started: Date.parse('2026-12-02T18:00'), day: 0, ex: {} })
+  ok(s2.kind === 'up' && s2.sets[0].w === 28, 'coach: big-jump rule off → up to the next dumbbell the gym has (24 → 28)', JSON.stringify(s2)) }
+pf.bigJump = true
+H2(dbs(24, [14, 14, 14, 14]))
+{ const s3 = coach.suggest(DBg, { id: 'now', date: '2026-12-02', started: Date.parse('2026-12-02T18:00'), day: 0, ex: {} })
+  ok(s3.kind === 'up' && s3.sets[0].w === 28, 'coach: enough reps at 24 → now the jump to 28', JSON.stringify(s3)) }
 ok(store.deloadKg(28, DB) === 24, 'light week: lands on an existing dumbbell')
 for (const k of Object.keys(keepP)) pf[k] = keepP[k]
 

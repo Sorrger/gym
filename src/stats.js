@@ -105,7 +105,7 @@ export function gainsOf(groups, from = '', to = '9999') {
   const all = sorted().filter(s => ticked(s) && !s.deload && !s.offApp).reverse(), out = []
   for (const { g, d, i } of groups) {
     const pts = []
-    for (const s of all) { const v = strengthVal(g, s.ex?.[g.key]); if (v != null && v > 0) pts.push({ date: s.date, v, raw: bestValue(g, s.ex?.[g.key]) }) }
+    for (const s of all) { const v = s.ramp?.[g.key] ? null : strengthVal(g, s.ex?.[g.key]); if (v != null && v > 0) pts.push({ date: s.date, v, raw: bestValue(g, s.ex?.[g.key]) }) }
     const inside = pts.filter(x => x.date >= (from || '') && x.date <= to)
     if (!inside.length) continue
     const before = from ? pts.filter(x => x.date < from).at(-1) : null
@@ -128,7 +128,7 @@ function strength_(day) {
   for (const s of list) {
     const rel = []
     for (const g of groups) {
-      const v = strengthVal(g, s.ex?.[g.key])
+      const v = s.ramp?.[g.key] ? null : strengthVal(g, s.ex?.[g.key])
       if (v == null) continue
       if (first[g.key] == null) first[g.key] = v
       prev[g.key] = last[g.key]; last[g.key] = v
@@ -186,7 +186,7 @@ function strengthTrend_(max = 16) {
   for (const s of sorted().filter(s => ticked(s) && !s.deload).reverse()) {
     const rel = []
     for (const g of entriesOf(s.day, s)) {
-      const v = strengthVal(g, s.ex?.[g.key])
+      const v = s.ramp?.[g.key] ? null : strengthVal(g, s.ex?.[g.key])
       if (v == null) continue
       if (first[g.key] == null) first[g.key] = v
       rel.push(first[g.key] > 0 ? v / first[g.key] : 1)

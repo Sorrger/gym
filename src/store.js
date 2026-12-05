@@ -1,4 +1,4 @@
-import { ladder, lighter } from './gear'
+import { ladder, lighter, floorOf } from './gear'
 import { pickHistory } from './offday'
 import { comeback, comebackSets } from './comeback'
 import { prefs } from './prefs'
@@ -183,8 +183,8 @@ export function prefill(g, n, deload, self = null, date = null) {
   const prev = find(g.key) || (g.key === 'Nauka podciągania · Ze wspomaganiem' ? find('Podciąganie nachwytem (wspomagane)') : null)
   const lo = rangeOf(g.target)?.lo
   // back after a break / an injury: the lighter comeback step instead of the old numbers
-  const cb = !deload && lo != null && comeback(g, date || state.sessions[self]?.date || iso(new Date()), sorted(), self)
-  if (cb) {
+  const cb = lo != null && comeback(g, date || state.sessions[self]?.date || iso(new Date()), sorted(), self)
+  if (cb && (!deload || cb.pct < 1 - prefs.deloadPct / 100)) {
     const { sets } = comebackSets(g, cb, lo)
     return Array.from({ length: n }, (_, i) => ({ ...(sets[i] || sets[sets.length - 1]), d: false }))
   }
@@ -201,8 +201,23 @@ const roundTo = (v, st) => Math.round(v / st) * st
 export function deloadKg(w, g) {
   const inc = incOf(g, prefs.stepKg)
   if (isAssisted(g)) return w + inc
-  const t = Math.max(0, roundTo(w * (1 - prefs.deloadPct / 100), inc))
+  const f = floorOf(g), t = Math.max(w <= f ? w : f, roundTo(w * (1 - prefs.deloadPct / 100), inc))
   return ladder(g) ? lighter(g, w, t, inc) : t
+}
+// which exercises of a workout start as a comeback step (lighter on purpose): s.ramp = { key: share }. Like a light
+// week, these don't count for the strength numbers or the stall check, and their "Zapas" doesn't push the weight up.
+// Also stamps s.rng = { key: 'lo-hi' }: the rep range the exercise had in the plan that day, so the coach notices a
+// range changed in the plan editor later.
+export function markRamp(s) {
+  const out = {}, rng = { ...(s.rng || {}) }
+  for (const g of entriesOf(s.day, s)) {
+    const r = rangeOf(g.target); if (r) rng[g.key] = `${r.lo}-${r.hi}`
+    if (s.deload) continue
+    const cb = comeback(g, s.date, sorted(), s.id); if (cb) out[g.key] = cb.pct
+  }
+  if (Object.keys(out).length) s.ramp = out; else delete s.ramp
+  if (Object.keys(rng).length) s.rng = rng
+  return s
 }
 export const deloadSets = n => (prefs.deloadHalf ? Math.max(1, Math.ceil(n / 2)) : n)
 
@@ -218,6 +233,7 @@ export function startSession(day) {
   const n = PLAN[day]?.ex.length || 0, prevSs = sorted().find(o => o.day === day && !o.offApp)?.ss
   const ss = (prevSs || []).filter(p => p.every(i => i < n))
   if (ss.length) s.ss = ss.map(p => [...p])
+  markRamp(s)
   state.sessions[s.id] = s
   saveNow()
   return s
@@ -268,7 +284,7 @@ export function series(name) {
     if (!done.length) return null
     const w = isAssisted({ key: name, name: name.split(' · ')[0] }) ? Math.min(...done.map(x => x.w)) : Math.max(...done.map(x => x.w))
     const r = Math.max(0, ...done.filter(x => x.w === w).map(x => x.r || 0)) || null // reps of the heaviest set (kg exercises)
-    return { id: s.id, date: s.date, w, r, ...(s.deload ? { dl: true } : {}) }
+    return { id: s.id, date: s.date, w, r, ...(s.deload || s.ramp?.[name] ? { dl: true } : {}) }
   }).filter(Boolean)
 }
 

@@ -24,6 +24,7 @@
         </div>
         <p class="ps-how"><span>{{ how.a }}</span> <span v-if="how.b">{{ how.b }}</span></p>
       </template>
+      <p v-else-if="prefs.comeback !== false" class="ps-how">{{ why === 'ill' ? 'Po chorobie (5+ dni) pierwszy trening będzie ok. 10% lżejszy. Po 2+ tygodniach bez treningu apka i tak zacznie lżej i dojdzie do normy w kilka treningów.' : 'Po 2+ tygodniach bez treningu apka zacznie lżej i dojdzie do normy w kilka treningów.' }}</p>
 
       <div class="ps-quick">
         <button v-for="q in QUICK" :key="q.d" class="press" :class="{ on: quickOn(q.d) }" @click="setQuick(q.d)">{{ q.t }}</button>
@@ -82,7 +83,7 @@ const how = computed(() => {
   const r = injuryRamp(sev.value), p = Math.round((r[0] ?? 1) * 100), n = Math.max(0, r.length - 1)
   if (sev.value === 'hard') return { a: 'Przy zerwaniu, operacji albo silnym bólu ciężary ustala lekarz lub fizjoterapeuta.', b: `Apka zacznie od ok. ${p}% i dojdzie do normy w ${n} ${workoutsWord(n)} – trenuj tę partię tylko za ich zgodą.` }
   return { a: n ? `Po powrocie ćwiczenia na tę partię zaczną od ok. ${p}% i w ${n} ${workoutsWord(n)} dojdą do normy.` : 'Po powrocie ćwiczenia na tę partię wracają od razu do normy.',
-    b: sev.value === 'light' ? 'Ból w trakcie do 3/10, który mija do rana, jest w porządku.' : 'Jeśli coś boli mocniej albo ból nie mija do rana, zaznacz „Bolało” – zostaniesz na lżejszym.' }
+    b: sev.value === 'light' ? 'Ból w trakcie do 3/10, który mija do rana, jest w porządku.' : 'Jeśli coś boli mocniej albo ból nie mija do rana, zaznacz „Bolało” – zostaniesz na tym kroku, a gdy zaboli znowu, wrócisz krok niżej.' }
 })
 const view = ref(new Date())
 

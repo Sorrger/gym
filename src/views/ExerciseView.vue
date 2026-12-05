@@ -78,7 +78,7 @@ const pts = computed(() => {
   sorted().slice().reverse().forEach(s => {
     const done = (s.ex?.[name.value] || []).filter(x => x.d && x.w != null && x.t !== 'w')
     if (!done.length) return
-    out.push({ id: s.id, date: s.date, dl: !!s.deload, w: cv(as.value ? Math.min(...done.map(x => x.w)) : Math.max(...done.map(x => x.w))), sets: done.map(x => fmtNum(cv(x.w)) + (x.r ? ' × ' + x.r : '')).join(' · ') })
+    out.push({ id: s.id, date: s.date, dl: !!s.deload || !!s.ramp?.[name.value], w: cv(as.value ? Math.min(...done.map(x => x.w)) : Math.max(...done.map(x => x.w))), sets: done.map(x => fmtNum(cv(x.w)) + (x.r ? ' × ' + x.r : '')).join(' · ') })
   })
   // records: the same rule as the workout pop-up (heavier, or more reps at a weight done before)
   const recIds = new Set(entry.value ? recordsOf(name.value, entry.value).map(e => e.id) : [])

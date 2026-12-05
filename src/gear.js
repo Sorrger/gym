@@ -50,6 +50,8 @@ export function snap(g, w) {
   if (!L || w == null) return w
   return L.reduce((a, b) => (Math.abs(b - w) < Math.abs(a - w) ? b : a))
 }
+/** the lightest a barbell exercise can be: the empty bar (no lighter suggestion than that) */
+export const floorOf = g => barOf(g.name || g.key) || 0
 /** k steps heavier than W: the k-th existing weight above it (no equipment set → W + k × inc) */
 export function heavier(g, W, k = 1, inc = 2.5) {
   const L = ladder(g)
@@ -60,7 +62,7 @@ export function heavier(g, W, k = 1, inc = 2.5) {
 /** lighter than W, at most `target` (e.g. 10 % less); at least one existing step down */
 export function lighter(g, W, target, inc = 2.5) {
   const L = ladder(g)
-  if (!L) return Math.max(0, Math.min(W - inc, target))
+  if (!L) { const f = floorOf(g); return W <= f ? W : Math.max(f, Math.min(W - inc, target)) }
   const down = L.filter(w => w < W - 1e-9)
   if (!down.length) return W
   const fit = down.filter(w => w <= target + 1e-9)

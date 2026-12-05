@@ -29,6 +29,8 @@ interface Session {
   tipped?: (number | string)[] // exercises whose suggestion was already shown / filled in
   pain?: Record<string, boolean> // exercises that hurt in this workout (comeback after an injury holds its step)
   deload?: boolean
+  ramp?: Record<string, number>
+  rng?: Record<string, string>
   noDeload?: boolean
   offApp?: boolean
   manual?: boolean

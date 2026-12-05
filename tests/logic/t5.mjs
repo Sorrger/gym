@@ -172,7 +172,9 @@ prefs.pauses = [{ from: '2026-10-05', to: '2026-10-09', why: 'injury', sev: 'lig
 at('2026-10-10', [st(47.5, 6), st(47.5, 6), st(47.5, 6)], { pain: { [bench]: true } })
 s = coach.suggest(g, nowOn('2026-10-13')); ok(s.sets[0].w === 47.5 && s.comeback.step === 0, 'comeback: "Bolało" → stay on the lighter step', plan3(s))
 at('2026-10-13', [st(47.5, 6), st(47.5, 6), st(47.5, 6)])
-s = coach.suggest(g, nowOn('2026-10-16')); ok(s.sets[0].w === 47.5, 'comeback: one good workout after a painful one → still that step (pain cancels one)', plan3(s))
+s = coach.suggest(g, nowOn('2026-10-16')); ok(s.sets[0].w === 55, 'comeback: a good workout after a painful one → the next step', plan3(s))
+at('2026-10-16', [st(55, 6), st(55, 6), st(55, 6)], { pain: { [bench]: true } })
+s = coach.suggest(g, nowOn('2026-10-19')); ok(s.sets[0].w === 47.5, 'comeback: it hurt a second time → one step back', plan3(s))
 // during an open injury break the hurt part is already on the first step; the live "too light" stays quiet
 prefs.pauses = [{ from: '2026-10-05', to: null, why: 'injury', sev: 'light', area: ['chest'] }]
 clear(); at('2026-10-01', sets3(8, 8, 8))
