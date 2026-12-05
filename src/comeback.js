@@ -47,9 +47,10 @@ export function comeback(g, date, list, self = null) {
   const key = g.key, name = g.name || g.key
   const earlier = list.filter(o => o.id !== self && o.date <= date)
   // workouts of this exercise since `from` (comeback steps); a painful one cancels a good one
-  const steps = (from, pre = () => false) => {
+  /** @param {string} from @param {(o: any) => boolean} [pre] */
+  const steps = (from, pre = undefined) => {
     let ok = 0, sore = 0
-    for (const o of earlier) if (o.date >= from && !pre(o) && did(o, key)) { if (o.pain?.[key]) sore++; else ok++ }
+    for (const o of earlier) if (o.date >= from && !pre?.(o) && did(o, key)) { if (o.pain?.[key]) sore++; else ok++ }
     return Math.max(0, ok - sore)
   }
   const cands = []
