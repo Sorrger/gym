@@ -1309,6 +1309,8 @@ export const EN = {
 }
 
 export const PATTERNS = [
+  ["^Ostatni trening \\((\\d\\d\\.\\d\\d)\\) był słabszy, więc liczę od wcześniejszego – wracasz do swoich ciężarów\\. ([\\s\\S]+)$", "Your last workout ($1) was weaker, so I count from the one before – you go back to your usual weights. $2"],
+  ["^Treningi z przerwy \\(kontuzja, choroba\\) nie zmieniają podpowiedzi\\. ([\\s\\S]+)$", "Workouts during a break (injury, illness) don't change the suggestion. $1"],
   ["^Iskra · Płomień za 1 tydz\\.$","Spark · Flame in 1 week"],
   ["^Iskra · Płomień za (\\d+) tyg\\.$","Spark · Flame in $1 weeks"],
   ["^Płomień · Pożar za 1 tydz\\.$","Flame · Blaze in 1 week"],

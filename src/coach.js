@@ -11,6 +11,7 @@ import { prefs, rirLabel, deloadWords } from './prefs'
 import { fmtWU } from './units'
 import { gw } from './account'
 import { heavier, lighter } from './gear'
+import { pickHistory, stuck } from './offday'
 
 const roundTo = (v, st) => Math.round(v / st) * st
 const gain = q => (q == null ? prefs.repsGain : q >= prefs.rirUp ? prefs.repsGain + 1 : q >= 1 ? prefs.repsGain : 0)
@@ -19,7 +20,7 @@ const repsWord = n => (n === 1 ? 'powtórzenie' : n % 10 >= 2 && n % 10 <= 4 && 
 
 // done sets of this exercise in earlier workouts, newest first
 // unit = the exercise's unit now: sets logged with another unit (plan edited kg ↔ reps) are left out
-function history(key, session, max = 3, unit = null) {
+function history(key, session, max = 4, unit = null) {
   const out = []
   for (const o of sorted()) {
     if (o.deload || o.id === session.id || o.date > session.date || (o.date === session.date && o.started >= session.started)) continue
@@ -45,7 +46,19 @@ const working = x => x.t !== 'w' && x.t !== 'd' // warm-up and drop sets are ext
 export function suggest(g, session) {
   const range = rangeOf(g.target)
   if (!range) return null
-  const hist = history(g.key, session, Math.max(3, prefs.failN + 1), g.unit)
+  const { lo } = range
+  // a single weaker workout (bad day, first one back after an injury) or workouts during a break don't count
+  const picked = pickHistory(history(g.key, session, Math.max(3, prefs.failN + 1) + 2, g.unit), { unit: g.unit, sets: g.sets, lo, assist: isAssisted(g) })
+  const hist = picked.hist
+  const why = picked.skipped ? `Ostatni trening (${dm(picked.skipped.date)}) był słabszy, więc liczę od wcześniejszego – wracasz do swoich ciężarów. `
+    : picked.paused ? 'Treningi z przerwy (kontuzja, choroba) nie zmieniają podpowiedzi. ' : ''
+  const res = suggestFrom(g, session, hist, range)
+  if (res && why && res.kind !== 'first' && res.kind !== 'stage') { res.text = why + res.text; res.offday = true }
+  return res
+}
+const dm = d => d.slice(8, 10) + '.' + d.slice(5, 7)
+
+function suggestFrom(g, session, hist, range) {
   const { lo, hi } = range
   if (session.deload) return deload(g, session, hist, range)
   if (!hist.length) {
@@ -103,11 +116,7 @@ export function suggest(g, session) {
   }
   // stuck: prefs.failN workouts in a row at this weight with a set under the bottom of the range AND no more total reps
   // than the time before (a normal 8, 7, 6 right after adding weight, then 8, 8, 7, is progress – not a reason to go lighter)
-  const sum = a => a.reduce((t, r) => t + (r ?? 0), 0)
-  const runs = hist.slice(0, prefs.failN).map(h => h.sets.filter(x => x.w === W && working(x)))
-  const failed = reps.some(r => r < lo) && runs.length === prefs.failN && runs.every(a => a.length && a.some(x => x.r != null && x.r < lo)) &&
-    runs.every((a, k) => !k || sum(runs[k - 1].map(x => x.r).slice(0, a.length)) <= sum(a.map(x => x.r).slice(0, runs[k - 1].length)))
-  if (failed) {
+  if (reps.some(r => r < lo) && stuck(hist, lo, assist)) {
     const w = assist ? W + 2 * inc : lighter(g, W, roundTo(W * (1 - prefs.dropPct / 100), inc), inc)
     return { kind: 'down', title: 'Lżej, żeby ruszyć dalej', short: `${fmtWU(w)} × ${lo}`,
       text: `${prefs.failN === 1 ? 'Trening' : prefs.failN + ' treningi z rzędu'} poniżej ${lo} powtórzeń na ${fmtWU(W)}. Zejdź na ${fmtWU(w)}, zrób ${lo}-${hi} czysto i buduj od nowa.`,

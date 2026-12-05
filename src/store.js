@@ -1,4 +1,5 @@
 import { ladder, lighter } from './gear'
+import { pickHistory } from './offday'
 import { prefs } from './prefs'
 import { reactive, watch, computed, ref } from 'vue'
 import { get, set, keys, getMany, setMany, delMany } from './db'
@@ -164,7 +165,19 @@ export function lastFor(name, session) {
 export function prefill(g, n, deload, self = null) {
   // same unit only (kg sets carry reps; a plan edited kg ↔ reps must not prefill 60 kg as 60 reps)
   const fits = arr => (g.unit === 'kg') === arr.some(x => x.r != null)
-  const find = key => sorted().find(o => o.id !== self && !o.deload && (o.ex?.[key] || []).some(x => x.w != null) && fits(o.ex[key]))?.ex[key]
+  // newest workouts with this exercise; a single weaker one or one during a break is skipped (offday.js), like the coach does
+  const find = key => {
+    const all = []
+    for (const o of sorted()) {
+      if (o.id === self || o.deload || !(o.ex?.[key] || []).some(x => x.w != null) || !fits(o.ex[key])) continue
+      all.push({ date: o.date, sets: o.ex[key].filter(x => x.d && x.w != null && x.t !== 'w'), raw: o.ex[key] })
+      if (all.length >= 5) break
+    }
+    if (!all.length) return null
+    const done = all.filter(h => h.sets.length)
+    if (!done.length) return all[0].raw
+    return pickHistory(done, { unit: g.unit, sets: g.sets, lo: rangeOf(g.target)?.lo, assist: isAssisted(g) }).hist[0].raw
+  }
   // first time on the assisted machine in pull-up stage 2: start from the old assisted pull-up numbers, if any
   const prev = find(g.key) || (g.key === 'Nauka podciągania · Ze wspomaganiem' ? find('Podciąganie nachwytem (wspomagane)') : null)
   const lo = rangeOf(g.target)?.lo

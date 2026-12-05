@@ -182,12 +182,15 @@ ok(now.agoMin(T0 - 20e3, T0) === 'przed chwilą' && now.agoMin(T0 - 5 * 60e3, T0
 i18n.setLang('en', false)
 await i18n.loadLang('en')
 const E = s => i18n.tr(s)
+const PLx = /[ąćęłńóśźż]/i
 ok(E('Postępy') === 'Progress' && E('  Zapisz trening ') === '  Save workout ', 'whole phrases, spaces kept')
 ok(E('Ćwiczenie 2 z 9') === 'Exercise 2 of 9' && E('1 trening') === '1 workout' && E('3 treningi') === '3 workouts', 'numbers inside + plural')
 ok(E('Za ciężko (5 z 6-8). Kolejne serie: 57,5 kg × 6') === 'Too heavy (5 of 6-8). Next sets: 57.5 kg × 6', 'coach advice, decimal comma → dot')
 ok(E('Ostatnio: 10, 9, 9 powt. (zapas 1, 2, 3+) – wszystkie serie na górze zakresu (8-10). Czas utrudnić: schodź wolniej (5 s).') ===
   'Last time: 10, 9, 9 reps (RIR 1, 2, 3+) – all sets at the top of the range (8-10). Time to make it harder: lower more slowly (5 s).', 'nested patterns translate every part')
 ok(E('Od następnego treningu – 6 tygodni ciężkich treningów. Połowa serii, ok. 10% lżej, potem wracasz do normy.') === 'From the next workout – 6 weeks of hard training. Half the sets, about 10% lighter, then back to normal.', 'light week notice')
+{ const o = E('Ostatni trening (03.12) był słabszy, więc liczę od wcześniejszego – wracasz do swoich ciężarów. Ostatnio 60 kg: 8, 8, 8 powtórzeń – wszystkie serie na górze zakresu (6-8). Dziś 62,5 kg i celuj w 6, potem z treningu na trening dochodź do 8.')
+  ok(o.startsWith('Your last workout (03.12) was weaker') && !PLx.test(o), 'coach off-day note + the advice both in English', o) }
 ok(E('Wyciskanie sztangi na ławce płaskiej') !== 'Wyciskanie sztangi na ławce płaskiej', 'exercise names are shown in English')
 ok(E('8, 8, 7') === '8, 8, 7' && E('102,8 kg') === '102.8 kg', 'number lists keep their commas, decimals get a dot')
 ok(E('Coś zupełnie nowego') === 'Coś zupełnie nowego', 'unknown text stays as it is')

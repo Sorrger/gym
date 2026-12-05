@@ -120,6 +120,28 @@ ok(stats.recordsOf(bench, g).length === 0, 'Postępy: a record in a light week d
 H([st(100, 1, null, 'w'), st(60, 8), st(60, 8)], sets3(8, 8, 8, 8)); ok(stats.recordsOf(bench, g).length === 0, 'Postępy: a heavy warm-up typed by mistake is not the best')
 ok(store.series(bench).every(p => p.w === 60), 'series: warm-ups left out of the chart line')
 
+// --- one weaker workout (bad day / first one back after an injury) doesn't pull the next suggestion down
+s = sug(sets3(8, 8, 8), sets3(5, 5, 5)); ok(s.kind === 'up' && plan3(s) === '62.5×6 62.5×6 62.5×6' && /słabszy/.test(s.text), 'offday: 8,8,8 then a weak 5,5,5 → still +2,5 kg from 8,8,8', [plan3(s), s.text])
+s = sug(sets3(8, 8, 7), [st(50, 8), st(50, 8), st(50, 8)]); ok(s.kind === 'same' && plan3(s) === '60×8 60×8 60×8', 'offday: lighter 50 kg once → back to 60 kg', plan3(s))
+s = sug(sets3(8, 8, 8), [st(W, 8)]); ok(s.kind === 'up' && s.sets[0].w === 62.5, 'offday: stopped after 1 set → counted from the full workout before', plan3(s))
+s = sug(sets3(8, 8, 8), sets3(7, 7, 7)); ok(s.kind === 'same' && plan3(s) === '60×8 60×8 60×8' && !/słabszy/.test(s.text), 'offday: 7,7,7 after 8,8,8 is a normal day (≈3 %) → not skipped', plan3(s))
+s = sug(sets3(8, 8, 8), sets3(6, 6, 6), sets3(5, 5, 5)); ok(!/słabszy/.test(s.text) && s.sets[0].w === 60 && plan3(s) === '60×6 60×6 60×6', 'offday: two weaker in a row = a real drop → build on the last one', plan3(s))
+s = sug(sets3(5, 5, 4), sets3(5, 5, 4), [st(55, 6), st(55, 6), st(55, 6)]); ok(!/słabszy/.test(s.text) && s.sets[0].w === 55, 'offday: the lighter weight the coach asked for is not skipped', plan3(s))
+s = sug(sets3(8, 8, 8), sets3(5, 5, 5), sets3(8, 8, 8)); ok(s.kind === 'up' && !/słabszy/.test(s.text), 'offday: weak one in the middle, good one last → normal', plan3(s))
+// workouts during a break don't count (unless there is nothing else)
+prefs.pauses = [{ from: '2026-11-12', to: '2026-11-14', why: 'injury' }]
+s = sug(sets3(8, 8, 7), [st(40, 8), st(40, 8), st(40, 8)]); ok(plan3(s) === '60×8 60×8 60×8' && /przerwy/.test(s.text), 'pause: the light workout during the break is ignored', [plan3(s), s.text])
+prefs.pauses = [{ from: '2026-11-01', to: null, why: 'injury' }]
+s = sug([st(40, 8), st(40, 8), st(40, 8)]); ok(s.sets[0].w === 42.5 && !/przerwy/.test(s.text), 'pause: only break workouts → build on them anyway', plan3(s))
+prefs.pauses = []
+// a new workout is prefilled the same way (coach off)
+H(sets3(8, 8, 8), sets3(5, 5, 5))
+const pf = store.prefill(g, 3, false); ok(pf.map(x => x.w + '×' + x.r).join(' ') === '60×8 60×8 60×8', 'offday: new workout prefilled from the good workout', pf)
+H(sets3(8, 8, 7), [st(50, 8), st(50, 8), st(50, 8)])
+ok(store.prefill(g, 3, false)[0].w === 60, 'offday: prefill skips the one light workout too')
+SA([st(25, 8), st(25, 8), st(25, 7)], [st(40, 6), st(40, 6), st(40, 6)]); s = coach.suggest(ag, { id: 'n', date: '2026-12-02', started: 99, day: 1, ex: {} })
+ok(s.sets[0].w === 25 && /słabszy/.test(s.text), 'offday assisted: one workout with much more help → back to 25 kg help', s.sets?.[0])
+
 for (const k of Object.keys(keep)) prefs[k] = keep[k]
 clear()
 globalThis.T5 = { n, fails }
