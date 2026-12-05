@@ -1,0 +1,1 @@
+import{Bt as e,It as t,b as n}from"./store-DCLboff2.js";async function r(){n.loadError=!0,await t().catch(()=>{}),await e();try{localStorage.clear()}catch{}try{sessionStorage.clear()}catch{}}export{r as wipeAll};
