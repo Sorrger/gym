@@ -30,6 +30,11 @@
           </div>
         </section>
 
+        <!-- a missed training: skip it on purpose this week (weights and streak stay, the suggestion moves on) -->
+        <button v-if="!active && !pauseNow && sug.kind === 'missed' && bDay != null" class="skip-row press" @click="skipAsk">
+          <span>Nie zrobisz {{ PLAN[bDay].name }} w tym tygodniu?</span><b>Pomiń</b>
+        </button>
+
         <!-- this week -->
         <div v-if="prefs.weekOn" class="card week">
           <div class="week-head">
@@ -126,7 +131,7 @@ import BodyMap from './BodyMap.vue'
 import { dayMuscles, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, pauseCircleOutline, statsChart, optionsOutline } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, pauseCircleOutline, statsChart, optionsOutline, playSkipForwardOutline } from 'ionicons/icons'
 import { addDoneDialog } from '../addDone'
 import { ui } from '../store'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
@@ -140,6 +145,7 @@ import ShortcutsSheet from './ShortcutsSheet.vue'
 import { chosenShortcuts } from '../shortcuts'
 import { weekStreak, weekly, overview, volumeOf, fmtTon } from '../stats'
 import { sessionRecords } from './workout/records'
+import { skipDay } from '../schedule'
 import { state, activeSession, suggestion, deloadState, doneSessions, counts, iso, offMarks, remove, dropEmptyManual, ago, fmtShort } from '../store'
 import { ask } from '../dialog'
 
@@ -155,7 +161,7 @@ const activeMinutes = computed(() => {
   const m = Math.max(0, Math.round((nowTick.value - active.value.started) / 60000))
   return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'
 })
-const sug = computed(() => { void state.sessions; void nowTick.value; return suggestion() })
+const sug = computed(() => { void state.sessions; void nowTick.value; void prefs.skips; return suggestion() })
 const next = computed(() => sug.value.day)
 const dlEnd = computed(() => dl.value.end ? dl.value.end.slice(8) + '.' + dl.value.end.slice(5, 7) : '')
 // last month's report, shown on Start for the first week of the new month until opened or hidden
@@ -301,6 +307,13 @@ function open(id) { router.push('/workout/' + id) }
 // tapping a plan opens its preview (exercises, last results) – the workout starts from there
 function start(day) { router.push('/plan/' + day) }
 const bDay = computed(() => (active.value ? active.value.day : next.value))
+async function skipAsk() {
+  const d = bDay.value, name = PLAN[d].name
+  const { role } = await ask({ icon: playSkipForwardOutline, color: COLORS[PLAN[d].key], title: `Pominąć ${name}?`,
+    message: `${name} nie będzie już podpowiadany w tym tygodniu – apka przejdzie do następnego treningu. Ciężary, postępy i seria zostają bez zmian; za tydzień ${name} wraca jak zwykle.`,
+    buttons: [{ text: 'Pomiń w tym tygodniu', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (role === 'ok') skipDay(d)
+}
 const todayShort = computed(() => new Date().toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short' }))
 const bSub = computed(() => {
   const d = bDay.value, p = PLAN[d]; if (!p) return ''
@@ -414,6 +427,8 @@ const bSub = computed(() => {
 .next-pill { background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 8px; }
 
 .foot { margin-top: 16px; }
+.skip-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: calc(100% - 32px); margin: -6px 16px 14px; padding: 10px 14px; border: 0; border-radius: 14px; font-size: 14px; color: var(--ion-color-medium); background: var(--app-card); text-align: left; }
+.skip-row b { color: var(--accent); font-weight: 700; flex: none; }
 .banner { margin: 6px 16px 14px; padding: 14px 16px 16px; border-radius: 22px; color: var(--ion-text-color);
   background: color-mix(in srgb, var(--c) 14%, var(--app-card)); }
 .ion-palette-dark .banner { background: color-mix(in srgb, var(--c) 22%, var(--app-card)); }

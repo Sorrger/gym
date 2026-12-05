@@ -34,6 +34,12 @@ export function nSets(t) { const m = t.match(/^(\d+)(?:-(\d+))?/); return m ? +(
 // own alternatives `alts` ({ name: [names] }). The default plan above is the basic one for everybody.
 export const DEFAULT_PLAN = JSON.parse(JSON.stringify(PLAN))
 const DEFAULT_WD = { ...WEEKDAY_TO_DAY }
+// a workout without a plan: exercises are added on the go (session.extra). Lives at PLAN[-1] – an array property,
+// so loops over the trainings (map, forEach, visiblePlans) never see it, but PLAN[s.day] works everywhere.
+export const FREE = -1
+// @ts-ignore – a property on the array, not an index
+PLAN[FREE] = { key: 'free', abbr: 'Wł', short: '', name: 'Trening własny', note: '', ex: [] }
+COLORS.free = '#30b0c7'
 export const PALETTE = ['#ff5a4f', '#2f8cff', '#22b864', '#ff9500', '#af52de', '#ff2d55', '#30b0c7', '#e6a700', '#5856d6', '#8e8e93']
 const DEFAULT_COLORS = { ...COLORS }
 export const abbrOf = name => { const w = String(name || '?').trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).replace(/^./, c => c.toUpperCase()) }

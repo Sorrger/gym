@@ -1343,6 +1343,16 @@ export const EN = {
   "Powrót po chorobie": "Back after an illness",
   "Po chorobie organizm jeszcze się regeneruje – jeden lżejszy trening, potem normalnie. Jeśli w ostatnich dniach była gorączka, odpuść jeszcze dzień lub dwa.": "After an illness the body is still recovering – one lighter workout, then as usual. If you had a fever in the last few days, wait another day or two.",
   "Nowy zakres": "New range",
+  "Trening własny": "Free workout",
+  "Nowy": "New",
+  "Trening bez planu": "Workout without a plan",
+  "dodajesz ćwiczenia na bieżąco, ciężary z ich historii": "add exercises as you go, weights from their history",
+  "Dodaj pierwsze ćwiczenie": "Add the first exercise",
+  "Trening bez planu: dodajesz ćwiczenia na bieżąco. Ciężary podpowiadam z historii każdego ćwiczenia – także z innych treningów.": "A workout without a plan: add exercises as you go. Weights come from each exercise's history – from other workouts too.",
+  "Wybierz ćwiczenie": "Pick an exercise",
+  "Te same ćwiczenia co ostatnio": "The same exercises as last time",
+  "Pusty – dodam na bieżąco": "Empty – I'll add as I go",
+  "Pomiń w tym tygodniu": "Skip this week",
   "Po chorobie (5+ dni) pierwszy trening będzie ok. 10% lżejszy. Po 2+ tygodniach bez treningu apka i tak zacznie lżej i dojdzie do normy w kilka treningów.": "After an illness (5+ days) the first workout is about 10% lighter. After 2+ weeks without training the app starts lighter anyway and gets back to normal in a few workouts.",
   "Po 2+ tygodniach bez treningu apka zacznie lżej i dojdzie do normy w kilka treningów.": "After 2+ weeks without training the app starts lighter and gets back to normal in a few workouts.",
   "Tyle dni bez żadnego treningu": "This many days without any training",
@@ -1365,6 +1375,11 @@ export const EN = {
 }
 
 export const PATTERNS = [
+  ["^Nie zrobisz (.+) w tym tygodniu\\?$", "Not doing $1 this week?"],
+  ["^Pominąć (.+)\\?$", "Skip $1?"],
+  ["^(.+) nie będzie już podpowiadany w tym tygodniu – apka przejdzie do następnego treningu\\. Ciężary, postępy i seria zostają bez zmian; za tydzień (.+) wraca jak zwykle\\.$", "$1 won't be suggested this week any more – the app moves to the next workout. Weights, progress and the streak stay the same; next week $2 is back as usual."],
+  ["^Ostatnio: (.+) i jeszcze (\\d+)\\.$", "Last time: $1 and $2 more."],
+  ["^Ostatnio: ([^.]+)\\.$", "Last time: $1."],
   ["^Zakres zmienił się na (\\d+)-(\\d+)\\. Dziś (\\d+) × (\\d+) (\\S+)$", "The range changed to $1-$2. Today $3 × $4 $5"],
   ["^Zakres zmienił się z ([\\d-]+) na (\\d+)-(\\d+)\\. Zostań na (.+) i celuj w (\\d+)\\.$", "The range changed from $1 to $2-$3. Stay on $4 and aim for $5."],
   ["^Zakres zmienił się z ([\\d-]+) na (\\d+)-(\\d+)\\. Z (.+) × ([\\d, ]+) wychodzi dziś ok\\. (.+) × (\\d+) – potem normalnie dochodź do (\\d+)\\.$", "The range changed from $1 to $2-$3. From $4 × $5 that makes about $6 × $7 today – then build up to $8 as usual."],

@@ -1,5 +1,7 @@
 // What to train and when: today's suggestion, trainings marked as done outside the app, workouts added afterwards
-import { PLAN, entriesOf, WEEKDAY_TO_DAY, visiblePlans } from './plan'
+import { PLAN, FREE, entriesOf, WEEKDAY_TO_DAY, visiblePlans } from './plan'
+import { prefs } from './prefs'
+import { setPref } from './account'
 import { state, sorted, iso, hasData, prefill, saveNow, forget, markRamp } from './store'
 import { newId, V } from './schema'
 
@@ -9,15 +11,27 @@ export function lastDoneOf(day) { return sorted().find(s => s.day === day && has
 // 2) else a plan of this week whose day already passed and wasn't done – earliest first ("Zaległy"),
 //    e.g. Pull skipped on Tuesday → Wednesday or the weekend suggests Pull
 // 3) else the next scheduled plan not done yet this week, or Push of next week ("Następny")
+// A missed training is carried only within its week: a new week starts again from that week's schedule.
+// "Pomiń" (prefs.skips) = treated as done for that week. Without weekdays (own plan): the next training after the
+// last one done or skipped; after a break as long as the comeback gap the plan starts again from its first training.
+// Workouts without a plan (FREE) never move the rotation.
 // Done this week = done on any day this week (order can change). A plan done today doesn't count as missed.
 export function suggestion(now = new Date()) {
   const today = iso(now), wd = (now.getDay() + 6) % 7 // 0 = Monday
   const monday = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - wd))
   const doneWeek = new Set(Object.values(state.sessions).filter(s => s.date >= monday && s.date <= today && (hasData(s) || s.offApp)).map(s => s.day))
+  // skipped on purpose this week: not suggested again
+  for (const k of prefs.skips || []) if (k.date >= monday && k.date <= today) doneWeek.add(k.day)
   const sched = Object.entries(WEEKDAY_TO_DAY).map(([js, day]) => ({ wd: (+js + 6) % 7, day })).sort((a, b) => a.wd - b.wd)
   // no fixed weekdays (own plan): just the next training in order after the last one done
   if (!sched.length) {
-    const vis = visiblePlans(), last = sorted().find(s => hasData(s) || s.offApp)
+    const vis = visiblePlans(), done = sorted().find(s => s.day !== FREE && (hasData(s) || s.offApp))
+    // a skip newer than the last workout moves the rotation on too
+    const skip = [...(prefs.skips || [])].filter(k => !done || k.date >= done.date).sort((a, b) => (a.date < b.date ? 1 : -1))[0]
+    const last = skip || done
+    // a long break (as long as the comeback gap): start the plan from its first training again
+    const gap = done ? Math.round((new Date(today + 'T12:00').getTime() - new Date(done.date + 'T12:00').getTime()) / 864e5) : 0
+    if (!skip && gap >= (prefs.comebackGap ?? 14)) return { day: vis[0] ?? 0, kind: 'next', restart: true }
     const k = last ? vis.findIndex(i => i > last.day) : 0
     return { day: vis[k < 0 ? 0 : k] ?? 0, kind: 'next' }
   }
@@ -29,6 +43,15 @@ export function suggestion(now = new Date()) {
   return { day: (upcoming || sched[0]).day, kind: 'next' }
 }
 export const suggestedDay = () => suggestion().day
+/** "Pomiń": the training isn't done this week on purpose – the suggestion moves on (weights, streak and plan stay) */
+export function skipDay(day, now = new Date()) {
+  const date = iso(now)
+  setPref('skips', [...(prefs.skips || []).filter(k => k.date >= iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 60))), { day, date }])
+}
+export function unskip(day, now = new Date()) {
+  const wd = (now.getDay() + 6) % 7, monday = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - wd))
+  setPref('skips', (prefs.skips || []).filter(k => !(k.day === day && k.date >= monday)))
+}
 
 // a training done without logging it in the app (forgot the phone, before installing it)
 // Stored as an empty finished session { offApp: true } on that plan's scheduled day, so it syncs with the backup;

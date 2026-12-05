@@ -20,7 +20,13 @@
     <ion-content :scroll-y="false" v-if="s">
       <div class="swipe" data-noswipe @touchstart.passive="tStart" @touchend.passive="tEnd">
         <Transition :name="dir" mode="out-in">
-          <div class="ex" :key="exName">
+          <div v-if="!exList.length" class="ex free-empty" key="free-empty">
+            <div class="fe-ico"><ion-icon :icon="add" /></div>
+            <h2>Dodaj pierwsze ćwiczenie</h2>
+            <p>Trening bez planu: dodajesz ćwiczenia na bieżąco. Ciężary podpowiadam z historii każdego ćwiczenia – także z innych treningów.</p>
+            <button class="fe-btn press" @click="openAdd"><ion-icon :icon="add" /> Wybierz ćwiczenie</button>
+          </div>
+          <div v-else class="ex" :key="exName">
             <div class="ex-meta">
               <span>Ćwiczenie {{ idx + 1 }} z {{ exList.length }}</span>
               <span v-if="s.finished" class="edit-chip"><ion-icon :icon="createOutline" /> {{ s.manual && !c.n ? 'Odhacz zrobione serie' : 'Edycja' }} · {{ fmtDate(s.date) }}</span>
@@ -63,14 +69,25 @@
                 <div v-if="g.label" class="g-head">
                   <b>{{ g.label }}</b><span class="g-target">{{ g.target }}</span>
                 </div>
-                <div class="last num">
-                  <ion-icon :icon="timeOutline" />
-                  {{ lastText(g) }}
+                <!-- last time vs today: one card, today's row opens the explanation -->
+                <div class="prev" :class="{ solo: !(prefs.coach !== 'off' && sugOf(g)) }">
+                  <div v-if="lastInfo(g).first" class="prev-first"><ion-icon :icon="timeOutline" /><span>{{ lastInfo(g).first }}</span></div>
+                  <template v-else>
+                    <div class="prev-head"><span class="prev-l">Ostatnio</span><span class="prev-d num">{{ lastInfo(g).date }} · {{ lastInfo(g).ago }}</span></div>
+                    <div class="prev-sets num">
+                      <template v-if="lastInfo(g).same"><b class="prev-w">{{ lastInfo(g).same }}<small>{{ lastInfo(g).unit }}</small></b><span class="prev-x">×</span>
+                        <span v-for="(x, i) in lastInfo(g).sets.filter(x => x.t !== 'w')" :key="i" class="prev-p" :class="'t-' + x.t">{{ x.r }}</span></template>
+                      <template v-else><span v-for="(x, i) in lastInfo(g).sets" :key="i" class="prev-p" :class="'t-' + x.t">{{ x.w }}<small v-if="x.r != null">×{{ x.r }}</small></span>
+                        <small class="prev-u">{{ lastInfo(g).unit }}</small></template>
+                    </div>
+                  </template>
+                  <button v-if="prefs.coach !== 'off' && sugOf(g)" class="tip-chip prev-today press" :class="sugOf(g).kind" @click="showTip(sugList())">
+                    <ion-icon :icon="kindIcon(sugOf(g).kind)" />
+                    <span class="pt-l">{{ { up: 'Dodaj', down: 'Lżej', deload: 'Lżej', stage: 'Nowy', comeback: 'Powrót' }[sugOf(g).kind] || 'Dziś' }}</span>
+                    <b class="num">{{ sugOf(g).short }}</b>
+                    <ion-icon :icon="chevronForward" class="pt-chev" />
+                  </button>
                 </div>
-                <button v-if="prefs.coach !== 'off' && sugOf(g)" class="tip-chip press" :class="sugOf(g).kind" @click="showTip(sugList())">
-                  <ion-icon :icon="kindIcon(sugOf(g).kind)" />
-                  <span>{{ { up: 'Dodaj', down: 'Lżej', deload: 'Lżej', stage: 'Nowy', comeback: 'Powrót' }[sugOf(g).kind] || 'Cel' }}: <b>{{ sugOf(g).short }}</b></span>
-                </button>
                 <WarmupCard v-if="warm(g)" :info="warm(g)" />
                 <div class="sets">
                   <div class="set" v-for="(x, si) in sets(g.key)" :key="si" :class="{ d: x.d }">
@@ -127,8 +144,9 @@
     </ion-content>
 
     <ion-footer v-if="s" class="ion-no-border">
-      <div class="nav">
-        <button class="nav-btn ghost" :disabled="idx === 0" @click="go(idx - 1)" aria-label="Poprzednie ćwiczenie"><ion-icon :icon="chevronBack" /></button>
+      <div class="nav" :class="{ three: isFree && !s.finished && exList.length && idx >= exList.length - 1 }">
+        <button class="nav-btn ghost" :disabled="idx <= 0" @click="go(idx - 1)" aria-label="Poprzednie ćwiczenie"><ion-icon :icon="chevronBack" /></button>
+        <button v-if="isFree && !s.finished && exList.length && idx >= exList.length - 1" class="nav-btn ghost free-add" @click="openAdd" aria-label="Dodaj ćwiczenie"><ion-icon :icon="add" /></button>
         <button class="nav-btn" v-if="idx < exList.length - 1" @click="go(idx + 1)">Dalej <ion-icon :icon="chevronForward" /></button>
         <button class="nav-btn" v-else @click="finish">{{ s.finished ? 'Gotowe' : 'Zakończ trening' }}</button>
       </div>
@@ -187,12 +205,12 @@ import { useSetEdit } from './workout/useSetEdit'
 import { useExercises } from './workout/useExercises'
 import { t } from '../i18n'
 import { musclesOf } from '../muscles'
-import { computed, ref, watchEffect, onUnmounted } from 'vue'
+import { computed, ref, watch, watchEffect, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonBackButton, IonIcon, IonFooter, IonToast, useIonRouter } from '@ionic/vue'
 import { checkmark, trashOutline, createOutline, timeOutline, chevronBack, chevronForward, add, remove as removeIcon, stopwatchOutline, checkmarkCircle, cloudDoneOutline, trendingUp, trendingDown, swapHorizontal, linkOutline } from 'ionicons/icons'
 import { prefs, rirTop, rirLabel, SET_TYPE_LABEL } from '../prefs'
-import { PLAN, COLORS, UNITS, DEF_REPS, groupsOf, fmtNum, fmtVal, targetOf, isAssisted, nameIn, exOf } from '../plan'
+import { PLAN, FREE, COLORS, UNITS, DEF_REPS, groupsOf, fmtNum, fmtVal, targetOf, isAssisted, nameIn, exOf } from '../plan'
 import { cloud } from '../cloud'
 import { state, finishSession, remove, fmtShort, fmtDate, counts, dropEmptyManual, sorted } from '../store'
 
@@ -222,6 +240,7 @@ const plan = computed(() => (s.value ? PLAN[s.value.day] : null))
 const color = computed(() => COLORS[plan.value?.key] || '#2f4bd8')
 
 const exList = computed(() => (s.value ? exOf(s.value.day, s.value) : []))
+const isFree = computed(() => s.value?.day === FREE)
 const idx = computed(() => (plan.value ? Math.min(s.value?.cur || 0, exList.value.length - 1) : 0))
 const isExtra = computed(() => !!plan.value && idx.value >= plan.value.ex.length)
 const planName = computed(() => exList.value[idx.value]?.[0] || '')
@@ -272,9 +291,17 @@ const summary = ref(false)
 const note = ref('') // short toast: what the quiet coach filled in
 
 const tips = useTips({ s, groups, idx, color, sets, touch, note, summary, route })
-const { sugOf, sugList, showTip, kindIcon, lastDone, liveOf, applyLive, deloadInfo, lastText } = tips
+const { lastInfo, sugOf, sugList, showTip, kindIcon, lastDone, liveOf, applyLive, deloadInfo } = tips
 const { swapOpts, swapAsk, exNote, editNote, addOpen, addReady, openAdd, ownList, addPicked, dropExtra, partner, hasOpen, ssSide, ssAsk } =
   useExercises({ s, exList, idx, exName, planName, groups, color, note, dir, tips })
+// an empty workout without a plan: the exercise list opens by itself, once
+let freeOpened = ''
+watch(() => [s.value?.id, exList.value.length, route.path], () => {
+  const sess = s.value
+  if (!sess || sess.day !== FREE || exList.value.length || sess.finished || freeOpened === sess.id || !route.path.startsWith('/workout')) return
+  freeOpened = sess.id
+  setTimeout(openAdd, 450)
+}, { immediate: true })
 const { typeName, cycleType, step, addSet, stepReps, popSet, pickerOpen, pickSet, pickG, pickField, pickInit, openPicker, warm, platesTxt, timer, nextSet, openTimer, hangSaved } =
   useSetEdit({ s, sets, touch, toggle })
 
@@ -355,6 +382,12 @@ async function gymAsk() {
 </script>
 
 <style scoped>
+.free-empty { display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 10px; padding: 48px 28px; height: 100%; }
+.free-empty h2 { margin: 6px 0 0; font-size: 22px; font-weight: 750; }
+.free-empty p { margin: 0; color: var(--ion-color-medium); font-size: 15px; line-height: 1.4; max-width: 320px; }
+.fe-ico { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; font-size: 34px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.fe-btn { margin-top: 10px; border: 0; border-radius: 14px; padding: 14px 22px; font-size: 16px; font-weight: 700; color: #fff; background: var(--c); display: inline-flex; align-items: center; gap: 6px; }
+
 ion-title .wt-name { display: block; line-height: 1.15; }
 .wt-time { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--c); font-variant-numeric: tabular-nums; }
 .wt-time ion-icon { font-size: 13px; }
@@ -374,7 +407,9 @@ ion-title .wt-name { display: block; line-height: 1.15; }
 .dot.ssr::after { left: -6px; right: 30%; }
 .dot.xtra { border: 1.5px dashed color-mix(in srgb, var(--c) 45%, transparent); }
 .dot.add { flex: none; width: 34px; background: none; color: var(--c); font-size: 20px; border: 1.5px dashed color-mix(in srgb, var(--c) 45%, transparent); }
-.chips { display: flex; flex-wrap: wrap; gap: 0 6px; }
+.chips { display: flex; flex-wrap: nowrap; gap: 0 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 0 4px; }
+.chips::-webkit-scrollbar { display: none; }
+.chips > * { flex: none; white-space: nowrap; }
 .xchip.on { background: var(--c); color: #fff; }
 .xchip.muted { color: var(--app-muted); background: var(--app-field); }
 .note { display: flex; align-items: flex-start; gap: 6px; margin: 8px 4px 0; padding: 6px 11px; max-width: 100%; border: 0; border-radius: 12px; font: inherit; font-size: 13.5px; line-height: 1.3; text-align: left;
@@ -432,7 +467,25 @@ h1 { margin: 6px 4px 4px; font-size: 28px; font-weight: 700; line-height: 1.15; 
 .g-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px 6px; }
 .g-head b { font-size: 17px; font-weight: 600; }
 .g-target { color: var(--c); font-weight: 600; font-size: 15px; }
-.groups .last { margin: 0 0 8px; }
+.prev { margin: 0 0 10px; border-radius: 16px; background: var(--app-card); border: 1px solid var(--app-card-border, transparent); overflow: hidden; }
+.prev-first { display: flex; gap: 8px; align-items: center; padding: 11px 14px; font-size: 13.5px; color: var(--app-muted); }
+.prev-first ion-icon { flex: none; font-size: 16px; }
+.prev-head { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px 4px; }
+.prev-l { font-size: 12px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: var(--app-muted); }
+.prev-d { font-size: 12.5px; color: var(--app-faint); }
+.prev-sets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 14px 11px; }
+.prev-w { font-size: 20px; font-weight: 750; font-family: var(--num-font); }
+.prev-w small, .prev-u { font-size: 13px; font-weight: 600; color: var(--app-muted); margin-left: 2px; }
+.prev-x { color: var(--app-faint); font-weight: 600; }
+.prev-p { min-width: 32px; text-align: center; padding: 4px 9px; border-radius: 10px; font-size: 15.5px; font-weight: 700; font-family: var(--num-font); background: var(--app-field); }
+.prev-p small { font-size: 12.5px; font-weight: 600; color: var(--app-muted); margin-left: 1px; }
+.prev-p.t-w { opacity: .5; }
+.prev-p.t-d { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 40%, transparent); }
+.prev-today { display: flex; width: 100%; margin: 0; border-radius: 0; padding: 11px 14px; font-size: 14px; text-align: left; }
+.prev-first + .prev-today, .prev-sets + .prev-today { border-top: 1px solid var(--app-line); }
+.prev-today .pt-l { font-weight: 600; }
+.prev-today b { margin-left: auto; font-size: 15.5px; }
+.prev-today .pt-chev { opacity: .6; margin-left: 2px; }
 .multi .set { padding: 4px 0; }
 .multi .step, .multi .check { width: 40px; height: 40px; }
 .multi .weight { height: 44px; }
@@ -482,6 +535,7 @@ h1 { margin: 6px 4px 4px; font-size: 28px; font-weight: 700; line-height: 1.15; 
 .step-note { margin-left: auto; font-size: 13px; color: var(--app-faint); }
 
 ion-footer { background: color-mix(in srgb, var(--app-bg) 80%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.nav.three { grid-template-columns: 54px 54px 1fr; }
 .nav { display: grid; grid-template-columns: 54px 1fr; gap: 10px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); }
 .nav-btn { height: 52px; border: 0; border-radius: 16px; background: var(--c); color: #fff; font-size: 17px; font-weight: 600;
   display: flex; align-items: center; justify-content: center; gap: 4px; transition: transform .12s, opacity .12s; }

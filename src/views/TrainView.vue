@@ -28,6 +28,12 @@
           </template>
         </div>
 
+        <button class="free press" :style="{ '--c': COLORS.free }" @click="startFree(router)">
+          <span class="plan-ico"><ion-icon :icon="addCircleOutline" /></span>
+          <div class="grow"><b>Trening bez planu</b><span>dodajesz ćwiczenia na bieżąco, ciężary z ich historii</span></div>
+          <ion-icon :icon="chevronForward" class="chev" />
+        </button>
+
         <div class="ios-group edit-g">
           <button class="row press" @click="router.push('/plans')"><ion-icon :icon="createOutline" class="ri" /><div class="grow"><b>Edytuj plan</b><span>zmień treningi i ćwiczenia albo dodaj nowe</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
           <button class="row press" @click="addDoneDialog(router)"><ion-icon :icon="addCircleOutline" class="ri" /><div class="grow"><b>Dodaj zrobiony trening</b><span>{{ gw('zapomniałeś zapisać? wpisz serie albo tylko zaznacz dzień', 'zapomniałaś zapisać? wpisz serie albo tylko zaznacz dzień') }}</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
@@ -39,6 +45,7 @@
 
 <script setup>
 import { addDoneDialog } from '../addDone'
+import { startFree } from '../startFlow'
 import { gw } from '../account'
 import { computed } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
@@ -65,6 +72,12 @@ const doneWeek = computed(() => {
 </script>
 
 <style scoped>
+.free { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 12px 16px 0; padding: 14px; border: 0; border-radius: var(--r-lg, 18px); text-align: left; color: inherit; background: var(--app-card); border: 1px solid var(--app-card-border, transparent); }
+.free .plan-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.free .grow { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.free .grow span { font-size: 13px; color: var(--ion-color-medium); }
+.free .chev { color: var(--ion-color-medium); }
+
 .done-pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; font-size: 11.5px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); padding: 3px 8px; border-radius: 999px; }
 .wk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .wk-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 999px; color: var(--app-muted); background: color-mix(in srgb, var(--ion-text-color) 7%, transparent); }

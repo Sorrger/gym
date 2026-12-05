@@ -2,10 +2,10 @@
 import { gw } from './account'
 import { barbell } from 'ionicons/icons'
 import { ask } from './dialog'
-import { PLAN, COLORS } from './plan'
-import { activeSession, startSession, finishSession, counts } from './store'
+import { PLAN, COLORS, FREE, rangeOf } from './plan'
+import { activeSession, startSession, finishSession, counts, sorted, addExtra, hasData } from './store'
 
-export async function startPlan(day, router) {
+export async function startPlan(day, router, setup = null) {
   const open = id => router.push('/workout/' + id)
   const a = activeSession()
   if (a && a.day === day) { open(a.id); return } // same plan: just continue it
@@ -26,5 +26,29 @@ export async function startPlan(day, router) {
     finishSession(a.id)
   }
   const s = startSession(day)
+  setup?.(s)
   open(s.id)
+}
+
+// a workout without a plan: empty, or the same exercises as the last one like that; exercises are added on the go
+export async function startFree(router) {
+  const a = activeSession()
+  if (a && a.day === FREE) { router.push('/workout/' + a.id); return }
+  const last = sorted().find(o => o.day === FREE && hasData(o) && o.extra?.length)
+  let copy = false
+  if (last && !a) {
+    const names = last.extra.map(e => e[0])
+    const { role } = await ask({ icon: barbell, color: COLORS.free, title: 'Trening własny',
+      message: `Ostatnio: ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` i jeszcze ${names.length - 4}` : ''}.`,
+      buttons: [{ text: 'Te same ćwiczenia co ostatnio', role: 'copy', kind: 'primary' }, { text: 'Pusty – dodam na bieżąco', role: 'empty', kind: 'soft' }, { text: 'Anuluj', role: 'cancel' }] })
+    if (role !== 'copy' && role !== 'empty') return
+    copy = role === 'copy'
+  }
+  await startPlan(FREE, router, s => {
+    if (!copy) return
+    for (const e of last.extra) {
+      const r = rangeOf(e[1])
+      addExtra(s, { name: e[0], unit: e[3], range: r ? [r.lo, r.hi] : null, main: e[4]?.m || [], help: e[4]?.h || [] })
+    }
+  })
 }

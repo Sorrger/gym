@@ -193,6 +193,57 @@ prefs.units = 'kg'
   ok(sg.kind === 'up' && sg.sets[0].w === 72.5, 'shared exercise: done in another training → the next one builds on it', JSON.stringify(sg.sets?.[0]))
 }
 
+// 16) what to train next: skip, a new week, rotation without weekdays, a long break, workouts without a plan
+{
+  clear(); prefs.skips = []
+  const W = plan.WEEKDAY_TO_DAY, keepW = { ...W }
+  const at = (date, d) => { const s = { id: 'q' + (++id), date, started: Date.parse(date + 'T18:00'), day: d, finished: true, ex: { x: [{ w: 1, r: 1, d: true }] } }; state.sessions[s.id] = s }
+  const on = d => new Date(d + 'T10:00')
+  // Mon Push done, Tue Pull missed, Wednesday: Pull is "Zaległy"; skip it → the next one (Thursday's Legs)
+  at('2026-03-02', 0)
+  let r = store.suggestion(on('2026-03-04'))
+  ok(r.kind === 'missed' && r.day === 1, 'missed Pull on Tuesday → Wednesday suggests it as "Zaległy"', r)
+  store.skipDay(1, on('2026-03-04'))
+  r = store.suggestion(on('2026-03-04'))
+  ok(r.day === 2 && r.kind === 'next', 'skipped Pull → the next training (Legs) is suggested', r)
+  r = store.suggestion(on('2026-03-09'))
+  ok(r.day === 0 && r.kind === 'today', 'new week → back to the schedule (Monday = Push), the skip only held for its week', r)
+  store.unskip(1, on('2026-03-04'))
+  ok(store.suggestion(on('2026-03-04')).day === 1, 'skip undone → Pull suggested again')
+  // a missed training is not carried into the next week
+  ok(store.suggestion(on('2026-03-09')).kind === 'today', 'Friday missed last week → Monday suggests Push, not the old one')
+  // rotation (no weekdays)
+  for (const k of Object.keys(W)) delete W[k]
+  clear(); prefs.skips = []
+  at('2026-03-02', 0); at('2026-03-04', 1)
+  ok(store.suggestion(on('2026-03-06')).day === 2, 'rotation: after Push, Pull → Legs')
+  store.skipDay(2, on('2026-03-06'))
+  ok(store.suggestion(on('2026-03-06')).day === 3, 'rotation: Legs skipped → the next one')
+  prefs.skips = []
+  const free = { id: 'fr', date: '2026-03-05', started: Date.parse('2026-03-05T18:00'), day: plan.FREE, finished: true, ex: { y: [{ w: 1, r: 1, d: true }] } }
+  state.sessions.fr = free
+  ok(store.suggestion(on('2026-03-06')).day === 2, 'rotation: a workout without a plan in between does not move the order')
+  const lb = store.suggestion(on('2026-03-25'))
+  ok(lb.day === 0 && lb.restart, 'rotation: 3 weeks without training → start the plan from the first training', lb)
+  Object.assign(W, keepW)
+}
+// 17) a workout without a plan: exercises added on the go get the coach from their own history
+{
+  clear(); prefs.skips = []
+  const s0 = { id: 'b1', date: '2026-03-02', started: Date.parse('2026-03-02T18:00'), day: 0, finished: true, ex: { [bench.key]: [{ w: 60, r: 8, d: true }, { w: 60, r: 8, d: true }, { w: 60, r: 8, d: true }] } }
+  state.sessions.b1 = s0
+  const f = store.startSession(plan.FREE)
+  f.date = '2026-03-05'; f.started = Date.parse('2026-03-05T18:00')
+  ok(Object.keys(f.ex).length === 0 && plan.PLAN[f.day].name === 'Trening własny', 'free workout: starts empty')
+  store.addExtra(f, { name: bench.key, unit: 'kg', range: [6, 8], main: ['chest'], help: [] })
+  const g = plan.entriesOf(f.day, f)[0]
+  const sg = coach.suggest(g, f)
+  ok(g && sg?.kind === 'up' && sg.sets[0].w === 62.5, 'free workout: the added bench press continues its progression (60 × 8,8,8 → 62,5)', sg?.sets?.[0])
+  ok(f.ex[bench.key]?.length === 3 && f.ex[bench.key][0].w === 60, 'free workout: the added exercise is prefilled from its history')
+  ok(!plan.visiblePlans().includes(plan.FREE) && plan.PLAN.every(p => p.key !== 'free'), 'free workout: never listed as a training of the plan')
+  delete state.sessions[f.id]
+}
+
 for (const k of Object.keys(keep)) prefs[k] = keep[k]
 clear()
 globalThis.T7 = { n, fails }

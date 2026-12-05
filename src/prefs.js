@@ -50,6 +50,7 @@ export const DEFAULT_PREFS = {
   howtoOn: true,    // "Jak to zrobić" (body map button on the workout screen, "?" in the plan preview)
   goalKg: null,     // target body weight (Waga page), optional
   cheatDays: [],    // 'YYYY-MM-DD' of cheat days: weigh-ins the next WATER_DAYS days are water, left out of averages and pace
+  skips: [],        // trainings skipped on purpose: [{ day, date }] – count as done for that week's suggestion
   pauses: [],       // training breaks (injury, illness, holiday): [{ from, to, why }] – weeks inside don't break the streak
   kcalLog: [],      // what the user eats a day, as steps: [{ from: 'YYYY-MM-DD', kcal }] – each holds until the next one
   paceGoal: null,   // wanted pace in % of body weight a week (size only); null = 0,5 on a cut, 0,25 on a bulk

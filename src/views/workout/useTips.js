@@ -45,6 +45,18 @@ export function useTips(ctx) {
         : [{ text: 'OK', role: 'ok', kind: 'primary' }, { text: 'Dziś trenuj normalnie', role: 'normal', kind: 'soft' }] })
     if (role === 'normal') { cancelDeload(s.value); state.flash = 'Normalny trening – lżejszy tydzień za tydzień' }
   }
+  /** last time as data for the "Ostatnio / Dziś" card: { first } (text) or { date, ago, unit, same, sets: [{ w, r, t }] } */
+  function lastInfo(g) {
+    const p = lastFor(g.key, s.value)
+    if (!p) return { first: lastText(g) }
+    const done = p.ex[g.key].filter(x => x.d && x.w != null)
+    const kg = g.unit === 'kg' && done.some(x => x.r)
+    const val = x => (g.unit === 'kg' ? fmtW(x.w) : fmtNum(x.w))
+    const work = done.filter(x => x.t !== 'w')
+    const same = kg && work.length > 1 && work.every(x => x.w === work[0].w)
+    return { date: fmtShort(p.date), ago: ago(p.date), unit: g.unit === 'kg' ? wu() : UNITS[g.unit].short, kg, same: same ? val(work[0]) : null,
+      sets: done.map(x => ({ w: val(x), r: kg ? x.r : null, t: x.t || '' })) }
+  }
   function lastText(g) {
     const p = lastFor(g.key, s.value)
     const rg = rangeOf(g.target)
@@ -81,5 +93,5 @@ export function useTips(ctx) {
     const main = can.find(x => x.sug.kind === 'up') || can.find(x => x.sug.kind === 'down') || can[0]
     note.value = can.length > 1 ? 'Ustawiono podpowiedź na dziś' : 'Ustawiono: ' + main.sug.short
   }
-  return { sugOf, sugList, showTip, autoSet, kindIcon, lastDone, liveOf, applyLive, deloadInfo, lastText }
+  return { sugOf, sugList, showTip, autoSet, kindIcon, lastDone, liveOf, applyLive, deloadInfo, lastText, lastInfo }
 }
