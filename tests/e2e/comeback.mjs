@@ -24,7 +24,7 @@ const pauses = await p.evaluate(() => new Promise(res => { const r = indexedDB.o
 const last = pauses?.[pauses.length - 1]; console.log('saved:', JSON.stringify(last))
 if (!(last?.why === 'injury' && last.sev === 'mid' && last.area?.join() === 'shoulder')) fail('severity + area saved with the break')
 // 2) make it a break that ended yesterday (4 days), then start Push
-await p.evaluate(async () => { await new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const tx = r.result.transaction('keyval', 'readwrite'); const st = tx.objectStore('keyval'); const g = st.get('profile'); g.onsuccess = () => { const pr = g.result; const d = k => { const x = new Date(Date.now() - k * 864e5); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0') }; pr.prefs.pauses = [{ from: d(4), to: d(1), why: 'injury', sev: 'mid', area: ['shoulder'] }]; st.put(pr, 'profile') }; tx.oncomplete = res } }) })
+await p.evaluate(async () => { await new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const tx = r.result.transaction('keyval', 'readwrite'); const st = tx.objectStore('keyval'); const g = st.get('profile'); g.onsuccess = () => { const pr = g.result; const d = k => { const x = new Date(Date.now() - k * 864e5); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0') }; pr.prefs.pauses = [{ from: d(4), to: d(1), why: 'injury', sev: 'mid', area: ['shoulder'], t: Date.now() }]; st.put(pr, 'profile') }; tx.oncomplete = res } }) })
 const before = Object.values(await getSessions(p)).filter(s => s.day === 0 && s.finished).sort((a, b) => (a.date < b.date ? 1 : -1))[0]
 const key = Object.keys(before.ex)[0], W0 = Math.max(...before.ex[key].filter(x => x.d).map(x => x.w))
 await p.goto('http://localhost:4173/#/plan/0'); await p.reload(); await p.waitForTimeout(1500)
@@ -42,5 +42,21 @@ else {
   const open = Object.values(await getSessions(p)).find(s => !s.finished)
   if (!open?.pain?.[key]) fail('pain saved with the workout')
 }
+// 3) settings: the comeback group, pace changes the plan in the break sheet, switching it off
+await p.goto('http://localhost:4173/#/settings/training'); await p.reload(); await p.waitForTimeout(1500)
+if (!(await p.locator('.cb-group:visible').count())) fail('settings: comeback group shown')
+await p.locator('.pace-opt:visible', { hasText: 'Ostrożnie' }).click(); await p.waitForTimeout(400)
+const pref = () => p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const g = r.result.transaction('keyval').objectStore('keyval').get('profile'); g.onsuccess = () => res(g.result?.prefs) } }))
+if ((await pref())?.comebackPace !== 'slow') fail('settings: pace saved')
+const foot = await p.locator('.cb-pace + .section-foot').innerText(); if (!/10% lżej/.test(foot)) fail('settings: pace explained')
+const gapRow = p.locator('.cb-group .row', { hasText: 'Przerwa od' }); if (!(await gapRow.count())) fail('settings: gap days stepper')
+await p.goto('http://localhost:4173/#/tabs/home'); await p.reload(); await p.waitForTimeout(1500)
+await p.locator('.sc-pause:visible').click(); await p.waitForTimeout(700)
+if (await p.locator('.ps-why button:visible', { hasText: 'Kontuzja' }).count()) {
+  await p.locator('.ps-why button:visible', { hasText: 'Kontuzja' }).click()
+  await p.locator('.ps-sev button:visible', { hasText: 'Średnia' }).click()
+  const how2 = await p.locator('.ps-how:visible').innerText(); console.log('slow how:', how2.slice(0, 70))
+  if (!/50%/.test(how2) || !/5 treningów/.test(how2)) fail('break sheet follows the pace (slow: 50%, 5 workouts)')
+} else console.log('(break already on – sheet check skipped)')
 console.log('errs', errs); if (errs.length) fail('page errors')
 await b.close()

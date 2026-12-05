@@ -22,7 +22,7 @@
         <div class="ps-area">
           <button v-for="a in AREAS" :key="a.k" class="press" :class="{ on: area.includes(a.k) }" @click="flipArea(a.k)">{{ a.t }}</button>
         </div>
-        <p class="ps-how">{{ HOW[sev] }}</p>
+        <p class="ps-how"><span>{{ how.a }}</span> <span v-if="how.b">{{ how.b }}</span></p>
       </template>
 
       <div class="ps-quick">
@@ -58,7 +58,8 @@ import { LOC, t } from '../i18n'
 import { prefs } from '../prefs'
 import { setPref } from '../account'
 import { iso } from '../dates'
-import { AREAS, SEVERITY } from '../comeback'
+import { AREAS, SEVERITY } from '../injury'
+import { injuryRamp } from '../comeback'
 
 defineProps({ open: Boolean })
 const emit = defineEmits(['close', 'saved'])
@@ -75,11 +76,14 @@ const maxDay = computed(() => addD(today.value, 180))
 const why = ref('injury'), from = ref(''), to = ref(''), open_ = ref(false), sev = ref('light'), area = ref([])
 const flipArea = k => { area.value = area.value.includes(k) ? area.value.filter(x => x !== k) : [...area.value, k] }
 // what the app will do after the break (comeback.js); the rest of the body trains as usual
-const HOW = {
-  light: 'Po powrocie ćwiczenia na tę partię zaczną od ok. 80% ciężaru i w 2 treningi wrócą do normy. Ból w trakcie do 3/10, który mija do rana, jest w porządku.',
-  mid: 'Po powrocie ćwiczenia na tę partię zaczną od ok. 60% i w 4 treningi dojdą do normy. Jeśli coś boli mocniej albo ból nie mija do rana, zaznacz „Bolało” – zostaniesz na lżejszym.',
-  hard: 'Przy zerwaniu, operacji albo silnym bólu ciężary ustala lekarz lub fizjoterapeuta. Apka zacznie od ok. 50% i będzie dochodzić powoli – trenuj tę partię tylko za ich zgodą.'
-}
+const workoutsWord = n => (n === 1 ? 'trening' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'treningi' : 'treningów')
+const how = computed(() => {
+  if (prefs.comeback === false) return { a: 'Powrót po przerwie jest wyłączony w ustawieniach – ciężary będą jak przed przerwą.', b: '' }
+  const r = injuryRamp(sev.value), p = Math.round((r[0] ?? 1) * 100), n = Math.max(0, r.length - 1)
+  if (sev.value === 'hard') return { a: 'Przy zerwaniu, operacji albo silnym bólu ciężary ustala lekarz lub fizjoterapeuta.', b: `Apka zacznie od ok. ${p}% i dojdzie do normy w ${n} ${workoutsWord(n)} – trenuj tę partię tylko za ich zgodą.` }
+  return { a: n ? `Po powrocie ćwiczenia na tę partię zaczną od ok. ${p}% i w ${n} ${workoutsWord(n)} dojdą do normy.` : 'Po powrocie ćwiczenia na tę partię wracają od razu do normy.',
+    b: sev.value === 'light' ? 'Ból w trakcie do 3/10, który mija do rana, jest w porządku.' : 'Jeśli coś boli mocniej albo ból nie mija do rana, zaznacz „Bolało” – zostaniesz na lżejszym.' }
+})
 const view = ref(new Date())
 
 function reset() {
@@ -130,7 +134,7 @@ const rangeText = computed(() => {
 function save() {
   if (!from.value) return
   const end = open_.value ? null : (to.value || from.value)
-  setPref('pauses', [...(prefs.pauses || []).slice(-30), { from: from.value, to: end, why: why.value, ...(why.value === 'injury' ? { sev: sev.value, area: [...area.value] } : {}) }])
+  setPref('pauses', [...(prefs.pauses || []).slice(-30), { from: from.value, to: end, why: why.value, t: Date.now(), ...(why.value === 'injury' ? { sev: sev.value, area: [...area.value] } : {}) }])
   emit('saved'); emit('close')
 }
 </script>

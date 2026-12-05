@@ -51,7 +51,7 @@ export function markDoneOff(day, date = null, now = new Date()) {
 export function addPastSession(day, date) {
   const now = Date.now(), started = new Date(date + 'T18:00:00').getTime()
   const s = { id: newId(now), v: V.session, date, day, plan: PLAN[day]?.key, ex: {}, started, finished: true, updated: now, manual: true }
-  entriesOf(day).forEach(g => { s.ex[g.key] = prefill(g, g.sets || 1, false) })
+  entriesOf(day).forEach(g => { s.ex[g.key] = prefill(g, g.sets || 1, false, s.id, date) })
   state.sessions[s.id] = s
   saveNow()
   return s

@@ -163,7 +163,7 @@ export function lastFor(name, session) {
 
 // values a new set list starts with: from the newest earlier workout with a value (deload workouts don't count,
 // so after the light week the old numbers come back)
-export function prefill(g, n, deload, self = null) {
+export function prefill(g, n, deload, self = null, date = null) {
   // same unit only (kg sets carry reps; a plan edited kg ↔ reps must not prefill 60 kg as 60 reps)
   const fits = arr => (g.unit === 'kg') === arr.some(x => x.r != null)
   // newest workouts with this exercise; a single weaker one or one during a break is skipped (offday.js), like the coach does
@@ -177,13 +177,13 @@ export function prefill(g, n, deload, self = null) {
     if (!all.length) return null
     const done = all.filter(h => h.sets.length)
     if (!done.length) return all[0].raw
-    return pickHistory(done, { unit: g.unit, sets: g.sets, lo: rangeOf(g.target)?.lo, assist: isAssisted(g) }).hist[0].raw
+    return pickHistory(done, { unit: g.unit, sets: g.sets, lo: rangeOf(g.target)?.lo, assist: isAssisted(g), name: g.name || g.key }).hist[0].raw
   }
   // first time on the assisted machine in pull-up stage 2: start from the old assisted pull-up numbers, if any
   const prev = find(g.key) || (g.key === 'Nauka podciągania · Ze wspomaganiem' ? find('Podciąganie nachwytem (wspomagane)') : null)
   const lo = rangeOf(g.target)?.lo
   // back after a break / an injury: the lighter comeback step instead of the old numbers
-  const cb = !deload && lo != null && comeback(g, iso(new Date()), sorted())
+  const cb = !deload && lo != null && comeback(g, date || state.sessions[self]?.date || iso(new Date()), sorted(), self)
   if (cb) {
     const { sets } = comebackSets(g, cb, lo)
     return Array.from({ length: n }, (_, i) => ({ ...(sets[i] || sets[sets.length - 1]), d: false }))

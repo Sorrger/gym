@@ -1,5 +1,6 @@
 // Fourth set: notes per exercise, exercises added during a workout, supersets, plates on the bar.
 const { store, plan, stats, muscles, prefsM, idb, measuresM, schema, units, coach, weight, catalog, scenes, rig } = await import('./b.mjs')
+prefsM.prefs.comebackAuto = false // fixed-date histories; the gap rule is tested in t5
 const { state } = store
 let fails = 0, n = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra ?? '') } else console.log('ok  ', m) }
@@ -144,6 +145,7 @@ ok(prefsM.prefs.plates === false && prefsM.prefs.plateSet.join() === '25,20,15,1
 {
   const P = prefsM.prefs, U = units
   P.units = 'lb'
+  P.comeback = false // date-free history here; the comeback ramp has its own tests
   ok(U.fmtWU(61.23496) === '135 lb' && U.fmtW(U.fromU(135)) === '135', 'units: 135 lb round-trips through kg', U.fromU(135))
   ok(plan.fmtVal(100, 'kg') === '220,5 lb' && plan.UNITS.kg.short === 'lb' && plan.UNITS.kg.step === 5, 'units: labels and the ± step follow the unit')
   const g = plan.entriesOf(0).find(x => x.unit === 'kg' && !x.label)
@@ -163,6 +165,7 @@ ok(prefsM.prefs.plates === false && prefsM.prefs.plateSet.join() === '25,20,15,1
   const wl = weight.parseList('2.11 181,6')
   ok(wl.length === 1 && Math.abs(wl[0].kg - 82.37) < 0.01, 'units: pasted body weights in lb are stored in kg', wl)
   P.units = 'kg'
+  P.comeback = true
   ok(U.fmtWU(61.25) === '61,25 kg' && plan.UNITS.kg.step === 2.5 && plan.incOf(g, 2.5) === (plan.INC[g.key] || 2.5), 'units: kg unchanged')
   for (const k of Object.keys(state.sessions)) delete state.sessions[k]
 }

@@ -49,12 +49,12 @@ export function suggest(g, session) {
   if (!range) return null
   const { lo } = range
   // a single weaker workout (bad day, first one back after an injury) or workouts during a break don't count
-  const picked = pickHistory(history(g.key, session, Math.max(3, prefs.failN + 1) + 2, g.unit), { unit: g.unit, sets: g.sets, lo, assist: isAssisted(g) })
+  const picked = pickHistory(history(g.key, session, Math.max(3, prefs.failN + 1) + 2, g.unit), { unit: g.unit, sets: g.sets, lo, assist: isAssisted(g), name: g.name || g.key })
   const hist = picked.hist
   const why = picked.skipped ? `Ostatni trening (${dm(picked.skipped.date)}) był słabszy, więc liczę od wcześniejszego – wracasz do swoich ciężarów. `
     : picked.paused ? 'Treningi z przerwy (kontuzja, choroba) nie zmieniają podpowiedzi. ' : ''
   // back after a break / an injury: a few lighter workouts first (comeback.js)
-  const cb = !session.deload && comeback(g, session.date, sorted())
+  const cb = !session.deload && comeback(g, session.date, sorted(), session.id)
   if (cb) return comebackTip(g, cb, range)
   const res = suggestFrom(g, session, hist, range)
   if (res && why && res.kind !== 'first' && res.kind !== 'stage') { res.text = why + res.text; res.offday = true }
@@ -181,7 +181,7 @@ export function live(g, session) {
     return { kind: 'down', w, r: lo, short: `${kg(w)} × ${lo}`,
       text: `Za ciężko (${r} z ${lo}-${hi}). ${assist ? 'Więcej pomocy' : 'Kolejne serie'}: ${kg(w)} × ${lo}` }
   }
-  if (((q != null && q >= prefs.rirUp && r >= hi) || r >= hi + 3) && !comeback(g, session.date, sorted())) {
+  if (((q != null && q >= prefs.rirUp && r >= hi) || r >= hi + 3) && !comeback(g, session.date, sorted(), session.id)) {
     const w = assist ? Math.max(0, last.w - inc) : heavier(g, last.w, 1, inc)
     if (rest.every(x => x.w != null && (assist ? x.w <= w : x.w >= w))) return null
     return { kind: 'up', w, r: lo, short: `${kg(w)} × ${lo}`,

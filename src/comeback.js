@@ -1,84 +1,92 @@
-// Coming back after a break or an injury: a short ramp of lighter workouts per exercise, then normal progression.
-// Sources (Dec 2026 research): trained strength barely drops in ~3 weeks off (Ogasawara 2011/2013, Travis 2022), it is
-// regained fast ("muscle memory"), longer breaks → start lighter and build back over 2-4 weeks; muscle strains are
-// graded 1 (pain, strength normal) / 2 (clear strength loss, swelling) / 3 (rupture) – the worse, the slower the
-// loading; during rehab mild pain up to ~3/10 that settles by the next morning is fine, more = don't progress.
-// Pure-ish: reads prefs.pauses and the workouts passed in; used by the coach (suggest/live) and the prefill.
+// Coming back after time off or an injury: a short ramp of lighter workouts per exercise, then normal progression.
+// Research (Dec 2026): trained strength barely drops in ~3 weeks off (Ogasawara 2011/2013, Travis 2022) and comes back
+// fast, so longer gaps start lighter and build back over a few workouts; muscle strains are graded 1 (pain, strength
+// normal) / 2 (clear strength loss, swelling) / 3 (rupture) – the worse, the slower; during rehab pain up to ~3/10
+// that settles by the next morning is fine, more = don't progress (pain-monitoring model).
+// Two independent reasons, the stricter one wins:
+//  • time off: the real gap between workouts (any training), ≥ prefs.comebackGap days. A marked break is not needed
+//    (prefs.comebackAuto); training other parts during a break means there was no gap.
+//  • injury: a marked break with why 'injury' that hits the exercise (injury.js), ramp by severity, counted from its start.
+// prefs.comeback = off → no ramps at all; prefs.comebackPace slow / normal / fast reshapes every ramp.
 import { prefs } from './prefs'
-import { musclesOf } from './muscles'
 import { isAssisted, incOf } from './plan'
 import { lighter } from './gear'
+import { hits } from './injury'
+export { AREAS, SEVERITY, hits } from './injury'
 
-// body areas of an injury → the muscles whose exercises load it (main or helping)
-export const AREAS = [
-  { k: 'shoulder', t: 'Bark', m: ['shoulders', 'reardelts', 'chest'] },
-  { k: 'arm', t: 'Łokieć / nadgarstek', m: ['biceps', 'triceps', 'forearms'] },
-  { k: 'chest', t: 'Klatka', m: ['chest'] },
-  { k: 'back', t: 'Plecy', m: ['lats', 'upperback', 'traps'] },
-  { k: 'lowback', t: 'Dół pleców', m: ['lowerback', 'glutes', 'hamstrings'] },
-  { k: 'hip', t: 'Biodro / pachwina', m: ['glutes', 'adductors', 'hamstrings'] },
-  { k: 'knee', t: 'Kolano', m: ['quads', 'adductors'] },
-  { k: 'calf', t: 'Łydka / kostka', m: ['calves'] }
-]
-export const SEVERITY = [
-  { k: 'light', t: 'Lekka', d: 'Boli, ale siła jest normalna' },
-  { k: 'mid', t: 'Średnia', d: 'Wyraźnie słabsza siła, obrzęk lub siniak' },
-  { k: 'hard', t: 'Poważna', d: 'Zerwanie, operacja albo nie da się ruszyć' }
-]
-// share of the weight from before the break, one entry per comeback workout of that exercise (then normal again)
-const INJURY = { light: [0.8, 0.9, 1], mid: [0.6, 0.7, 0.8, 0.9, 1], hard: [0.5, 0.6, 0.7, 0.8, 0.9, 1] }
-function breakRamp(days) {
-  if (days < 14) return []
-  if (days < 28) return [0.9, 1]
-  if (days < 56) return [0.8, 0.9, 1]
-  return [0.7, 0.8, 0.9, 1]
+// ramp = [start share, number of workouts incl. the last one at 100 %]
+const INJURY = { light: [0.8, 3], mid: [0.6, 5], hard: [0.5, 6] }
+function gapShape(days) {
+  if (days < (prefs.comebackGap ?? 14)) return null
+  if (days < 28) return [0.9, 2]
+  if (days < 56) return [0.8, 3]
+  return [0.7, 4]
 }
+const r20 = v => Math.round(v * 20) / 20
+/** the shares of the old weight, one per comeback workout, shaped by prefs.comebackPace */
+export function ramp(shape, pace = prefs.comebackPace) {
+  if (!shape) return []
+  let [start, n] = shape
+  if (pace === 'slow') { start = Math.max(0.4, start - 0.1); n++ }
+  if (pace === 'fast') { start += 0.1; n-- }
+  if (start >= 0.95 || n < 2) return []
+  return Array.from({ length: n }, (_, i) => r20(start + (1 - start) * i / (n - 1)))
+}
+export const injuryRamp = sev => ramp(INJURY[sev] || INJURY.light)
+
 const DAY = 864e5
-const span = (a, b) => Math.round((new Date(b + 'T12:00').getTime() - new Date(a + 'T12:00').getTime()) / DAY) + 1
+const days = (a, b) => Math.round((new Date(b + 'T12:00').getTime() - new Date(a + 'T12:00').getTime()) / DAY)
 const working = x => x.d && x.w != null && x.t !== 'w'
+const trained = o => o.offApp || Object.values(o.ex || {}).some(a => (a || []).some(x => x.d))
+const did = (o, key) => !o.deload && (o.ex?.[key] || []).some(working)
 
-/** does this injury touch the exercise? no area picked = the whole body */
-export function hits(p, name) {
-  if (p?.why !== 'injury') return false
-  if (!p.area?.length) return true
-  const { main, help } = musclesOf(name)
-  const ms = new Set([...main, ...help])
-  return AREAS.some(a => p.area.includes(a.k) && a.m.some(m => ms.has(m)))
-}
-
-/** the comeback state of one exercise on `date`: null, or
- *  { pct, step, steps, pause, injured, sev, during, before } (before = done sets of the last workout before the break) */
-export function comeback(g, date, list) {
-  const name = g.name || g.key
-  const pauses = (prefs.pauses || []).filter(p => p && p.from <= date)
-  // newest break first; a break more than half a year ago doesn't matter any more
-  for (const p of [...pauses].sort((a, b) => (b.from > a.from ? 1 : -1))) {
-    const end = p.to || date
-    if (span(end, date) > 180) continue
-    const during = !p.to || date <= p.to
-    const injured = hits(p, name)
-    const days = span(p.from, during ? date : p.to)
-    let ramp = breakRamp(days)
-    if (injured) {
-      const inj = INJURY[p.sev] || INJURY.light
-      ramp = Array.from({ length: Math.max(inj.length, ramp.length) }, (_, i) => Math.min(inj[i] ?? 1, ramp[i] ?? 1))
-    }
-    if (!ramp.length || (during && !injured)) continue
-    // the last workout before the break is the reference
-    const before = list.find(o => !o.deload && o.date < p.from && (o.ex?.[g.key] || []).some(working))
-    if (!before) continue
-    // comeback workouts so far: after the break (or during it, for the injured part); a painful one moves a step back
+/** the comeback state of one exercise on `date` (self = id of the workout being planned, left out): null, or
+ *  { pct, step, steps, injured, sev, pause, days, before } (before = done sets of the reference workout) */
+export function comeback(g, date, list, self = null) {
+  if (prefs.comeback === false) return null
+  const key = g.key, name = g.name || g.key
+  const earlier = list.filter(o => o.id !== self && o.date <= date)
+  // workouts of this exercise since `from` (comeback steps); a painful one cancels a good one
+  const steps = (from, pre = () => false) => {
     let ok = 0, sore = 0
-    for (const o of list) {
-      if (o.deload || o.date <= (during ? '' : p.to) || o.date < p.from || o.date >= date) continue
-      if (!(o.ex?.[g.key] || []).some(working)) continue
-      if (o.pain?.[g.key]) sore++; else ok++
-    }
-    const step = Math.max(0, ok - sore)
-    if (step >= ramp.length) return null
-    return { pct: ramp[step], step, steps: ramp.length, pause: p, injured, sev: injured ? (p.sev || 'light') : null, during, before: before.ex[g.key].filter(working) }
+    for (const o of earlier) if (o.date >= from && !pre(o) && did(o, key)) { if (o.pain?.[key]) sore++; else ok++ }
+    return Math.max(0, ok - sore)
   }
-  return null
+  const cands = []
+  const add = (r, from, ref, extra, pre) => {
+    if (!r.length || !ref) return
+    const step = steps(from, pre)
+    if (step < r.length) cands.push({ pct: r[step], step, steps: r.length, before: ref.ex[key].filter(working), ...extra })
+  }
+  // time off: the newest gap between training days (or up to today) of at least comebackGap days, ended ≤ 120 days ago
+  const dates = [...new Set(earlier.filter(trained).map(o => o.date))].sort().reverse()
+  let next = date
+  for (const d of dates) {
+    if (d === next) continue
+    if (days(next, date) > 120) break
+    const off = days(d, next)
+    const shape = gapShape(off)
+    const marked = (prefs.pauses || []).some(p => p && p.from <= next && (p.to || date) >= d)
+    if (shape && (prefs.comebackAuto !== false || marked)) {
+      const ref = earlier.find(o => o.date <= d && did(o, key))
+      add(ramp(shape), next, ref, { injured: false, sev: null, pause: null, days: off - 1 })
+      break
+    }
+    next = d
+  }
+  // injuries that touch this exercise, newest first, ignored half a year after they ended
+  for (const p of (prefs.pauses || []).filter(p => p && p.why === 'injury' && p.from <= date)) {
+    if (days(p.to || date, date) > 180 || !hits(p, name)) continue
+    // a workout already done when the break was saved (e.g. the one where it happened) is the "before"
+    const pre = o => o.date < p.from || (p.t && (o.started || 0) < p.t)
+    const ref = earlier.find(o => pre(o) && did(o, key))
+    add(injuryRamp(p.sev), p.from, ref, { injured: true, sev: p.sev || 'light', pause: p, days: null }, pre)
+  }
+  if (!cands.length) return null
+  // the stricter one; an injury keeps its pain note even when the time off is stricter
+  const best = cands.sort((a, b) => a.pct - b.pct || (b.injured ? 1 : 0) - (a.injured ? 1 : 0))[0]
+  const inj = cands.find(c => c.injured)
+  return inj && !best.injured ? { ...best, injured: true, sev: inj.sev, pause: inj.pause } : best
 }
 
 const roundTo = (v, st) => Math.round(v / st) * st
@@ -89,14 +97,15 @@ function mainWeight(sets, assist) {
   for (const [w, k] of c) if (k > cnt || (k === cnt && (assist ? w < best : w > best))) { best = w; cnt = k }
   return best
 }
-/** the sets for a comeback step: kg → the share of the working weight before the break (assisted: more help) at the
- *  bottom of the range; reps / seconds → the share of the best value. → { sets, from, to } */
+/** the sets for a comeback step: kg → the share of the working weight before (assisted: more help) at the bottom of
+ *  the range; reps / seconds → the share of the best value. → { sets, from, to } */
 export function comebackSets(g, cb, lo) {
   const n = g.sets || 1
   if (g.unit === 'kg') {
     const assist = isAssisted(g), inc = incOf(g, prefs.stepKg), W0 = mainWeight(cb.before, assist)
-    const w = cb.pct >= 1 ? W0 : assist ? W0 + Math.max(1, Math.round((1 - cb.pct) * 10)) * inc : lighter(g, W0, roundTo(W0 * cb.pct, inc), inc)
-    return { sets: Array.from({ length: n }, () => ({ w, r: lo })), from: W0, to: w }
+    const w = cb.pct >= 1 ? W0 : assist ? W0 + Math.max(1, Math.round((1 - cb.pct) * 10)) * inc : Math.max(0, lighter(g, W0, roundTo(W0 * cb.pct, inc), inc))
+    const r = lo ?? Math.max(...cb.before.map(x => x.r ?? 0))
+    return { sets: Array.from({ length: n }, () => ({ w, r })), from: W0, to: w }
   }
   const best = Math.max(...cb.before.map(x => x.w)), v = cb.pct >= 1 ? best : Math.max(1, Math.round(best * cb.pct))
   return { sets: Array.from({ length: n }, () => ({ w: v })), from: best, to: v }

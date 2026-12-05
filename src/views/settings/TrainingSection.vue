@@ -36,6 +36,22 @@
       </template>
     </div>
 
+    <h3 class="grp-h">Powrót po przerwie</h3>
+    <div class="ios-group toggles icons cb-group">
+      <SwitchRow v-bind="toggle('comeback')" />
+      <template v-if="prefs.comeback">
+        <SwitchRow class="nested" k="comebackAuto" t="Zauważ przerwę sama" d="Bez zaznaczania przerwy – liczą się dni bez treningu" />
+        <StepRow v-if="prefs.comebackAuto" class="nested" :item="COMEBACK_GAP" />
+      </template>
+    </div>
+    <template v-if="prefs.comeback">
+      <div class="ios-group cb-pace">
+        <ChoiceRows :opts="COMEBACK_PACE" :model-value="prefs.comebackPace" cls="pace-opt" @pick="v => setPref('comebackPace', v)" />
+      </div>
+      <p class="section-foot"><span>{{ COMEBACK_PACE.find(x => x.v === prefs.comebackPace)?.d }}</span> <span>Przy kontuzji zaznacz przerwę (Start → Przerwa / kontuzja) – wolniej wracają tylko ćwiczenia na bolącą partię.</span></p>
+    </template>
+    <p v-else class="section-foot">Wyłączone: po przerwie i kontuzji ciężary są jak przed nią.</p>
+
     <h3 class="grp-h">Progresja</h3>
     <div class="ios-group icons">
       <button class="row press detail-row" @click="router.push('/settings/progress')">
@@ -63,7 +79,7 @@ import { chevronForward, trendingUpOutline, barbellOutline } from 'ionicons/icon
 import { prefs } from '../../prefs'
 import { setPref } from '../../account'
 import { ask } from '../../dialog'
-import { PRESETS, COACH, REST, DELOAD_NUMS, NUMS, toggle, modeOf, applyPreset, rulesDefault, resetRules } from './rules'
+import { PRESETS, COACH, COMEBACK_PACE, COMEBACK_GAP, REST, DELOAD_NUMS, NUMS, toggle, modeOf, applyPreset, rulesDefault, resetRules } from './rules'
 import ChoiceRows from './ChoiceRows.vue'
 import SwitchRow from './SwitchRow.vue'
 import StepRow from './StepRow.vue'
@@ -96,7 +112,7 @@ async function resetAsk() {
 </script>
 
 <style scoped>
-.coach + .toggles { margin-top: 12px; }
+.coach + .toggles, .cb-group + .cb-pace { margin-top: 12px; }
 .pp-row { display: block; padding-top: 12px; padding-bottom: 14px; }
 .reset-btn.bottom { margin-top: 26px; }
 </style>

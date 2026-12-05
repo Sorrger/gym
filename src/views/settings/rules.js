@@ -2,7 +2,7 @@ import { isLb, stepU, LB } from '../../units'
 // option lists and number steppers shared by the Settings sections
 import { prefs, DEFAULT_PREFS } from '../../prefs'
 import { setPref } from '../../account'
-import { pulseOutline, batteryHalfOutline, playForwardOutline, timerOutline, flameOutline, discOutline, layersOutline, leafOutline } from 'ionicons/icons'
+import { pulseOutline, batteryHalfOutline, playForwardOutline, timerOutline, flameOutline, discOutline, layersOutline, leafOutline, refreshOutline } from 'ionicons/icons'
 
 const num = v => String(v).replace('.', ',')
 export const COACH = [
@@ -19,7 +19,8 @@ export const TOGGLES = [
   { k: 'warmup', t: 'Rozgrzewka przy sztandze', d: 'Serie rozgrzewkowe przed pierwszą serią', i: flameOutline, c: '#ff3b30' },
   { k: 'plates', t: 'Talerze na stronę', d: 'Co założyć na każdą stronę gryfu', i: discOutline, c: '#8e8e93' },
   { k: 'setTypes', t: 'Rodzaje serii', d: 'Rozgrzewkowa, drop set, do upadku – dotknij numer serii', i: layersOutline, c: '#5856d6' },
-  { k: 'deload', t: 'Lżejszy tydzień', d: 'Co kilka tygodni apka sama ustawia lżejsze treningi', i: leafOutline, c: '#0a84ff' }]
+  { k: 'deload', t: 'Lżejszy tydzień', d: 'Co kilka tygodni apka sama ustawia lżejsze treningi', i: leafOutline, c: '#0a84ff' },
+  { k: 'comeback', t: 'Powrót po przerwie', d: 'Po przerwie lub kontuzji kilka lżejszych treningów', i: refreshOutline, c: '#30b0c7' }]
 export const toggle = k => TOGGLES.find(x => x.k === k)
 export const NUMS = [
   { k: 'rirUp', t: 'Zapas do dodania ciężaru', d: 'W każdej serii zostaje tyle powtórzeń → od razu więcej kg', min: 1, max: 5, step: 1, fmt: v => v + '+' },
@@ -30,13 +31,18 @@ export const NUMS = [
 export const DELOAD_NUMS = [
   { k: 'deloadEvery', t: 'Co ile tygodni', d: 'Wcześniej, gdy wyniki stoją', min: 4, max: 12, step: 1, fmt: v => v + ' tyg.' },
   { k: 'deloadPct', t: 'O ile lżej', d: 'Ciężary w lżejszym tygodniu', min: 5, max: 30, step: 5, fmt: v => v + '%' }]
+export const COMEBACK_PACE = [
+  { v: 'slow', t: 'Ostrożnie', s: 'O jeden trening dłużej, od lżejszego', d: 'Zaczyna ok. 10% lżej i dochodzi o jeden trening dłużej. Dobre po kontuzji albo gdy wolisz bez ryzyka.' },
+  { v: 'normal', t: 'Normalnie', s: 'Jak w badaniach', d: 'Przerwa 2–4 tyg.: 90% → 100%. Do 8 tyg.: 80% w 3 treningi. Dłużej: 70% w 4. Kontuzja lekka 80%, średnia 60%, poważna 50%.' },
+  { v: 'fast', t: 'Szybko', s: 'Krócej i od cięższego', d: 'Zaczyna ok. 10% ciężej i o jeden trening krócej. Krótka przerwa (2–4 tyg.) w ogóle bez lżejszych treningów.' }]
+export const COMEBACK_GAP = { k: 'comebackGap', t: 'Przerwa od', d: 'Tyle dni bez żadnego treningu', min: 7, max: 42, step: 7, fmt: v => v + ' dni' }
 export const REST = { k: 'restSec', t: 'Czas przerwy', d: 'W trakcie zmienisz o −15 / +15 s', min: 30, max: 300, step: 15, fmt: v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') }
 export const GOALS = [
   { v: 'cut', t: 'Redukcja', d: 'Powoli w dół: 0,2–0,7 % wagi na tydzień, mięśnie zostają.' },
   { v: 'maintain', t: 'Utrzymanie', d: 'Waga stabilna: zmiana do ±0,25 % na tydzień.' },
   { v: 'bulk', t: 'Masa', d: 'Powoli w górę: 0,1–0,5 % wagi na tydzień, mało tłuszczu.' }]
 // preferences that "Przywróć domyślne zasady treningu" resets (look, language, weight goal stay)
-export const RULES = ['rirUp', 'repsGain', 'stepKg', 'failN', 'dropPct', 'deloadEvery', 'deloadPct', 'deloadHalf', 'coach', 'live', 'rir', 'warmup', 'plates', 'autoNext', 'deload', 'restTimer', 'restSec', 'setTypes']
+export const RULES = ['rirUp', 'repsGain', 'stepKg', 'failN', 'dropPct', 'deloadEvery', 'deloadPct', 'deloadHalf', 'coach', 'live', 'rir', 'warmup', 'plates', 'autoNext', 'deload', 'restTimer', 'restSec', 'setTypes', 'comeback', 'comebackPace', 'comebackAuto', 'comebackGap']
 export const rulesDefault = () => RULES.every(k => prefs[k] === DEFAULT_PREFS[k])
 export const resetRules = () => RULES.forEach(k => setPref(k, DEFAULT_PREFS[k]))
 

@@ -1,11 +1,12 @@
 // Fifth set: the weight coach (double progression) case by case, live advice, and records (weight + reps).
-const { store, plan, coach, stats, records, recRule, prefsM } = await import('./b.mjs')
+const { store, plan, coach, stats, records, recRule, prefsM, comebackM: cb } = await import('./b.mjs')
 const { state } = store
 const { prefs, DEFAULT_PREFS } = prefsM
 let fails = 0, n = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra ?? '') } else console.log('ok  ', m) }
 const keep = JSON.parse(JSON.stringify(prefs))
 for (const k of ['rirUp', 'repsGain', 'stepKg', 'failN', 'dropPct']) prefs[k] = DEFAULT_PREFS[k]
+prefs.comebackAuto = false // older cases use history weeks before 'now'; the gap rule has its own tests
 const bench = plan.PLAN[0].ex[0][0]
 const g = plan.entriesOf(0).find(x => x.key === bench) // 3 × 6-8, step 2,5
 const clear = () => { for (const k of Object.keys(state.sessions)) delete state.sessions[k] }
@@ -128,12 +129,14 @@ s = sug(sets3(8, 8, 8), sets3(7, 7, 7)); ok(s.kind === 'same' && plan3(s) === '6
 s = sug(sets3(8, 8, 8), sets3(6, 6, 6), sets3(5, 5, 5)); ok(!/słabszy/.test(s.text) && s.sets[0].w === 60 && plan3(s) === '60×6 60×6 60×6', 'offday: two weaker in a row = a real drop → build on the last one', plan3(s))
 s = sug(sets3(5, 5, 4), sets3(5, 5, 4), [st(55, 6), st(55, 6), st(55, 6)]); ok(!/słabszy/.test(s.text) && s.sets[0].w === 55, 'offday: the lighter weight the coach asked for is not skipped', plan3(s))
 s = sug(sets3(8, 8, 8), sets3(5, 5, 5), sets3(8, 8, 8)); ok(s.kind === 'up' && !/słabszy/.test(s.text), 'offday: weak one in the middle, good one last → normal', plan3(s))
-// workouts during a break don't count (unless there is nothing else)
+// workouts during a break don't count (unless there is nothing else); the comeback ramp has its own tests
+prefs.comeback = false
 prefs.pauses = [{ from: '2026-11-12', to: '2026-11-14', why: 'ill' }]
 s = sug(sets3(8, 8, 7), [st(40, 8), st(40, 8), st(40, 8)]); ok(plan3(s) === '60×8 60×8 60×8' && /przerwy/.test(s.text), 'pause: the light workout during the break is ignored', [plan3(s), s.text])
 prefs.pauses = [{ from: '2026-11-01', to: null, why: 'injury' }]
 s = sug([st(40, 8), st(40, 8), st(40, 8)]); ok(s.sets[0].w === 42.5 && !/przerwy/.test(s.text), 'pause: only break workouts → build on them anyway', plan3(s))
 prefs.pauses = []
+prefs.comeback = true
 // a new workout is prefilled the same way (coach off)
 H(sets3(8, 8, 8), sets3(5, 5, 5))
 const pf = store.prefill(g, 3, false); ok(pf.map(x => x.w + '×' + x.r).join(' ') === '60×8 60×8 60×8', 'offday: new workout prefilled from the good workout', pf)
@@ -178,6 +181,72 @@ const ls = { id: 'now', date: '2026-10-07', started: 1, day: 0, ex: { [bench]: [
 ok(coach.live(g, ls) == null, 'comeback: no "too light, add weight" advice during the ramp')
 H(sets3(8, 8, 8)); { const d = k => { const x = new Date(); x.setDate(x.getDate() - k); return store.iso(x) }; prefs.pauses = [{ from: d(15), to: d(3), why: 'injury', sev: 'light', area: ['chest'] }] }
 ok(store.prefill(g, 3, false)[0].w === 47.5, 'comeback: a new workout is prefilled with the comeback step')
+prefs.pauses = []
+
+// --- comeback: every case (Dec 5 2026 review)
+const allEx = plan.PLAN.flatMap((d, i) => plan.entriesOf(i))
+const legs = allEx.find(x => /Zercher/i.test(x.key))
+const repsEx = allEx.find(x => x.unit === 'reps' && x.target)
+const atK = (date, key, sets, extra = {}) => { const s = { id: 'k' + (++id), date, day: 0, finished: true, ex: { [key]: sets }, ...extra }; s.started = Date.parse(date + 'T18:00'); state.sessions[s.id] = s }
+const cbOn = () => { prefs.comeback = true; prefs.comebackPace = 'normal'; prefs.comebackAuto = true; prefs.comebackGap = 14 }
+cbOn()
+// a long gap without a marked break: noticed by itself (setting), or only when marked
+clear(); prefs.pauses = []; at('2026-10-01', sets3(8, 8, 8))
+s = coach.suggest(g, nowOn('2026-11-15')); ok(s.kind === 'comeback' && s.sets[0].w === 47.5 && s.comeback.steps === 3, 'comeback: 6 weeks without training, nothing marked → noticed, 80%', plan3(s))
+prefs.comebackAuto = false
+s = coach.suggest(g, nowOn('2026-11-15')); ok(s.kind !== 'comeback', 'comeback: "notice by itself" off and nothing marked → normal', plan3(s))
+prefs.pauses = [{ from: '2026-10-20', to: '2026-11-01', why: 'away' }]
+s = coach.suggest(g, nowOn('2026-11-15')); ok(s.kind === 'comeback' && s.sets[0].w === 47.5, 'comeback: "notice" off but a break marked inside the gap → ramp by the real gap', plan3(s))
+cbOn(); prefs.pauses = []
+s = coach.suggest(g, nowOn('2026-10-11')); ok(s.kind !== 'comeback', 'comeback: 10 days off → normal (under 2 weeks)', plan3(s))
+prefs.comebackGap = 7
+s = coach.suggest(g, nowOn('2026-10-11')); ok(s.kind === 'comeback' && s.sets[0].w === 55, 'comeback: gap setting 7 days → 10 days off = 90%', plan3(s))
+cbOn()
+s = coach.suggest(g, nowOn('2027-01-15')); ok(s.kind === 'comeback' && s.sets[0].w === 42.5 && s.comeback.steps === 4, 'comeback: over 8 weeks off → 70%, 4 steps', plan3(s))
+// pace
+prefs.comebackPace = 'slow'; s = coach.suggest(g, nowOn('2026-11-15')); ok(s.sets[0].w === 42.5 && s.comeback.steps === 4, 'comeback pace slow: 6 weeks → 70%, one step more', plan3(s))
+prefs.comebackPace = 'fast'; s = coach.suggest(g, nowOn('2026-11-15')); ok(s.sets[0].w === 55 && s.comeback.steps === 2, 'comeback pace fast: 6 weeks → 90%, one step less', plan3(s))
+s = coach.suggest(g, nowOn('2026-10-22')); ok(s.kind !== 'comeback', 'comeback pace fast: 3 weeks off → no lighter workouts at all', plan3(s))
+cbOn()
+ok(JSON.stringify(cb.ramp([0.6, 5], 'normal')) === '[0.6,0.7,0.8,0.9,1]' && JSON.stringify(cb.ramp([0.5, 6], 'slow')) === '[0.4,0.5,0.6,0.7,0.8,0.9,1]' && JSON.stringify(cb.ramp([0.8, 3], 'fast')) === '[0.9,1]', 'comeback: ramp shapes (normal / slow / fast)')
+// switched off → never, even with an injury
+prefs.comeback = false; prefs.pauses = [{ from: '2026-10-05', to: '2026-10-09', why: 'injury', sev: 'hard', area: [] }]
+s = coach.suggest(g, nowOn('2026-10-10')); ok(s.kind !== 'comeback', 'comeback off in settings → no ramp even after a serious injury', plan3(s))
+cbOn()
+// knee injury, bench trained during the break: no gap for the bench, its workouts during the break count as normal
+clear(); at('2026-10-01', sets3(8, 8, 8)); at('2026-10-06', sets3(8, 8, 8)); at('2026-10-10', sets3(8, 8, 8)); at('2026-10-14', sets3(8, 8, 8))
+atK('2026-10-01', legs.key, [st(60, 8), st(60, 8), st(60, 8)])
+prefs.pauses = [{ from: '2026-10-04', to: '2026-10-25', why: 'injury', sev: 'mid', area: ['knee'] }]
+s = coach.suggest(g, nowOn('2026-10-27')); ok(s.kind !== 'comeback' && s.sets[0].w === 62.5, 'comeback: bench trained through a knee injury → normal progression, break workouts count', plan3(s))
+s = coach.suggest(legs, { ...nowOn('2026-10-27'), ex: {} }); ok(s.kind === 'comeback' && s.sets[0].w === 35 && s.comeback.injured, 'comeback: the knee exercise after that break → 60%', s.sets?.[0])
+// injury + long gap: the stricter number, the pain note stays
+clear(); at('2026-08-01', sets3(8, 8, 8)); prefs.pauses = [{ from: '2026-08-03', to: '2026-10-05', why: 'injury', sev: 'light', area: ['chest'] }]
+s = coach.suggest(g, nowOn('2026-10-06')); ok(s.sets[0].w === 42.5 && s.comeback.injured && /Bolało/.test(s.note), 'comeback: light injury but 2 months off → 70% (stricter) with the pain rule', [plan3(s), s.note])
+// an old injury no longer matters (other parts trained every week, the bench not since)
+clear(); at('2026-01-01', sets3(8, 8, 8)); for (let d = new Date('2026-01-02T12:00'); d < new Date('2026-11-30'); d.setDate(d.getDate() + 7)) atK(store.iso(d), legs.key, [st(60, 8)])
+prefs.pauses = [{ from: '2026-01-05', to: '2026-02-01', why: 'injury', sev: 'hard', area: [] }]
+s = coach.suggest(g, nowOn('2026-12-01')); ok(s.kind !== 'comeback', 'comeback: injury over half a year ago → ignored', plan3(s))
+prefs.pauses = [{ from: '2026-09-05', to: '2026-10-01', why: 'injury', sev: 'hard', area: [] }]; clear(); at('2026-09-01', sets3(8, 8, 8)); for (let d = new Date('2026-09-02T12:00'); d < new Date('2026-11-30'); d.setDate(d.getDate() + 7)) atK(store.iso(d), legs.key, [st(60, 8)])
+s = coach.suggest(g, nowOn('2026-12-01')); ok(s.kind === 'comeback' && s.sets[0].w === 30, 'comeback: injury 2 months ago, the bench not done since → still starts at 50%', plan3(s))
+// the workout being done today doesn't count as a step yet; another one earlier today does
+clear(); prefs.pauses = []; at('2026-10-01', sets3(8, 8, 8))
+const today = { id: 'today', date: '2026-11-15', started: Date.parse('2026-11-15T18:00'), day: 0, finished: false, ex: { [bench]: [st(47.5, 6), st(47.5, 6), { w: 47.5, r: 6, d: false }] } }
+state.sessions.today = today
+s = coach.suggest(g, today); ok(s.kind === 'comeback' && s.comeback.step === 0, 'comeback: ticking sets today does not move today to the next step', s.comeback)
+ok(coach.suggest(g, { ...nowOn('2026-11-15'), id: 'later' }).comeback.step === 1, 'comeback: a second workout the same day → next step')
+delete state.sessions.today
+// hurt in today's workout, break saved after it: that workout is the "before", not a comeback step
+clear(); at('2026-10-01', sets3(8, 8, 8)); at('2026-10-04', sets3(8, 8, 8))
+prefs.pauses = [{ from: '2026-10-04', to: '2026-10-10', why: 'injury', sev: 'mid', area: ['chest'], t: Date.parse('2026-10-04T20:00') }]
+s = coach.suggest(g, nowOn('2026-10-12')); ok(s.kind === 'comeback' && s.sets[0].w === 35 && s.comeback.step === 0, 'comeback: break marked after the workout where it happened → that one is the "before", first step', s.comeback)
+prefs.pauses = []
+// reps exercise and an assisted machine
+if (repsEx) { clear(); atK('2026-10-01', repsEx.key, [{ w: 12, d: true }, { w: 12, d: true }]); s = coach.suggest(repsEx, nowOn('2026-11-15')); ok(s.kind === 'comeback' && s.sets[0].w === 10, 'comeback: reps exercise → 80% of the reps (12 → 10)', s.sets?.[0]) }
+clear(); atK('2026-10-01', AK, [st(30, 8), st(30, 8), st(30, 8)]); s = coach.suggest(ag, nowOn('2026-11-15'))
+ok(s.kind === 'comeback' && s.sets[0].w > 30, 'comeback: assisted machine → more help, not less', s.sets?.[0])
+// a past workout added by hand is prefilled for its own day
+clear(); at('2026-10-01', sets3(8, 8, 8))
+ok(store.prefill(g, 3, false, null, '2026-11-15')[0].w === 47.5 && store.prefill(g, 3, false, null, '2026-10-05')[0].w === 60, 'comeback: prefill of a past day uses that day (gap) – not today')
 prefs.pauses = []
 
 for (const k of Object.keys(keep)) prefs[k] = keep[k]

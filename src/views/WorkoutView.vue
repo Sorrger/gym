@@ -239,7 +239,7 @@ function sets(key) {
 const isComplete = i => groupsOf(exList.value[i], s.value).every(g => (s.value.ex[g.key] || []).length > 0 && s.value.ex[g.key].every(x => x.d))
 const touch = () => { s.value.updated = Date.now() }
 // back after an injury: "Bolało" on the hurt exercise keeps the next workout on the lighter step (comeback.js)
-const hurt = computed(() => { const sess = s.value; void state.sessions; return sess ? groups.value.filter(g => comeback(g, sess.date, sorted())?.injured) : [] })
+const hurt = computed(() => { const sess = s.value; void state.sessions; return sess ? groups.value.filter(g => comeback(g, sess.date, sorted(), sess.id)?.injured) : [] })
 const sore = computed(() => hurt.value.some(g => s.value?.pain?.[g.key]))
 function togglePain() {
   const sess = s.value; if (!sess) return

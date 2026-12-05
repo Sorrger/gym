@@ -2,15 +2,17 @@
 // suggestion down. Pure helpers shared by the coach (coach.js) and the prefill of a new workout (store.js).
 // hist = earlier workouts of one exercise, newest first: [{ date, sets }] (sets = done sets, no warm-ups)
 import { prefs } from './prefs'
+import { hits } from './injury'
 
 export const OFF = 0.05 // more than 5 % weaker than the workout before = an off day (8,8,8 → 7,7,7 is ~3 %: normal)
 
 const working = x => x.t !== 'w' && x.t !== 'd'
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
 
-/** a day inside a break (prefs.pauses: injury, illness, holiday) */
-export function inPause(date) {
-  return (prefs.pauses || []).some(p => p && date >= p.from && date <= (p.to || today()))
+/** a day inside a break (prefs.pauses: injury, illness, holiday); with an exercise name an injury break only counts
+ *  for the exercises it touches – the rest of the body was trained as usual */
+export function inPause(date, name = null) {
+  return (prefs.pauses || []).some(p => p && date >= p.from && date <= (p.to || today()) && (!name || p.why !== 'injury' || hits(p, name)))
 }
 
 /** how strong a workout was, one number: average of the n best working sets (missing sets count as 0)
@@ -47,10 +49,10 @@ export function stuck(hist, lo, assist = false) {
 /** which earlier workouts to build on: workouts during a break are left out (unless there is nothing else), and a
  *  single weaker last workout is skipped – unless the one before was also weaker (then it's a real drop) or the
  *  lighter weight was the coach's own "go lighter" advice. → { hist, skipped } (skipped = the workout left out) */
-export function pickHistory(all, { unit, sets: n, lo = null, assist = false }) {
-  const out = all.filter(h => !inPause(h.date))
+export function pickHistory(all, { unit, sets: n, lo = null, assist = false, name = null }) {
+  const out = all.filter(h => !inPause(h.date, name))
   let hist = out.length ? out : all
-  const paused = out.length && out.length < all.length ? all.find(h => inPause(h.date)) : null
+  const paused = out.length && out.length < all.length ? all.find(h => inPause(h.date, name)) : null
   if (hist.length < 2) return { hist, skipped: null, paused }
   const s0 = score(hist[0].sets, unit, n, assist), s1 = score(hist[1].sets, unit, n, assist)
   if (!(s1 > 0 && s0 < s1 * (1 - OFF))) return { hist, skipped: null, paused }
