@@ -1,5 +1,5 @@
 // Sixth set: monthly / yearly reports (src/report.js)
-const { shortcutsM, numpadM, flameM, shareM, store, plan, reportM, weight, measuresM, storyM, shapesM, accountM, rig, scenes, catalog, gearM, coach, prefsM } = await import('./b.mjs')
+const { numpadM, flameM, shareM, store, plan, reportM, weight, measuresM, storyM, shapesM, accountM, rig, scenes, catalog, gearM, coach, prefsM } = await import('./b.mjs')
 prefsM.prefs.goalCoach = false // goal-aware coaching has its own tests (t7)
 prefsM.prefs.comebackAuto = false // fixed-date histories; the gap rule is tested in t5
 const { state } = store
@@ -221,17 +221,6 @@ ok(flameM.nextFlame(5).name === 'Pożar' && flameM.nextFlame(5).left === 3 && fl
   Object.assign(pad, { mode: 'int', step: 1, fresh: true }); el.value = '12'
   press('sep'); press('0'); press('7'); ok(el.value === '7', 'numpad: whole numbers, no leading zero')
   pad.el = null
-}
-// Start shortcuts: defaults, own order, hidden with their feature, unknown ids ignored
-{
-  const pf = prefsM.prefs, keep = { s: pf.shortcuts, w: pf.weightOn }
-  pf.shortcuts = null
-  ok(shortcutsM.chosenShortcuts().map(x => x.id).join() === 'add,weight,pause,measures', 'shortcuts: default four')
-  pf.shortcuts = ['report', 'weight', 'nope', 'add']; pf.weightOn = false
-  ok(shortcutsM.chosenShortcuts().map(x => x.id).join() === 'report,add', 'shortcuts: own order, weight hidden while off, unknown dropped')
-  const all = shortcutsM.allShortcuts()
-  ok(all[0].id === 'report' && all[0].on && all[1].id === 'add' && !all.some(x => x.id === 'weight') && all.slice(2).every(x => !x.on), 'shortcuts: editor lists chosen first')
-  pf.shortcuts = keep.s; pf.weightOn = keep.w
 }
 clear()
 globalThis.T6 = { n, fails }

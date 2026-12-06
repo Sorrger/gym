@@ -47,7 +47,6 @@ export const DEFAULT_PREFS = {
   photosOn: true,   // progress photos (Postępy → Ciało), kept only on the phone
   weekOn: true,     // Start: "Ten tydzień" strip
   lastOn: true,     // Start: last workout card
-  shortcutsOn: true,// Start: "Na skróty" grid
   recordsOn: true,  // record pop-up during a workout + records card on the summary
   howtoOn: true,    // "Jak to zrobić" (body map button on the workout screen, "?" in the plan preview)
   goalKg: null,     // target body weight (Waga page), optional
@@ -57,13 +56,12 @@ export const DEFAULT_PREFS = {
   kcalLog: [],      // what the user eats a day, as steps: [{ from: 'YYYY-MM-DD', kcal }] – each holds until the next one
   paceGoal: null,   // wanted pace in % of body weight a week (size only); null = 0,5 on a cut, 0,25 on a bulk
   quietCoach: true, // set once the quiet 'set' coach mode exists; older saved 'auto' moves to it once
-  shortcuts: /** @type {string[]|null} */ (null), // Start → "Na skróty": chosen tile ids in order; null = DEFAULT_SHORTCUTS
   numpadOn: true,   // own number keypad for numeric fields instead of the phone keyboard
   setTypes: false   // mark sets as warm-up / drop set / to failure (tap the set number); warm-ups don't count
 }
 export const prefs = reactive({ ...DEFAULT_PREFS })
 /** parts of the app that Ustawienia → Funkcje can hide */
-export const FEATURE_KEYS = ['weightOn', 'kcalOn', 'measuresOn', 'photosOn', 'weekOn', 'lastOn', 'shortcutsOn', 'recordsOn', 'howtoOn']
+export const FEATURE_KEYS = ['weightOn', 'kcalOn', 'measuresOn', 'photosOn', 'weekOn', 'lastOn', 'recordsOn', 'howtoOn']
 bindPrefs(prefs)
 export const setPrefsLocal = p => Object.assign(prefs, JSON.parse(JSON.stringify(DEFAULT_PREFS)), p || {}, p && !p.quietCoach && p.coach === 'auto' ? { coach: 'set' } : {})
 export const prefsData = () => JSON.parse(JSON.stringify(prefs)) // plain copy: IndexedDB can't store reactive arrays

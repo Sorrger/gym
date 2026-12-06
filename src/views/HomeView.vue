@@ -54,13 +54,14 @@
         <!-- widgets: streak (tall, flame colour, last 8 weeks), body weight, records -->
         <div class="widgets home-stats">
           <div class="wg wg-streak press s-tile" :class="{ paused: !!pauseNow }" :style="{ '--c': flameCol }" role="button" @click="pickStreak" aria-label="Ile treningów w tygodniu liczy się do serii">
-            <div class="wg-top"><StatIco name="flame" :streak="streak" :paused="!!pauseNow" big /><span class="wg-l">Seria</span></div>
+            <div class="wg-top"><StatIco name="flame" :streak="streak" :paused="!!pauseNow" big /><span class="wg-l">Seria</span>
+              <button class="w-plus s-plus" :class="{ snow: !!pauseNow }" :aria-label="pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja'" @click.stop="pauseNow ? endPauseAsk() : askPause()"><ion-icon v-if="pauseNow" :icon="snowOutline" /><template v-else>+</template></button></div>
             <b class="wg-n num">{{ streak }}</b>
             <span class="wg-u">{{ streak === 1 ? 'tydzień z rzędu' : streak >= 2 && streak <= 4 ? 'tygodnie z rzędu' : 'tygodni z rzędu' }}</span>
             <div class="wg-weeks" aria-hidden="true"><i v-for="w in streakWeeks" :key="w.from" :class="{ ok: w.ok, pz: w.pz, now: w.now }" /></div>
             <em v-if="pauseNow" class="wg-s num paused">{{ pauseText }}</em>
-            <template v-else><em class="wg-s num">{{ flameName }}</em>
-            <em class="wg-s num">{{ streakNeed === 1 ? 'min. 1 trening/tydz.' : 'min. ' + streakNeed + (streakNeed < 5 ? ' treningi/tydz.' : ' treningów/tydz.') }}</em></template>
+            <template v-else><em class="wg-s num s-week" :class="{ dn: weekCount >= streakNeed }">{{ weekCount >= streakNeed ? 'ten tydzień zaliczony ✓' : 'ten tydzień: ' + weekCount + ' z ' + streakNeed }}</em>
+            <em v-if="flameName" class="wg-s num">{{ flameName }}</em></template>
           </div>
           <div v-if="prefs.weightOn" class="wg wg-small press w-tile" role="button" @click="quickWeight" aria-label="Zapisz dzisiejszą wagę">
             <div class="wg-top"><StatIco name="scale" /><span class="wg-l">Waga</span><i class="w-plus" :class="{ done: weighedToday }">{{ weighedToday ? '✓' : '+' }}</i></div>
@@ -96,14 +97,6 @@
           <button class="rc-x press" aria-label="Ukryj" @click.stop="hideReport">×</button>
         </div>
 
-        <!-- shortcuts: the one place that links everywhere -->
-        <template v-if="prefs.shortcutsOn">
-        <div class="sc-h"><h3>Na skróty</h3><button class="sc-edit press" aria-label="Edytuj skróty" @click="scOpen = true"><ion-icon :icon="optionsOutline" /> Edytuj</button></div>
-        <div class="shortcuts">
-          <button v-for="x in shortcuts" :key="x.id" class="sc press" :class="'sc-' + x.id" @click="runShortcut(x.id)"><span class="sc-ico" :style="{ '--c': x.c }"><ion-icon :icon="x.i" /></span><b>{{ scLabel(x) }}</b></button>
-          <button v-if="!shortcuts.length" class="sc sc-empty press" @click="scOpen = true"><span class="sc-ico" style="--c: var(--app-faint)"><ion-icon :icon="addCircleOutline" /></span><b>Dodaj skróty</b></button>
-        </div>
-        </template>
 
         <div v-if="dl.active || dl.due" class="card warn dl-card">
           <ion-icon :icon="trendingDown" />
@@ -112,7 +105,6 @@
         </div>
       </div>
 
-      <ShortcutsSheet :open="scOpen" @close="scOpen = false" />
       <PauseSheet :open="pauseOpen" @close="pauseOpen = false" @saved="state.flash = 'Przerwa zapisana – seria stoi'" />
       <ion-toast :is-open="!!state.flash" :message="t(state.flash)" :duration="2500" position="top" @didDismiss="state.flash = ''" />
     </ion-content>
@@ -122,7 +114,7 @@
 <script setup>
 import { LOC, t } from '../i18n'
 import { weightTone, deloadWords, prefs } from '../prefs'
-import { report, lastMonth, defaultMonth } from '../report'
+import { report, lastMonth } from '../report'
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
 import StatIco from './StatIco.vue'
 import { flameLevel, nextFlame } from '../flame'
@@ -131,8 +123,7 @@ import BodyMap from './BodyMap.vue'
 import { dayMuscles, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, pauseCircleOutline, statsChart, optionsOutline, playSkipForwardOutline, snowOutline } from 'ionicons/icons'
-import { addDoneDialog } from '../addDone'
+import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline } from 'ionicons/icons'
 import { ui } from '../store'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
 import { setPref } from '../account'
@@ -141,8 +132,7 @@ import { weights, weightsU, smooth, paceToday } from '../weight'
 import { wu } from '../units'
 import { askWeight } from '../weightQuick'
 import PauseSheet from './PauseSheet.vue'
-import ShortcutsSheet from './ShortcutsSheet.vue'
-import { chosenShortcuts } from '../shortcuts'
+import { currentPause, endPause } from '../pause'
 import { weekStreak, weekly, overview, volumeOf, fmtTon } from '../stats'
 import { sessionRecords } from './workout/records'
 import { skipDay } from '../schedule'
@@ -205,29 +195,15 @@ async function dayTap(d) {
 const streakNeed = computed(() => (prefs.streakWeek ? prefs.streakWeek : visiblePlans().length) || 1)
 const streak = computed(() => { void state.sessions; return weekStreak(streakNeed.value, prefs.pauses || []) })
 // a break (injury, illness, holiday) freezes the streak: weeks that touch it don't break it
-const todayIso = () => iso(new Date())
-const pauseNow = computed(() => (prefs.pauses || []).find(p => p.from <= todayIso() && (!p.to || p.to >= todayIso())) || null)
+const pauseNow = computed(() => { void prefs.pauses; return currentPause() })
 const pauseText = computed(() => (pauseNow.value ? (pauseNow.value.to ? 'przerwa do ' + fmtShort(pauseNow.value.to) : 'przerwa') : ''))
 // the break sheet: reason, quick lengths or any range on a calendar (up to a week back)
 const pauseOpen = ref(false)
 function askPause() { pauseOpen.value = true }
-// "Na skróty": the user's own tiles
-const scOpen = ref(false)
-const shortcuts = computed(() => { void prefs.shortcuts; void prefs.weightOn; void prefs.measuresOn; return chosenShortcuts() })
-const scLabel = x => x.id === 'weight' && weighedToday.value ? 'Waga zapisana dziś' : x.id === 'pause' && pauseNow.value ? 'Zakończ przerwę' : x.t
-const GO = { measures: '/tabs/progress/measures', photos: '/tabs/progress/photos', trainings: '/tabs/train', plan: '/plans', history: '/tabs/history', gear: '/settings/gear', training: '/settings/training', look: '/settings/look', backup: '/settings/backup' }
-function runShortcut(id) {
-  if (id === 'add') addDoneDialog(router)
-  else if (id === 'weight') quickWeight()
-  else if (id === 'pause') pauseNow.value ? endPauseAsk() : askPause()
-  else if (id === 'records') openRecords()
-  else if (id === 'report') router.push('/tabs/progress/report/m/' + defaultMonth())
-  else if (id === 'body') { ui.ptab = 'body'; router.push('/tabs/progress') }
-  else if (GO[id]) router.push(GO[id])
-}
 // streak widget: flame colour, its name and the last 8 weeks as dots
 const flameCol = computed(() => (pauseNow.value ? '#5ac8fa' : streak.value ? flameLevel(streak.value).c : '#8e8e93'))
-const flameName = computed(() => { const n = nextFlame(streak.value), f = flameLevel(streak.value); return streak.value ? f.name + (n ? ' · ' + n.name + ' za ' + n.left + ' ' + (n.left === 1 ? 'tydz.' : 'tyg.') : '') : 'Zacznij serię' })
+// next flame level, e.g. "Płomień za 2 tyg." (the current one is the icon; its name is in the tap dialog)
+const flameName = computed(() => { const n = nextFlame(streak.value); return n ? n.name + ' za ' + n.left + ' ' + (n.left === 1 ? 'tydzień' : n.left <= 4 ? 'tygodnie' : 'tygodni') : '' })
 const streakWeeks = computed(() => {
   void state.sessions
   const ps = prefs.pauses || []
@@ -241,12 +217,6 @@ async function endPauseAsk() {
   const r = await ask({ icon: pauseCircleOutline, color: '#0a84ff', title: 'Zakończyć przerwę?', message: (pauseNow.value?.to ? 'Przerwa trwa do ' + fmtShort(pauseNow.value.to) + '.' : 'Przerwa trwa do odwołania.') + ' Seria liczy się znowu od tego tygodnia.',
     buttons: [{ text: 'Zakończ przerwę', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   if (r.role === 'ok') endPause()
-}
-function endPause() {
-  const p = pauseNow.value; if (!p) return
-  const y = iso(new Date(Date.now() - 864e5))
-  // started today → nothing to keep; else it ends yesterday (the past weeks stay frozen)
-  setPref('pauses', (prefs.pauses || []).flatMap(q => (q !== p ? [q] : q.from >= todayIso() ? [] : [{ ...q, to: y }])))
 }
 function flameMsg() {
   const f = flameLevel(streak.value), n = nextFlame(streak.value)
@@ -328,15 +298,6 @@ const bSub = computed(() => {
 <style scoped>
 .eyebrow { margin: 0 0 2px; color: var(--app-muted); font-size: 15px; font-weight: 600;  }
 
-.sc-h { display: flex; align-items: center; justify-content: space-between; margin: 18px 16px 8px 20px; }
-.sc-h h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--app-muted); }
-.sc-edit { display: inline-flex; align-items: center; gap: 4px; border: 0; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; }
-.sc-edit ion-icon { font-size: 15px; }
-.sc-empty b { color: var(--app-muted); }
-.shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 14px; }
-.sc { display: flex; align-items: center; gap: 10px; padding: 12px; border: 0; border-radius: var(--r-md); background: var(--app-card); font: inherit; color: var(--ion-text-color); text-align: left; min-height: 58px; }
-.sc b { font-size: 14px; font-weight: 600; line-height: 1.2; }
-.sc-ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; font-size: 19px; color: #fff; background: var(--c); }
 .warn { display: flex; gap: 12px; align-items: center; color: var(--app-bad); }
 .warn ion-icon { font-size: 26px; flex: none; }
 .warn b { display: block; font-size: 15px; font-weight: 600; }
@@ -418,6 +379,8 @@ const bSub = computed(() => {
 .wg-streak .wg-s.paused { color: #0a84ff; font-weight: 600; white-space: normal; line-height: 1.25; }
 .b-pill.paused { color: #0a84ff; background: color-mix(in srgb, #0a84ff 14%, transparent); }
 .w-plus { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: 16px; font-weight: 700; line-height: 1; color: var(--on-accent, #fff); background: var(--accent); }
+.s-plus { border: 0; padding: 0; background: var(--accent); cursor: pointer; }
+.s-plus.snow { background: #5ac8fa; color: #fff; font-size: 14px; }
 .w-plus.done { background: var(--app-ok); font-size: 12px; color: #fff; }
 .plan { text-align: left; border: 0; color: var(--ion-text-color); border-radius: var(--r-lg); padding: 14px; display: flex; flex-direction: column;
   gap: 2px; font: inherit; min-height: 128px; background: var(--app-card); box-shadow: var(--app-shadow); }

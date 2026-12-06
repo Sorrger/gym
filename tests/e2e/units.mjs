@@ -10,10 +10,12 @@ const ok = (c, m, x) => { if (!c) { fails++; console.log('FAIL', m, x ?? '') } e
 await load(p, seed())
 // streak: tap the tile, pick 2 a week
 await p.goto('http://localhost:4173/#/tabs/home'); await p.reload(); await p.waitForTimeout(1500)
-ok((await p.locator('.s-tile').innerText()).includes('min. 1 trening'), 'streak tile says 1 a week by default')
+ok(/^ten tydzień(: \d+ z 1| zaliczony ✓)$/.test(await p.locator('.s-week').innerText()), 'streak tile counts against 1 a week by default', await p.locator('.s-week').innerText())
 await p.locator('.s-tile').click(); await p.waitForTimeout(400)
 await p.locator('.dlg-chip', { hasText: /^2/ }).click(); await p.locator('.dlg-btn:has-text("Zapisz")').click(); await p.waitForTimeout(500)
-ok((await p.locator('.s-tile').innerText()).includes('min. 2 treningi'), 'streak needs 2 a week after picking', await p.locator('.s-tile').innerText())
+await p.locator('.s-tile').click(); await p.waitForTimeout(400)
+ok(/^2/.test(await p.locator('.dlg-chip.on').innerText()), 'streak needs 2 a week after picking', await p.locator('.dlg-chip.on').innerText())
+await p.locator('.dlg-btn:visible').last().click(); await p.waitForTimeout(400)
 // switch to lb
 await p.goto('http://localhost:4173/#/settings/lang'); await p.reload(); await p.waitForTimeout(1300)
 await p.locator('.unit-opt', { hasText: '(lb)' }).click(); await p.waitForTimeout(500)

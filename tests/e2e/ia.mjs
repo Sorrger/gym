@@ -1,4 +1,4 @@
-// Tabs: one role each; Start = the only place with shortcuts everywhere; links between screens
+// Tabs: one role each; Start tiles (weight, Seria + for a break); links between screens
 import { launch } from './lib.mjs'
 import { devices } from 'playwright-core'
 import { seed, load } from './seed.mjs'
@@ -11,19 +11,13 @@ const home = async () => { if (await p.locator('#tab-button-home:visible').count
 const at = () => p.url().split('#')[1]
 await home()
 if (await p.locator('.home-stats:visible', { hasText: 'Treningi' }).count()) fail('Start: no total-workouts tile while weight is on (Historia/Postępy have it)')
-// shortcuts
-for (const [t, url] of [['Obwody', '/tabs/progress/measures']]) {
-  await home(); await p.locator('.sc:visible', { hasText: t }).click(); await p.waitForTimeout(1300)
-  console.log('shortcut', t, '→', at()); if (at() !== url) fail('shortcut ' + t)
-}
-await home(); await p.locator('.sc:visible', { hasText: 'Dodaj zrobiony' }).click(); await p.waitForTimeout(500)
-if (!(await p.locator('.dlg:visible').count())) fail('shortcut: add a done workout opens its dialog')
+// no shortcut grid on Start any more (Dec 6 2026): weight = its tile, break = the + on Seria
+if (await p.locator('.shortcuts:visible, .sc:visible').count()) fail('Start: no shortcut grid')
+{ const t = await p.locator('.s-week:visible').innerText(); if (!/^ten tydzień(: \d+ z \d+| zaliczony ✓)$/.test(t)) fail('Seria: this week under the streak', t) }
+await home(); await p.locator('.w-tile:visible').click(); await p.waitForTimeout(500)
+if (!(await p.locator('.dlg:visible').count())) fail('weight tile: weight dialog')
 await p.locator('.dlg-btn:visible').last().click(); await p.waitForTimeout(300)
-// weight + break shortcuts open their dialogs; a break shows on the Seria tile and the shortcut ends it
-await home(); await p.locator('.sc-weight:visible').click(); await p.waitForTimeout(500)
-if (!(await p.locator('.dlg:visible').count())) fail('shortcut: weight dialog')
-await p.locator('.dlg-btn:visible').last().click(); await p.waitForTimeout(300)
-await p.waitForTimeout(500); await p.locator('.sc-pause:visible').click(); await p.locator('.ps-go').waitFor({ state: 'visible' }); await p.waitForTimeout(300)
+await p.waitForTimeout(500); await p.locator('.s-plus:visible').click(); await p.locator('.ps-go').waitFor({ state: 'visible' }); await p.waitForTimeout(300)
 // range on the calendar: 5 days back → yesterday; 8+ days back can't be picked
 const iso = n => { const d = new Date(Date.now() - n * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
 const dayBtn = async n => {
@@ -48,13 +42,13 @@ if (!pz?.some(x => x.from === iso(5) && x.to === iso(1))) fail('break: backdated
   for (let n = 1; n <= Math.min(5, wd); n++) { const d = p.locator('.week .day').nth(wd - n); if (!(await d.locator('.dot.has').count()) && !(await d.evaluate(e => e.classList.contains('rest')))) bad++ }
   if (bad) fail('break: days of the break show in the week strip (' + bad + ' missing)') }
 // a running break from the quick chips
-await p.locator('.sc-pause:visible').click(); await p.waitForTimeout(700)
+await p.locator('.s-plus:visible').click(); await p.waitForTimeout(700)
 await p.locator('.ps-quick button', { hasText: '2 tyg.' }).click(); await p.locator('.ps-go').click(); await p.waitForTimeout(600)
-if (!(await p.locator('.home-stats em.paused:visible').count())) fail('shortcut: break shows on the streak tile')
-if (!/Zakończ przerwę/.test(await p.locator('.sc-pause').innerText())) fail('shortcut: end break')
-await p.locator('.sc-pause:visible').click(); await p.waitForTimeout(500)
+if (!(await p.locator('.home-stats em.paused:visible').count())) fail('Seria +: break shows on the streak tile')
+if ((await p.locator('.s-plus:visible').getAttribute('aria-label')) !== 'Zakończ przerwę' || !(await p.locator('.s-plus.snow:visible').count())) fail('Seria +: snowflake ends the break')
+await p.locator('.s-plus:visible').click(); await p.waitForTimeout(500)
 await p.locator('.dlg-btn:visible', { hasText: 'Zakończ przerwę' }).click(); await p.waitForTimeout(500)
-if (await p.locator('.home-stats em.paused:visible').count()) fail('shortcut: break ended')
+if (await p.locator('.home-stats em.paused:visible').count()) fail('Seria +: break ended')
 // records tile → Postępy, overview, last 4 weeks
 await home(); const n = await p.locator('.r-tile b').innerText(); await p.locator('.r-tile').click(); await p.waitForTimeout(1400)
 const sub = await p.locator('.sub:visible').first().innerText(); console.log('records tile', n, '→', at(), sub)

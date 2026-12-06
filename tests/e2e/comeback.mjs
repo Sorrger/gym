@@ -9,7 +9,7 @@ const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push
 const fail = m => console.log('FAIL ' + m)
 const data = seed(); await load(p, data)
 // 1) the sheet: injury → severity + area + what will happen
-await p.locator('.sc-pause:visible').click(); await p.waitForTimeout(700)
+await p.locator('.s-plus:visible').click(); await p.waitForTimeout(700)
 if (!(await p.locator('.ps-sev button:visible').count())) fail('severity choice shown for an injury')
 await p.locator('.ps-sev button:visible', { hasText: 'Średnia' }).click()
 await p.locator('.ps-area button:visible', { hasText: 'Bark' }).click()
@@ -50,8 +50,9 @@ const pref = () => p.evaluate(() => new Promise(res => { const r = indexedDB.ope
 if ((await pref())?.comebackPace !== 'slow') fail('settings: pace saved')
 const foot = await p.locator('.cb-pace + .section-foot').innerText(); if (!/10% lżej/.test(foot)) fail('settings: pace explained')
 const gapRow = p.locator('.cb-group .row', { hasText: 'Przerwa od' }); if (!(await gapRow.count())) fail('settings: gap days stepper')
-await p.goto('http://localhost:4173/#/tabs/home'); await p.reload(); await p.waitForTimeout(1500)
-await p.locator('.sc-pause:visible').click(); await p.waitForTimeout(700)
+// the same sheet from the Trening tab
+await p.goto('http://localhost:4173/#/tabs/train'); await p.reload(); await p.waitForTimeout(1500)
+await p.locator('.t-pause:visible').click(); await p.waitForTimeout(700)
 if (await p.locator('.ps-why button:visible', { hasText: 'Kontuzja' }).count()) {
   await p.locator('.ps-why button:visible', { hasText: 'Kontuzja' }).click()
   await p.locator('.ps-sev button:visible', { hasText: 'Średnia' }).click()

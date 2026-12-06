@@ -32,7 +32,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { IonIcon } from '@ionic/vue'
-import { cameraOutline, scaleOutline, flameOutline, resizeOutline, calendarOutline, timeOutline, appsOutline, trophyOutline, helpCircleOutline, barbellOutline, chevronForward } from 'ionicons/icons'
+import { cameraOutline, scaleOutline, flameOutline, resizeOutline, calendarOutline, timeOutline, trophyOutline, helpCircleOutline, barbellOutline, chevronForward } from 'ionicons/icons'
 import { prefs, FEATURE_KEYS } from '../../prefs'
 import { setPref } from '../../account'
 import SwitchRow from './SwitchRow.vue'
@@ -46,8 +46,7 @@ const FEATURE_GROUPS = [
     { k: 'photosOn', t: 'Zdjęcia sylwetki', d: 'Przód, bok, tył – tylko na tym telefonie', i: cameraOutline, c: '#af52de' }] },
   { h: 'Ekran Start', rows: [
     { k: 'weekOn', t: 'Ten tydzień', d: 'Pasek dni z treningami', i: calendarOutline, c: '#34c759' },
-    { k: 'lastOn', t: 'Ostatni trening', i: timeOutline, c: '#8e8e93' },
-    { k: 'shortcutsOn', t: 'Na skróty', d: 'Dodaj zrobiony trening, waga, przerwa, Obwody', i: appsOutline, c: '#ff9500' }] },
+    { k: 'lastOn', t: 'Ostatni trening', i: timeOutline, c: '#8e8e93' }] },
   { h: 'Trening', rows: [
     { k: 'recordsOn', t: 'Okienko „Nowy rekord!”', d: 'W trakcie treningu i na podsumowaniu', i: trophyOutline, c: '#ffcc00' },
     { k: 'howtoOn', t: 'Jak to zrobić', d: 'Animacja i wskazówki po dotknięciu sylwetki', i: helpCircleOutline, c: '#5856d6' }] }]

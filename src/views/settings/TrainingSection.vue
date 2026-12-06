@@ -48,7 +48,7 @@
       <div class="ios-group cb-pace">
         <ChoiceRows :opts="COMEBACK_PACE" :model-value="prefs.comebackPace" cls="pace-opt" @pick="v => setPref('comebackPace', v)" />
       </div>
-      <p class="section-foot"><span>{{ COMEBACK_PACE.find(x => x.v === prefs.comebackPace)?.d }}</span> <span>Przy kontuzji zaznacz przerwę (Start → Przerwa / kontuzja) – wolniej wracają tylko ćwiczenia na bolącą partię.</span></p>
+      <p class="section-foot"><span>{{ COMEBACK_PACE.find(x => x.v === prefs.comebackPace)?.d }}</span> <span>Przy kontuzji zaznacz przerwę (Start → Seria → +) – wolniej wracają tylko ćwiczenia na bolącą partię.</span></p>
     </template>
     <p v-else class="section-foot">Wyłączone: po przerwie i kontuzji ciężary są jak przed nią.</p>
 

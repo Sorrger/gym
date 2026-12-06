@@ -8,7 +8,7 @@ const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push
 const fail = m => console.log('FAIL ' + m)
 const key = k => p.locator(`.np [data-k="${k}"]`).dispatchEvent('pointerdown')
 await load(p, seed())
-await p.locator('.sc-weight:visible').click(); await p.waitForTimeout(900)
+await p.locator('.w-tile:visible').click(); await p.waitForTimeout(900)
 if (await p.locator('.dlg-in').getAttribute('inputmode') !== 'none') fail('weight field keeps the phone keyboard away')
 if (!(await p.locator('.np:visible').count())) fail('keypad opens with the weight dialog')
 for (const k of ['8', '2', 'sep', '4']) await key(k)

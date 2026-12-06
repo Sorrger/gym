@@ -37,8 +37,10 @@
         <div class="ios-group edit-g">
           <button class="row press" @click="router.push('/plans')"><ion-icon :icon="createOutline" class="ri" /><div class="grow"><b>Edytuj plan</b><span>zmień treningi i ćwiczenia albo dodaj nowe</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
           <button class="row press" @click="addDoneDialog(router)"><ion-icon :icon="addCircleOutline" class="ri" /><div class="grow"><b>Dodaj zrobiony trening</b><span>{{ gw('zapomniałeś zapisać? wpisz serie albo tylko zaznacz dzień', 'zapomniałaś zapisać? wpisz serie albo tylko zaznacz dzień') }}</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
+          <button class="row press t-pause" @click="pauseTap"><ion-icon :icon="pauseNow ? snowOutline : medkitOutline" class="ri" /><div class="grow"><b>{{ pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja' }}</b><span>{{ pauseNow ? (pauseNow.to ? 'trwa do ' + fmtShort(pauseNow.to) : 'trwa do odwołania') + ' · seria stoi' : 'kontuzja, choroba, wyjazd – seria stoi, powrót lżej' }}</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
         </div>
       </div>
+      <PauseSheet :open="pauseOpen" @close="pauseOpen = false" @saved="state.flash = 'Przerwa zapisana – seria stoi'" />
     </ion-content>
   </ion-page>
 </template>
@@ -47,12 +49,16 @@
 import { addDoneDialog } from '../addDone'
 import { startFree } from '../startFlow'
 import { gw } from '../account'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
-import { createOutline, addCircleOutline, chevronForward, checkmark } from 'ionicons/icons'
+import { createOutline, addCircleOutline, chevronForward, checkmark, medkitOutline, snowOutline, pauseCircleOutline } from 'ionicons/icons'
+import PauseSheet from './PauseSheet.vue'
+import { currentPause, endPause } from '../pause'
+import { prefs } from '../prefs'
+import { ask } from '../dialog'
 import { PLAN, COLORS, WEEKDAY_TO_DAY } from '../plan'
 import { dayMuscles } from '../muscles'
-import { state, activeSession, suggestion, counts, iso } from '../store'
+import { state, activeSession, suggestion, counts, iso, fmtShort } from '../store'
 
 
 import { useScrolled } from '../useScrolled'
@@ -61,6 +67,15 @@ const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
 const NAMES = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb']
 const days = i => [1, 2, 3, 4, 5, 6, 0].filter(js => WEEKDAY_TO_DAY[js] === i).map(js => NAMES[js]).join(', ')
+// break: start one (injury, illness, trip) or end the running one
+const pauseNow = computed(() => { void prefs.pauses; return currentPause() })
+const pauseOpen = ref(false)
+async function pauseTap() {
+  if (!pauseNow.value) { pauseOpen.value = true; return }
+  const r = await ask({ icon: pauseCircleOutline, color: '#0a84ff', title: 'Zakończyć przerwę?', message: 'Seria liczy się znowu od tego tygodnia.',
+    buttons: [{ text: 'Zakończ przerwę', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (r.role === 'ok') endPause()
+}
 const active = computed(() => { void state.sessions; return activeSession() })
 const sug = computed(() => { void state.sessions; return suggestion() })
 const next = computed(() => sug.value.day)
