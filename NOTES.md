@@ -404,3 +404,9 @@ Still to solve when the database comes:
 - Payments: PWA now → web checkout (Stripe), no store cut. Store app later: Apple IAP (EU 26%, 15% small business / subs after year 1) or EU link-out to web (15%, 10% reduced); Google Play subs 15%. RevenueCat to keep one Premium flag across web/iOS/Android.
 - Tech: `premium` + expiry on the Firebase account; app caches it and works offline for ~14 days without checking. Needs: company (działalność), terms, privacy policy, invoices/VAT (EU OSS) – check before launch.
 - **Decision (user, Dec 6 2026): launch with everything free, no account tiers.** Premium only later, and then only for NEW features or things that cost money to run (cloud photos, sync on many devices) – never take away what was free. Early users keep everything they had (founders). Keep an eye on Firebase costs (budget alert) once accounts exist.
+
+## Whole-app review before the database (Dec 6 2026)
+- Done now: removed tracked tmp-*.mjs from the repo root, prefs e2e no longer writes a screenshot.
+- Before the database (proposed order): 1) ready programs for new users (PPL, Upper/Lower, FBW 3×, 5×5) + a first-start pick; 2) neutral defaults for a NEW user (today prefs defaults = owner's behaviour, e.g. goal cut, goalCoach) – owner's own settings stay in his data; 3) fresh-user walkthrough (empty app, no history: every screen makes sense); 4) data shape check for sync: every record has id + updated + tombstones (sessions, weights, measures, plans, own exercises, prefs); 5) merge the 4 Dependabot PRs (close majors that break); 6) decide English: keep DOM translation or move to i18n keys before the store.
+- After the database: rest-timer / reminders via Web Push, sync on many devices, photos in the cloud (opt-in).
+- Nice extras (no DB needed): muscle map in a workout (sets per muscle today vs this week), estimated 1RM + strength level vs body weight.
