@@ -187,6 +187,12 @@ ok(prefsM.prefs.plates === false && prefsM.prefs.plateSet.join() === '25,20,15,1
   ok(stats.weekStreak(1, P) === 3, 'streak: weeks touching a pause are skipped, not counted', stats.weekStreak(1, P))
   ok(stats.weekStreak(1, [{ from: day(-3, 2), to: day(-3, 4) }]) === 1, 'streak: a pause covers only its own weeks')
   ok(stats.weekStreak(1, [{ from: day(-3, 0), to: null }]) === 3, 'streak: an open pause lasts until today')
+  // owner's case (Dec 6 2026): need 4/week, last week 3 trainings + injury Wed–Fri → kept (not +1), not broken
+  for (const k of Object.keys(state.sessions)) delete state.sessions[k]
+  for (const w of [-3, -2]) for (const d of [0, 1, 3, 5]) add(day(w, d))
+  add(day(-1, 0)); add(day(-1, 1)); add(day(-1, 5))
+  ok(stats.weekStreak(4) === 0, 'streak: a short week without a pause breaks it')
+  ok(stats.weekStreak(4, [{ from: day(-1, 2), to: day(-1, 4), why: 'injury' }]) === 2, 'streak: a short week with a pause keeps it', stats.weekStreak(4, [{ from: day(-1, 2), to: day(-1, 4) }]))
   for (const k of Object.keys(state.sessions)) delete state.sessions[k]
 }
 

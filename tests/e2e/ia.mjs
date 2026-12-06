@@ -43,6 +43,10 @@ await p.locator('.ps-go').click(); await p.waitForTimeout(600)
 const pz = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(q.result?.prefs?.pauses) } }))
 console.log('pauses', JSON.stringify(pz))
 if (!pz?.some(x => x.from === iso(5) && x.to === iso(1))) fail('break: backdated range saved')
+// break days show in the week strip (a day with a workout keeps its tick)
+{ const wd = (new Date().getDay() + 6) % 7; let bad = 0
+  for (let n = 1; n <= Math.min(5, wd); n++) { const d = p.locator('.week .day').nth(wd - n); if (!(await d.locator('.dot.has').count()) && !(await d.evaluate(e => e.classList.contains('rest')))) bad++ }
+  if (bad) fail('break: days of the break show in the week strip (' + bad + ' missing)') }
 // a running break from the quick chips
 await p.locator('.sc-pause:visible').click(); await p.waitForTimeout(700)
 await p.locator('.ps-quick button', { hasText: '2 tyg.' }).click(); await p.locator('.ps-go').click(); await p.waitForTimeout(600)

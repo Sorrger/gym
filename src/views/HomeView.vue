@@ -42,10 +42,10 @@
             <span class="t-foot num">{{ weekCount }} {{ weekCount === 1 ? 'trening' : weekCount >= 2 && weekCount <= 4 ? 'treningi' : 'treningów' }}</span>
           </div>
           <div class="days">
-            <div v-for="d in week" :key="d.date" class="day" :class="{ today: d.today, future: d.future, off: d.off, both: d.both }" @click="dayTap(d)">
+            <div v-for="d in week" :key="d.date" class="day" :class="{ today: d.today, future: d.future, off: d.off, both: d.both, rest: d.pause }" @click="dayTap(d)">
               <span class="wd">{{ d.wd }}</span>
               <span class="dot num" :class="{ has: d.s }" :style="d.s ? { '--c': COLORS[PLAN[d.s.day].key] } : null">
-                <ion-icon v-if="d.s" :icon="checkmark" /><template v-else>{{ d.n }}</template>
+                <ion-icon v-if="d.s" :icon="checkmark" /><ion-icon v-else-if="d.pause" :icon="d.pause.why === 'injury' ? medkitOutline : d.pause.why === 'ill' ? thermometerOutline : pause" :aria-label="'Przerwa'" /><template v-else>{{ d.n }}</template>
               </span>
             </div>
           </div>
@@ -131,7 +131,7 @@ import BodyMap from './BodyMap.vue'
 import { dayMuscles, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, pauseCircleOutline, statsChart, optionsOutline, playSkipForwardOutline } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, addCircleOutline, pauseCircleOutline, statsChart, optionsOutline, playSkipForwardOutline, medkitOutline, thermometerOutline, pause } from 'ionicons/icons'
 import { addDoneDialog } from '../addDone'
 import { ui } from '../store'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
@@ -292,7 +292,8 @@ const week = computed(() => {
     const d = new Date(mon); d.setDate(mon.getDate() + k)
     const date = iso(d)
     const real = done.value.filter(s => s.date === date), off = offs.filter(s => s.date === date)
-    return { k, wd, date, n: d.getDate(), today: date === today, future: date > today, real, offs: off, s: real[0] || off[0], off: !real.length && !!off.length, both: !!real.length && !!off.length }
+    const pz = real.length || off.length ? null : (prefs.pauses || []).find(p => p.from <= date && (p.to || today) >= date && date <= today) || null
+    return { k, wd, date, n: d.getDate(), today: date === today, future: date > today, real, offs: off, s: real[0] || off[0], off: !real.length && !!off.length, both: !!real.length && !!off.length, pause: pz }
   })
 })
 const weekCount = computed(() => week.value.reduce((a, d) => a + d.real.length + d.offs.length, 0))
@@ -383,6 +384,9 @@ const bSub = computed(() => {
 .day.today .dot { color: var(--accent); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .dot.has { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); font-size: 18px; font-weight: 800; }
 .day.today .dot.has { box-shadow: inset 0 0 0 1.5px var(--c); }
+/* break day (injury / illness / trip): striped, like a break week in the streak bars */
+.day.rest .dot { color: var(--ion-color-primary, #0a84ff); font-size: 17px;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, #0a84ff 22%, transparent) 0 5px, color-mix(in srgb, #0a84ff 8%, transparent) 5px 10px); }
 
 .section-title { margin-top: 20px; }
 .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 16px; }
