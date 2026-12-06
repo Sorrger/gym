@@ -27,7 +27,16 @@ export const STYLES = [
   { id: 'forest', name: 'Las', sub: 'zielonkawy', light: ['#e7efe9', '#fbfdfb', '#eef4ef'], dark: ['#0b130e', '#152019', '#1c2a21'], tint: 0 }
 ]
 
-// ready themes = a style + an accent (+ card look); one tap sets them, everything stays adjustable below
+// skins = the design language (shapes, borders, shadows, type); the colours (style + accent) are picked on top.
+// The look of each skin lives in theme.css under html[data-skin="…"].
+export const SKINS = [
+  { id: 'classic', name: 'Klasyczny', sub: 'czysty, jak iPhone' },
+  { id: 'sticker', name: 'Naklejki', sub: 'grube ramki, twarde cienie', radius: 'l' },
+  { id: 'neon', name: 'Neon', sub: 'ciemny, świecące krawędzie', mode: 'dark' },
+  { id: 'glass', name: 'Szkło', sub: 'przezroczyste karty na kolorze' },
+  { id: 'retro', name: 'Retro', sub: 'ostre rogi, tusz, maszynopis', radius: 's' }
+]
+// ready colour sets = a style + an accent (+ card look); one tap sets them, everything stays adjustable below
 export const THEMES = [
   { id: 'inchup', name: 'Inch Up', style: 'classic', accent: 'violet' },
   { id: 'ocean', name: 'Ocean', style: 'night', accent: 'blue' },
@@ -40,7 +49,7 @@ export const THEMES = [
 ]
 export const CARDS = [{ v: 'flat', t: 'Płaskie' }, { v: 'line', t: 'Z ramką' }, { v: 'shadow', t: 'Z cieniem' }]
 export const RADII = [{ v: 's', t: 'Ostre', r: [12, 10, 8] }, { v: 'm', t: 'Standard', r: [22, 16, 12] }, { v: 'l', t: 'Okrągłe', r: [28, 22, 16] }]
-export const DEFAULT_LOOK = { mode: 'system', accent: 'violet', style: 'classic', tint: null, cards: null, radius: 'm', custom: '#7346f5' }
+export const DEFAULT_LOOK = { mode: 'system', accent: 'violet', style: 'classic', tint: null, cards: null, radius: 'm', custom: '#7346f5', skin: 'classic' }
 
 const read = () => { try { return JSON.parse(localStorage.getItem('look') || '{}') } catch { return {} } }
 export const look = reactive({ ...DEFAULT_LOOK, ...read() })
@@ -80,6 +89,7 @@ export function applyLook() {
   const dark = isDark()
   const el = document.documentElement, set = (k, v) => el.style.setProperty(k, v)
   el.classList.toggle('ion-palette-dark', dark)
+  el.dataset.skin = SKINS.some(x => x.id === look.skin) ? look.skin : 'classic'
   el.style.colorScheme = dark ? 'dark' : 'light'
   const c = accentFor(look, dark)
   set('--accent', c); set('--accent-rgb', rgb(c)); set('--accent-2', mix(c, '#ffffff', 0.25))
@@ -114,6 +124,8 @@ export function setLooks(obj) { Object.assign(look, obj); save(); smooth(applyLo
 // a ready theme: style + accent (+ mode); resets the fine-tuning so the theme looks as designed
 export function applyTheme(th) { setLooks({ style: th.style, accent: th.accent, tint: null, cards: null, ...(th.mode ? { mode: th.mode } : {}) }) }
 export const themeOn = th => look.style === th.style && look.accent === th.accent && look.tint == null && look.cards == null && (!th.mode || look.mode === th.mode)
+// a skin brings its own corners (and Neon its dark mode); colours stay as they are
+export function applySkin(sk) { setLooks({ skin: sk.id, radius: sk.radius || 'm', ...(sk.mode ? { mode: sk.mode } : {}) }) }
 export function resetLook() { setLooks({ ...DEFAULT_LOOK }) }
 export const lookIsDefault = () => Object.keys(DEFAULT_LOOK).every(k => k === 'custom' || look[k] === DEFAULT_LOOK[k])
 mq?.addEventListener?.('change', () => look.mode === 'system' && applyLook())

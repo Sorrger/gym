@@ -1,4 +1,4 @@
-import { launch } from './lib.mjs'
+import { launch, expect } from './lib.mjs'
 import { devices } from 'playwright-core'
 const b = await launch()
 const p = await (await b.newContext({ ...devices['iPhone 15'], colorScheme: 'light' })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message))
@@ -29,4 +29,16 @@ await p.goto('http://localhost:4173/#/tabs/train'); await p.waitForTimeout(800)
 if (await p.locator('.wk-chip:visible').count()) console.log('FAIL the week lives on Start only')
 await p.goto('http://localhost:4173/#/settings/look'); await p.waitForTimeout(800)
 await p.locator('.st', { hasText: 'Klasyczny' }).click(); await p.locator('.seg3 button', { hasText: 'Jak telefon' }).click()
+// skins: the design language on top of the colours; the accent stays
+{ const acc0 = await p.evaluate(() => JSON.parse(localStorage.getItem('look') || '{}').accent)
+  expect(await p.locator('.skn').count() === 5, 'Wygląd: 5 skins to pick', await p.locator('.skn').count())
+  await p.locator('.skn', { hasText: 'Naklejki' }).click(); await p.waitForTimeout(500)
+  const s1 = await p.evaluate(() => ({ skin: document.documentElement.dataset.skin, acc: JSON.parse(localStorage.getItem('look') || '{}').accent, sh: getComputedStyle(document.querySelector('.pv-card')).boxShadow }))
+  expect(s1.skin === 'sticker' && s1.acc === acc0 && /4px 4px 0px/.test(s1.sh), 'Naklejki: hard shadow on cards, same accent', s1)
+  await p.locator('.skn', { hasText: 'Neon' }).click(); await p.waitForTimeout(500)
+  expect(await p.evaluate(() => document.documentElement.dataset.skin === 'neon' && document.documentElement.classList.contains('ion-palette-dark')), 'Neon: dark mode')
+  await p.reload(); await p.waitForTimeout(1500)
+  expect(await p.evaluate(() => document.documentElement.dataset.skin) === 'neon' && await p.locator('.skn.on', { hasText: 'Neon' }).count() === 1, 'skin kept after reload')
+  await p.locator('.skn', { hasText: 'Klasyczny' }).click(); await p.locator('.seg3 button', { hasText: 'Jak telefon' }).click(); await p.waitForTimeout(400)
+  expect(await p.evaluate(() => document.documentElement.dataset.skin) === 'classic', 'back to Klasyczny') }
 console.log('errors', errs); await b.close()

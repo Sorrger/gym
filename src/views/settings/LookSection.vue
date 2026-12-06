@@ -17,7 +17,16 @@
       </div>
     </div>
 
-    <h3 class="grp-h">Gotowe motywy</h3>
+    <h3 class="grp-h">Motyw</h3>
+    <div class="skins">
+      <button v-for="sk in SKINS" :key="sk.id" class="skn press" :class="{ on: (look.skin || 'classic') === sk.id }" @click="applySkin(sk)">
+        <span class="sk-mock" :class="'sk-' + sk.id" :style="skMock()"><i class="s-card"><i class="s-dot"></i><i class="s-line"></i></i><i class="s-card short"><i class="s-line"></i></i><i class="s-btn"></i></span>
+        <b>{{ sk.name }}</b><small>{{ sk.sub }}</small>
+      </button>
+    </div>
+    <p class="skin-foot">Kolor wybierasz niżej – pasuje do każdego motywu.</p>
+
+    <h3 class="grp-h">Gotowe kolory</h3>
     <div class="themes">
       <button v-for="th in THEMES" :key="th.id" class="th press" :class="{ on: themeOn(th) }" @click="applyTheme(th)">
         <span class="th-mock" :style="thMock(th)"><i class="a"></i><i class="c"></i></span>
@@ -71,7 +80,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { look, setLook, setLooks, ACCENTS, STYLES, THEMES, CARDS, RADII, surfaces, accentFor, styleOf, cardsOf, isDark, applyTheme, themeOn, resetLook, lookIsDefault } from '../../theme'
+import { look, setLook, setLooks, ACCENTS, STYLES, THEMES, SKINS, CARDS, RADII, surfaces, accentFor, styleOf, cardsOf, isDark, applyTheme, applySkin, themeOn, resetLook, lookIsDefault } from '../../theme'
 const MODES = [{ v: 'system', t: 'Jak telefon' }, { v: 'light', t: 'Jasny' }, { v: 'dark', t: 'Ciemny' }]
 const dark = computed(() => { void look.mode; return isDark() })
 const isDef = computed(() => { void JSON.stringify(look); return lookIsDefault() })
@@ -82,6 +91,11 @@ function mock(id) {
   const l = { ...look, style: id, tint: null }, acc = accentFor(l, dark.value)
   const [bg, card] = surfaces(l, dark.value, acc)
   return { '--bg': bg, '--card': card, '--acc': acc, '--ln': dark.value ? 'rgba(255,255,255,.25)' : 'rgba(0,0,0,.18)' }
+}
+// skin tiles use the current colours; the shapes come from the skin's class
+function skMock() {
+  const acc = accentFor(look, dark.value), [bg, card] = surfaces(look, dark.value, acc)
+  return { '--bg': bg, '--card': card, '--acc': acc, '--ink': dark.value ? '#ffffff' : '#111111', '--ln': dark.value ? 'rgba(255,255,255,.25)' : 'rgba(0,0,0,.18)' }
 }
 function thMock(th) {
   const d = th.mode === 'dark' || dark.value, l = { ...look, style: th.style, accent: th.accent, tint: null }
@@ -134,6 +148,30 @@ function pickOwn(v, fast) {
 .th-mock .c { position: absolute; left: 9px; right: 9px; bottom: 9px; height: 20px; border-radius: 7px; background: var(--card); }
 .th-mock .a { position: absolute; left: 9px; top: 9px; width: 22px; height: 22px; border-radius: 50%; background: var(--acc); }
 
+.skins { display: flex; gap: 10px; overflow-x: auto; padding: 2px 16px 10px; scrollbar-width: none; }
+.skins::-webkit-scrollbar { display: none; }
+.skn { flex: none; width: 128px; border: 0; border-radius: 16px; padding: 8px; background: var(--app-card); display: flex; flex-direction: column; align-items: flex-start; text-align: left; font: inherit; color: var(--ion-text-color); }
+.skn.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.skn b { font-size: 14px; margin-top: 8px; }
+.skn small { font-size: 11px; color: var(--app-muted); line-height: 1.25; }
+.skin-foot { margin: -2px 20px 10px; font-size: 12.5px; color: var(--app-muted); }
+.sk-mock { width: 100%; height: 84px; border-radius: 10px; background: var(--bg); padding: 9px; display: flex; flex-direction: column; gap: 7px; overflow: hidden; position: relative; }
+.s-card { display: flex; align-items: center; gap: 6px; height: 20px; border-radius: 7px; background: var(--card); padding: 0 7px; }
+.s-card.short { width: 72%; }
+.s-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--acc); flex: none; }
+.s-line { height: 4px; flex: 1; border-radius: 2px; background: var(--ln); }
+.s-btn { height: 12px; width: 55%; border-radius: 6px; background: var(--acc); margin-top: auto; }
+.sk-sticker .s-card { border: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); box-shadow: 2.5px 2.5px 0 var(--acc); border-radius: 9px; }
+.sk-sticker .s-card:first-child { transform: rotate(-2deg); }
+.sk-sticker .s-btn { border-radius: 99px; box-shadow: 2px 2px 0 var(--ink); }
+.sk-neon { background: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--acc) 40%, transparent), transparent 65%), #050508; }
+.sk-neon .s-card { background: #111116; border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); box-shadow: 0 0 10px -2px color-mix(in srgb, var(--acc) 70%, transparent); }
+.sk-neon .s-line { background: rgba(255,255,255,.22); }
+.sk-neon .s-btn { box-shadow: 0 0 12px color-mix(in srgb, var(--acc) 80%, transparent); }
+.sk-glass { background: radial-gradient(60% 50% at 15% 10%, color-mix(in srgb, var(--acc) 60%, transparent), transparent 70%), radial-gradient(50% 50% at 95% 90%, color-mix(in srgb, var(--acc) 40%, transparent), transparent 70%), var(--bg); }
+.sk-glass .s-card { background: color-mix(in srgb, var(--card) 50%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.45); }
+.sk-retro .s-card { border: 1.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); border-radius: 3px; }
+.sk-retro .s-btn { border-radius: 3px; border: 1.5px solid var(--ink); }
 .styles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .st { border: 0; border-radius: 14px; padding: 8px; background: var(--app-field); display: flex; flex-direction: column; align-items: flex-start; text-align: left; font: inherit; color: var(--ion-text-color); }
 .st.on { box-shadow: inset 0 0 0 2px var(--accent); }
