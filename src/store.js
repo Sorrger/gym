@@ -258,17 +258,19 @@ export const endOf = s => (s?.ended || (s?.updated && s.started && s.updated > s
 export const minutesOf = s => { const e = endOf(s); return e && s.started ? Math.round((e - s.started) / 60000) : 0 }
 
 // how long a training takes: the user's own time once there are enough real workouts, else an estimate.
-// own = median of the last 8 finished workouts of that training (10–240 min, normal weeks only), from 3 of them;
+// own = 75th percentile of the last 8 finished workouts of that training (10–240 min, normal weeks only), from 3 of them,
+// rounded up – "most of your workouts fit in this" rather than an average that half of them overrun;
 // otherwise the plan's sets × the user's own minutes per set (from any 3+ workouts), else × 2,5 min.
 // → { min (rounded to 5), own: true when it's the user's average for this training, n }
 // (later, with the database, a training nobody of this user has done yet can use the average of all users)
 const OWN_MIN = 3
 const median = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2 }
+const p75 = a => { const b = [...a].sort((x, y) => x - y), i = (b.length - 1) * 0.75, lo = Math.floor(i); return b[lo] + (b[Math.ceil(i)] - b[lo]) * (i - lo) }
 const r5 = m => Math.max(5, Math.round(m / 5) * 5)
 export function timeOf(day, sets, light = false) {
   const real = sorted().filter(s => s.finished && !s.offApp && !s.deload === !light && hasData(s)).map(s => ({ s, m: minutesOf(s) })).filter(x => x.m >= 10 && x.m <= 240)
   const mine = real.filter(x => x.s.day === day).slice(0, 8)
-  if (mine.length >= OWN_MIN) return { min: r5(median(mine.map(x => x.m))), own: true, n: mine.length }
+  if (mine.length >= OWN_MIN) return { min: Math.max(5, Math.ceil(p75(mine.map(x => x.m)) / 5) * 5), own: true, n: mine.length }
   const per = real.slice(0, 12).map(x => x.m / Math.max(1, counts(x.s).n)).filter(v => v > 0.8 && v < 8)
   return { min: r5(sets * (per.length >= OWN_MIN ? median(per) : 2.5)), own: false, n: mine.length }
 }

@@ -334,7 +334,7 @@ clear()
   delete S.state.sessions.len2
 }
 
-{ // training time: estimate until 3 real workouts of that training, then the user's own median ("zwykle")
+{ // training time: estimate until 3 real workouts of that training, then the user's own p75 ("zwykle do")
   const { store: S } = await import('./b.mjs')
   const keep = { ...S.state.sessions }
   for (const k of Object.keys(S.state.sessions)) delete S.state.sessions[k]
@@ -343,8 +343,10 @@ clear()
   mk('t1', '2026-11-01', 70); mk('t2', '2026-11-04', 75)
   ok(!S.timeOf(0, 20).own, 'time: 2 workouts → still an estimate')
   mk('t3', '2026-11-08', 90)
-  const t = S.timeOf(0, 20); ok(t.own && t.min === 75, 'time: 3 workouts → own median 75 min', t)
-  ok(!S.timeOf(1, 20).own && S.timeOf(1, 20).min === 75, 'time: another training → estimate from own minutes per set (3,75 × 20 ≈ 75)', S.timeOf(1, 20))
+  const t = S.timeOf(0, 20); ok(t.own && t.min === 85, 'time: 3 workouts (70/75/90) → p75 82,5 rounded up = 85 min', t)
+  mk('t4', '2026-11-10', 60); mk('t5', '2026-11-12', 65)
+  ok(S.timeOf(0, 20).min === 75, 'time: 60/65/70/75/90 → p75 75 min (one long workout does not drag it)', S.timeOf(0, 20))
+  ok(!S.timeOf(1, 20).own && S.timeOf(1, 20).min === 70, 'time: another training → estimate from own median minutes per set (3,5 × 20 = 70)', S.timeOf(1, 20))
   for (const k of Object.keys(S.state.sessions)) delete S.state.sessions[k]
   Object.assign(S.state.sessions, keep)
 }

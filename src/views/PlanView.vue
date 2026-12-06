@@ -4,7 +4,7 @@
       <ion-toolbar>
         <div class="sh-bar" :style="{ '--c': color }">
           <button class="rb press" @click="goBack" aria-label="Wróć"><ion-icon :icon="chevronBack" /></button>
-          <div class="sh-title"><b>Plan treningu</b><span v-if="plan">{{ plan.ex.length }} ćwiczeń · {{ time.own ? 'zwykle' : 'ok.' }} {{ time.min }} min</span></div>
+          <div class="sh-title"><b>Plan treningu</b><span v-if="plan">{{ plan.ex.length }} ćwiczeń · {{ time.own ? 'zwykle do' : 'ok.' }} {{ time.min }} min</span></div>
           <div class="sh-right">
             <button v-if="plan" class="rb press" @click="router.push('/plan/' + day + '/edit')" aria-label="Edytuj plan"><ion-icon :icon="createOutline" /></button>
             <button v-if="plan" class="rb tint press" @click="router.push('/progress/' + day)" aria-label="Postępy planu"><ion-icon :icon="statsChart" /></button>

@@ -276,7 +276,7 @@ const bSub = computed(() => {
   const sets = p.ex.flatMap(e => groupsOf(e)).reduce((a, g) => a + (g.sets || 0), 0)
   const tm = timeOf(d, sets)
   const mus = dayFocus(d).map(m => (MUSCLE_NAMES[m] || '').toLowerCase()).filter(Boolean)
-  return p.ex.length + ' ćwiczeń · ' + (tm.own ? 'zwykle ' : 'ok. ') + tm.min + ' min' + (mus.length ? ' · ' + mus.join(', ') : '')
+  return p.ex.length + ' ćwiczeń · ' + (tm.own ? 'zwykle do ' : 'ok. ') + tm.min + ' min' + (mus.length ? ' · ' + mus.join(', ') : '')
 })
 </script>
 
