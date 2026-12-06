@@ -1343,6 +1343,9 @@ export const EN = {
   "Powrót po chorobie": "Back after an illness",
   "Po chorobie organizm jeszcze się regeneruje – jeden lżejszy trening, potem normalnie. Jeśli w ostatnich dniach była gorączka, odpuść jeszcze dzień lub dwa.": "After an illness the body is still recovering – one lighter workout, then as usual. If you had a fever in the last few days, wait another day or two.",
   "Nowy zakres": "New range",
+  "Dopasuj do celu z profilu": "Follow the profile goal",
+  "nie ustawiony": "not set",
+  "Na redukcji siła często stoi i to normalne. Apka trzyma wtedy ciężar o 1 trening dłużej, schodzi o połowę mniej (np. 5% zamiast 10%), a lżejszy tydzień daje tylko z kalendarza. Masa, rekompozycja, siła i forma: zwykłe zasady.": "On a cut strength often stalls, and that's normal. The app then holds the weight one workout longer, goes only half as much lighter (e.g. 5% instead of 10%) and gives the light week only by the calendar. Bulk, recomposition, strength and fitness: the usual rules.",
   "Trening własny": "Free workout",
   "Nowy": "New",
   "Trening bez planu": "Workout without a plan",
@@ -1375,6 +1378,9 @@ export const EN = {
 }
 
 export const PATTERNS = [
+  ["^Twój cel: (.+)$", "Your goal: $1"],
+  ["^(.*) Na redukcji siła często stoi – dlatego trzymam ciężar dłużej i schodzę tylko o (\\d+)%\\.(.*)$", "$1 On a cut strength often stalls – so I hold the weight longer and go only $2% lighter.$3"],
+  ["^ Waga spada szybciej niż 1% tygodniowo \\(([-\\d,]+)%\\) – przy takim deficycie siła spada najbardziej, rozważ trochę więcej jedzenia\\.$", " Your weight drops faster than 1% a week ($1%) – with a deficit this big strength suffers most, consider eating a bit more."],
   ["^Nie zrobisz (.+) w tym tygodniu\\?$", "Not doing $1 this week?"],
   ["^Pominąć (.+)\\?$", "Skip $1?"],
   ["^(.+) nie będzie już podpowiadany w tym tygodniu – apka przejdzie do następnego treningu\\. Ciężary, postępy i seria zostają bez zmian; za tydzień (.+) wraca jak zwykle\\.$", "$1 won't be suggested this week any more – the app moves to the next workout. Weights, progress and the streak stay the same; next week $2 is back as usual."],

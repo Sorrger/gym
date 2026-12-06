@@ -1,5 +1,6 @@
 // Sixth set: monthly / yearly reports (src/report.js)
 const { shortcutsM, numpadM, flameM, shareM, store, plan, reportM, weight, measuresM, storyM, shapesM, accountM, rig, scenes, catalog, gearM, coach, prefsM } = await import('./b.mjs')
+prefsM.prefs.goalCoach = false // goal-aware coaching has its own tests (t7)
 prefsM.prefs.comebackAuto = false // fixed-date histories; the gap rule is tested in t5
 const { state } = store
 const { report, periodOf, defaultMonth, lastMonth, reportList } = reportM

@@ -27,6 +27,7 @@ export const DEFAULT_PREFS = {
   deloadPct: 10,    // light week: this much lighter
   deloadHalf: true, // light week: half the sets
   bigJump: true,    // next weight too big a jump (small dumbbells) → more reps first, then the jump
+  goalCoach: true,  // the coach follows the profile goal (on a cut: hold the weight longer, drop less, no early light week)
   comeback: true,   // lighter workouts after time off / an injury (comeback.js)
   comebackPace: 'normal', // 'slow' | 'normal' | 'fast': how quickly the ramp gets back to the old weights
   comebackAuto: true, // notice a long gap by itself (no break marked)
@@ -77,3 +78,10 @@ export const deloadWords = () => [prefs.deloadHalf ? 'połowa serii' : 'te same 
 export const SET_TYPES = [undefined, 'w', 'd', 'f']
 export const SET_TYPE_LABEL = { w: 'R', d: 'D', f: 'U' }
 export const isWork = x => x.t !== 'w'
+
+// the coach adjusted to the goal (prefs.goalCoach). In an energy deficit strength gains are kept but lean mass gains
+// are not (Murphy & Koehler 2022), and keeping the load is what keeps muscle (Helms 2014): on a cut a stall is
+// expected – hold the weight one workout longer and go only half as much lighter.
+export const cutting = () => prefs.goalCoach !== false && prefs.goal === 'cut'
+export const failNow = () => prefs.failN + (cutting() ? 1 : 0)
+export const dropNow = () => (cutting() ? Math.max(5, Math.round(prefs.dropPct / 2)) : prefs.dropPct)

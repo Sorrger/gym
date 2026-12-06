@@ -7,7 +7,8 @@
 // • per set: 0 left → same reps next time, 1-2 left → +1, 3+ left → +2 (unknown → +1)
 import { UNITS, HARDER, PULLUP, PULLUP_STAGES, rangeOf, isAssisted, incOf, DEF_REPS, canon } from './plan'
 import { sorted, deloadKg, deloadSets } from './store'
-import { prefs, rirLabel, deloadWords } from './prefs'
+import { prefs, rirLabel, deloadWords, failNow, dropNow, cutting } from './prefs'
+import { paceToday, weights } from './weight'
 import { fmtWU } from './units'
 import { gw } from './account'
 import { heavier, lighter, floorOf } from './gear'
@@ -56,7 +57,7 @@ export function suggest(g, session) {
   if (!range) return null
   const { lo } = range
   // a single weaker workout (bad day, first one back after an injury) or workouts during a break don't count
-  const picked = pickHistory(history(g.key, session, Math.max(3, prefs.failN + 1) + 2, g.unit), { unit: g.unit, sets: g.sets, lo, assist: isAssisted(g), name: g.name || g.key })
+  const picked = pickHistory(history(g.key, session, Math.max(3, failNow() + 1) + 2, g.unit), { unit: g.unit, sets: g.sets, lo, assist: isAssisted(g), name: g.name || g.key })
   // a comeback step was lighter on purpose and told to keep 2-3 reps in reserve: its "Zapas" says nothing about the weight
   const hist = picked.hist[0]?.ramp ? [{ ...picked.hist[0], sets: picked.hist[0].sets.map(({ q, ...x }) => x) }, ...picked.hist.slice(1)] : picked.hist
   const why = picked.skipped ? `Ostatni trening (${dm(picked.skipped.date)}) był słabszy, więc liczę od wcześniejszego – wracasz do swoich ciężarów. `
@@ -194,9 +195,12 @@ function suggestFrom(g, session, hist, range) {
   // stuck: prefs.failN workouts in a row at this weight with a set under the bottom of the range AND no more total reps
   // than the time before (a normal 8, 7, 6 right after adding weight, then 8, 8, 7, is progress – not a reason to go lighter)
   if (reps.some(r => r < lo) && !hist[0].ramp && stuck(hist.filter(h => !h.ramp), lo, assist)) {
-    const w = assist ? W + 2 * inc : lighter(g, W, roundTo(W * (1 - prefs.dropPct / 100), inc), inc)
+    const w = assist ? W + 2 * inc : lighter(g, W, roundTo(W * (1 - dropNow() / 100), inc), inc)
+    // on a cut: say why, and warn when the weight drops faster than ~1 % a week (then strength suffers most)
+    const p = cutting() ? paceToday(weights.value) : null
+    const cut = cutting() ? ` Na redukcji siła często stoi – dlatego trzymam ciężar dłużej i schodzę tylko o ${dropNow()}%.` + (p && p.pct < -1 ? ` Waga spada szybciej niż 1% tygodniowo (${String(Math.round(p.pct * 10) / 10).replace('.', ',')}%) – przy takim deficycie siła spada najbardziej, rozważ trochę więcej jedzenia.` : '') : ''
     return { kind: 'down', title: 'Lżej, żeby ruszyć dalej', short: `${fmtWU(w)} × ${lo}`,
-      text: `${prefs.failN === 1 ? 'Trening' : prefs.failN + ' treningi z rzędu'} poniżej ${lo} powtórzeń na ${fmtWU(W)}. Zejdź na ${fmtWU(w)}, zrób ${lo}-${hi} czysto i buduj od nowa.`,
+      text: `${failNow() === 1 ? 'Trening' : failNow() + ' treningi z rzędu'} poniżej ${lo} powtórzeń na ${fmtWU(W)}. Zejdź na ${fmtWU(w)}, zrób ${lo}-${hi} czysto i buduj od nowa.` + cut,
       sets: Array.from({ length: n }, () => ({ w, r: lo })) }
   }
   const target = Array.from({ length: n }, (_, i) => {

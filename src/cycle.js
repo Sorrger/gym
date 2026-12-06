@@ -1,6 +1,6 @@
 // Training cycle read from the history: the automatic light week (deload) and the pull-up learning stage
 import { computed } from 'vue'
-import { prefs } from './prefs'
+import { prefs, cutting } from './prefs'
 import { entriesOf, rangeOf, setStageFn, stageOfSession, stageGoalMet, isAssisted } from './plan'
 import { sorted, iso, hasData } from './store'
 
@@ -30,7 +30,8 @@ export function deloadState(today = iso(new Date())) {
   if (dl && dayN(today) - dayN(dl) < 7) return { active: true, due: false, start: dl, end: addDays(dl, 6) }
   if (dayN(today) - dayN(prev) >= 8) return { active: false, due: false, weeks: 0, left: EVERY } // back after a break
   const weeks = (dayN(today) - dayN(block)) / 7
-  const st = weeks >= MIN ? stalled(block) : null
+  // on a cut stalls are expected (energy deficit), so only the calendar brings the light week
+  const st = weeks >= MIN && !cutting() ? stalled(block) : null
   const due = today >= skip && (weeks >= EVERY || !!st?.many)
   return { active: false, due, weeks: Math.floor(weeks), left: Math.max(0, Math.ceil(EVERY - weeks)),
     reason: due ? (weeks >= EVERY ? `${Math.floor(weeks)} tygodni ciężkich treningów` : `w ${st.n} z ${st.t} ćwiczeń wyniki stoją`) : '' }

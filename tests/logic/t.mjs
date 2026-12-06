@@ -1,4 +1,5 @@
 const { store, plan, coach, stats, prefsM } = await import('./b.mjs')
+prefsM.prefs.goalCoach = false // goal-aware coaching has its own tests (t7)
 const { state } = store
 let fails = 0, n = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra ?? '') } else console.log('ok  ', m) }
@@ -96,6 +97,9 @@ dl = store.deloadState(); ok(dl.due && /tygodni/.test(dl.reason), '6+ weeks → 
 // stall early
 reset(); weeks(31, 2); weeks(17, 3, false)
 dl = store.deloadState(); ok(dl.due && /stoją/.test(dl.reason), '4.4 weeks + most exercises stalled → due early', dl)
+{ const prefs = prefsM.prefs, g0 = prefs.goal; prefs.goal = 'cut'; prefs.goalCoach = true
+  ok(!store.deloadState().due, 'on a cut (goal-aware coach) stalls are expected → no early light week, only the calendar one', store.deloadState())
+  prefs.goal = g0; prefs.goalCoach = false }
 reset(); weeks(20, 3, false)
 dl = store.deloadState(); ok(!dl.due, '<4 weeks stalled → not yet', dl)
 // start a session when due
@@ -304,7 +308,7 @@ plan.PLAN.length = 4; plan.applyPlan(null)
   // deload knobs
   prefs.deloadPct = 20; ok(store.deloadKg(100, g) === 80, 'deload 20 % lighter'); prefs.deloadHalf = false; ok(store.deloadSets(4) === 4, 'deload keeps all sets when half is off')
   prefs.deloadHalf = true; ok(store.deloadSets(4) === 2 && (prefs.deloadPct = 10, store.deloadKg(100, g) === 90), 'defaults back')
-  ok(Object.keys(DEFAULT_PREFS).every(k => JSON.stringify(prefs[k]) === JSON.stringify(DEFAULT_PREFS[k])), 'all prefs back to defaults') }
+  ok(Object.keys(DEFAULT_PREFS).every(k => k === 'goalCoach' || JSON.stringify(prefs[k]) === JSON.stringify(DEFAULT_PREFS[k])), 'all prefs back to defaults') }
 globalThis.T1 = { n, fails }
 // ---------- edge cases round (Nov 24) ----------
 reset()
@@ -355,5 +359,5 @@ plan.applyPlan(null)
   // deload knobs
   prefs.deloadPct = 20; ok(store.deloadKg(100, g) === 80, 'deload 20 % lighter'); prefs.deloadHalf = false; ok(store.deloadSets(4) === 4, 'deload keeps all sets when half is off')
   prefs.deloadHalf = true; ok(store.deloadSets(4) === 2 && (prefs.deloadPct = 10, store.deloadKg(100, g) === 90), 'defaults back')
-  ok(Object.keys(DEFAULT_PREFS).every(k => JSON.stringify(prefs[k]) === JSON.stringify(DEFAULT_PREFS[k])), 'all prefs back to defaults') }
+  ok(Object.keys(DEFAULT_PREFS).every(k => k === 'goalCoach' || JSON.stringify(prefs[k]) === JSON.stringify(DEFAULT_PREFS[k])), 'all prefs back to defaults') }
 globalThis.T1 = { n, fails }

@@ -283,6 +283,31 @@ prefs.units = 'kg'
   ok(back?.day === plan.FREE && back.extra?.[0]?.[0] === 'Wiosłowanie liną', 'CSV round trip: free workout stays free with its exercise as an added one', back && [back.day, back.extra])
 }
 
+// 22) the goal: on a cut a plateau is held longer and drops are half as big; other goals as before
+{
+  const run = (goal, on = true) => { prefs.goal = goal; prefs.goalCoach = on; return sim(bench, { S: 80, w0: 62.5, n: 30, grow: 0, at: (i, c) => { if (i >= 3) c.S = 72 } }) }
+  const drops = L => L.filter((x, i) => i && x.w < L[i - 1].w).map((x, i) => [L[x.i - 1].w, x.w])
+  const cut = run('cut'), keep = run('maintain'), off = run('cut', false)
+  const firstDrop = L => L.findIndex((x, i) => i && x.w < L[i - 1].w && x.kind !== 'deload')
+  ok(drops(cut).every(([a, b]) => (a - b) / a <= 0.06), 'cut: every drop is about 5 % (not 10)', drops(cut))
+  ok(drops(keep).some(([a, b]) => (a - b) / a >= 0.07), 'maintain: the usual ~10 % drop', drops(keep))
+  ok(firstDrop(cut) < 0 || firstDrop(cut) > firstDrop(keep), 'cut: the weight is held at least one workout longer before going lighter', [firstDrop(cut), firstDrop(keep)])
+  ok(JSON.stringify(drops(off)) === JSON.stringify(drops(keep)), 'goal-aware coach switched off → the same as maintain')
+  prefs.goal = 'cut'; prefs.goalCoach = true
+}
+// 23) the stuck text on a cut explains itself and warns about a deficit that is too fast
+{
+  clear()
+  prefs.goal = 'cut'; prefs.goalCoach = true
+  const S = (id, date, reps) => { state.sessions[id] = { id, date, started: Date.parse(date + 'T18:00'), day: 0, finished: true, ex: { [bench.key]: reps.map(r => ({ w: 70, r, d: true })) } } }
+  S('a', '2026-03-02', [5, 5, 4]); S('b', '2026-03-05', [5, 5, 4]); S('c', '2026-03-09', [5, 4, 4])
+  const sg = coach.suggest(bench, { id: 'n', date: '2026-03-12', started: Date.parse('2026-03-12T18:00'), day: 0, ex: {} })
+  ok(sg.kind === 'down' && sg.sets[0].w === 67.5 && /Na redukcji/.test(sg.text), 'cut: 3 workouts stuck → 5 % lighter (70 → 67,5) with the reason', [sg.kind, sg.sets?.[0], sg.text])
+  prefs.goal = 'maintain'
+  const s2 = coach.suggest(bench, { id: 'n', date: '2026-03-12', started: Date.parse('2026-03-12T18:00'), day: 0, ex: {} })
+  ok(s2.kind === 'down' && s2.sets[0].w === 62.5 && !/Na redukcji/.test(s2.text), 'maintain: 2 workouts stuck → 10 % lighter (62,5)', [s2.kind, s2.sets?.[0]])
+}
+
 for (const k of Object.keys(keep)) prefs[k] = keep[k]
 clear()
 globalThis.T7 = { n, fails }

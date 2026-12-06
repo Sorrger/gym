@@ -1,5 +1,6 @@
 // Second set: records, weight log, stats helpers, backup merge, auto-close, settings steppers, time texts, English.
 const { store, plan, stats, prefsM, weight, records, rules, now, i18n, en, catalog, muscles, scenes, rig } = await import('./b.mjs')
+prefsM.prefs.goalCoach = false // goal-aware coaching has its own tests (t7)
 const { state } = store
 const { prefs, DEFAULT_PREFS } = prefsM
 let fails = 0, n = 0

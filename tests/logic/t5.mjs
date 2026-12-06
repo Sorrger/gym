@@ -1,5 +1,6 @@
 // Fifth set: the weight coach (double progression) case by case, live advice, and records (weight + reps).
 const { store, plan, coach, stats, records, recRule, prefsM, comebackM: cb } = await import('./b.mjs')
+prefsM.prefs.goalCoach = false // goal-aware coaching has its own tests (t7)
 const { state } = store
 const { prefs, DEFAULT_PREFS } = prefsM
 let fails = 0, n = 0

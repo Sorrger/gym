@@ -1,5 +1,6 @@
 // Fourth set: notes per exercise, exercises added during a workout, supersets, plates on the bar.
 const { store, plan, stats, muscles, prefsM, idb, measuresM, schema, units, coach, weight, catalog, scenes, rig } = await import('./b.mjs')
+prefsM.prefs.goalCoach = false // goal-aware coaching has its own tests (t7)
 prefsM.prefs.comebackAuto = false // fixed-date histories; the gap rule is tested in t5
 const { state } = store
 let fails = 0, n = 0
