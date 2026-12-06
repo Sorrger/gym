@@ -1,0 +1,1 @@
+import{Ft as e,b as t,zt as n}from"./store-CdI9slHW.js";async function r(){t.loadError=!0,await e().catch(()=>{}),await n();try{localStorage.clear()}catch{}try{sessionStorage.clear()}catch{}}export{r as wipeAll};
