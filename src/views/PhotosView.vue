@@ -164,6 +164,11 @@ const view = ref(null)
 </script>
 
 <style scoped>
+.back { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 10px 10px; padding: 6px 8px; border: 0; background: none; font: inherit; font-size: 17px; color: var(--accent); }
+.back ion-icon { font-size: 22px; }
+.mb-back { position: absolute; left: 8px; bottom: 4px; width: 36px; height: 36px; border: 0; background: none; color: var(--accent); font-size: 24px; display: grid; place-items: center; pointer-events: auto; }
+.mini-bar { pointer-events: none; }
+.mini-bar.on .mb-back { pointer-events: auto; }
 .page { padding-bottom: 24px; }
 .sub { display: flex; align-items: center; gap: 6px; }
 .picker { display: none; }

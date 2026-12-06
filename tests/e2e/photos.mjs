@@ -11,6 +11,7 @@ await load(p, seed())
 const png = async color => Buffer.from(await p.evaluate(c => { const k = document.createElement('canvas'); k.width = 300; k.height = 400; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 300, 400); return k.toDataURL('image/png').split(',')[1] }, color), 'base64')
 const put = async (pose, color) => { await p.locator(`input.picker[data-pose="${pose}"]`).setInputFiles({ name: pose + '.png', mimeType: 'image/png', buffer: await png(color) }); await p.waitForTimeout(900) }
 await p.goto('http://localhost:4173/#/tabs/progress/photos'); await p.reload(); await p.waitForTimeout(1500)
+{ const bb = await p.locator('.back:visible').evaluate(e => { const s = getComputedStyle(e); return s.backgroundColor + '|' + s.borderTopWidth }); if (!/rgba\(0, 0, 0, 0\)\|0px/.test(bb)) console.log('FAIL photos back button styled like Obwody (plain link)', bb) }
 expect(await p.locator('.empty:visible').count(), 'empty page explains how to take comparable photos')
 // day 1 (back-dated) with all three poses
 await p.locator('.add-btn:visible').click(); await p.waitForTimeout(500)

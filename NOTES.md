@@ -435,3 +435,4 @@ Still to solve when the database comes:
 - Ciało was one very long page. Now a small switch (only when weight is on): **Sylwetka** (default) = muscle map first (bigger, 220 px; the per-muscle bars are folded under "Serie na każdą partię"), photos + measurements as two tiles side by side, balance radar. **Waga** = numbers, chart, "Dodaj dzisiejszą wagę" + cheat day, verdict, goal, target, calories, protein, pace; "Historia pomiarów" folded (period details, weeks, every weigh-in, paste old weigh-ins).
 - Choice kept in `ui.btab` (sessionStorage 'btab'); /weight links and the Start weight dialog's "Wykres" open Waga.
 - Protein card had no row styles (they were scoped to .kcal) – fixed.
+- Zdjęcia: back button had no styles (grey default button) – copied the `.back`/`.mb-back` styles from Obwody; photos e2e checks it.
