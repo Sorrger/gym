@@ -20,10 +20,11 @@ export async function lockAvailable() {
   try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) } catch { return false }
 }
 
-async function run(fn) {
+async function run(fn, quiet = false) {
   if (lock.busy) return false
   lock.busy = true; lock.err = ''
   try { return await fn() } catch (e) {
+    if (quiet) return false
     lock.err = e?.name === 'NotAllowedError' ? 'Anulowano albo nie rozpoznano. Spróbuj jeszcze raz.' : 'Ten telefon nie pozwolił na blokadę.'
     return false
   } finally { lock.busy = false }
@@ -39,19 +40,21 @@ export const enableLock = () => run(async () => {
   } }))
   if (!c) return false
   try { localStorage.setItem(KEY, b64(c.rawId)) } catch {}
-  lock.on = true; lock.open = true
+  lock.on = true; lock.open = false // locked straight away, so the switch visibly does something
   return true
 })
 
-export const unlock = () => run(async () => {
+// quiet: tried by itself when the photos page opens (the tap that opened it still counts as a gesture on iPhone);
+// if the phone refuses, no error – the Odblokuj button stays
+export const unlock = (quiet = false) => run(async () => {
   const id = localStorage.getItem(KEY); if (!id) { lock.on = false; return true }
   const a = /** @type {any} */ (await navigator.credentials.get({ publicKey: {
     challenge: rnd(32), allowCredentials: [{ type: 'public-key', id: unb64(id) }], userVerification: 'required', timeout: 60e3
   } }))
-  if (!a || !uvOk(a.response.authenticatorData)) { lock.err = 'Nie potwierdzono, że to Ty.'; return false }
+  if (!a || !uvOk(a.response.authenticatorData)) { if (!quiet) lock.err = 'Nie potwierdzono, że to Ty.'; return false }
   lock.open = true
   return true
-})
+}, quiet)
 
 // turning it off needs the face/finger/code too, otherwise anyone holding the phone could switch it off
 export async function disableLock() {

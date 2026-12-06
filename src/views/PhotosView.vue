@@ -18,7 +18,7 @@
           <span class="lk-ico"><ion-icon :icon="lockClosedOutline" /></span>
           <b>Zdjęcia są zablokowane</b>
           <p>Odblokuj twarzą, odciskiem albo kodem telefonu.</p>
-          <button class="btn block primary-btn press lk-go" :disabled="lock.busy" @click="unlock">Odblokuj</button>
+          <button class="btn block primary-btn press lk-go" :disabled="lock.busy" @click="unlock()">Odblokuj</button>
           <p v-if="lock.err" class="lk-err">{{ lock.err }}</p>
           <button v-if="lock.err" class="lk-reset press" @click="resetLock">Nie działa? Usuń blokadę razem ze zdjęciami</button>
         </div>
@@ -93,7 +93,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch, watchEffect } from 'vue'
+import { computed, onMounted, reactive, ref, watch, watchEffect } from 'vue'
 import { lock, locked, unlock, forgetLock } from '../photoLock'
 import LockRow from './LockRow.vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
@@ -116,6 +116,7 @@ const poseName = id => POSES.find(p => p.id === id)?.name || ''
 
 // object URLs of every photo shown
 const isLocked = computed(() => locked())
+onMounted(() => { if (isLocked.value) unlock(true) })
 // locked again (back after a while in the background) → close the full-screen photo and drop decoded images
 watch(isLocked, v => { if (v) { view.value = null; form.value = null; for (const k in urls) { URL.revokeObjectURL(urls[k]); delete urls[k] } } })
 async function resetLock() {
