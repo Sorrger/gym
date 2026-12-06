@@ -712,6 +712,7 @@ export const EN = {
   "Każde ćwiczenie musi mieć nazwę.": "Every exercise needs a name.",
   "kg": "kg",
   "Kiedy": "When",
+  "Inny dzień…": "Another day…",
   "klatka": "chest",
   "Klatka": "Chest",
   "Kod skopiowany w Safari po kliknięciu „Zezwól”.": "The code copied in Safari after tapping “Authorize”.",

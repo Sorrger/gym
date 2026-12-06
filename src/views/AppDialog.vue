@@ -14,11 +14,15 @@
             <span class="dlg-ch-l">{{ c.label }}</span>
             <div class="dlg-chips" :class="{ list: c.list }">
               <button v-for="op in c.options" :key="op.value" class="dlg-chip press" @mousedown.prevent :class="{ on: dialog.picks[c.key] === op.value }"
-                :aria-pressed="dialog.picks[c.key] === op.value" @click="dialog.picks[c.key] = op.value">
+                :aria-pressed="dialog.picks[c.key] === op.value" @click="pickChip(c.key, op.value)">
                 <b>{{ op.label }}</b><small v-if="op.sub">{{ op.sub }}</small>
               </button>
             </div>
           </div>
+          <!-- any day: looks like a chip, the real date field lies on top of it (invisible) so the phone opens its own picker -->
+          <label v-if="o.date" class="dlg-date press" :class="{ on: !!dialog.date }">
+            <b>{{ dialog.date ? fmtDay(dialog.date) : o.date.label }}</b>
+            <input type="date" v-model="dialog.date" :min="o.date.min" :max="o.date.max" :aria-label="o.date.label" @change="dateFirst" /></label>
           <div class="dlg-btns">
             <button v-for="b in btns" :key="b.role" class="dlg-btn press" :class="b.kind || 'plain'" @mousedown.prevent @click="closeDialog(b.role)">{{ b.text }}</button>
           </div>
@@ -32,8 +36,13 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { dialog, closeDialog } from '../dialog'
+import { LOC } from '../i18n'
 
 const o = computed(() => dialog.opts)
+// a date typed in replaces the chip it stands for (date.clears = that choice's key), a chip tapped clears the date
+const fmtDay = d => new Date(d + 'T12:00').toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'long' })
+function dateFirst() { const k = o.value?.date?.clears; if (k && dialog.date) dialog.picks[k] = null }
+function pickChip(key, v) { dialog.picks[key] = v; if (o.value?.date?.clears === key) dialog.date = '' }
 const btns = computed(() => o.value?.buttons || [{ text: 'OK', role: 'ok', kind: 'primary' }])
 const main = computed(() => btns.value.find(b => b.kind === 'primary' || b.kind === 'danger'))
 const isDanger = computed(() => btns.value.some(b => b.kind === 'danger'))
@@ -66,6 +75,10 @@ p { margin: 8px 8px 0; color: var(--app-muted); font-size: 15px; line-height: 1.
   padding: 0 14px; font: inherit; font-size: 16px; outline: none; }
 .dlg-in:focus { box-shadow: inset 0 0 0 2px var(--dc); }
 .dlg-ch { width: 100%; margin-top: 16px; text-align: left; }
+.dlg-date { position: relative; display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 11px 8px; border-radius: 12px; background: var(--app-field); text-align: center; }
+.dlg-date b { font-size: 15px; font-weight: 600; }
+.dlg-date.on { background: var(--dc); color: #fff; }
+.dlg-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; }
 .dlg-ch-l { display: block; margin: 0 4px 6px; font-size: 13px; color: var(--app-muted); }
 .dlg-chips { display: flex; gap: 5px; }
 .dlg-chips.list { flex-direction: column; }

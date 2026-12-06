@@ -304,10 +304,12 @@ async function markCheat() {
   const opts = [0, 1, 2, 3].map(n => { const d = plusDays(today, -n); return { value: d, label: n === 0 ? t('Dziś') : n === 1 ? t('Wczoraj') : new Date(d + 'T12:00').toLocaleDateString(LOC(), { weekday: 'short' }), sub: fmtShort(d) } })
   const r = await ask({ icon: pizzaOutline, title: 'Cheat day', message: 'Po dużym, słonym jedzeniu waga skacze o 1–3 kg przez wodę. Pomiary przez ' + WATER_DAYS + ' kolejne dni zostaną w historii, ale nie zepsują średniej ani tempa.',
     choices: [{ key: 'd', label: 'Kiedy', value: today, options: opts }],
+    date: { label: 'Inny dzień…', max: today, min: plusDays(today, -365), clears: 'd' },
     buttons: [{ text: 'Oznacz', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
-  if (r.role !== 'ok' || !r.picks.d) return
-  const keep = (prefs.cheatDays || []).filter(d => d !== r.picks.d && d >= plusDays(today, -365))
-  setPref('cheatDays', [...keep, r.picks.d].sort())
+  const day = r.date && r.date <= today && r.date >= plusDays(today, -365) ? r.date : r.picks.d
+  if (r.role !== 'ok' || !day) return
+  const keep = (prefs.cheatDays || []).filter(d => d !== day && d >= plusDays(today, -365))
+  setPref('cheatDays', [...keep, day].sort())
 }
 function unCheat() {
   const today = iso(new Date())

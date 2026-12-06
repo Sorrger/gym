@@ -31,6 +31,17 @@ const eat2 = +((await p.locator('.kcal').innerText()).replace(/\s+/g, ' ').match
 if (!(eat2 > eat)) console.log('FAIL slower pace should allow more food', eat, eat2)
 const saved = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(q.result?.prefs) } }))
 if (!(saved?.kcalLog?.[0]?.kcal === 2500 && saved.paceGoal === 0.3)) console.log('FAIL calories not saved with the account', saved)
+// cheat day on any day: a date picked in the field (10 days ago) replaces the chips and is saved
+{
+  const d10 = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10)
+  await p.locator('button', { hasText: /Był cheat day|I had a cheat day/ }).click(); await p.waitForTimeout(500)
+  await p.locator('.dlg-date input').fill(d10); await p.locator('.dlg-date input').dispatchEvent('change')
+  if (!(await p.locator('.dlg-date.on').count())) console.log('FAIL picked day shown on the field'); await p.waitForTimeout(200)
+  if (await p.locator('.dlg-chip.on').count()) console.log('FAIL a picked date should unselect the day chips')
+  await p.locator('.dlg-btn', { hasText: /Oznacz|Mark/ }).click(); await p.waitForTimeout(700)
+  const cd = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(q.result?.prefs?.cheatDays) } }))
+  if (!(cd || []).includes(d10)) console.log('FAIL cheat day on a picked date not saved', cd, d10)
+}
 // an old log (last weigh-in 30 days ago): no pace, a hint to weigh in, no estimates card
 await p.evaluate(async () => { await new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const tx = r.result.transaction('keyval', 'readwrite'); const W = {}; [[60, 108], [50, 107], [40, 106.4], [30, 106]].forEach(([n, kg]) => W[new Date(Date.now() - n * 864e5).toISOString().slice(0, 10)] = { kg, t: 1 }); tx.objectStore('keyval').put(W, 'weights'); tx.oncomplete = res } }) })
 await p.reload(); await p.waitForTimeout(1500)
