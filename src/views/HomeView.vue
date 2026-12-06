@@ -215,7 +215,7 @@ function askPause() { pauseOpen.value = true }
 const scOpen = ref(false)
 const shortcuts = computed(() => { void prefs.shortcuts; void prefs.weightOn; void prefs.measuresOn; return chosenShortcuts() })
 const scLabel = x => x.id === 'weight' && weighedToday.value ? 'Waga zapisana dziś' : x.id === 'pause' && pauseNow.value ? 'Zakończ przerwę' : x.t
-const GO = { measures: '/tabs/progress/measures', trainings: '/tabs/train', plan: '/plans', history: '/tabs/history', gear: '/settings/gear', training: '/settings/training', look: '/settings/look', backup: '/settings/backup' }
+const GO = { measures: '/tabs/progress/measures', photos: '/tabs/progress/photos', trainings: '/tabs/train', plan: '/plans', history: '/tabs/history', gear: '/settings/gear', training: '/settings/training', look: '/settings/look', backup: '/settings/backup' }
 function runShortcut(id) {
   if (id === 'add') addDoneDialog(router)
   else if (id === 'weight') quickWeight()

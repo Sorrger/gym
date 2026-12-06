@@ -9,6 +9,7 @@ import { load, state, ui } from './store'
 import { initCloud } from './cloud'
 import { initWeights } from './weight'
 import { initMeasures } from './measures'
+import { initPhotos } from './photos'
 import { initAccount, account } from './account'
 import { initI18n, addPhrases, lang, loadLang } from './i18n'
 import { initErrors, log as logError } from './errors'
@@ -46,6 +47,7 @@ const router = createRouter({
     // body weight lives in Postępy → Ciało; measurements inside the Postępy tab, so the tab bar stays
     { path: '/weight', redirect: toBody },
     { path: '/measures', redirect: '/tabs/progress/measures' },
+    { path: '/photos', redirect: '/tabs/progress/photos' },
     { path: '/report', redirect: '/tabs/progress/report' },
     { path: '/legal/:doc', component: () => import('./views/LegalView.vue') },
     { path: '/settings', component: () => import('./views/SettingsView.vue') },
@@ -60,6 +62,7 @@ const router = createRouter({
       { path: 'progress', component: () => import('./views/ProgressView.vue') },
       { path: 'progress/weight', redirect: toBody },
       { path: 'progress/measures', component: () => import('./views/MeasuresView.vue') },
+      { path: 'progress/photos', component: () => import('./views/PhotosView.vue') },
       { path: 'progress/report', component: () => import('./views/ReportView.vue') },
       { path: 'progress/report/:kind/:key', component: () => import('./views/ReportView.vue') },
       { path: 'history', component: () => import('./views/HistoryView.vue') },
@@ -107,6 +110,7 @@ initPlan().then(load).then(() => initAccount().catch(() => {})).then(() => langR
   initCloud()
   initWeights()
   initMeasures()
+  initPhotos()
   dropStrava()
   const app = createApp(App).use(IonicVue, { mode: 'ios', navAnimation: pageAnim }).use(router).directive('num', vNum)
   router.isReady().then(() => {

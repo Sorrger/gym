@@ -17,6 +17,14 @@
       </div>
       <ion-icon :icon="chevronForward" class="pc-chev" />
     </button>
+    <button v-if="prefs.photosOn" class="card wcard phcard press" @click="router.push('/tabs/progress/photos')">
+      <div class="wc-l">
+        <small>Zdjęcia sylwetki</small>
+        <b v-if="!photoDays.length" class="m-empty">Dodaj zdjęcia</b>
+        <span v-else class="ph-row"><span v-for="id in lastThumbs" :key="id" class="ph-th"><img v-if="thumbs[id]" :src="thumbs[id]" alt="" /></span><em class="num">{{ photoDays.length }} {{ photoDays.length === 1 ? 'dzień' : 'dni' }} · ostatnio {{ fmtShort(photoDays.at(-1).date) }}</em></span>
+      </div>
+      <ion-icon :icon="chevronForward" class="pc-chev" />
+    </button>
     <!-- per body part -->
     <h3 class="section-title">Partie ciała · serie na tydzień</h3>
     <div class="card muscles">
@@ -62,16 +70,21 @@
 
 <script setup>
 // Postępy → Ciało: body weight card, sets per week per muscle, balance radar vs the plan
-import { computed } from 'vue'
+import { computed, reactive, watchEffect } from 'vue'
+import { photoDays, photoUrl, POSES } from '../../photos'
 import { gw } from '../../account'
 import { useIonRouter, IonIcon } from '@ionic/vue'
 import { chevronForward } from 'ionicons/icons'
 import BodyMap from '../BodyMap.vue'
 import WeightPanel from './WeightPanel.vue'
 import { prefs } from '../../prefs'
-import { state } from '../../store'
+import { state, fmtShort } from '../../store'
 import { muscleWeek, muscleSets, plansDone, planMuscleSets } from '../../stats'
 import { MUSCLE_NAMES } from '../../muscles'
+// newest photos day: small thumbnails on the card
+const lastThumbs = computed(() => { const d = photoDays.value.at(-1); return d ? POSES.map(p => d[p.id]).filter(Boolean) : [] })
+const thumbs = reactive({})
+watchEffect(() => { for (const id of lastThumbs.value) if (!thumbs[id]) photoUrl(id).then(u => { if (u) thumbs[id] = u }) })
 import { usePlans } from './plans'
 import { PARTS, byPart } from '../../measures'
 
@@ -155,7 +168,12 @@ const radar = computed(() => {
 .mcard .mrow-t b { font-size: 17px; font-weight: 700; color: var(--ion-text-color); }
 .mcard .mrow-t em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--app-muted); }
 .mcard .mrow-t em.ok { color: var(--app-ok); } .mcard .mrow-t em.bad { color: var(--app-bad); }
-.mcard .m-empty { font-size: 20px; }
+.mcard .m-empty, .phcard .m-empty { font-size: 20px; }
+.phcard { margin-top: 12px; }
+.ph-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.ph-th { width: 34px; height: 46px; border-radius: 7px; overflow: hidden; background: var(--app-field); flex: none; }
+.ph-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph-row em { font-style: normal; font-size: 13px; color: var(--app-muted); margin-left: 4px; }
 .pc-chev { font-size: 18px; opacity: .8; }
 .muscles { margin: 0 16px; padding: 16px; }
 .mm-map { height: 170px; display: flex; justify-content: center; }

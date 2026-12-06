@@ -1,5 +1,5 @@
 // Start → "Na skróty": the tiles the user can pick and order (prefs.shortcuts = ids in order)
-import { addCircleOutline, scaleOutline, pauseCircleOutline, resizeOutline, createOutline, calendarOutline, statsChartOutline,
+import { cameraOutline, addCircleOutline, scaleOutline, pauseCircleOutline, resizeOutline, createOutline, calendarOutline, statsChartOutline,
   trophyOutline, barbellOutline, optionsOutline, colorPaletteOutline, cloudUploadOutline, bodyOutline, playCircleOutline } from 'ionicons/icons'
 import { prefs } from './prefs'
 
@@ -9,6 +9,7 @@ export const SHORTCUTS = [
   { id: 'weight', t: 'Zapisz wagę', i: scaleOutline, c: '#30b0c7', when: () => prefs.weightOn },
   { id: 'pause', t: 'Przerwa / kontuzja', i: pauseCircleOutline, c: '#0a84ff' },
   { id: 'measures', t: 'Obwody', i: resizeOutline, c: '#5ac8fa', when: () => prefs.measuresOn },
+  { id: 'photos', t: 'Zdjęcia sylwetki', i: cameraOutline, c: '#af52de', when: () => prefs.photosOn },
   { id: 'trainings', t: 'Wszystkie treningi', i: playCircleOutline, c: '#ff2d55' },
   { id: 'plan', t: 'Edytuj plan', i: createOutline, c: '#ff9500' },
   { id: 'history', t: 'Historia', i: calendarOutline, c: '#5856d6' },

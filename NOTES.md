@@ -383,3 +383,8 @@ Still to solve when the database comes:
 - Kalorie card: red note when the advice is > 500 kcal under the burn.
 - Coach stuck text: on a bulk (`bulking()`, goalCoach) with the weight not going up (< 0,1 %/week) → "+200–300 kcal"; on a cut losing > 1 %/week → deficit warning (both from `paceToday`).
 - Tests: t7 24–25.
+
+## Progress photos (Dec 6 2026, user)
+- `src/photos.js`: front / side / back per day, ONLY on the phone (never in the gist backup, file export or a database without explicit consent). IndexedDB index `photos` = { date: { front?, side?, back?: id, t } } + one Blob per photo `ph:<id>` (index stays small). `shrink(file)` = JPEG ≤ 1440 px via createImageBitmap (orientation from EXIF) + canvas; add / replace / delete / delete day / move day; `photoUrl(id)` caches object URLs; `nearest(list, date, days)` for weight (±3 d) and waist (±7 d) next to a photo.
+- `/tabs/progress/photos` (PhotosView): editor (date + 3 slots, hidden `input.picker[data-pose]` per pose – camera or library on iPhone), before / after (pose segment, two date selects, weight + waist of those days, difference + weeks), list of days, full screen with "Zapisz w Zdjęciach" (`saveFile`). Note: removing the home-screen app deletes them – save important ones to Photos.
+- Postępy → Ciało card `.phcard` (latest thumbnails), feature switch `prefs.photosOn` (Funkcje, FEATURE_KEYS → 9), Start shortcut `photos` (not default). e2e `photos.mjs`.

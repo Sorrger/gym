@@ -44,6 +44,7 @@ export const DEFAULT_PREFS = {
   // Ustawienia → Funkcje: parts of the app that can be hidden (data stays, only the screens go)
   kcalOn: true,     // calories card on the Waga page
   measuresOn: true, // circumferences (Obwody card + shortcut)
+  photosOn: true,   // progress photos (Postępy → Ciało), kept only on the phone
   weekOn: true,     // Start: "Ten tydzień" strip
   lastOn: true,     // Start: last workout card
   shortcutsOn: true,// Start: "Na skróty" grid
@@ -62,7 +63,7 @@ export const DEFAULT_PREFS = {
 }
 export const prefs = reactive({ ...DEFAULT_PREFS })
 /** parts of the app that Ustawienia → Funkcje can hide */
-export const FEATURE_KEYS = ['weightOn', 'kcalOn', 'measuresOn', 'weekOn', 'lastOn', 'shortcutsOn', 'recordsOn', 'howtoOn']
+export const FEATURE_KEYS = ['weightOn', 'kcalOn', 'measuresOn', 'photosOn', 'weekOn', 'lastOn', 'shortcutsOn', 'recordsOn', 'howtoOn']
 bindPrefs(prefs)
 export const setPrefsLocal = p => Object.assign(prefs, JSON.parse(JSON.stringify(DEFAULT_PREFS)), p || {}, p && !p.quietCoach && p.coach === 'auto' ? { coach: 'set' } : {})
 export const prefsData = () => JSON.parse(JSON.stringify(prefs)) // plain copy: IndexedDB can't store reactive arrays

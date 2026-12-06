@@ -32,7 +32,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { IonIcon } from '@ionic/vue'
-import { scaleOutline, flameOutline, resizeOutline, calendarOutline, timeOutline, appsOutline, trophyOutline, helpCircleOutline, barbellOutline, chevronForward } from 'ionicons/icons'
+import { cameraOutline, scaleOutline, flameOutline, resizeOutline, calendarOutline, timeOutline, appsOutline, trophyOutline, helpCircleOutline, barbellOutline, chevronForward } from 'ionicons/icons'
 import { prefs, FEATURE_KEYS } from '../../prefs'
 import { setPref } from '../../account'
 import SwitchRow from './SwitchRow.vue'
@@ -42,7 +42,8 @@ const FEATURE_GROUPS = [
   { h: 'Ciało', foot: 'Cel (redukcja, masa, rekompozycja…) ustawiasz w profilu – Edytuj profil. Wagę docelową w Postępy → Ciało.', rows: [
     { k: 'weightOn', t: 'Waga ciała', d: 'Kafelek na Starcie, waga w Postępy → Ciało, tempo', i: scaleOutline, c: '#30b0c7' },
     { k: 'kcalOn', t: 'Kalorie', d: 'Ile jeść, żeby iść w dobrym tempie', i: flameOutline, c: '#ff9500', under: 'weightOn' },
-    { k: 'measuresOn', t: 'Obwody', d: 'Pas, klatka, ramię… w Postępy → Ciało', i: resizeOutline, c: '#5ac8fa' }] },
+    { k: 'measuresOn', t: 'Obwody', d: 'Pas, klatka, ramię… w Postępy → Ciało', i: resizeOutline, c: '#5ac8fa' },
+    { k: 'photosOn', t: 'Zdjęcia sylwetki', d: 'Przód, bok, tył – tylko na tym telefonie', i: cameraOutline, c: '#af52de' }] },
   { h: 'Ekran Start', rows: [
     { k: 'weekOn', t: 'Ten tydzień', d: 'Pasek dni z treningami', i: calendarOutline, c: '#34c759' },
     { k: 'lastOn', t: 'Ostatni trening', i: timeOutline, c: '#8e8e93' },
