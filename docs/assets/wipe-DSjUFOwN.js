@@ -1,1 +1,0 @@
-import{Ut as e,b as t,zt as n}from"./store-CJPOA0d3.js";async function r(){t.loadError=!0,await n().catch(()=>{}),await e();try{localStorage.clear()}catch{}try{sessionStorage.clear()}catch{}}export{r as wipeAll};
