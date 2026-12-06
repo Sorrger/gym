@@ -82,7 +82,7 @@ import { parseKg } from '../weightQuick'
 
 const router = useIonRouter()
 // answers by step id; `done` = the order they were given in (for "Cofnij")
-const A = ref({}), done = ref([]), labels = ref({})
+const A = ref(/** @type {Record<string, any>} */ ({})), done = ref(/** @type {string[]} */ ([])), labels = ref(/** @type {Record<string, any>} */ ({}))
 const FEATS = [
   { v: 'weightOn', t: 'Waga i sylwetka', s: 'tempo, cel, kalorie' }, { v: 'coach', t: 'Podpowiedzi ciężaru', s: 'kiedy dołożyć' },
   { v: 'restTimer', t: 'Minutnik przerwy', s: 'po każdej serii' }, { v: 'warmup', t: 'Rozgrzewka', s: 'serie przy sztandze' },
@@ -98,6 +98,8 @@ const sug = () => suggest({ days: A.value.days, level: A.value.level, back: A.va
 const planCard = () => { const s = sug(); return { program: s.program, why: s.why, days: buildDays(s.program, s.opts).days } }
 
 // the conversation: each step = what the app says + how you answer; `when` skips steps that don't apply
+/** @typedef {{ v: any, t: string, s?: string }} Opt */
+/** @type {{ id: string, say: () => any[], hint?: string | (() => string), kind: string, options?: () => Opt[], when?: () => boolean, cards?: boolean, done?: string, none?: string, pre?: string[], ph?: string, skip?: string }[]} */
 const STEPS = [
   { id: 'lang', say: () => ['Cześć! Hi!', 'Wybierz język'], hint: 'Choose your language', kind: 'pick', options: () => Object.entries(LANGS).map(([v, l]) => ({ v, t: l.name })) },
   { id: 'nick', say: () => ['Jak mam do Ciebie mówić?'], hint: 'Jestem Inch Up – zapamiętam Twoje ciężary i powiem, kiedy dołożyć.', kind: 'text', ph: 'Imię albo nick', skip: 'Wolę nie mówić' },
