@@ -144,6 +144,7 @@ export function fromCSV(text, enToPl = {}) {
     }
     delete s.title
     s.updated = s.started + 60 * 60e3
+    s.ended = s.updated
   }
   return { kind, sessions: out }
 }

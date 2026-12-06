@@ -87,6 +87,17 @@ export function setEasy(s, on) {
   s.updated = Date.now()
 }
 
+// the end time typed by hand ("HH:MM" on the workout's own day; before the start = the next day)
+export function setEnded(s, hhmm) {
+  const [h, m] = String(hhmm || '').split(':').map(Number)
+  if (!s.started || !Number.isFinite(h) || !Number.isFinite(m)) return false
+  const d = new Date(s.started); d.setHours(h, m, 0, 0)
+  let t = d.getTime(); if (t <= s.started) t += 864e5
+  if (t - s.started > 12 * 3600e3) return false
+  s.ended = t; s.updated = Date.now()
+  return true
+}
+
 // ---------- supersets ----------
 // session.ss = [[i, j]]: indices of two exercises done in turns
 export const partnerOf = (s, i) => { const p = (s?.ss || []).find(p => p.includes(i)); return p ? p.find(j => j !== i) : null }

@@ -318,4 +318,20 @@ clear()
   prefsM.prefs.pauses = keep
 }
 
+{ // workout length: the end is `ended` (set once at finish); later edits move `updated` but never the time
+  const { store: S } = await import('./b.mjs')
+  const t0 = Date.parse('2026-12-05T18:00:00')
+  const w = { id: 'len1', date: '2026-12-05', day: 0, started: t0, finished: true, updated: t0 + 75 * 6e4, ex: {} }
+  S.fillEnded(w); ok(w.ended === t0 + 75 * 6e4 && S.minutesOf(w) === 75, 'length: an older workout gets its end from updated (75 min)')
+  S.setEasy(w, true); ok(S.minutesOf(w) === 75 && w.updated > t0 + 75 * 6e4, 'length: marking it lighter moves updated, not the time')
+  S.setNote(w, 'X', 'note'); ok(S.minutesOf(w) === 75, 'length: a note added later keeps the time')
+  const broken = { started: t0, finished: true, updated: t0 + 30 * 3600e3 }
+  S.fillEnded(broken); ok(!broken.ended && S.minutesOf(broken) === 0, 'length: an old workout edited a day later → unknown, not 30 h')
+  ok(S.setEnded(broken, '19:10') && S.minutesOf(broken) === 70, 'length: end typed by hand (19:10) → 70 min')
+  ok(!S.setEnded(broken, 'xx'), 'length: a wrong time is refused')
+  S.state.sessions.len2 = { id: 'len2', date: '2026-12-05', day: 0, started: t0, finished: true, ended: t0 + 60 * 6e4, updated: t0 + 3600e3, ex: { [Object.keys({ a: 1 })[0]]: [{ w: 10, r: 5, d: true }] } }
+  S.finishSession('len2'); ok(S.state.sessions.len2.ended === t0 + 60 * 6e4, 'length: saving an edited workout again keeps its end')
+  delete S.state.sessions.len2
+}
+
 globalThis.T6 = { n, fails }

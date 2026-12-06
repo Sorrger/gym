@@ -73,6 +73,7 @@ export async function load() {
     if (s.finished == null) s.finished = s.date < iso(new Date())
     migrateNames(s)
     extraMuscles(s)
+    fillEnded(s)
   })
   ensurePlans(Math.max(0, ...Object.values(state.sessions).map(s => +s.day || 0)))
   Object.values(state.sessions).forEach(s => normSession(s)) // after ensurePlans: every `day` has a training
@@ -244,12 +245,26 @@ export function startSession(day) {
 }
 export const activeSession = () => sorted().find(s => !s.finished) || null
 
+// when a workout ended: `ended`, set once when it is finished. `updated` moves with every later edit (notes, a lighter
+// mark, fixing a set) – it is the sync clock, not the end time. Older workouts had only `updated`: it is the end while
+// it is still within 5 h of the start (later edits made it useless – then the end is unknown until set by hand).
+const MAX_WORKOUT = 5 * 3600e3
+export function fillEnded(s) {
+  if (s && s.finished && !s.ended && s.started && s.updated && s.updated > s.started && s.updated - s.started < MAX_WORKOUT) s.ended = s.updated
+}
+/** end time of a finished workout, null if unknown */
+export const endOf = s => (s?.ended || (s?.updated && s.started && s.updated > s.started && s.updated - s.started < MAX_WORKOUT ? s.updated : null))
+/** workout length in minutes, 0 if unknown */
+export const minutesOf = s => { const e = endOf(s); return e && s.started ? Math.round((e - s.started) / 60000) : 0 }
+
 // finishing an empty workout throws it away instead of cluttering history
 export function finishSession(id) {
   const s = state.sessions[id]
   if (!s) return null
   if (!hasData(s)) { forget(id); saveNow(); return null }
-  s.finished = true; s.updated = Date.now(); saveNow()
+  const now = Date.now()
+  if (!s.ended) s.ended = now // saving an edited old workout again keeps its own end time
+  s.finished = true; s.updated = now; saveNow()
   return s
 }
 
@@ -271,6 +286,7 @@ export function mergeSessions(src, deleted = {}) {
     if (!a || (b.updated || 0) > (a.updated || 0)) {
       migrateNames(b); extraMuscles(b)
       state.sessions[k] = { ...b, id: k, started: b.started || new Date(b.date + 'T12:00:00').getTime(), finished: b.finished ?? true }
+      fillEnded(state.sessions[k])
       n++
     }
   })

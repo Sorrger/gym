@@ -2,7 +2,7 @@
 // Strength per exercise = best of the last 2 workouts in the period vs the last workout before it
 // (no workout before → the first one in the period). Light weeks (deload) and warm-ups never count.
 import { PLAN, isAssisted } from './plan'
-import { sorted, hasData, iso } from './store'
+import { sorted, hasData, iso, minutesOf } from './store'
 import { musclesOf, MUSCLE_NAMES } from './muscles'
 import { plansGroups, gainsOf, avgPct, volumeOf, setsOf, recordsOf } from './stats'
 import { weights } from './weight'
@@ -35,7 +35,7 @@ function totals(p) {
   let vol = 0, sets = 0, mins = 0
   for (const s of list) {
     vol += volumeOf(s); sets += setsOf(s)
-    if (s.started > 0 && s.updated > s.started) mins += Math.min(240, (s.updated - s.started) / 6e4)
+    mins += Math.min(240, minutesOf(s))
   }
   const weeks = new Set(list.map(s => { const d = new Date(s.date + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d) }))
   return { workouts: list.length, vol: Math.round(vol), sets, mins: Math.round(mins), weeks: weeks.size, list }

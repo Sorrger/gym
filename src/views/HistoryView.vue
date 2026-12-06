@@ -101,7 +101,7 @@ import Ico from './Ico.vue'
 import { fmtVolS } from '../units'
 import { workoutData } from '../workoutShare'
 import { PLAN, FREE, COLORS } from '../plan'
-import { state, doneSessions, counts, fmtDate, remove, iso } from '../store'
+import { state, doneSessions, counts, fmtDate, remove, iso, minutesOf } from '../store'
 
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
@@ -135,7 +135,7 @@ const shown = computed(() => (selected.value ? monthList.value.filter(s => s.dat
 
 // time at the gym this month (same rule as the workout summary: start → last change, sessions over 5 h left out)
 const monthTime = computed(() => {
-  const m = monthList.value.reduce((a, s) => { const d = s.started && s.updated ? (s.updated - s.started) / 60000 : 0; return a + (d > 0 && d < 300 ? d : 0) }, 0)
+  const m = monthList.value.reduce((a, s) => { const d = minutesOf(s); return a + (d > 0 && d < 300 ? d : 0) }, 0)
   return m >= 60 ? Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0') : Math.round(m) + ' min'
 })
 

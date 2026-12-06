@@ -30,7 +30,7 @@
         </div>
 
         <div class="card grid num">
-          <div><small>Czas</small><b>{{ minutes ? minutes + ' min' : '–' }}</b></div>
+          <button class="tm press" :disabled="!s.finished" aria-label="Zmień godzinę końca" @click="fixEnd"><small>Czas</small><b>{{ minutes ? minutes + ' min' : '–' }}</b><ion-icon v-if="s.finished" :icon="createOutline" class="tm-ed" /></button>
           <div><small>Serie</small><b>{{ c.n }}<i>/{{ c.t }}</i></b></div>
           <div><small>Objętość</small><b>{{ vol ? fmtTon(vol) : '–' }}</b></div>
           <div><small>Rekordy</small><b>{{ prN || '–' }}<i v-if="prN"> <Ico name="trophy" /></i></b></div>
@@ -81,7 +81,7 @@ import { createOutline, trashOutline, chevronBack, chevronForward, imageOutline,
 import StorySheet from './StorySheet.vue'
 import { workoutData, workoutText } from '../workoutShare'
 import { ask } from '../dialog'
-import { state, counts, fmtDate, sorted, remove } from '../store'
+import { state, counts, fmtDate, sorted, remove, endOf, minutesOf, setEnded } from '../store'
 import { PLAN, COLORS, UNITS, isAssisted, entriesOf, fmtNum, unitOfKey } from '../plan'
 import { musclesOf } from '../muscles'
 import { volumeOf, fmtTon, plansGroups } from '../stats'
@@ -98,10 +98,11 @@ const vol = computed(() => (s.value ? volumeOf(s.value) : 0))
 const dayName = computed(() => (s.value ? new Date(s.value.date + 'T12:00').toLocaleDateString(LOC(), { weekday: 'long' }) : ''))
 const hm = t => new Date(t).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' })
 const timeRange = computed(() => {
-  return s.value?.started ? hm(s.value.started) + (s.value.finished && s.value.updated ? '–' + hm(s.value.updated) : '') : ''
+  const e = s.value?.finished ? endOf(s.value) : null
+  return s.value?.started ? hm(s.value.started) + (e ? '–' + hm(e) : '') : ''
 })
 const minutes = computed(() => {
-  const m = s.value?.finished && s.value.updated && s.value.started ? Math.round((s.value.updated - s.value.started) / 60000) : 0
+  const m = s.value?.finished ? minutesOf(s.value) : 0
   return m > 0 && m < 300 ? m : 0
 })
 
@@ -159,6 +160,13 @@ async function shareText() {
   } catch (e) { if (e?.name !== 'AbortError') msg.value = t('Nie udało się udostępnić') }
 }
 function edit() { router.push('/workout/' + s.value.id) }
+// the end time can be fixed by hand (unknown on older workouts edited after the fact)
+async function fixEnd() {
+  const e = endOf(s.value), hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
+  const r = await ask({ icon: createOutline, title: 'Godzina końca', message: 'Start: ' + hhmm(s.value.started), input: { type: 'time', value: e ? hhmm(e) : '' },
+    buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (r.role === 'ok' && r.value && !setEnded(s.value, r.value)) state.flash = t('Ta godzina nie pasuje do startu treningu')
+}
 const ionRouter = useIonRouter()
 function goBack() { if (ionRouter.canGoBack()) ionRouter.back(); else ionRouter.navigate('/tabs/history', 'back', 'replace') }
 async function del() {
@@ -174,6 +182,8 @@ const fmtShortDay = computed(() => s.value ? new Date(s.value.date + 'T12:00').t
 </script>
 
 <style scoped>
+.grid .tm { position: relative; border: 0; background: none; font: inherit; color: inherit; text-align: inherit; display: block; }
+.grid .tm-ed { position: absolute; top: 0; right: 4px; font-size: 13px; color: var(--app-muted); }
 .share { margin: 22px 16px 0; width: calc(100% - 32px); background: var(--c, var(--accent)); color: #fff; font-weight: 700; }
 .txt-share { margin: 10px 16px 0; width: calc(100% - 32px); }
 .share ion-icon, .txt-share ion-icon { font-size: 20px; }
@@ -187,8 +197,8 @@ const fmtShortDay = computed(() => s.value ? new Date(s.value.date + 'T12:00').t
 .hero .dl { color: #0a84ff; font-weight: 600; }
 .hero-map { width: 74px; flex: none; }
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 14px; padding: 14px 4px; }
-.grid > div { padding: 0 8px; min-width: 0; }
-.grid > div:not(:nth-child(4n + 1)) { border-left: 0.5px solid var(--app-line); }
+.grid > div, .grid > .tm { padding: 0 8px; min-width: 0; }
+.grid > :not(:nth-child(4n + 1)) { border-left: 0.5px solid var(--app-line); }
 .grid small { display: block; font-size: 12px; color: var(--app-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .grid b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.3px; margin-top: 2px; white-space: nowrap; }
 .grid b i { font-style: normal; font-size: 12px; color: var(--app-muted); font-weight: 600; }

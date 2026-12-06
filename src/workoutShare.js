@@ -1,7 +1,7 @@
 // One workout, ready to share: the numbers (workoutData), a text for the share sheet (workoutText)
 // and the story picture (workoutSvg in story.js). Pure functions over the stored session.
 import { PLAN, COLORS, entriesOf, fmtVal, unitOfKey } from './plan'
-import { counts } from './store'
+import { counts, minutesOf } from './store'
 import { volumeOf, fmtTon } from './stats'
 import { musclesOf } from './muscles'
 import { sessionRecords } from './views/workout/records'
@@ -24,7 +24,7 @@ export function workoutData(s, now = Date.now()) {
   const extra = Object.keys(s.ex || {}).filter(k => !known.has(k)).map(k => ({ key: k, name: k, label: null, unit: unitOfKey(k, s.ex[k]) }))
   const rows = sessionRecords(s, [...groups, ...extra]).filter(r => r.done)
   let minutes = 0
-  if (s.started) { const m = Math.round(((s.finished ? s.updated : now) - s.started) / 60000); if (m > 0 && m < 300) minutes = m }
+  if (s.started) { const m = s.finished ? minutesOf(s) : Math.round((now - s.started) / 60000); if (m > 0 && m < 300) minutes = m }
   const main = new Set(), help = new Set()
   rows.forEach(r => { const m = musclesOf(r.name); m.main.forEach(x => main.add(x)); m.help.forEach(x => help.add(x)) })
   main.forEach(x => help.delete(x))

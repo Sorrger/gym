@@ -110,8 +110,14 @@ if (await p.locator('.ps-why button:visible', { hasText: 'Kontuzja' }).count()) 
   const row = p.locator('.easy:visible')
   if (!(await row.count())) fail('session: the "lighter workout" switch')
   else {
+    const before = await p.locator('.grid .tm b').innerText()
     await row.click(); await p.waitForTimeout(800)
+    if ((await p.locator('.grid .tm b').innerText()) !== before) fail('session: marking it lighter must not change the workout time ' + before)
+    await p.locator('.grid .tm').click(); await p.waitForTimeout(500)
+    if (!/Godzina końca/.test(await p.locator('.dlg:visible').innerText())) fail('session: tapping the time lets you fix the end')
+    await p.locator('.dlg input').fill('23:59'); await p.locator('.dlg-btn:visible', { hasText: 'Zapisz' }).click(); await p.waitForTimeout(600)
     const now = (await getSessions(p))[old.id]
+    if (!(now?.ended && new Date(now.ended).getHours() === 23)) fail('session: end time typed by hand saved')
     if (!(now?.easy && now.updated > (old.updated || 0))) fail('session: marked lighter is saved and moves updated')
   }
 }
