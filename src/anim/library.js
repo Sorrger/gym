@@ -335,7 +335,7 @@ const LIB = {
     const bar = sel.eq === 'bb' || sel.eq === 'ez'
     return { view: 'f', frames: [hang, row, turn, goal, top], gear: bar ? [{ k: 'fbar', ez: sel.eq === 'ez' }] : held(sel.eq), ph: [[900, 'Podciągnij', 0, 0.25], [900, 'Obróć w górę', 0.25, 0.75], [900, 'Wypchnij', 0.75, 1], [1600, 'Opuść', 1, 0]] }
   },
-  'ext-rotation': sel => (sel.eq === 'cb' || sel.eq === 'bd' ? { view: 'f', frames: [st({ a1: 92, a2: 178, ff: 0.75, b1: 90, b2: 90 }), st({ a1: 92, a2: 270, ff: 0.12, b1: 90, b2: 90 }), st({ a1: 92, a2: 360, ff: 0.75, b1: 90, b2: 90 })], props: sel.eq === 'cb' ? [tower(-160, -300, -150)] : [], gear: [{ k: sel.eq === 'bd' ? 'band' : 'cable', from: { x: -160, y: -150 } }], lab: ['Obróć na zewnątrz', 'Wróć'] } : { view: 'f', frames: [{ hx: 60, hy: -22, t: 180, l1: 0, l2: 0, ra1: 180, ra2: 270, b1: 200, b2: 200 }, { hx: 60, hy: -22, t: 180, l1: 0, l2: 0, ra1: 180, ra2: 90, b1: 200, b2: 200 }], gear: held(sel.eq === 'cb' || sel.eq === 'bd' ? 'db' : sel.eq), lab: ['Obróć na zewnątrz', 'Wróć'] }),
+  'ext-rotation': sel => (sel.eq === 'cb' || sel.eq === 'bd' ? { view: 'f', frames: [st({ a1: 92, a2: 178, ff: 0.75, b1: 90, b2: 90 }), st({ a1: 92, a2: 270, ff: 0.12, b1: 90, b2: 90 }), st({ a1: 92, a2: 360, ff: 0.75, b1: 90, b2: 90 })], props: sel.eq === 'cb' ? [tower(-160, -300, -150)] : [{ k: 'wall', x: -160, top: -220 }], gear: [{ k: sel.eq === 'bd' ? 'band' : 'cable', from: { x: -160, y: -150 } }], lab: ['Obróć na zewnątrz', 'Wróć'] } : { view: 'f', frames: [{ hx: 60, hy: -22, t: 180, l1: 0, l2: 0, ra1: 180, ra2: 270, b1: 200, b2: 200 }, { hx: 60, hy: -22, t: 180, l1: 0, l2: 0, ra1: 180, ra2: 90, b1: 200, b2: 200 }], gear: held(sel.eq === 'cb' || sel.eq === 'bd' ? 'db' : sel.eq), lab: ['Obróć na zewnątrz', 'Wróć'] }),
 
   // ---------- arms ----------
   curl: sel => {
@@ -358,10 +358,10 @@ const LIB = {
   },
   pushdown: sel => { const b = st({ t: -84 }); return { frames: [{ ...b, a1: 94, a2: -40 }, { ...b, a1: 94, a2: 90 }], props: [tower(80, -320)], gear: [{ k: sel.eq === 'bd' ? 'band' : 'cable', from: { x: 80, y: -312 } }], lab: ['Wyprostuj', 'Wróć'] } },
   'overhead-ext': sel => {
-    const cable = sel.eq === 'cb'
-    const b = sel.pos === 'seat' ? seat({}) : st(cable ? { t: -72, fx: 30, gx: -40, gy: -7 } : {})
+    const cable = sel.eq === 'cb', seated = sel.pos === 'seat' || sel.eq === 'mc' // the machine is always seated
+    const b = seated ? seat({}) : st(cable ? { t: -72, fx: 30, gx: -40, gy: -7 } : {})
     const up = b.t - 6
-    return { frames: [{ ...b, a1: up, a2: up + 196 }, { ...b, a1: up, a2: up + 4 }], props: [...(sel.pos === 'seat' ? [SEAT_PROP, BACKREST] : []), ...(cable ? [tower(-130, -300, -120)] : [])], gear: cable ? [{ k: 'cable', from: { x: -130, y: -120 } }] : held(sel.eq === 'mc' ? 'db' : sel.eq), lab: ['Wyprostuj', 'Opuść'] }
+    return { frames: [{ ...b, a1: up, a2: up + 196 }, { ...b, a1: up, a2: up + 4 }], props: [...(seated ? [SEAT_PROP, BACKREST] : []), ...(cable ? [tower(-130, -300, -120)] : [])], gear: cable ? [{ k: 'cable', from: { x: -130, y: -120 } }] : held(sel.eq === 'mc' ? 'db' : sel.eq), lab: ['Wyprostuj', 'Opuść'] }
   },
   'skull-crusher': sel => { const L = benchLike(sel); const b = L.frames[0], up = -100 + (b.t - 180); return { frames: [{ ...b, ax: undefined, ay: undefined, a1: up, a2: up }, { ...b, ax: undefined, ay: undefined, a1: up, a2: up - 110 }], props: L.props, gear: held(sel.eq === 'cb' ? 'bb' : sel.eq), lab: ['Opuść', 'Wyprostuj'] } },
   'tate-press': sel => { // elbows out to the sides (towards the viewer): forearms turn from the chest up to straight arms
@@ -555,6 +555,14 @@ const LIB = {
     if (sel.eq === 'mc') { // seated crunch machine: hands on the handles by the head, the trunk curls forward
       const b = seat({ t: -88, ax: null, a1: -60, a2: 160 }), S = shoulderOf(b)
       return { frames: [{ ...b, cu: 0.1 }, { ...b, t: -40, cu: 1, hd: 20 }], props: [SEAT_PROP], gear: [{ k: 'lever', pivot: { x: S.x - 30, y: S.y - 60 }, to: 'shoulder' }, { k: 'pad', at: 'shoulder' }], lab: ['Spięcie', 'Wróć'] }
+    }
+    if (sel.eq === 'cb' && sel.pos === 'stand') { // standing facing the high pulley, rope by the head: hips still, the trunk curls forward
+      const b = st({ hold: 'head', ab: -1, cu: 0.1 })
+      return { frames: [b, { ...b, t: -38, hx: b.hx - 10, cu: 1, hd: 26 }], props: [tower(118, -300)], gear: [{ k: 'cable', from: { x: 118, y: -292 } }], lab: ['Spięcie', 'Wróć'] }
+    }
+    if (sel.eq === 'cb' && sel.pos === 'seat') { // seated with the back to the high pulley, rope over the shoulders: curl forward
+      const b = seat({ t: -88, hold: 'head', ab: -1, cu: 0.1 })
+      return { frames: [b, { ...b, t: -40, cu: 1, hd: 24 }], props: [SEAT_PROP, tower(-80, -300)], gear: [{ k: 'cable', from: { x: -80, y: -292 } }], lab: ['Spięcie', 'Wróć'] }
     }
     if (sel.eq === 'cb' || sel.pos === 'kneel') { const b = { hx: 0, hy: -78, t: -64, l1: 92, l2: 180, fo: 180, hold: 'head', ab: -1, cu: 0.15 }; return { frames: [b, { ...b, hx: -6, hy: -74, t: 14, hd: 30, cu: 1 }], props: [tower(-60, -300)], gear: [{ k: 'cable', from: { x: -60, y: -292 } }], lab: ['Spięcie', 'Wróć'] } }
     const legsUp = sel.v === 'legsup'

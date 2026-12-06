@@ -109,9 +109,12 @@ export function sceneFor(baseId, sel = {}, mus = {}) {
   }
   // Smith machine: the bar runs in vertical rails
   if (sel.eq === 'sm') {
-    const xs = scene.frames.map(f => { const J = joints(f, scene.view); return (J.P || J.W).x })
+    const onKnee = (scene.gear || []).some(g => g.at === 'knee' || g.k === 'kneepad') // seated calf raise: the bar rests on the knees
+    // rail x from the whole move (in-between moments too), so the hands reach it all the way
+    const xs = [0, 0.25, 0.5, 0.75, 1].map(k => { const J = joints(poseAt(scene.frames, k), scene.view); return (onKnee ? J.K : J.P || J.W).x })
     const x = xs.reduce((a, b) => a + b, 0) / xs.length
-    scene.frames = scene.frames.map(f => (f.hold || f.ax == null ? f : { ...f, ax: x, ...(f.bx != null ? { bx: x } : {}) }))
+    // every frame's hands go onto the rail line – also frames given by arm angles (RDL, rows), which used to leave the rail
+    if (!onKnee) scene.frames = scene.frames.map(f => { if (f.hold || f.hp) return f; const y = f.ax != null ? f.ay : joints(f, scene.view).W.y; return { ...f, ax: x, ay: y, ...(f.bx != null ? { bx: x } : {}) } })
     scene.props = [{ k: 'line', x1: x, y1: 0, x2: x, y2: -340, w: 6, c: 'gear frame' }, { k: 'line', x1: x - 16, y1: -340, x2: x + 16, y2: -340, w: 7, c: 'gear frame' }, ...(scene.props || [])]
     scene.box = frameBox(scene)
   }
