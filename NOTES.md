@@ -388,3 +388,10 @@ Still to solve when the database comes:
 - `src/photos.js`: front / side / back per day, ONLY on the phone (never in the gist backup, file export or a database without explicit consent). IndexedDB index `photos` = { date: { front?, side?, back?: id, t } } + one Blob per photo `ph:<id>` (index stays small). `shrink(file)` = JPEG ≤ 1440 px via createImageBitmap (orientation from EXIF) + canvas; add / replace / delete / delete day / move day; `photoUrl(id)` caches object URLs; `nearest(list, date, days)` for weight (±3 d) and waist (±7 d) next to a photo.
 - `/tabs/progress/photos` (PhotosView): editor (date + 3 slots, hidden `input.picker[data-pose]` per pose – camera or library on iPhone), before / after (pose segment, two date selects, weight + waist of those days, difference + weeks), list of days, full screen with "Zapisz w Zdjęciach" (`saveFile`). Note: removing the home-screen app deletes them – save important ones to Photos.
 - Postępy → Ciało card `.phcard` (latest thumbnails), feature switch `prefs.photosOn` (Funkcje, FEATURE_KEYS → 9), Start shortcut `photos` (not default). e2e `photos.mjs`.
+
+## Progress photos in the future database (decided Dec 6 2026, not built)
+- Size: shrink() makes ~250 kB per photo (1440 px JPEG 0.82). 3 photos every 2 weeks ≈ 20 MB/year per user; 3 a week ≈ 40 MB.
+- Plan when Firebase (NEXT STEPS 8) lands: photos go to Cloud Storage (files), never Firestore; Firestore keeps only the index (date, pose, path).
+  Opt-in switch, off by default; private per-user rules (`users/{uid}/photos/**`); upload in the background on Wi-Fi; keep a small thumb (~300 px) for lists, full photo loaded on tap; deleting on the phone deletes in the cloud.
+- Cost: Cloud Storage for Firebase needs the Blaze (pay-as-you-go) plan since 2024, with a no-cost tier (~5 GB stored). One user = years of photos for free; 1000 users ≈ 20 GB/year ≈ well under $1/month. Set a budget alert.
+- Until then: photos stay on the phone only (not in gist/CSV); "Zapisz w Zdjęciach" is the user's own backup.
