@@ -20,9 +20,14 @@ function read() {
 function write(o) { try { o ? localStorage.setItem(KEY, JSON.stringify(o)) : localStorage.removeItem(KEY) } catch {} }
 
 const saved = read()
+// wrong PINs in a row + locked out until: kept across reloads, or a reload would reset the wait
+const TRY = 'photoLockTry'
+let tries = { wrong: 0, until: 0 }
+try { tries = { ...tries, ...JSON.parse(localStorage.getItem(TRY) || '{}') } } catch {}
+const keepTries = () => { try { lock.wrong || lock.until ? localStorage.setItem(TRY, JSON.stringify({ wrong: lock.wrong, until: lock.until })) : localStorage.removeItem(TRY) } catch {} }
 export const lock = reactive({
   on: !!saved, bio: !!saved?.id, pin: !!saved?.pin, open: false, busy: false, err: '',
-  wrong: 0, until: 0, // wrong PINs in a row, locked out until
+  wrong: +tries.wrong || 0, until: +tries.until || 0,
   sheet: '' // '' | 'new' (set a PIN) | 'off' (prove it's you, then turn off)
 })
 export const locked = () => lock.on && !lock.open
@@ -70,7 +75,7 @@ export async function enableLock(pin, withBio) {
   const o = { pin: { salt: b64(salt), hash: await hashPin(pin, salt) } }
   if (withBio) await run(async () => { const id = await makePasskey(); if (id) o.id = id })
   write(o)
-  Object.assign(lock, { on: true, pin: true, bio: !!o.id, open: false, wrong: 0, until: 0, sheet: '' })
+  Object.assign(lock, { on: true, pin: true, bio: !!o.id, open: false, wrong: 0, until: 0, sheet: '' }); keepTries()
   return true
 }
 
@@ -83,6 +88,7 @@ export async function setBio(on) {
 
 export async function checkPin(pin) {
   const o = read(); if (!o?.pin) return false
+  if (lock.until - Date.now() > WAIT.at(-1)) lock.until = Date.now() + WAIT.at(-1)
   if (Date.now() < lock.until) { lock.err = 'Za dużo prób – poczekaj chwilę.'; return false }
   lock.err = ''
   const ok = (await hashPin(pin, unb64(o.pin.salt))) === o.pin.hash
@@ -93,6 +99,7 @@ export async function checkPin(pin) {
     lock.until = w ? Date.now() + w : 0
     lock.err = w ? `Za dużo prób – spróbuj za ${w < 60e3 ? w / 1e3 + ' s' : w / 60e3 + ' min'}.` : 'Zły PIN.'
   }
+  keepTries()
   return ok
 }
 
@@ -104,11 +111,11 @@ export const unlockBio = (quiet = false) => run(async () => {
     challenge: rnd(32), allowCredentials: [{ type: 'public-key', id: unb64(id) }], userVerification: 'required', timeout: 60e3
   } }))
   if (!a || !uvOk(a.response.authenticatorData)) { if (!quiet) lock.err = 'Nie potwierdzono, że to Ty. Wpisz PIN.'; return false }
-  Object.assign(lock, { open: true, wrong: 0, until: 0 })
+  Object.assign(lock, { open: true, wrong: 0, until: 0 }); keepTries()
   return true
 }, quiet)
 
-export function disableLock() { write(null); Object.assign(lock, { on: false, bio: false, pin: false, open: false, err: '', sheet: '' }) }
+export function disableLock() { write(null); Object.assign(lock, { on: false, bio: false, pin: false, open: false, err: '', sheet: '', wrong: 0, until: 0 }); keepTries() }
 // last resort (PIN forgotten, passkey gone): the caller deletes every photo first
 export const forgetLock = disableLock
 

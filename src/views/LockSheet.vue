@@ -5,7 +5,7 @@
       <div class="ls" role="dialog" aria-modal="true">
         <button class="ls-x press" aria-label="Zamknij" @click="close"><ion-icon :icon="close_" /></button>
         <template v-if="lock.sheet === 'off'">
-          <PinPad title="Wpisz PIN" sub="Żeby wyłączyć blokadę zdjęć" :err="lock.err" :bio="lock.bio" :disabled="waiting" @done="offPin" @bio="offBio" />
+          <PinPad title="Wpisz PIN" sub="Żeby wyłączyć blokadę zdjęć" :err="lock.err" :bio="lock.bio" :bio-busy="lock.busy" @done="offPin" @bio="offBio" />
         </template>
         <template v-else-if="step === 'bio'">
           <span class="ls-ico"><ion-icon :icon="scanOutline" /></span>
@@ -21,13 +21,12 @@
 </template>
 
 <script setup>
-import { ref, watch, computed } from 'vue'
+import { ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { close as close_, scanOutline } from 'ionicons/icons'
 import PinPad from './PinPad.vue'
 import { lock, enableLock, bioAvailable, checkPin, unlockBio, disableLock } from '../photoLock'
 const step = ref('one'), first = ref(''), err = ref('')
-const waiting = computed(() => Date.now() < lock.until)
 watch(() => lock.sheet, v => { if (v) { step.value = 'one'; first.value = ''; err.value = ''; lock.err = '' } })
 function close() { lock.sheet = '' }
 async function onPin(p) {

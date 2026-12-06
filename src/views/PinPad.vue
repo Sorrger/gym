@@ -7,7 +7,7 @@
     <p class="pin-err" role="alert">{{ err }}</p>
     <div class="keys">
       <button v-for="d in ['1', '2', '3', '4', '5', '6', '7', '8', '9']" :key="d" class="key press" :disabled="disabled" @click="tap(d)">{{ d }}</button>
-      <button v-if="bio" class="key fn bio press" :disabled="disabled" aria-label="Twarz lub odcisk" @click="$emit('bio')">
+      <button v-if="bio" class="key fn bio press" :disabled="disabled || bioBusy" aria-label="Twarz lub odcisk" @click="$emit('bio')">
         <svg v-if="apple" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 10V7a4 4 0 0 1 4-4h3M22 3h3a4 4 0 0 1 4 4v3M29 22v3a4 4 0 0 1-4 4h-3M10 29H7a4 4 0 0 1-4-4v-3M11 11v3M21 11v3M16 11v7h-2M11.5 21.5a6.5 6.5 0 0 0 9 0" /></svg>
         <ion-icon v-else :icon="fingerPrint" />
       </button>
@@ -23,7 +23,7 @@ import { ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { backspaceOutline, fingerPrint } from 'ionicons/icons'
 import { PIN_LEN } from '../photoLock'
-const props = defineProps({ title: String, sub: String, err: String, bio: Boolean, disabled: Boolean })
+const props = defineProps({ title: String, sub: String, err: String, bio: Boolean, bioBusy: Boolean, disabled: Boolean })
 const emit = defineEmits(['done', 'bio'])
 const val = ref('')
 const apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent) // Face ID glyph there, fingerprint elsewhere

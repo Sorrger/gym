@@ -7,7 +7,9 @@ const HEAD = ['Date', 'Time', 'Workout', 'Exercise', 'Part', 'Set', 'Weight (kg)
 const TYPE = { w: 'warmup', d: 'dropset', f: 'failure' }
 const TYPE_BACK = { warmup: 'w', 'warm up': 'w', dropset: 'd', 'drop set': 'd', failure: 'f' }
 
-const q = v => { const s = v == null ? '' : String(v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s }
+// text starting with = + - @ would run as a formula in Excel/Sheets → prefixed with ' (numbers like -2,5 stay as they are)
+const safe = v => (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) && !/^-?\d+([.,]\d+)?$/.test(v) ? "'" + v : v)
+const q = v0 => { const v = safe(v0); const s = v == null ? '' : String(v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s }
 const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
 
 /** all done sets of finished workouts, oldest first */
@@ -46,7 +48,8 @@ export function parseCSV(text) {
     else cell += c
   }
   row.push(cell); if (row.some(x => x !== '')) rows.push(row)
-  return rows
+  // undo the ' put in front of = + - @ on export
+  return rows.map(r => r.map(x => (/^'[=+\-@]/.test(x) ? x.slice(1) : x)))
 }
 
 const num = v => { if (v == null || v === '') return null; const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : null }

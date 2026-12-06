@@ -446,3 +446,12 @@ Still to solve when the database comes:
 - PIN added (owner: "podwójna" = both ways, pick either): lock = 4-digit PIN always (own keypad `PinPad.vue`, same on iPhone/Android), face/fingerprint optional on top (setup sheet `LockSheet.vue` in App.vue asks after the PIN; switch "Twarz albo odcisk" under the lock row, only while unlocked). PIN stored as PBKDF2 hash + salt in localStorage, 5 wrong → wait 30 s / 1 min / 5 min. Turning off while unlocked = no extra check; while locked (Settings) → PIN/face sheet. First version (passkey only, no PIN) still read; its row says "Ustaw PIN – dotknij". Escape "Nie pamiętasz PIN-u?" deletes photos + lock.
 - Locked PIN screen fits one iPhone screen (no blurred strip when a PIN exists, no subtitle, 62 px keys) so the face key bottom-left is visible above the tab bar; Face ID glyph on Apple, fingerprint elsewhere. Tap = Face ID again.
 - Review 2026-12-06 evening: EN sweep of all new screens (2 missing strings on an empty Waga fixed). CI "theme: tinted style lost after reload" was a real race: localStorage had the new look, the account copy (prefs.look) was older and won on start → look now carries `at`, the newer one wins and the phone pushes its newer look to the account.
+
+## Security + edge-case review (2026-12-06)
+Checked: no v-html / eval (updater overlay is a static string), npm audit 0, CSP (scripts self, img self/data/blob, network only GitHub), GitHub token only in IndexedDB 'cloud' – never in exports, rescue file or the gist payload; rescue export has no photos; wipe clears localStorage (lock too).
+Fixed:
+- PIN wrong-try counter + wait were in memory → a reload reset them. Now in localStorage 'photoLockTry'; a wait longer than 5 min (clock moved) is capped.
+- PIN keys no longer disabled while the automatic face prompt is pending (only the face key waits).
+- CSV export: text starting with = + - @ gets a leading ' (formula injection in Excel/Sheets); import strips it; negative numbers untouched.
+- Look from a backup/account: only known keys with plain values, custom colour must be #rrggbb.
+Known limits (by design): the photo lock is a gate, not encryption – someone with the phone's raw storage sees photos and could brute-force a 4-digit PIN hash; the passkey is tied to sorrger.github.io (a future own domain → face unlock must be set again, the PIN keeps working).

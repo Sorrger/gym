@@ -16,7 +16,7 @@
         <div v-if="isLocked" class="card locked">
           <div v-if="!lock.pin" class="lk-blur" aria-hidden="true"><i></i><i></i><i></i></div>
           <span class="lk-ico" :class="{ top: lock.pin }"><ion-icon :icon="lockClosedOutline" /></span>
-          <PinPad v-if="lock.pin" title="Zdjęcia są zablokowane" :sub="lock.bio ? 'Wpisz PIN albo użyj twarzy / odcisku' : 'Wpisz PIN'" :err="lock.err" :bio="lock.bio" :disabled="lock.busy" @done="checkPin" @bio="unlockBio()" />
+          <PinPad v-if="lock.pin" title="Zdjęcia są zablokowane" :sub="lock.bio ? 'Wpisz PIN albo użyj twarzy / odcisku' : 'Wpisz PIN'" :err="lock.err" :bio="lock.bio" :bio-busy="lock.busy" @done="checkPin" @bio="unlockBio()" />
           <template v-else>
             <b>Zdjęcia są zablokowane</b>
             <p>Odblokuj twarzą albo odciskiem, potem ustaw PIN.</p>

@@ -253,8 +253,12 @@ clear()
   for (let k = 0; k < 3; k++) await lockM.checkPin('1111')
   await lockM.checkPin('1111')
   ok(L.until > Date.now() && !(await lockM.checkPin('0427')) && lockM.locked(), 'photo lock: 5 wrong PINs → a wait, even the right PIN waits')
+  ok(JSON.parse(mem.photoLockTry).wrong === 5 && JSON.parse(mem.photoLockTry).until > Date.now(), 'photo lock: wrong tries and the wait survive a reload')
+  L.until = Date.now() + 864e5
+  await lockM.checkPin('0427')
+  ok(L.until - Date.now() <= 300e3 + 50, 'photo lock: a wait from a clock moved forward is capped at 5 min')
   L.until = 0
-  ok((await lockM.checkPin('0427')) && !lockM.locked() && L.wrong === 0, 'photo lock: right PIN unlocks and resets the counter')
+  ok((await lockM.checkPin('0427')) && !lockM.locked() && L.wrong === 0 && !mem.photoLockTry, 'photo lock: right PIN unlocks and resets the counter')
   mem.photoLock = 'abc_old_passkey_id'
   ok(JSON.stringify(Object.keys((() => { try { return JSON.parse(mem.photoLock) } catch { return { id: 1 } } })())) === '["id"]', 'photo lock: first version (passkey id only) still read')
   lockM.forgetLock(); ok(!L.on && !lockM.locked() && !mem.photoLock, 'photo lock: forgetLock clears it')

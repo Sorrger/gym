@@ -69,6 +69,13 @@ ok(Object.keys(state.sessions).sort().join() === 'a,b' && state.sessions.a.ex['W
   ok(lines.length === 1 + 4, 'csv: one row per done set (not done sets and marks without sets left out)', lines.length)
   ok(lines[1].startsWith('2026-11-20,18:05,') && lines[1].includes(',80,8,,1,,'), 'csv: date, time, kg, reps and reps-in-reserve in their columns', lines[1])
   ok(lines.some(l => l.includes('Nauka podciągania,Wiszenie,1,,,25,')), 'csv: seconds of a hang go to the seconds column')
+  { // a name that Excel would run as a formula gets a ' in the file and comes back without it
+    const evil = { e: { id: 'e', date: '2026-11-22', day: -1, started: new Date(2026, 10, 22, 9).getTime(), finished: true, updated: 1, ex: { '=HYPERLINK("x")': [{ w: -2.5, r: 5, d: true }] } } }
+    const t2 = csv.toCSV(evil)
+    ok(!/[,\n]=HYPERLINK/.test(t2) && t2.includes(`'=HYPERLINK`) && (t2.includes(',-2.5,') || t2.includes(',-2,5,')), 'csv: formula-looking text is defused, negative numbers stay numbers', t2)
+    const b2 = csv.fromCSV(t2)
+    ok(Object.keys(Object.values(b2.sessions)[0].ex)[0] === '=HYPERLINK("x")', 'csv: the defused name comes back as it was', Object.keys(Object.values(b2.sessions)[0].ex))
+  }
   const back = csv.fromCSV(text)
   ok(back.kind === 'inchup' && back.sessions.w1, 'csv: our own file is recognised and keeps the workout id')
   const ex = back.sessions.w1.ex

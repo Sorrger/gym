@@ -120,8 +120,11 @@ export const onLookSaved = fn => { saver = fn }
 const keep = () => { try { localStorage.setItem('look', JSON.stringify(look)) } catch {} }
 const save = () => { look.at = Date.now(); keep(); saver?.(JSON.parse(JSON.stringify(look))) }
 /** a look from the account (sync, restore, another phone): taken only when it differs */
-export function adoptLook(l) {
-  if (!l || typeof l !== 'object') return
+const cleanLook = l => Object.fromEntries(Object.entries(l).filter(([k, v]) => (k in DEFAULT_LOOK || k === 'at') && (v === null || ['string', 'number', 'boolean'].includes(typeof v)) && String(v).length < 40))
+export function adoptLook(l0) {
+  if (!l0 || typeof l0 !== 'object') return
+  const l = cleanLook(l0)
+  if (l.custom != null && !isHex(l.custom)) delete l.custom
   // this phone changed it later than the account copy (app closed before the account save landed) → phone wins
   if (look.at && (l.at || 0) < look.at) { if (Object.keys(l).some(k => k !== 'at' && l[k] !== look[k])) saver?.(JSON.parse(JSON.stringify(look))); return }
   const next = { ...DEFAULT_LOOK, ...l }
