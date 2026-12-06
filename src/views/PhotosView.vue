@@ -5,7 +5,7 @@
       <header class="big-head sub-page">
         <button class="back press" @click="goBack"><ion-icon :icon="chevronBack" /> Postępy</button>
         <h1 class="t-large">Zdjęcia sylwetki</h1>
-        <p class="sub"><ion-icon :icon="lockClosedOutline" /> Tylko na tym telefonie – nie trafiają do kopii</p>
+        <p v-if="!isLocked" class="sub"><ion-icon :icon="lockClosedOutline" /> Tylko na tym telefonie – nie trafiają do kopii</p>
       </header>
       <div class="page">
         <!-- hidden file pickers, one per pose (on iPhone: camera or photo library) -->
@@ -14,8 +14,8 @@
         <!-- add / edit one day -->
         <!-- locked: nothing decoded or shown until Face ID / Touch ID / the phone code -->
         <div v-if="isLocked" class="card locked">
-          <div class="lk-blur" aria-hidden="true"><i></i><i></i><i></i></div>
-          <span class="lk-ico"><ion-icon :icon="lockClosedOutline" /></span>
+          <div v-if="!lock.pin" class="lk-blur" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span class="lk-ico" :class="{ top: lock.pin }"><ion-icon :icon="lockClosedOutline" /></span>
           <PinPad v-if="lock.pin" title="Zdjęcia są zablokowane" :sub="lock.bio ? 'Wpisz PIN albo użyj twarzy / odcisku' : 'Wpisz PIN'" :err="lock.err" :bio="lock.bio" :disabled="lock.busy" @done="checkPin" @bio="unlockBio()" />
           <template v-else>
             <b>Zdjęcia są zablokowane</b>
@@ -191,10 +191,11 @@ const view = ref(null)
 </script>
 
 <style scoped>
-.locked { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22px 18px 18px; }
+.locked { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 18px 14px; }
 .lk-blur { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-bottom: 16px; filter: blur(10px); opacity: .7; }
-.lk-blur i { aspect-ratio: 3 / 4; border-radius: 12px; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 35%, var(--app-field)), var(--app-field)); }
+.lk-blur i { aspect-ratio: 4 / 3; border-radius: 12px; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 35%, var(--app-field)), var(--app-field)); }
 .lk-ico { width: 46px; height: 46px; margin-top: -60px; margin-bottom: 14px; border-radius: 50%; display: grid; place-items: center; background: var(--app-card); box-shadow: var(--app-shadow); color: var(--accent); font-size: 22px; position: relative; }
+.lk-ico.top { margin: 0 0 4px; width: 34px; height: 34px; font-size: 18px; box-shadow: none; background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .locked b { font-size: 18px; }
 .locked p { margin: 4px 0 14px; font-size: 14px; color: var(--app-muted); }
 .lk-go { width: 100%; }

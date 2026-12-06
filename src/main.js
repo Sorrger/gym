@@ -110,9 +110,9 @@ enableStatsCache()
 const langReady = loadLang().catch(() => {}) // English dictionary only on English phones
 initPlan().then(load).then(() => initAccount().catch(() => {})).then(() => langReady).then(() => {
   // Wygląd in the account: take the saved one, or move this phone's own look into the account once
+  onLookSaved(l => setPref('look', l))
   if (prefs.look) adoptLook(prefs.look)
   else if (!lookIsDefault()) setPref('look', JSON.parse(JSON.stringify(look)))
-  onLookSaved(l => setPref('look', l))
   watch(() => prefs.look, l => adoptLook(l), { deep: true })
   initCloud()
   initWeights()

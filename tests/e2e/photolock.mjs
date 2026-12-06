@@ -41,6 +41,7 @@ await row.click(); await p.waitForTimeout(400)
 await pin('2580'); await pin('2580')
 await p.locator('.ls button', { hasText: 'Tak, dodaj' }).click(); await p.waitForTimeout(1500)
 expect(await p.locator('.locked .key.fn[aria-label="Twarz lub odcisk"]').count(), 'face key on the PIN pad')
+{ const k = await p.locator('.locked .key.bio').boundingBox(), t = await p.locator('ion-tab-bar').boundingBox(); expect(k && t && k.y + k.height <= t.y, 'face key visible above the tab bar without scrolling', [k, t]) }
 await p.reload(); await p.waitForTimeout(2000)
 expect(!(await p.locator('.locked:visible').count()) && await p.locator('.days img:visible').count() > 0, 'opening the page asks for the face by itself')
 // face not recognised: stays locked, PIN still works

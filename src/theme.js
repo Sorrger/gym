@@ -118,10 +118,12 @@ let saver = null
 /** @param {(l: object) => void} fn called with a copy after every change made here */
 export const onLookSaved = fn => { saver = fn }
 const keep = () => { try { localStorage.setItem('look', JSON.stringify(look)) } catch {} }
-const save = () => { keep(); saver?.(JSON.parse(JSON.stringify(look))) }
+const save = () => { look.at = Date.now(); keep(); saver?.(JSON.parse(JSON.stringify(look))) }
 /** a look from the account (sync, restore, another phone): taken only when it differs */
 export function adoptLook(l) {
   if (!l || typeof l !== 'object') return
+  // this phone changed it later than the account copy (app closed before the account save landed) → phone wins
+  if (look.at && (l.at || 0) < look.at) { if (Object.keys(l).some(k => k !== 'at' && l[k] !== look[k])) saver?.(JSON.parse(JSON.stringify(look))); return }
   const next = { ...DEFAULT_LOOK, ...l }
   if (Object.keys(next).every(k => next[k] === look[k])) return
   Object.assign(look, next); keep(); applyLook()
