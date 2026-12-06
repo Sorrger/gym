@@ -157,7 +157,7 @@ const PAINT = {
   chest: ['torso', 0.55, 0.9, -1], abs: ['torso', 0.12, 0.5, -1], obliques: ['torso', 0.15, 0.5, 0], lowerback: ['torso', 0.1, 0.45, 1],
   lats: ['torso', 0.4, 0.8, 1], upperback: ['torso', 0.72, 0.98, 1], traps: ['neck', 0, 1, 1],
   biceps: ['ua', 0.2, 0.85, 1], triceps: ['ua', 0.2, 0.85, -1], forearms: ['fa', 0.1, 0.75, 0],
-  quads: ['th', 0.15, 0.85, 1], hamstrings: ['th', 0.15, 0.85, -1], adductors: ['th', 0.2, 0.7, 0], calves: ['sh', 0.1, 0.55, -1],
+  quads: ['th', 0.15, 0.85, 1], hamstrings: ['th', 0.15, 0.85, -1], adductors: ['th', 0.2, 0.7, 0], calves: ['sh', 0.1, 0.55, -1], shins: ['sh', 0.15, 0.7, 1],
 }
 const ARMS = ['biceps', 'triceps', 'forearms', 'shoulders', 'reardelts']
 function paint(J, list, cls, front, only) {

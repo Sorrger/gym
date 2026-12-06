@@ -105,7 +105,7 @@ const all = computed(() => { void state.sessions; return muscleSets(props.period
 const done = computed(() => { void state.sessions; return plansDone(props.period) })
 const mw = computed(() => { void state.sessions; return muscleWeek(props.period) })
 const SHORT = { lats: 'Najszersze', upperback: 'Górne plecy', quads: 'Czworogłowe', hamstrings: 'Dwugłowe ud', reardelts: 'Tył barków', obliques: 'Skośne brzucha' }
-const ORDER = ['chest', 'shoulders', 'reardelts', 'triceps', 'biceps', 'lats', 'upperback', 'quads', 'hamstrings', 'glutes', 'calves', 'abs', 'obliques']
+const ORDER = ['chest', 'shoulders', 'reardelts', 'triceps', 'biceps', 'lats', 'upperback', 'quads', 'hamstrings', 'glutes', 'calves', 'shins', 'abs', 'obliques']
 const SCALE = 24 // bar = 0..24 sets/week; the 10–20 zone is drawn behind
 const muscleRows = computed(() => ORDER.concat(mw.value.adductors ? ['adductors'] : []).map(id => {
   const v = mw.value[id] || 0

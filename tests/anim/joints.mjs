@@ -23,8 +23,11 @@ for (const b of BASES) {
     for (let i = 0; i <= N; i++) {
       const p = poseAt(sc.frames, i / N), J = joints(p, sc.view), t = p.t
       const limbs = [['łokieć', J.S, J.E, J.W, -1], ['łokieć2', J.SL || J.S, J.E2, J.W2, -1], ['kolano', J.HR || J.H, J.K, J.A, 1], ['kolano2', J.HL || J.H, J.K2, J.A2, 1]]
+      // holds (bar on the back, hands behind the head) and elbows-out frames rotate the shoulder: the side view can't judge those elbows
+      const rotated = !!(p.hold || p.hp || p.eo)
       for (const [n, r, m, e, sgn] of limbs) {
         if (!m || !e) continue
+        if (rotated && n.startsWith('łokieć')) continue
         if (Math.hypot(e.x - m.x, e.y - m.y) < 5) continue // foreshortened to a point – not readable
         const rel = norm(ang(m, e) - ang(r, m)) // − = elbow flexion, + = knee flexion
         const flex = sgn === -1 ? -rel : rel // flexion as a positive number for both

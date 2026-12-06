@@ -26,7 +26,9 @@ export const FRONT = [
   ...pair('obliques', f => `M${X(41, f)} 64Q${X(34, f)} 66 ${X(32, f)} 77Q${X(34, f)} 92 ${X(41, f)} 100Z`),
   ...pair('quads', f => ell(X(40.5, f), 141, 8, 23)),
   ...pair('adductors', f => ell(X(46, f), 132, 2.6, 12)),
-  ...pair('calves', f => ell(X(41, f), 184, 5, 15))
+  // from the front the lower leg shows the tibialis on the outside and the inner calf head on the inside
+  ...pair('shins', f => ell(X(38.6, f), 183, 3.1, 14)),
+  ...pair('calves', f => ell(X(43.6, f), 185, 2.6, 11))
 ]
 export const BACK = [
   { m: 'traps', d: 'M50 29L37 42L50 50L63 42Z' },
@@ -65,7 +67,8 @@ export const FRONT_F = [
   ...pair('obliques', f => `M${X(43.5, f)} 63Q${X(40.5, f)} 66 ${X(41.5, f)} 73Q${X(38.5, f)} 88 ${X(43.5, f)} 98Z`),
   ...pair('quads', f => ell(X(39.5, f), 143, 8.8, 22)),
   ...pair('adductors', f => ell(X(46.5, f), 134, 2.6, 12)),
-  ...pair('calves', f => ell(X(40.5, f), 184, 4.8, 15))
+  ...pair('shins', f => ell(X(38.2, f), 183, 3, 14)),
+  ...pair('calves', f => ell(X(43, f), 185, 2.5, 11))
 ]
 export const BACK_F = [
   { m: 'traps', d: 'M50 30L40 42L50 48L60 42Z' },

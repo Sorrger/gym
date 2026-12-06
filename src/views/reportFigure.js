@@ -8,7 +8,7 @@ export const PARTS = [
   { t: 'Biceps', m: ['biceps'], v: 0, p: [22, 64] },
   { t: 'Brzuch', m: ['abs', 'obliques'], v: 0, p: [45, 82] },
   { t: 'Przód ud', m: ['quads'], v: 0, p: [40, 140] },
-  { t: 'Łydki', m: ['calves'], v: 0, p: [41, 184] },
+  { t: 'Łydki', m: ['calves', 'shins'], v: 0, p: [41, 184] },
   { t: 'Tył barków', m: ['reardelts'], v: 1, p: [73, 45] },
   { t: 'Plecy', m: ['lats', 'upperback', 'traps'], v: 1, p: [63, 62] },
   { t: 'Triceps', m: ['triceps'], v: 1, p: [78, 64] },

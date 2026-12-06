@@ -1,7 +1,7 @@
 import { PLAN, groupsOf } from './plan.js'
 
 // Which muscles each exercise works: [main, helping]. Region ids match BodyMap.vue.
-// front: chest, shoulders, biceps, forearms, abs, obliques, quads, shins
+// front: chest, shoulders, biceps, forearms, abs, obliques, quads, adductors, shins (tibialis), calves (inner head)
 // back:  traps, reardelts, upperback, lats, triceps, lowerback, glutes, hamstrings, calves
 export const MUSCLES = {
   'Wyciskanie sztangi na ławce płaskiej': [['chest'], ['shoulders', 'triceps']],
@@ -47,7 +47,7 @@ export const MUSCLES = {
 
 export const MUSCLE_NAMES = { chest: 'Klatka', shoulders: 'Barki', reardelts: 'Tył barków', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Przedramiona',
   lats: 'Najszersze grzbietu', upperback: 'Górne plecy', traps: 'Kaptury', lowerback: 'Dolne plecy', abs: 'Brzuch', obliques: 'Skośne brzucha',
-  quads: 'Czworogłowe uda', hamstrings: 'Dwugłowe uda', glutes: 'Pośladki', adductors: 'Przywodziciele', calves: 'Łydki' }
+  quads: 'Czworogłowe uda', hamstrings: 'Dwugłowe uda', glutes: 'Pośladki', adductors: 'Przywodziciele', calves: 'Łydki', shins: 'Piszczelowe' }
 
 export function musclesOf(name) {
   const [main = [], help = []] = MUSCLES[name] || []

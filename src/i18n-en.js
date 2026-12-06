@@ -1271,6 +1271,7 @@ export const EN = {
   "Zapisz wagę": "Log weight",
   "Waga zapisana dziś": "Weight logged today",
   "Przerwa / kontuzja": "Break / injury",
+  "Piszczelowe": "Shins",
   "Miękki": "Soft",
   "wypukłe karty, delikatne cienie": "raised cards, soft shadows",
   "Sport": "Sport",

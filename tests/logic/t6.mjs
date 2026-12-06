@@ -223,4 +223,18 @@ ok(flameM.nextFlame(5).name === 'Pożar' && flameM.nextFlame(5).left === 3 && fl
   pad.el = null
 }
 clear()
+// anatomy + positions round (Dec 6 2026): shins on the front map, slanted-bench variants are really on a bench
+{
+  const has = (fig, m) => fig.VIEWS[0].regions.some(r => r.m === m)
+  ok(has(M, 'shins') && has(F, 'shins') && has(M, 'calves') && M.VIEWS[1].regions.some(r => r.m === 'calves'), 'body map: shins (tibialis) in front, calves in front (inner head) and back')
+  const tib = catalog.compose(catalog.byId['tibialis-raise'], { eq: 'bw' })
+  ok(tib.main.includes('shins') && !tib.main.includes('calves'), 'tibialis raise works the shins, not the calves')
+  const sc = (id, sel) => { const b = catalog.byId[id], s2 = catalog.fullSel(b, sel); return scenes.sceneFor(id, s2, catalog.compose(b, s2)) }
+  for (const [id, sel] of [['crunch', { eq: 'bw', pos: 'incline' }], ['sit-up', { eq: 'bw', pos: 'incline' }], ['leg-raise', { eq: 'bw', pos: 'incline' }], ['reverse-crunch', { eq: 'bw', pos: 'incline' }]]) {
+    const s1 = sc(id, sel), flat = sc(id, { ...sel, pos: 'lying' })
+    ok(s1.props?.some(p => p.k === 'bench' && p.ang) && s1.frames[0].hy < flat.frames[0].hy - 20, id + ' on a slanted bench: a bench and the body lifted onto it')
+  }
+  ok(sc('oblique-crunch', { eq: 'bw', pos: 'deg45' }).view === 'f' && sc('oblique-crunch', { eq: 'bw', pos: 'sidelying' }).view === 'f', 'oblique crunch on the 45° bench / lying on the side: front view, not the floor crunch')
+}
+
 globalThis.T6 = { n, fails }
