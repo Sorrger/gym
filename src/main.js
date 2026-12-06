@@ -44,6 +44,7 @@ const router = createRouter({
     { path: '/plan/:day/edit', component: () => import('./views/PlanEditView.vue') },
     { path: '/plan/:day', component: () => import('./views/PlanView.vue') },
     { path: '/plans', component: () => import('./views/PlansView.vue') },
+    { path: '/plans/ready', component: () => import('./views/ReadyPlansView.vue') },
     // body weight lives in Postępy → Ciało; measurements inside the Postępy tab, so the tab bar stays
     { path: '/weight', redirect: toBody },
     { path: '/measures', redirect: '/tabs/progress/measures' },

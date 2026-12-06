@@ -2,7 +2,7 @@
   <ion-page>
     <ion-content :fullscreen="true">
       <div class="wel">
-        <div class="dots" aria-hidden="true"><i v-for="k in 4" :key="k" :class="{ on: step >= k - 1 }"></i></div>
+        <div class="dots" aria-hidden="true"><i v-for="k in 5" :key="k" :class="{ on: step >= k - 1 }"></i></div>
 
         <!-- 1: language -->
         <section v-if="step === 0" class="st" data-no-tr>
@@ -49,10 +49,24 @@
           <button class="soc press" @click="soon('Apple')"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9a4.9 4.9 0 0 0-4.1 2.5c-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.7-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3-2.4a10 10 0 0 0 1.4-2.8 4.3 4.3 0 0 1-2.7-4.2zM13.9 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>Kontynuuj z Apple<small>wkrótce</small></button>
         </section>
 
-        <!-- 4: ready -->
+        <!-- 4: the training plan: picked for me (short interview), a ready one, or my own -->
+        <section v-else-if="step === 3" class="st">
+          <h1>Twój plan</h1>
+          <p class="lead">Jak chcesz zacząć?</p>
+          <div class="how3">
+            <button v-for="o in HOW" :key="o.v" class="big how press" :class="['how-' + o.v, { on: how === o.v }]" @click="how = o.v">
+              <span class="flag">{{ o.i }}</span><div class="grow"><b>{{ o.t }}</b><small>{{ o.s }}</small></div>
+            </button>
+          </div>
+          <ProgramPicker v-if="how === 'suggest' || how === 'list'" v-model="choice" :start="how" hide-tabs basic :goal="goal" class="wel-pp" />
+          <p v-else-if="how === 'own'" class="own-note">Zaczniesz od planu podstawowego ({{ planNames }}) i od razu przejdziesz do edycji – zmienisz nazwy, ćwiczenia, serie i dni.</p>
+          <p class="later">Plan zmienisz później w każdej chwili: Trening → Edytuj plan.</p>
+        </section>
+
+        <!-- 5: ready -->
         <section v-else class="st">
           <h1>{{ nick ? 'Gotowe, ' + nick + '!' : 'Gotowe!' }}</h1>
-          <p class="lead">Na start masz plan podstawowy: {{ planNames }}. Zmienisz go w Trening → Edytuj plan – ćwiczenia, dni, ile chcesz treningów.</p>
+          <p class="lead">{{ readyText }}</p>
           <div class="tips">
             <p><b>Podpowiedzi</b> – apka sama mówi, kiedy dodać ciężar.</p>
             <p><b>Ustawienia</b> – Profil → Ustawienia: zasady progresji, lżejszy tydzień, motyw, język.</p>
@@ -64,7 +78,7 @@
 
         <div class="foot">
           <button v-if="step > 0" class="back press" @click="step--">Wstecz</button>
-          <button class="next press" @click="next">{{ step === 3 ? 'Zaczynamy' : 'Dalej' }}</button>
+          <button class="next press" @click="next">{{ step === 4 ? 'Zaczynamy' : 'Dalej' }}</button>
         </div>
       </div>
     </ion-content>
@@ -80,6 +94,9 @@ import { setWeight } from '../weight'
 import { iso } from '../store'
 import { PLAN } from '../plan'
 import PlatesPick from './settings/PlatesPick.vue'
+import ProgramPicker from './ProgramPicker.vue'
+import { savePlan } from '../customPlan'
+import { planData, buildDays } from '../programs'
 import { ask } from '../dialog'
 import { prefs } from '../prefs'
 import { wu, fromU } from '../units'
@@ -101,6 +118,14 @@ const FEATS = [
   { k: 'setTypes', t: 'Rodzaje serii', d: 'Rozgrzewkowa, drop set, do upadku' }]
 const want = reactive({ weightOn: true, coach: true, restTimer: true, warmup: true, plates: false, rir: false, deload: true, setTypes: false })
 const planNames = computed(() => PLAN.filter(p => !p.hidden).map(p => p.name).join(', '))
+const HOW = [{ v: 'suggest', i: '✦', t: 'Dobierz plan za mnie', s: 'kilka pytań: dni, doświadczenie, przerwa, cel' },
+  { v: 'list', i: '☰', t: 'Wybiorę gotowy plan', s: 'FBW, Góra/Dół, PPL, 5×5…' },
+  { v: 'own', i: '✎', t: 'Stworzę własny', s: 'swoje treningi i ćwiczenia' }]
+const how = ref('suggest'), choice = ref(null)
+const ready = computed(() => (how.value === 'own' ? null : choice.value?.program?.plan ? choice.value : null))
+const readyText = computed(() => ready.value
+  ? 'Twój plan: ' + ready.value.program.name + ' – ' + buildDays(ready.value.program, ready.value.opts).days.map(d => d.name).join(', ') + '. Apka podpowie, który trening dziś i ile dźwignąć.'
+  : how.value === 'own' ? 'Za chwilę otworzę edycję planu – ułóż go po swojemu.' : 'Na start masz plan podstawowy: ' + planNames.value + '. Zmienisz go w Trening → Edytuj plan – ćwiczenia, dni, ile chcesz treningów.')
 
 // another language than the page has now → reload into it (texts are translated while the page is built), go on at step 2
 function pick(l) {
@@ -126,8 +151,11 @@ function next() {
     }
     step.value = 3; return
   }
+  if (step.value === 3) { step.value = 4; return }
   try { localStorage.setItem('onboarded', '1'); sessionStorage.removeItem('welStep') } catch {}
-  router.navigate('/tabs/home', 'root', 'replace')
+  // a ready program becomes the phone's own plan (saving reloads the app into it)
+  if (ready.value) { savePlan(planData(ready.value.program, ready.value.opts, []), '#/tabs/home'); return }
+  router.navigate(how.value === 'own' ? '/plans' : '/tabs/home', 'root', 'replace')
 }
 </script>
 
@@ -174,4 +202,12 @@ h1 { font-size: 32px; font-weight: 800; letter-spacing: -.5px; margin: 8px 0 6px
 .sw-t.on { background: #34c759; }
 .sw-t.on i { transform: translateX(20px); }
 .int-sub { padding: 4px 14px 14px; }
+.how3 { display: flex; flex-direction: column; }
+.how { padding: 13px 14px; margin-bottom: 8px; font-size: 16px; }
+.how .flag { width: 38px; height: 38px; font-size: 18px; border-radius: 11px; }
+.how .grow { display: flex; flex-direction: column; }
+.how small { font-size: 13px; color: var(--app-muted); font-weight: 400; }
+.wel-pp { margin-top: 6px; }
+.own-note, .later { font-size: 14px; line-height: 1.4; color: var(--app-muted); margin: 6px 2px; }
+.later { margin-top: 14px; text-align: center; }
 </style>

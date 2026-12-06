@@ -22,6 +22,7 @@
         </div>
 
         <button class="add press" @click="router.push('/plan/new/edit')"><ion-icon :icon="add" /> Dodaj trening</button>
+        <button class="ready press" @click="router.push('/plans/ready')"><ion-icon :icon="sparklesOutline" /><div class="grow"><b>Gotowe plany</b><span>dobór po kilku pytaniach albo FBW, Góra/Dół, PPL, 5×5…</span></div><ion-icon :icon="chevronForward" class="ed" /></button>
         <p class="hint">Np. 2 treningi (A/B), 3 (FBW) albo 5–6 – tyle, ile chcesz. Gdy nie ustawisz dni tygodnia, apka podpowiada treningi po kolei.</p>
 
         <button v-if="isCustom" class="reset press" @click="reset">Przywróć plan podstawowy</button>
@@ -33,7 +34,7 @@
 <script setup>
 import { computed } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
-import { add, createOutline, refreshOutline, chevronBack } from 'ionicons/icons'
+import { add, createOutline, refreshOutline, chevronBack, chevronForward, sparklesOutline } from 'ionicons/icons'
 import { PLAN, COLORS, WEEKDAY_TO_DAY, DEFAULT_PLAN } from '../plan'
 import { custom, savePlan } from '../customPlan'
 import { ask } from '../dialog'
@@ -61,6 +62,11 @@ async function reset() {
 .row .grow span { display: block; font-size: 13px; color: var(--app-muted); }
 .ed { font-size: 20px; color: var(--app-muted); }
 .add { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 32px); margin: 14px 16px 6px; padding: 13px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--app-card)); }
+.ready { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 4px 16px 8px; padding: 13px 14px; border: 0; border-radius: 14px; background: var(--app-card); color: inherit; font: inherit; text-align: left; }
+.ready > ion-icon:first-child { font-size: 22px; color: var(--accent); flex: none; }
+.ready .grow { flex: 1; min-width: 0; }
+.ready b { display: block; font-size: 16px; font-weight: 600; }
+.ready span { display: block; font-size: 13px; color: var(--app-muted); }
 .hint { margin: 4px 20px 18px; font-size: 13px; color: var(--app-muted); line-height: 1.35; }
 .reset { display: block; width: calc(100% - 32px); margin: 0 16px; padding: 12px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--app-bad); }
 .big-head.sub-page { padding-top: calc(env(safe-area-inset-top) + 6px); }

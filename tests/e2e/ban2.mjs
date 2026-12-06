@@ -14,7 +14,7 @@ expect(await q.locator('.pp:visible').count(), 'plate picker shown after switchi
 await q.locator('.pp-c', { hasText: /^15 kg$/ }).click()
 await q.locator('.next').click(); await q.waitForTimeout(400)
 expect(!(await q.locator('.fld input[inputmode="decimal"]').count()), 'weight switched off → no weight fields on the account step')
-await q.locator('.fld input').first().fill('Kuba'); await q.locator('.next').click(); await q.waitForTimeout(300); await q.locator('.next').click(); await q.waitForTimeout(1500)
+await q.locator('.fld input').first().fill('Kuba'); await q.locator('.next').click(); await q.waitForTimeout(300); await q.locator('.next').click(); await q.waitForTimeout(300); await q.locator('.next').click(); await q.waitForTimeout(3500)
 expect(/\/tabs\/home/.test(q.url()) && !(await q.locator('.w-tile').count()) && await q.locator('.home-stats', { hasText: 'Rekordy' }).count(), 'Start without the weight tile, records tile instead')
 { const pr = JSON.parse(await q.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const g = r.result.transaction('keyval').objectStore('keyval').get('profile'); g.onsuccess = () => res(JSON.stringify(g.result.prefs)) } })))
   expect(pr.plates === true && pr.weightOn === false, 'interview choices saved (plates on, weight off)', { plates: pr.plates, weightOn: pr.weightOn }) }

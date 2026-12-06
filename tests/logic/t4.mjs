@@ -253,4 +253,32 @@ ok(prefsM.prefs.plates === false && prefsM.prefs.plateSet.join() === '25,20,15,1
   if (process.env.VERBOSE) for (const d of plan.PLAN.keys()) console.log('   ', plan.PLAN[d].name, muscles.dayFocus(d).join(', '))
 }
 
+// ready programs + the interview (programs.js)
+{
+  const P = (await import('./b.mjs')).programsM
+  for (const pr of P.PROGRAMS) {
+    const { days, muscles: ms } = P.buildDays(pr, {})
+    ok(days.length === pr.plan.length && days.every(d => d.ex.length >= 3 && d.ex.every(r => /^\d+ × \d/.test(r[1]) && ms[r[0]]?.[0]?.length)), 'program ' + pr.id + ': every exercise has sets × reps and muscles', days.map(d => d.ex.length))
+  }
+  const pick = a => P.suggest({ level: 2, goal: 'muscle', parts: [], ...a }).program.id
+  ok(pick({ days: 2 }) === 'fbw' && pick({ days: 3 }) === 'fbw' && pick({ days: 3, goal: 'strength' }) === '5x5' && pick({ days: 4 }) === 'ul' && pick({ days: 4, goal: 'strength' }) === 'phul' && pick({ days: 5 }) === 'ulppl' && pick({ days: 6 }) === 'ppl', 'interview: days + goal → program')
+  const ul = P.PROGRAMS.find(x => x.id === 'ul'), sets = (o, day, i) => +P.buildDays(ul, o).days[day].ex[i][1].split(' ')[0]
+  ok(P.buildDays(ul, { level: 1 }).days.every(d => d.ex.every(r => +r[1].split(' ')[0] <= 3)), 'interview: beginner → max 3 sets')
+  ok(P.buildDays(ul, { back: 'long', level: 3 }).days.every(d => d.ex.every(r => +r[1].split(' ')[0] <= 3)), 'interview: long break → max 3 sets even when experienced')
+  ok(sets({ level: 3 }, 0, 0) === 4 && sets({ level: 2 }, 0, 0) === 3, 'interview: experienced → +1 set on the first lift')
+  ok(sets({ parts: ['arms'] }, 0, 4) === 3 && sets({}, 0, 4) === 2, 'interview: priority part → +1 set (curls 2 → 3)')
+  ok(P.buildDays(ul, { time: 45 }).days.every(d => d.ex.length <= 5), 'interview: 45 min → at most 5 exercises')
+  const fbw = P.PROGRAMS.find(x => x.id === 'fbw')
+  ok(!P.buildDays(fbw, { parts: ['glutes'] }).days.some(d => d.ex.some(r => /hip thrust/.test(r[0]))) && P.buildDays(P.PROGRAMS.find(x => x.id === 'phul'), { parts: ['glutes'] }).days.some(d => d.ex.some(r => /hip thrust/.test(r[0]))) === false, 'interview: a part already trained gets no extra exercise')
+  ok(P.suggest({ days: 4, level: 1, back: 'long', time: 45, goal: 'muscle', parts: ['chest'] }).why.length === 5, 'interview: every answer is explained')
+  // plan data: trainings with workouts stay hidden in front, the program goes after them
+  const pd = P.planData(ul, {}, [0, 3, -1])
+  ok(pd.days.length === 8 && pd.days.slice(0, 4).every(d => d.hidden) && pd.days[4].name === 'Góra A' && !pd.days[7].hidden && JSON.stringify(pd.wd) === '{}', 'program: after the used trainings, old ones hidden', pd.days.map(d => d.name + (d.hidden ? '*' : '')))
+  const fresh = P.planData(fbw, {}, [])
+  ok(fresh.days[0].name === 'Całe ciało A' && fresh.days[1].name === 'Całe ciało B' && fresh.days.slice(2).every(d => d.hidden), 'program: new user starts at the first training, the basic ones hidden')
+  plan.applyPlan(fresh)
+  ok(plan.visiblePlans().map(i => plan.PLAN[i].name).join() === 'Całe ciało A,Całe ciało B' && muscles.dayFocus(0).length > 0, 'program: applied plan shows only its trainings', plan.visiblePlans().map(i => plan.PLAN[i].name))
+  plan.applyPlan(null)
+}
+
 globalThis.T4 = { n, fails }
