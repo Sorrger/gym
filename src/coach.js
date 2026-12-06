@@ -7,7 +7,7 @@
 // • per set: 0 left → same reps next time, 1-2 left → +1, 3+ left → +2 (unknown → +1)
 import { UNITS, HARDER, PULLUP, PULLUP_STAGES, rangeOf, isAssisted, incOf, DEF_REPS, canon } from './plan'
 import { sorted, deloadKg, deloadSets } from './store'
-import { prefs, rirLabel, deloadWords, failNow, dropNow, cutting } from './prefs'
+import { prefs, rirLabel, deloadWords, failNow, dropNow, cutting, bulking } from './prefs'
 import { paceToday, weights } from './weight'
 import { fmtWU } from './units'
 import { gw } from './account'
@@ -198,7 +198,10 @@ function suggestFrom(g, session, hist, range) {
     const w = assist ? W + 2 * inc : lighter(g, W, roundTo(W * (1 - dropNow() / 100), inc), inc)
     // on a cut: say why, and warn when the weight drops faster than ~1 % a week (then strength suffers most)
     const p = cutting() ? paceToday(weights.value) : null
-    const cut = cutting() ? ` Na redukcji siła często stoi – dlatego trzymam ciężar dłużej i schodzę tylko o ${dropNow()}%.` + (p && p.pct < -1 ? ` Waga spada szybciej niż 1% tygodniowo (${String(Math.round(p.pct * 10) / 10).replace('.', ',')}%) – przy takim deficycie siła spada najbardziej, rozważ trochę więcej jedzenia.` : '') : ''
+ // on a bulk that doesn't gain: the weight stalls for want of food more often than of training
+    const pb = bulking() ? paceToday(weights.value) : null
+    const bulkTxt = pb && pb.pct < 0.1 ? ` Na masie waga nie rośnie (${String(Math.round(pb.pct * 100) / 100).replace('.', ',')}% tygodniowo) – siła łatwiej ruszy przy ok. 200–300 kcal więcej dziennie.` : ''
+    const cut = bulkTxt + (cutting() ? ` Na redukcji siła często stoi – dlatego trzymam ciężar dłużej i schodzę tylko o ${dropNow()}%.` + (p && p.pct < -1 ? ` Waga spada szybciej niż 1% tygodniowo (${String(Math.round(p.pct * 10) / 10).replace('.', ',')}%) – przy takim deficycie siła spada najbardziej, rozważ trochę więcej jedzenia.` : '') : '')
     return { kind: 'down', title: 'Lżej, żeby ruszyć dalej', short: `${fmtWU(w)} × ${lo}`,
       text: `${failNow() === 1 ? 'Trening' : failNow() + ' treningi z rzędu'} poniżej ${lo} powtórzeń na ${fmtWU(W)}. Zejdź na ${fmtWU(w)}, zrób ${lo}-${hi} czysto i buduj od nowa.` + cut,
       sets: Array.from({ length: n }, () => ({ w, r: lo })) }

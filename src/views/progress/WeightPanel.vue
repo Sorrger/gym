@@ -59,9 +59,16 @@
                 <p>{{ adviceText }}</p>
               </div>
               <p class="k-note">Zmień o tyle, trzymaj 2–3 tygodnie i zajrzyj znowu – liczba sama się poprawi, gdy waga zareaguje.<template v-if="E.floored"> Mniej nie radzę – za duży deficyt zabiera mięśnie i siłę.</template></p>
+              <p v-if="E.tdee - E.suggest > 500" class="k-note k-warn">Deficyt ponad 500 kcal dziennie: mięśnie raczej nie urosną (da się je utrzymać), a siła może stać – na redukcji to normalne. Trzymaj ciężary i jedz dużo białka.</p>
             </template>
             <p v-else class="k-note">{{ E.need === 'kcal' ? 'Zbieram dane: ' + E.known + ' z 14 dni z kaloriami w ostatnich tygodniach.' : 'Spalanie policzę, gdy będzie tempo wagi (4 pomiary z co najmniej tygodnia).' }}</p>
           </template>
+        </div>
+
+        <!-- protein for the goal (shown with or without calories) -->
+        <div v-if="list.length && prefs.kcalOn && prot" class="card prot">
+          <div class="e-row"><span>Białko dziennie<small>{{ prot.perKg.map(fmtKg).join('–') }} g na kg · {{ prot.base }} kg{{ focusNow() === 'fat' && prefs.goalKg && prefs.goalKg < lastKg ? ' (waga docelowa)' : '' }}</small></span><b class="num">{{ prot.lo }}–{{ prot.hi }} g</b></div>
+          <p class="k-note">{{ focusNow() === 'fat' || focusNow() === 'recomp' ? 'Przy deficycie i rekompozycji więcej białka lepiej chroni mięśnie.' : 'Powyżej ok. 1,6 g/kg kolejne białko przeciętnie już nie dodaje mięśni.' }}</p>
         </div>
 
         <!-- target weight: progress + when, at the current pace -->
@@ -135,7 +142,7 @@ import { Chart, LineController, LineElement, PointElement, LinearScale, Filler, 
 import { add as add_, clipboardOutline, scale, flag, chevronForward, pizzaOutline } from 'ionicons/icons'
 import { iso, fmtKg, fmtDate, fmtShort, ago } from '../../store'
 import { cloud } from '../../cloud'
-import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, daysSince, kcalPerDay, energy, WATER_DAYS } from '../../weight'
+import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, daysSince, kcalPerDay, energy, WATER_DAYS, protein } from '../../weight'
 import { wu, toU, fromU } from '../../units'
 import { askWeight, parseKg } from '../../weightQuick'
 import { ask } from '../../dialog'
@@ -161,6 +168,8 @@ const E = computed(() => energy(weightsKg.value, prefs.kcalLog, prefs.goal, pref
 const paceOpts = computed(() => (prefs.goal === 'bulk' ? [0.1, 0.25, 0.5] : [0.3, 0.5, 0.7]))
 const paceNow = computed(() => prefs.paceGoal ?? (prefs.goal === 'bulk' ? 0.25 : 0.5))
 const kcalSince = computed(() => { const e = [...prefs.kcalLog].sort((a, b) => a.from.localeCompare(b.from)).at(-1); return e ? 'od ' + fmtDate(e.from) : '' })
+const lastKg = computed(() => weightsKg.value.at(-1)?.kg || 0)
+const prot = computed(() => protein(paceToday(weightsKg.value)?.level || lastKg.value, focusNow(), prefs.goalKg))
 const adviceText = computed(() => {
   const e = E.value; if (!e.tdee) return ''
   const goal = prefs.goal === 'maintain' ? 'żeby trzymać wagę' : (prefs.goal === 'bulk' ? 'żeby przybierać ok. ' : 'żeby chudnąć ok. ') + (prefs.goal === 'maintain' ? '' : fmtKg(r1(Math.abs(toU(e.targetKg)))) + ' ' + wu() + ' na tydzień')
@@ -381,6 +390,8 @@ onBeforeUnmount(() => chart?.destroy())
 </script>
 
 <style scoped>
+.k-warn { color: var(--app-bad); }
+.prot .e-row { padding-top: 2px; }
 .w-sub { margin: -2px 20px 10px; color: var(--app-muted); font-size: 14px; }
 .stats4 { display: grid; grid-template-columns: repeat(4, 1fr); padding: 14px 4px; }
 .stats4 > div { padding: 0 8px; min-width: 0; }

@@ -83,5 +83,6 @@ export const isWork = x => x.t !== 'w'
 // are not (Murphy & Koehler 2022), and keeping the load is what keeps muscle (Helms 2014): on a cut a stall is
 // expected – hold the weight one workout longer and go only half as much lighter.
 export const cutting = () => prefs.goalCoach !== false && prefs.goal === 'cut'
+export const bulking = () => prefs.goalCoach !== false && prefs.goal === 'bulk'
 export const failNow = () => prefs.failN + (cutting() ? 1 : 0)
 export const dropNow = () => (cutting() ? Math.max(5, Math.round(prefs.dropPct / 2)) : prefs.dropPct)

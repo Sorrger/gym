@@ -1,7 +1,7 @@
 // Whole-chain simulation: a lifter follows the coach for weeks (strength model = Epley, reps in reserve logged or not)
 // and the run is checked for sense: weights on the steps, no going down while getting stronger, comeback / light week /
 // bad day / big dumbbell jumps / injury / lb all fit together.
-const { store, plan, coach, prefsM, stats, csv } = await import('./b.mjs')
+const { store, plan, coach, prefsM, stats, csv, weight } = await import('./b.mjs')
 const { state } = store
 const { prefs, DEFAULT_PREFS } = prefsM
 let n = 0, fails = 0
@@ -306,6 +306,33 @@ prefs.units = 'kg'
   prefs.goal = 'maintain'
   const s2 = coach.suggest(bench, { id: 'n', date: '2026-03-12', started: Date.parse('2026-03-12T18:00'), day: 0, ex: {} })
   ok(s2.kind === 'down' && s2.sets[0].w === 62.5 && !/Na redukcji/.test(s2.text), 'maintain: 2 workouts stuck → 10 % lighter (62,5)', [s2.kind, s2.sets?.[0]])
+}
+
+// 24) protein for the goal (Morton 2018 / Helms 2014 / Refalo 2025)
+{
+  const a = weight.protein(108, 'fat', 90), b = weight.protein(80, 'muscle'), c = weight.protein(80, 'recomp')
+  ok(a.base === 90 && a.lo === 160 && a.hi === 230, 'cut toward 90 kg: 1,8–2,5 g/kg of the target weight (160–230 g)', a)
+  ok(b.lo === 130 && b.hi === 180, 'bulk 80 kg: 1,6–2,2 g/kg (130–180 g)', b)
+  ok(c.lo === 140 && c.hi === 200, 'recomposition 80 kg: 1,8–2,5 g/kg (140–200 g)', c)
+  ok(weight.protein(0, 'fat') === null, 'no weight → no protein advice')
+}
+// 25) diet ↔ training: a bulk that doesn't gain, a cut that loses too fast – the stuck advice says so
+{
+  const today = new Date(), d = k => store.iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() - k))
+  const ws = weight.wstate.entries, keepW = { ...ws }
+  for (const k of Object.keys(ws)) delete ws[k]
+  for (let k = 27; k >= 0; k -= 3) ws[d(k)] = { kg: 80, t: 1 } // flat
+  clear(); prefs.goalCoach = true; prefs.goal = 'bulk'
+  const S = (id, k, reps) => { state.sessions[id] = { id, date: d(k), started: Date.now() - k * 864e5, day: 0, finished: true, ex: { [bench.key]: reps.map(r => ({ w: 70, r, d: true })) } } }
+  S('a', 6, [5, 5, 4]); S('b', 3, [5, 5, 4])
+  let sg = coach.suggest(bench, { id: 'n', date: d(0), started: Date.now(), day: 0, ex: {} })
+  ok(sg.kind === 'down' && /Na masie waga nie rośnie/.test(sg.text), 'bulk + weight not going up + stuck → eat ~200–300 kcal more', sg.text)
+  for (const k of Object.keys(ws)) delete ws[k]
+  for (let k = 27, kg = 90; k >= 0; k -= 3, kg -= 0.4) ws[d(k)] = { kg, t: 1 } // ~1,3 % a week down
+  prefs.goal = 'cut'; S('c', 1, [5, 5, 4])
+  sg = coach.suggest(bench, { id: 'n', date: d(0), started: Date.now(), day: 0, ex: {} })
+  ok(sg.kind === 'down' && /szybciej niż 1%/.test(sg.text), 'cut losing > 1 %/week + stuck → warns about the deficit', sg.text)
+  for (const k of Object.keys(ws)) delete ws[k]; Object.assign(ws, keepW)
 }
 
 for (const k of Object.keys(keep)) prefs[k] = keep[k]

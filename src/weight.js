@@ -162,3 +162,16 @@ export function energy(list, log, goal = 'cut', paceGoal = null, now = Date.now(
   if (suggest < floor) { suggest = r50(floor); floored = true }
   return { avgIn: r50(avgIn), tdee: r50(tdee), suggest, current, diff: current == null ? null : suggest - current, pct, targetKg, known: known.length, floored, pace: p }
 }
+
+// protein a day for someone who trains: ~1,6 g/kg is where extra protein stops adding muscle on average, up to ~2,2
+// (Morton 2018); in a deficit more helps keep muscle (Helms 2014: 2,3–3,1 g/kg of lean mass; Refalo 2025: more = better
+// kept lean mass) → 1,8–2,5 g/kg on a cut or a recomposition. Counted from the target weight when cutting toward one
+// (with a lot of fat, body weight overstates the need). → { lo, hi, perKg: [lo, hi], base } in grams, or null
+export function protein(kgNow, focus, goalKg = null) {
+  if (!(kgNow > 0)) return null
+  const lean = focus === 'fat' || focus === 'recomp'
+  const base = focus === 'fat' && goalKg > 0 && goalKg < kgNow ? goalKg : kgNow
+  const perKg = lean ? [1.8, 2.5] : [1.6, 2.2]
+  const r10 = v => Math.round(v / 10) * 10
+  return { lo: r10(base * perKg[0]), hi: r10(base * perKg[1]), perKg, base: Math.round(base) }
+}
