@@ -1271,6 +1271,9 @@ export const EN = {
   "Zapisz wagę": "Log weight",
   "Waga zapisana dziś": "Weight logged today",
   "Przerwa / kontuzja": "Break / injury",
+  "Twój nick albo imię?": "Your nickname or name?",
+  "Tak będę się do Ciebie zwracać. Jestem Inch Up – zapamiętam Twoje ciężary i powiem, kiedy dołożyć.": "That's what I'll call you. I'm Inch Up – I'll remember your weights and tell you when to add more.",
+  "np. sorrger albo Kuba": "e.g. sorrger or Kuba",
   "Wybierz język": "Choose your language",
   "Choose your language": "Choose your language",
   "Jestem Inch Up – zapamiętam Twoje ciężary i powiem, kiedy dołożyć.": "I'm Inch Up – I'll remember your weights and tell you when to add more.",
@@ -1559,6 +1562,7 @@ export const EN = {
 }
 
 export const PATTERNS = [
+  ["^(\\d+) (?:funkcja|funkcje|funkcji)$", "$1 features"],
   ["^Gotowe, (.+)!$", "Done, $1!"],
   ["^W (kg|lb)\\. Jedna liczba na start – potem sam policzę tempo\\.$", "In $1. One number to start – I'll work out the pace later."],
   ["^Twój plan: (.+)\\. Na każdym treningu podpowiem, ile dźwignąć\\. Wszystko zmienisz później\\.$", "Your plan: $1. Every workout I'll tell you how much to lift. You can change everything later."],

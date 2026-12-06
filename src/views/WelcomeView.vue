@@ -102,7 +102,7 @@ const planCard = () => { const s = sug(); return { program: s.program, why: s.wh
 /** @type {{ id: string, say: () => any[], hint?: string | (() => string), kind: string, options?: () => Opt[], when?: () => boolean, cards?: boolean, done?: string, none?: string, pre?: string[], ph?: string, skip?: string }[]} */
 const STEPS = [
   { id: 'lang', say: () => ['Cześć! Hi!', 'Wybierz język'], hint: 'Choose your language', kind: 'pick', options: () => Object.entries(LANGS).map(([v, l]) => ({ v, t: l.name })) },
-  { id: 'nick', say: () => ['Jak mam do Ciebie mówić?'], hint: 'Jestem Inch Up – zapamiętam Twoje ciężary i powiem, kiedy dołożyć.', kind: 'text', ph: 'Imię albo nick', skip: 'Wolę nie mówić' },
+  { id: 'nick', say: () => ['Twój nick albo imię?'], hint: 'Tak będę się do Ciebie zwracać. Jestem Inch Up – zapamiętam Twoje ciężary i powiem, kiedy dołożyć.', kind: 'text', ph: 'np. sorrger albo Kuba', skip: 'Pomiń' },
   { id: 'sex', say: () => [nick() ? 'Miło mi, ' + nick() + '!' : 'Jasne, bez imion.', 'Sylwetka w apce: męska czy damska?'], hint: 'Do mapy mięśni i podsumowań.', kind: 'pick', options: () => [{ v: 'm', t: 'Męska' }, { v: 'f', t: 'Damska' }, { v: '', t: 'Wszystko jedno' }] },
   { id: 'goal', say: () => ['Po co przychodzisz na siłownię?'], hint: 'Wybierz jedno – dopasuję podpowiedzi.', kind: 'pick', options: () => FOCUS.map(f => ({ v: f.v, t: f.t, s: f.s })) },
   { id: 'units', say: () => ['W czym liczysz ciężar?'], kind: 'pick', options: () => [{ v: 'kg', t: 'Kilogramy' }, { v: 'lb', t: 'Funty' }] },
@@ -142,7 +142,7 @@ const question = computed(() => { const l = said.value[said.value.length - 1]; r
 const hasCard = computed(() => said.value.some(m => typeof m === 'object'))
 const card = computed(() => (hasCard.value ? planCard() : null))
 // answers so far, as small stickers at the bottom (lists become one sticker each)
-const given = computed(() => done.value.filter(id => id !== 'lang' && A.value[id] != null && labels.value[id] != null).flatMap(id => (Array.isArray(labels.value[id]) ? labels.value[id] : [labels.value[id]])).slice(-8))
+const given = computed(() => done.value.filter(id => id !== 'lang' && A.value[id] != null && labels.value[id] != null).flatMap(id => (Array.isArray(labels.value[id]) ? labels.value[id] : [labels.value[id]])).slice(-6))
 const text = ref(''), multi = ref([]), openPlan = ref(false), picked = ref(null)
 watch(() => step.value?.id, () => { multi.value = [...(step.value?.pre || [])]; text.value = ''; picked.value = null; openPlan.value = false }, { immediate: true })
 // a tap on a single choice: it lights up, then the next question comes
@@ -159,7 +159,10 @@ function answer(v, label) {
 function flip(v) { multi.value = multi.value.includes(v) ? multi.value.filter(x => x !== v) : [...multi.value, v] }
 function sendMulti() {
   const opts = step.value.options()
-  answer([...multi.value], multi.value.length ? opts.filter(o => multi.value.includes(o.v)).map(o => o.t) : step.value.none)
+  const n = multi.value.length
+  // many features would flood "Twoje odpowiedzi": they show as a count
+  const label = !n ? step.value.none : step.value.id === 'feats' ? n + (n === 1 ? ' funkcja' : n <= 4 ? ' funkcje' : ' funkcji') : opts.filter(o => multi.value.includes(o.v)).map(o => o.t)
+  answer([...multi.value], label)
 }
 function sendText() {
   const s = text.value.trim(); if (!s) return
