@@ -1,4 +1,4 @@
-import { launch } from './lib.mjs'
+import { launch, expect } from './lib.mjs'
 import { devices } from 'playwright-core'
 const b = await launch()
 const files = {}
@@ -25,22 +25,22 @@ await p.locator('.dot').nth(5).click(); await p.waitForTimeout(1000); await clos
 const wurl = p.url()
 // edit plan: delete bench (ex 1) and last two
 await go('#/plan/0/edit')
-console.log('warn shown:', await p.locator('.info.warn').count())
+expect(await p.locator('.info.warn').count() === 1, 'editing the plan with a workout open warns')
 for (const k of [5, 4, 0]) { await p.locator('.card.ex').nth(k).locator('[aria-label="Usuń"]').click(); await p.waitForTimeout(300); await p.locator('.dlg-btn', { hasText: 'Usuń' }).click(); await p.waitForTimeout(300) }
 await p.locator('.save').click(); await p.waitForTimeout(3000)
-console.log('gist has plan:', !!files['gym-plan.json'])
+expect(!!files['gym-plan.json'], 'own plan uploaded to the backup')
 await p.goto(wurl); await p.reload(); await p.waitForTimeout(1800); await close()
-console.log('workout title:', await p.locator('.ex-tt h1:visible').textContent().catch(() => 'NONE'), 'dots:', await p.locator('.dot').count())
+expect(await p.locator('.ex-tt h1:visible').count() && await p.locator('.dot').count() >= 3, 'the open workout still works after the plan changed')
 await p.locator('.tb-finish').click(); await p.waitForTimeout(1000)
-console.log('summary rows:', await p.locator('.sum-row:visible, .row:visible').count())
+
 await p.locator('.save-btn').click(); await p.waitForTimeout(1500)
 await go('#/tabs/history'); await p.locator('.hist-list ion-item:visible').first().click({ force: true }); await p.waitForTimeout(1300)
-console.log('session view exercises:', await p.locator('.ex-head b:visible').allTextContents())
+expect((await p.locator('.ex-head b:visible').allTextContents()).length >= 3, 'its summary lists the exercises done')
 // export file contains plan
 await go('#/settings/backup')
 const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.locator('button.row', { hasText: 'Zapisz kopię do pliku' }).click()])
 const txt = dl ? Buffer.concat(await (await dl.createReadStream()).toArray()).toString() : '{}'
-console.log('export has plan:', !!JSON.parse(txt).plan?.days)
+expect(!!JSON.parse(txt).plan?.days, 'file export contains the own plan')
 // phone 2: restore from gist → plan comes too
 const c2 = await b.newContext({ ...devices['iPhone 15'] }).then(async c => { await c.addInitScript(() => localStorage.setItem('onboarded', '1')); return c }); await mock(c2); const q = await c2.newPage(); q.on('pageerror', e => errs.push('p2 ' + e.message))
 await q.goto('http://localhost:4173/#/settings/backup'); await q.waitForTimeout(1500)
@@ -48,5 +48,5 @@ await q.locator('button:visible', { hasText: 'Połącz z GitHub' }).click(); awa
 await q.locator('.dlg-in').fill('ghp_x'); await q.locator('.dlg-btn', { hasText: 'Połącz' }).click(); await q.waitForTimeout(3000)
 await q.goto('http://localhost:4173/#/tabs/home'); await q.waitForTimeout(6000)
 await q.goto('http://localhost:4173/#/plan/0'); await q.reload(); await q.waitForTimeout(1500)
-console.log('phone2 plan rows:', await q.locator('.ex-body > b:visible').count())
-console.log('errors:', errs); await b.close()
+expect(await q.locator('.ex-body > b:visible').count() === 3, 'second phone restores the edited plan (3 exercises)', await q.locator('.ex-body > b:visible').count())
+expect(!errs.filter(e => !/ionPageElement/.test(e)).length, 'no page errors', errs); await b.close()

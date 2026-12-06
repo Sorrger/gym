@@ -18,7 +18,7 @@ console.log('target:', (await p.locator('.target').innerText()).replace(/\s+/g, 
 console.log('details:', (await p.locator('.det').innerText()).replace(/\s+/g, ' '))
 console.log('weeks:', (await p.locator('.weeks').innerText()).replace(/\s+/g, ' ').slice(0, 160))
 await p.screenshot({ path: 'wq1.png', fullPage: false })
-await p.mouse.wheel(0, 900); await p.waitForTimeout(400); await p.screenshot({ path: 'wq2.png' })
+await p.mouse.wheel(0, 900); await p.waitForTimeout(400)
 // Postępy → Ciało → weight card (its one place besides the Start tile), invisible pages?
 await p.goto('http://localhost:4173/?r=1#/tabs/progress'); await p.waitForTimeout(1500) // full load: a hash-only change inside the same tab can land back on its last page
 await p.locator('.ptabs button:visible', { hasText: 'Ciało' }).click(); await p.waitForTimeout(500)

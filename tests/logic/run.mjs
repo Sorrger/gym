@@ -6,6 +6,8 @@ import path from 'node:path'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const r = p => path.join(here, p)
 execSync(`npx esbuild ${r('entry.mjs')} --bundle --format=esm --platform=node --inject:${r('shim.mjs')} --alias:idb-keyval=${r('idb.mjs')} --alias:vue=${r('vue.mjs')} --outfile=${r('b.mjs')} --log-level=error`, { stdio: 'inherit' })
+// quiet: only failures and the total (VERBOSE=1 prints every passing check too)
+if (!process.env.VERBOSE) { const log = console.log; console.log = (...a) => { if (!(typeof a[0] === 'string' && /^ok\b/.test(a[0]))) log(...a) } }
 await import('./t.mjs')
 await import('./t2.mjs')
 await import('./t3.mjs')

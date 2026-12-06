@@ -1,7 +1,7 @@
 // Runs the e2e scripts against the built app (npm run build first): starts `vite preview` on :4173,
 // runs each script, fails when a script crashes, prints a FAIL line, or reports page errors ("errs [...]").
 // npm run e2e            – all scripts
-// npm run e2e -- nav add – only these
+// npm run e2e -- nav add – only these (E2E_JOBS = how many at once, default 4)
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -19,7 +19,7 @@ function run(name) {
     const t0 = Date.now(); let out = ''
     const p = spawn(process.execPath, [path.join(here, name + '.mjs')], { cwd: '/tmp', env: process.env })
     p.stdout.on('data', d => (out += d)); p.stderr.on('data', d => (out += d))
-    const kill = setTimeout(() => { out += '\nTIMEOUT'; p.kill('SIGKILL') }, 240e3)
+    const kill = setTimeout(() => { out += '\nTIMEOUT'; p.kill('SIGKILL') }, 420e3)
     p.on('close', code => {
       clearTimeout(kill)
       // a known, harmless Ionic race when a script navigates very fast (also ignored by the app's error log)
@@ -32,10 +32,13 @@ function run(name) {
   })
 }
 
+// several scripts at once (each has its own browser and phone storage); E2E_JOBS=1 runs them one by one
+const JOBS = Math.max(1, +(process.env.E2E_JOBS || 4))
 let failed = 0
 try {
   await up()
-  for (const n of list) if (!(await run(n))) failed++
+  const queue = [...list]
+  await Promise.all(Array.from({ length: Math.min(JOBS, queue.length) }, async () => { while (queue.length) if (!(await run(queue.shift()))) failed++ }))
 } finally { server.kill() }
 console.log(failed ? `${failed} of ${list.length} failed` : `all ${list.length} passed`)
 process.exit(failed ? 1 : 0)

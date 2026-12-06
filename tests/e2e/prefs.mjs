@@ -1,4 +1,4 @@
-import { launch } from './lib.mjs'
+import { launch, expect } from './lib.mjs'
 import { devices } from 'playwright-core'
 import { seed, load } from './seed.mjs'
 const b = await launch()
@@ -10,31 +10,31 @@ await p.screenshot({ path: 'pr-set.png', fullPage: false })
 // default workout: popup + warmup
 const startW = async () => { await p.goto('http://localhost:4173/#/plan/0'); await p.reload(); await p.waitForTimeout(1500); await p.locator('.go:visible').click(); await p.waitForTimeout(1800) }
 await startW()
-console.log('default: dialog', await p.locator('.dlg:visible').count(), 'warm', await p.locator('.warm:visible').count(), 'chip', await p.locator('.tip-chip:visible').count())
+expect(!(await p.locator('.dlg:visible').count()) && await p.locator('.warm:visible').count() && await p.locator('.tip-chip:visible').count(), 'default: quiet coach (no pop-up), warm-up card and the coach row')
 await p.locator('.dlg-btn:visible').last().click().catch(() => {}); await p.waitForTimeout(400)
 await p.locator('button.check:visible').first().click(); await p.waitForTimeout(500)
-console.log('default: rir', await p.locator('.rir:visible').count())
+expect(await p.locator('.rir:visible').count(), 'default: reserve chips after a ticked set')
 await p.locator('.tb-trash:visible').click(); await p.waitForTimeout(500); await p.locator('.dlg-btn.danger:visible, .dlg-btn:has-text("Usuń"):visible').first().click(); await p.waitForTimeout(1200)
 // switch everything off
 await p.goto('http://localhost:4173/#/settings/details'); await p.reload(); await p.waitForTimeout(1500)
 await p.locator('.coach-opt', { hasText: 'Wyłączone' }).click()
 for (const t of ['Rady w trakcie', 'Zapas powtórzeń', 'Rozgrzewka', 'Przejdź dalej', 'Lżejszy tydzień']) await p.locator('.toggles button.row', { hasText: t }).click()
 await p.waitForTimeout(400)
-console.log('switches on:', await p.locator('.sw-t.on').count(), 'stepper shown:', await p.locator('.every').count())
+expect(await p.locator('.sw-t.on').count() === 2 && await p.locator('.every').count(), 'settings: switches after turning things off')
 await p.reload(); await p.waitForTimeout(1500)
-console.log('after reload switches on:', await p.locator('.sw-t.on').count(), 'coach seg:', await p.locator('.coach-opt.on b').allInnerTexts())
+expect(await p.locator('.sw-t.on').count() === 2 && (await p.locator('.coach-opt.on b').allInnerTexts()).join() === 'Wyłączone', 'settings survive a reload')
 await startW()
-console.log('off: dialog', await p.locator('.dlg:visible').count(), 'warm', await p.locator('.warm:visible').count(), 'chip', await p.locator('.tip-chip:visible').count())
+expect(!(await p.locator('.dlg:visible').count()) && !(await p.locator('.warm:visible').count()) && !(await p.locator('.tip-chip:visible').count()), 'everything off: no pop-up, no warm-up, no coach row')
 await p.locator('button.check:visible').first().click(); await p.waitForTimeout(500)
-console.log('off: rir', await p.locator('.rir:visible').count())
+expect(!(await p.locator('.rir:visible').count()), 'reserve off: no chips')
 await p.locator('.tb-trash:visible').click(); await p.waitForTimeout(500); await p.locator('.dlg-btn.danger:visible, .dlg-btn:has-text("Usuń"):visible').first().click(); await p.waitForTimeout(1200)
 // weight goal
 await p.goto('http://localhost:4173/#/weight'); await p.reload(); await p.waitForTimeout(1500)
-console.log('cut verdict:', await p.locator('.card.verdict b').textContent())
+const cutV = await p.locator('.card.verdict b').textContent(); expect(cutV === 'Idealne tempo', 'cut goal: slow loss is the ideal pace', cutV)
 const pickGoal = async t => { await p.locator('.wpanel:visible button.goal').click(); await p.waitForTimeout(400); await p.locator('.dlg-chip:visible', { hasText: t }).first().click(); await p.locator('.dlg-btn:visible', { hasText: 'Zapisz' }).click(); await p.waitForTimeout(500) }
-console.log('goal row:', (await p.locator('.wpanel:visible button.goal').innerText()).replace(/\s+/g, ' '))
-await pickGoal('Masa'); console.log('bulk verdict:', await p.locator('.card.verdict b').textContent())
-await p.screenshot({ path: 'pr-w.png' })
-await pickGoal('Forma'); console.log('profile focus:', await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(q.result.info?.focus) } }))); console.log('maintain verdict:', await p.locator('.card.verdict b').textContent())
-console.log('export has prefs:', await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(JSON.stringify(q.result.prefs)) } })))
-console.log('errs', errs); await b.close()
+expect(/Redukcja/.test(await p.locator('.wpanel:visible button.goal').innerText()), 'goal row shows the profile goal')
+await pickGoal('Masa'); { const v = await p.locator('.card.verdict b').textContent(); expect(v && v !== cutV, 'bulk goal: losing weight is not "ideal" any more', v) }
+
+await pickGoal('Forma'); { const f = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(q.result.info?.focus) } })); expect(f === 'fit', 'goal picked on the weight screen is saved in the profile', f) }
+expect(/"coach":"off"/.test(await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(JSON.stringify(q.result.prefs)) } }))), 'settings stored with the account')
+expect(!errs.filter(e => !/ionPageElement/.test(e)).length, 'no page errors', errs); await b.close()

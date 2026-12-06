@@ -29,5 +29,5 @@ if (await tiles() !== 'Dodaj zrobiony trening | Zapisz wagę | Przerwa / kontuzj
 for (const t of ['progress', 'train', 'history', 'profile', 'home']) { await p.locator('#tab-button-' + t).click(); await p.waitForTimeout(700); if (!p.url().includes('/tabs/' + t)) fail('tab ' + t) }
 const bar = await p.locator('ion-tab-bar').boundingBox(); console.log('bar', bar)
 if (!(bar.y + bar.height < 852 && bar.x > 0)) fail('bar floats inside the screen')
-console.log('errs', errs); if (errs.length) fail('page errors')
+console.log('errs', errs); if (errs.filter(e => !/ionPageElement/.test(e)).length) fail('page errors')
 await b.close()

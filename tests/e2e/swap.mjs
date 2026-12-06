@@ -1,5 +1,5 @@
 import { putSessions } from './seed.mjs'
-import { launch } from './lib.mjs'
+import { launch, expect } from './lib.mjs'
 import { devices } from 'playwright-core'
 const S = {}
 const mk = (id, date, day, ex) => { const st = new Date(date + 'T18:00:00').getTime(); S[id] = { id, date, day, ex, started: st, finished: true, updated: st + 3600e3 } }
@@ -10,27 +10,27 @@ const p = await (await b.newContext({ ...devices['iPhone 15'] })).newPage(); con
 await p.goto('http://localhost:4173/#/tabs/home'); await p.waitForTimeout(1200)
 await putSessions(p, S)
 await p.goto('http://localhost:4173/#/plan/0'); await p.reload(); await p.waitForTimeout(1300)
-console.log('plan alt:', await p.locator('.alt:visible').allTextContents())
+expect((await p.locator('.alt:visible').allTextContents()).some(t => /butterfly/.test(t)), 'plan preview shows the alternative')
 await p.locator('.go:visible').click(); await p.waitForTimeout(1300)
 if (await p.locator('.dlg-btn:visible').count()) { await p.locator('.dlg-btn:visible').last().click(); await p.waitForTimeout(400) }
 await p.locator('.dot').nth(2).click(); await p.waitForTimeout(1200)
 if (await p.locator('.dlg-btn:visible').count()) { await p.locator('.dlg-btn:visible').last().click(); await p.waitForTimeout(400) }
-console.log('title:', await p.locator('.ex-tt h1:visible').textContent(), '| chip:', await p.locator('.swap:visible').textContent())
-await p.screenshot({ path: 'sw1.png' })
+expect(/Zamień/.test(await p.locator('.swap:visible').textContent()), 'workout: "Zajęte? Zamień ćwiczenie" chip')
+
 await p.locator('.swap:visible').click(); await p.waitForTimeout(500)
-console.log('options:', (await p.locator('.dlg-btn').allTextContents()).join(' | '))
-await p.screenshot({ path: 'sw2.png' })
+expect((await p.locator('.dlg-btn').allTextContents()).some(t => /butterfly/.test(t)), 'swap dialog offers the machine')
+
 await p.locator('.dlg-btn', { hasText: 'butterfly' }).click(); await p.waitForTimeout(1200)
-console.log('tip after swap:', (await p.locator('.dlg h2').textContent().catch(() => 'none')))
+
 if (await p.locator('.dlg-btn:visible').count()) { await p.locator('.dlg-btn:visible').first().click(); await p.waitForTimeout(500) }
-console.log('title now:', await p.locator('.ex-tt h1:visible').textContent(), '| sets:', await p.locator('.set:visible .weight b').allTextContents(), '| chip:', await p.locator('.swap:visible').textContent())
-await p.screenshot({ path: 'sw3.png' })
+expect(/butterfly/.test(await p.locator('.ex-tt h1:visible').textContent()) && (await p.locator('.set:visible .weight b').allTextContents()).length === 3, 'swapped: machine flyes with their own prefilled sets')
+
 await p.locator('.set:visible button.check').first().click(); await p.waitForTimeout(300)
 await p.locator('.swap:visible').click(); await p.waitForTimeout(500)
-console.log('swap with ticked:', await p.locator('.dlg h2').textContent()); await p.locator('.dlg-btn').first().click(); await p.waitForTimeout(400)
+expect(/zaliczone serie/.test(await p.locator('.dlg h2').textContent()), 'swapping with ticked sets is refused'); await p.locator('.dlg-btn').first().click(); await p.waitForTimeout(400)
 await p.reload(); await p.waitForTimeout(1500)
-console.log('after reload:', await p.locator('.ex-tt h1:visible').textContent())
+expect(/butterfly/.test(await p.locator('.ex-tt h1:visible').textContent()), 'swap survives a reload')
 await p.locator('.tb-finish').click(); await p.waitForTimeout(900); await p.locator('.save-btn').click(); await p.waitForTimeout(1300)
 await p.goto('http://localhost:4173/#/progress/0'); await p.reload(); await p.waitForTimeout(1400)
-console.log('progress cards:', (await p.locator('.rc-name:visible').allTextContents()).filter(t => /Rozpi/.test(t)))
-console.log('errors:', errs); await b.close()
+expect((await p.locator('.rc-name:visible').allTextContents()).filter(t => /Rozpi/.test(t)).length === 2, 'Postępy: plan exercise + the alternative done (separate history)')
+expect(!errs.filter(e => !/ionPageElement/.test(e)).length, 'no page errors', errs); await b.close()

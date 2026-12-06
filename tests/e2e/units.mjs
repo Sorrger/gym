@@ -30,7 +30,7 @@ const stored = await p.evaluate(async () => { const r = await new Promise(res =>
 const firstW = stored && Object.values(stored.ex).find(a => a[0]?.r != null)?.[0]?.w
 ok(firstW && Math.abs(firstW * 2.20462262 - n(v1)) < 0.06, 'stored in kg', [firstW, v1])
 ok(stored?.v === 2 && stored?.plan && /-/.test(stored.id), 'new workout in the database shape', [stored?.id, stored?.v, stored?.plan])
-await p.screenshot({ path: 'units-workout.png' })
+
 // legal pages from Settings, also in English
 await p.goto('http://localhost:4173/#/settings'); await p.reload(); await p.waitForTimeout(1300)
 await p.locator('.legal-links .row', { hasText: 'Polityka prywatności' }).click(); await p.waitForTimeout(1200)

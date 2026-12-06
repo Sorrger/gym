@@ -24,3 +24,4 @@ jobs:
       # builds into docs/ only inside this job (nothing is committed)
       - run: npm run build
       - run: npm run e2e
+        env: { E2E_JOBS: 3 }

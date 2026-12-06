@@ -75,5 +75,5 @@ console.log('start card', card, 'early', early)
 if (early && !card) fail('Start shows last month\'s report in the first week')
 if (card) { await p.locator('.rc-x').click(); await p.waitForTimeout(400); if (await p.locator('.rep-card:visible').count()) fail('hiding the card') }
 console.log('errs', errs)
-if (errs.length) fail('page errors')
+if (errs.filter(e => !/ionPageElement/.test(e)).length) fail('page errors')
 await b.close()

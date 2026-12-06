@@ -1,6 +1,6 @@
 // One place for "files in the cloud" (today: files in the user's secret GitHub Gist via cloud.js).
 // weight.js, customPlan.js, account.js and measures.js only use these functions – when the app moves to its own
-// database + sign-in, only this file (and cloud.js's main backup) changes. See CLAUDE.md "Accounts + own database".
+// database + sign-in, only this file (and cloud.js's main backup) changes. See NOTES.md "Accounts + own database".
 import { watch } from 'vue'
 import { cloud, readGistFile, writeGistFile } from './cloud'
 

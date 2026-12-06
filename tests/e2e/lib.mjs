@@ -18,3 +18,9 @@ export async function launch() {
 export async function padDone(p) {
   if (await p.locator('.np-done').count()) { await p.locator('.np-done').dispatchEvent('pointerdown'); await p.waitForTimeout(300) }
 }
+
+/** one check: prints "ok …" or "FAIL …" (the runner fails the script on any FAIL line) */
+export function expect(cond, msg, got) {
+  console.log((cond ? 'ok   ' : 'FAIL ') + msg + (!cond && got !== undefined ? ' – got: ' + (typeof got === 'string' ? got : JSON.stringify(got)) : ''))
+  return !!cond
+}

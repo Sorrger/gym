@@ -42,7 +42,7 @@ await p.locator('.row', { hasText: '02.10' }).click(); await p.waitForTimeout(30
 await p.locator('.btn:has-text("Usuń pomiar")').click(); await p.waitForTimeout(300)
 await p.locator('.dlg-btn:has-text("Usuń")').click(); await p.waitForTimeout(400)
 ok(await p.locator('.part').count() === 2 && !(await p.locator('.parts').innerText()).includes('−'), 'deleted day gone from the numbers')
-await p.screenshot({ path: 'measures.png' })
+
 // back to Ciało: card shows the waist
 await p.goto('http://localhost:4173/#/tabs/progress'); await p.reload(); await p.waitForTimeout(1300)
 await p.locator('.ptabs button:visible', { hasText: 'Ciało' }).click(); await p.waitForTimeout(400)

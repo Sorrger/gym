@@ -32,5 +32,5 @@ for (const s of ['.card.week', '.shortcuts', '.w-tile']) if (!(await vis(s))) fa
 await go('/settings/weight')
 if (!(await vis('.feat-quick'))) fail('old /settings/weight opens Funkcje')
 console.log('workouts kept', kept, 'errs', errs)
-if (errs.length) fail('page errors')
+if (errs.filter(e => !/ionPageElement/.test(e)).length) fail('page errors')
 await b.close()

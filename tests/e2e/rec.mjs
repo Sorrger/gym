@@ -1,4 +1,4 @@
-import { launch } from './lib.mjs'
+import { launch, expect } from './lib.mjs'
 import { devices } from 'playwright-core'
 import { seed, load } from './seed.mjs'
 const b = await launch()
@@ -9,24 +9,24 @@ await p.goto('http://localhost:4173/#/plan/0'); await p.reload(); await p.waitFo
 await p.locator('.dlg-btn:visible').last().click().catch(() => {}); await p.waitForTimeout(300)
 for (let i = 0; i < 4; i++) await p.locator('button[aria-label^="Plus 2"]:visible').first().click()
 await p.locator('button.check:visible').first().click(); await p.waitForTimeout(600)
-console.log('record pop:', await p.locator('.rec-pop').count(), (await p.locator('.rec-pop').innerText().catch(() => '')).replace(/\s+/g, ' '))
-await p.screenshot({ path: 'rec-pop.png' })
+expect(/Nowy rekord.*90 kg × 8.*było 80 kg/.test((await p.locator('.rec-pop').innerText().catch(() => '')).replace(/\s+/g, ' ')), 'record pop-up: 90 kg × 8, was 80 kg')
+
 await p.locator('.tb-finish:visible').click(); await p.waitForTimeout(1200)
-console.log('summary rec card:', (await p.locator('.rec-card').innerText().catch(() => 'none')).replace(/\s+/g, ' '))
-await p.screenshot({ path: 'rec-sum.png' })
+expect(/90 kg × 8.*było 80 kg/.test((await p.locator('.rec-card').innerText().catch(() => '')).replace(/\s+/g, ' ')), 'summary has the record card')
+
 await p.locator('.save-btn').click(); await p.waitForTimeout(1200)
 // settings menu + a section
 await p.goto('http://localhost:4173/#/settings'); await p.reload(); await p.waitForTimeout(1400)
-console.log('menu:', (await p.locator('.menu .row b').allInnerTexts()).join(' | '))
-await p.screenshot({ path: 'set-menu.png' })
+expect((await p.locator('.menu .row b').allInnerTexts()).includes('Trening'), 'settings menu')
+
 await p.locator('.menu .row', { hasText: 'Trening' }).click(); await p.waitForTimeout(1200)
 await p.locator('.detail-row:not(.gear-row):visible').click(); await p.waitForTimeout(1200)
-console.log('progress page:', p.url().split('#')[1], await p.locator('h1.t-large:visible').innerText(), 'rows', await p.locator('.row.every:visible').count())
-await p.locator('.back:visible').click(); await p.waitForTimeout(1000); await p.locator('.back:visible').click(); await p.waitForTimeout(1000); console.log('back →', p.url().split('#')[1])
-await p.locator('.menu .row', { hasText: 'Kopia' }).click(); await p.waitForTimeout(1200); console.log('backup page has export:', await p.locator('.row:visible', { hasText: 'Zapisz kopię do pliku' }).count())
+expect(/\/settings\/progress/.test(p.url()) && await p.locator('.row.every:visible').count() === 5, 'progression page opens')
+await p.locator('.back:visible').click(); await p.waitForTimeout(1000); await p.locator('.back:visible').click(); await p.waitForTimeout(1000); expect(/\/settings$/.test(p.url()), 'back to the settings menu', p.url())
+await p.locator('.menu .row', { hasText: 'Kopia' }).click(); await p.waitForTimeout(1200); expect(await p.locator('.row:visible', { hasText: 'Zapisz kopię do pliku' }).count(), 'backup page has the file export')
 // colour in editor
 await p.goto('http://localhost:4173/#/plan/1/edit'); await p.reload(); await p.waitForTimeout(1400)
 await p.locator('.col').nth(8).click(); await p.locator('.save:visible').click(); await p.waitForTimeout(2500)
 await p.goto('http://localhost:4173/#/tabs/train'); await p.reload(); await p.waitForTimeout(1500)
-console.log('saved colour:', await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('plan'); q.onsuccess = () => res(JSON.stringify(q.result?.days?.[1]?.color)) } }))); await p.screenshot({ path: 'col.png' })
-console.log('errs', errs); await b.close()
+expect(JSON.parse(await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('plan'); q.onsuccess = () => res(JSON.stringify(q.result?.days?.[1]?.color)) } }))) === '#5856d6', 'own training colour saved')
+expect(!errs.filter(e => !/ionPageElement/.test(e)).length, 'no page errors', errs); await b.close()
