@@ -279,4 +279,18 @@ clear()
   ok(/Wąski chwyt/.test(H('upright-row', { width: 'close' })), 'catalog: close-grip upright row no longer says wide grip')
 }
 
+{ // tempo: lowering is never faster than lifting; scenes see one-value options (dumbbell leg curl = lying)
+  const { catalog: C, scenes: S } = await import('./b.mjs')
+  const fast = []
+  for (const b of C.BASES) {
+    const sc = S.sceneFor(b.id, C.fullSel(b), {}); if (!sc || sc.phases.length !== 4) continue
+    const [a, , c] = sc.phases
+    if (['Opuść', 'Zejdź', 'Rozciągnij'].includes(a[1]) && a[0] < c[0]) fast.push(b.id)
+    else if (!['Rozwiń', 'Odchyl się'].includes(a[1]) && ['Opuść', 'Wróć'].includes(c[1]) && c[0] < a[0]) fast.push(b.id)
+  }
+  ok(!fast.length, 'anim tempo: the lowering half is the slower one', fast)
+  const lc = S.sceneFor('leg-curl', C.fullSel(C.byId['leg-curl'], { eq: 'db' }), {})
+  ok(lc && Math.abs(lc.frames[0].t) < 30 || Math.abs(Math.abs(lc.frames[0].t) - 180) < 30, 'anim: dumbbell leg curl is drawn lying (forced option reaches the scene)', lc?.frames[0].t)
+}
+
 globalThis.T6 = { n, fails }

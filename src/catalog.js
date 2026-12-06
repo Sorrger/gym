@@ -495,6 +495,13 @@ function resolve(b, sel = {}) {
 export function axesOf(b, sel = {}) { const { axes, vals, variants } = resolve(b, sel); return { axes, vals, variants } }
 /** the full choice: defaults for anything not picked */
 export function fullSel(b, sel = {}) { return resolve(b, sel).s }
+/** the full choice plus values an option rule leaves no choice about (dumbbell leg curl = lying): fullSel drops those
+ * because the picker hides a one-value axis, but a drawing needs them */
+export function sceneSel(b, sel = {}) {
+  const s = { ...fullSel(b, sel) }
+  for (const ax of Object.keys(b.o)) if (s[ax] == null) { const list = allowed(b, ax, s); if (list.length) s[ax] = list[0] }
+  return s
+}
 
 const ALIAS_BY_SEL = new Map(Object.entries(ALIASES).map(([name, [id, sel]]) => [id + '|' + JSON.stringify(fullSel(byId[id], sel)), name]))
 
@@ -540,7 +547,7 @@ export function byName(name) {
 
 /** technique cue for the chosen combination: [Polish, English] */
 export function howOf(b, sel = {}) {
-  const s = fullSel(b, sel)
+  const s = sceneSel(b, sel)
   for (const [k, v] of Object.entries(b.hw || {})) { const [ax, val] = k.split(':'); if (s[ax] === val) return v }
   return b.how || null
 }

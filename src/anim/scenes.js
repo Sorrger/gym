@@ -1,6 +1,7 @@
 // Exercise animations. Each scene uses the shared figure (model.js): static shapes + a frame(k) for the moving parts,
 // k = 0 (start) … 1 (end of the movement). Roles (c) become CSS classes in ExerciseAnim.vue, so colours follow the theme.
 import { rigScene } from './library'
+import { byId, sceneSel } from '../catalog'
 import { frameBox, joints, poseAt } from './rig'
 import { FIG } from './model'
 
@@ -10,11 +11,15 @@ const BENCH_CUES = {
 }
 
 // catalogue base id + options → scene (shared rig)
-export function sceneFor(baseId, sel = {}, mus = {}) {
+export function sceneFor(baseId, sel0 = {}, mus = {}) {
+  const sel = byId[baseId] ? sceneSel(byId[baseId], sel0) : sel0 // one-value options the picker hides still shape the drawing
   const d = rigScene(baseId, sel)
   if (!d) return null
   const lab = d.lab || ['', '']
-  const phases = d.ph || [[1300, lab[0], 0, 1], [300, lab[0], 1, 1], [1000, lab[1], 1, 0], [400, lab[1], 0, 0]]
+  // tempo: the lowering (eccentric) part is always the slower one – whichever half the scene starts with
+  const ecc0 = ECC.has(lab[0]), ecc1 = ECC.has(lab[1])
+  const [t0, t1] = ecc0 ? [1400, 1000] : ecc1 ? [1000, 1400] : [1200, 1200]
+  const phases = d.ph || [[t0, lab[0], 0, 1], [300, lab[0], 1, 1], [t1, lab[1], 1, 0], [400, lab[1], 0, 0]]
   const scene = { rig: true, ...d, phases, main: mus.main || [], help: mus.help || [] }
   const att = attachFor(baseId, sel)
   if (att) scene.inset = { kind: att, label: ATT[att] }
@@ -120,6 +125,8 @@ export function sceneFor(baseId, sel = {}, mus = {}) {
   }
   return scene
 }
+// phase words that mean the lowering / lengthening half of a rep
+const ECC = new Set(['Opuść', 'Zejdź', 'Opuszczaj powoli', 'Rozciągnij', 'Pochyl', 'Odchyl się', 'Rozwiń', 'Wróć', 'Połóż się', 'Zamach w dół', 'Rozluźnij', 'Odwijaj', 'Puść'])
 // where a weight sits when the scene itself doesn't place one (default: in the hands), and how a band is worn
 const CARRY = { plank: 'back', 'push-up': 'back', dip: 'belt', 'muscle-up': 'belt', 'calf-raise': 'knee', 'leg-raise': 'foot', 'knee-tuck': 'foot', wipers: 'foot', 'tibialis-raise': 'foot' }
 const BAND = { 'push-up': 'back', 'glute-bridge': 'knee', 'hip-thrust': 'knee', 'hip-abduction': 'knee', 'reverse-hyper': 'knee' }

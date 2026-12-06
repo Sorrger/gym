@@ -232,11 +232,11 @@ const LIB = {
       const b = seat({ t: -88 }), S = shoulderOf(b), R = Math.PI / 180
       const arm = (a, k) => ({ ...b, a1: a, a2: a, af: k, ff: k })
       const frames = [0, 30, 55, 75].map(d => arm(-4, Math.cos(d * R))).concat([arm(-4, 0.06), arm(184, 0.06), arm(184, 0.24)])
-      return { frames, props: [SEAT_PROP, { k: 'pad', x1: S.x + 27, y1: S.y + 2, x2: S.x + 27, y2: S.y + 62, w: 17 }, { k: 'post', x: S.x + 27, y2: S.y + 62 }], gear: [{ k: 'lever', pivot: { x: S.x + 2, y: S.y - 84 }, flex: true }, { k: 'handle' }], lab: ['Rozciągnij', 'Wróć'] }
+      return { frames, props: [SEAT_PROP, { k: 'pad', x1: S.x + 27, y1: S.y + 2, x2: S.x + 27, y2: S.y + 62, w: 17 }, { k: 'post', x: S.x + 27, y2: S.y + 62 }], gear: [{ k: 'lever', pivot: { x: S.x + 2, y: S.y - 84 }, flex: true }, { k: 'handle' }], lab: ['Rozłóż ręce', 'Wróć'] }
     }
-    if (sel.pos === 'chest') { const b = seat({ t: -84 }); return { frames: [{ ...b, a1: 4, a2: 4, af: 1, ff: 1 }, { ...b, a1: 24, a2: 24, af: 0.3, ff: 0.3 }], props: [SEAT_PROP, { k: 'pad', x1: 30, y1: -110, x2: 30, y2: -170, w: 12 }], gear: [{ k: 'handle' }], lab: ['Rozciągnij', 'Wróć'] } }
+    if (sel.pos === 'chest') { const b = seat({ t: -84 }); return { frames: [{ ...b, a1: 4, a2: 4, af: 1, ff: 1 }, { ...b, a1: 24, a2: 24, af: 0.3, ff: 0.3 }], props: [SEAT_PROP, { k: 'pad', x1: 30, y1: -110, x2: 30, y2: -170, w: 12 }], gear: [{ k: 'handle' }], lab: ['Rozłóż ręce', 'Wróć'] } }
     const b = st({ hx: -34, hy: -124, t: -18 })
-    return { frames: [{ ...b, a1: 92, a2: 96, af: 1, ff: 1 }, { ...b, a1: 118, a2: 122, af: 0.4, ff: 0.4 }], gear: held(sel.eq === 'cb' ? 'db' : sel.eq), lab: ['Rozciągnij', 'Wróć'] }
+    return { frames: [{ ...b, a1: 92, a2: 96, af: 1, ff: 1 }, { ...b, a1: 118, a2: 122, af: 0.4, ff: 0.4 }], gear: held(sel.eq === 'cb' ? 'db' : sel.eq), lab: ['Rozłóż ręce', 'Wróć'] }
   },
   'back-extension': sel => {
     const mk = t => ({ hx: 0, hy: -150, t, l1: 150, l2: 150, hold: 'rack', ab: 1 })
@@ -268,7 +268,7 @@ const LIB = {
     return { frames: [{ ...b, ax: S.x + 2, ay: -14, ab: -1, bx: S.x + 2, by: -14, bb: -1 }, { ...b, ax: S.x - 36, ay: S.y + 24, ab: 1, bx: S.x + 2, by: -14, bb: -1 }], gear: held(sel.eq), lab: PULL }
   },
   'rear-delt-row': sel => {
-    if (sel.pos === 'chest') { const C = chestRow(sel.eq === 'mc' ? 'db' : sel.eq), [b] = C.frames; const S = shoulderOf(b); return { ...C, frames: [b, { ...b, ax: S.x - 14, ay: S.y + 6, ab: 1 }] } }
+    if (sel.pos === 'chest') { const C = chestRow(sel.eq === 'mc' ? 'db' : sel.eq), [b] = C.frames; const S = shoulderOf(b); return { ...C, frames: [b, { ...b, ax: S.x - 4, ay: S.y + 14, ab: 1 }] } }
     if (sel.pos === 'seat' || sel.eq === 'mc' || sel.eq === 'cb') { // seated / standing upright, pulling a cable or handles back at chest height, elbows high
       const b = sel.pos === 'seat' || sel.eq === 'mc' ? seat({ t: -88 }) : st({ fx: 20, gx: -20, gy: -7 }), S = shoulderOf(b), y = S.y + 10
       const fr = [{ ...b, ax: S.x + 84, ay: y }, { ...b, ax: S.x + 8, ay: y - 4, ab: 1 }]
@@ -318,7 +318,7 @@ const LIB = {
       const C = chestRow('db'), b = { ...C.frames[0], ax: null, ay: null }
       return { ...C, frames: [{ ...b, a1: 92, a2: 92 }, { ...b, a1: -26, a2: -28 }], gear: held(sel.eq === 'pl' ? 'pl' : 'db'), lab: UP }
     }
-    return { view: 'f', frames: [st({ a1: 80, a2: 82 }), st({ a1: -55, a2: -58 })], gear: held(sel.eq === 'db' || sel.eq === 'pl' ? sel.eq : 'db'), lab: UP }
+    return { view: 'f', frames: [st({ a1: 80, a2: 82 }), st({ a1: -55, a2: -58 })], gear: held(sel.eq === 'db' || sel.eq === 'pl' ? sel.eq : 'db', { both: true }), lab: UP }
   },
   'upright-row': sel => { const b = st({ eo: 1 }), S = shoulderOf(b); return { frames: [{ ...b, ax: S.x + 10, ay: S.y + 82 }, { ...b, ax: S.x + 14, ay: S.y - 6, ab: -1 }], gear: sel.eq === 'cb' || sel.eq === 'bd' ? [{ k: sel.eq === 'bd' ? 'band' : 'cable', from: { x: 30, y: -6 } }] : held(sel.eq), lab: ['Podciągnij', 'Opuść'] } },
   'pike-push-up': sel => {
@@ -572,6 +572,11 @@ const LIB = {
     return sel.pos === 'incline' && !legsUp ? onBench(res, -18) : res
   },
   'oblique-crunch': sel => {
+    if (sel.eq === 'cb' && sel.pos === 'stand') { // seen from the front: side to a high pulley, both hands hold the rope by the near shoulder, the trunk bends sideways away from it
+      const b = st({ fx: 14, gx: -14 })
+      const f = t => { const p = { ...b, t }, Q = shoulderOf(p); return { ...p, ax: Q.x + 18, ay: Q.y - 10, bx: Q.x + 6, by: Q.y - 16 } }
+      return { view: 'f', frames: [f(-90), f(-112)], props: [tower(170, -320)], gear: [{ k: 'cable', from: { x: 170, y: -312 }, both: true }], lab: ['Spięcie w bok', 'Wróć'] }
+    }
     if (sel.pos === 'roman' || sel.pos === 'deg45' || sel.eq === 'db' || sel.eq === 'pl') { // a weight is only offered on the Roman chair; the 45° bench is the same move
       // seen from the front: lying sideways on a Roman chair, hip on the pad, feet locked; the weight hangs in the lower
       // hand, the torso drops towards the floor and bends up sideways; upper hand along the body

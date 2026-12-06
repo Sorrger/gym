@@ -425,6 +425,8 @@ export const EN = {
   "Zamach w dół": "Swing down",
   "Wspięcie": "Rise",
   "Spięcie": "Crunch",
+  "Rozłóż ręce": "Open the arms",
+  "Spięcie w bok": "Crunch sideways",
   "Na dłonie": "Up to hands",
   "Na przedramiona": "Down to forearms",
   "Dotknij barku": "Tap the shoulder",
