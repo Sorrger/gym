@@ -12,6 +12,7 @@
       <div class="ios-group toggles icons">
         <template v-for="f in g.rows" :key="f.k">
           <SwitchRow v-if="!f.under || prefs[f.under]" :k="f.k" :t="f.t" :d="f.d" :i="f.i" :c="f.c" :class="{ nested: f.under }" />
+          <LockRow v-if="f.k === 'photosOn' && prefs.photosOn" class="nested" />
         </template>
       </div>
       <p v-if="g.foot && (g.h !== 'Ciało' || prefs.weightOn)" class="section-foot">{{ g.foot }}</p>
@@ -36,6 +37,7 @@ import { cameraOutline, scaleOutline, flameOutline, resizeOutline, calendarOutli
 import { prefs, FEATURE_KEYS } from '../../prefs'
 import { setPref } from '../../account'
 import SwitchRow from './SwitchRow.vue'
+import LockRow from '../LockRow.vue'
 const router = useRouter()
 
 const FEATURE_GROUPS = [

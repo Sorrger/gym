@@ -45,7 +45,7 @@
       <div class="wc-l">
         <small>Zdjęcia sylwetki</small>
         <b v-if="!photoDays.length" class="m-empty">Dodaj zdjęcia</b>
-        <span v-else class="ph-row"><span v-for="id in lastThumbs" :key="id" class="ph-th"><img v-if="thumbs[id]" :src="thumbs[id]" alt="" /></span><em class="num">{{ photoDays.length }} {{ photoDays.length === 1 ? 'dzień' : 'dni' }} · ostatnio {{ fmtShort(photoDays.at(-1).date) }}</em></span>
+        <span v-else class="ph-row" :class="{ blur: isLocked }"><span v-for="id in lastThumbs" :key="id" class="ph-th"><img v-if="thumbs[id] && !isLocked" :src="thumbs[id]" alt="" /></span><ion-icon v-if="isLocked" :icon="lockClosedOutline" class="ph-lock" /><em class="num">{{ photoDays.length }} {{ photoDays.length === 1 ? 'dzień' : 'dni' }} · ostatnio {{ fmtShort(photoDays.at(-1).date) }}</em></span>
       </div>
       <ion-icon :icon="chevronForward" class="pc-chev" />
     </button>
@@ -80,7 +80,8 @@ import { computed, reactive, ref, watchEffect } from 'vue'
 import { photoDays, photoUrl, POSES } from '../../photos'
 import { gw } from '../../account'
 import { useIonRouter, IonIcon } from '@ionic/vue'
-import { chevronForward } from 'ionicons/icons'
+import { chevronForward, lockClosedOutline } from 'ionicons/icons'
+import { locked } from '../../photoLock'
 import BodyMap from '../BodyMap.vue'
 import WeightPanel from './WeightPanel.vue'
 import { prefs } from '../../prefs'
@@ -89,8 +90,9 @@ import { muscleWeek, muscleSets, plansDone, planMuscleSets } from '../../stats'
 import { MUSCLE_NAMES } from '../../muscles'
 // newest photos day: small thumbnails on the card
 const lastThumbs = computed(() => { const d = photoDays.value.at(-1); return d ? POSES.map(p => d[p.id]).filter(Boolean) : [] })
+const isLocked = computed(() => locked())
 const thumbs = reactive({})
-watchEffect(() => { for (const id of lastThumbs.value) if (!thumbs[id]) photoUrl(id).then(u => { if (u) thumbs[id] = u }) })
+watchEffect(() => { if (isLocked.value) return; for (const id of lastThumbs.value) if (!thumbs[id]) photoUrl(id).then(u => { if (u) thumbs[id] = u }) })
 import { usePlans } from './plans'
 import { PARTS, byPart } from '../../measures'
 
@@ -179,6 +181,8 @@ const radar = computed(() => {
 .mcard .m-empty, .phcard .m-empty { font-size: 20px; }
 .ph-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .ph-th { width: 34px; height: 46px; border-radius: 7px; overflow: hidden; background: var(--app-field); flex: none; }
+.ph-row.blur .ph-th { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 35%, var(--app-field)), var(--app-field)); filter: blur(3px); }
+.ph-lock { font-size: 15px; color: var(--app-muted); flex: none; }
 .ph-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ph-row em { font-style: normal; font-size: 13px; color: var(--app-muted); margin-left: 4px; }
 .pc-chev { font-size: 18px; opacity: .8; }

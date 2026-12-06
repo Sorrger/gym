@@ -12,7 +12,17 @@
         <input v-for="p in POSES" :key="p.id" :ref="el => (pickers[p.id] = el)" class="picker" :data-pose="p.id" type="file" accept="image/*" @change="picked(p.id, $event)" />
 
         <!-- add / edit one day -->
-        <div v-if="form" class="card editor">
+        <!-- locked: nothing decoded or shown until Face ID / Touch ID / the phone code -->
+        <div v-if="isLocked" class="card locked">
+          <div class="lk-blur" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span class="lk-ico"><ion-icon :icon="lockClosedOutline" /></span>
+          <b>Zdjęcia są zablokowane</b>
+          <p>Odblokuj twarzą, odciskiem albo kodem telefonu.</p>
+          <button class="btn block primary-btn press lk-go" :disabled="lock.busy" @click="unlock">Odblokuj</button>
+          <p v-if="lock.err" class="lk-err">{{ lock.err }}</p>
+          <button v-if="lock.err" class="lk-reset press" @click="resetLock">Nie działa? Usuń blokadę razem ze zdjęciami</button>
+        </div>
+        <div v-else-if="form" class="card editor">
           <div class="ed-top">
             <b>{{ form.from ? 'Zdjęcia z ' + fmtDate(form.from) : 'Nowe zdjęcia' }}</b>
             <input class="ed-date" type="date" v-model="form.date" :max="today" aria-label="Data zdjęć" />
@@ -64,6 +74,7 @@
               <ion-icon :icon="chevronForward" class="chev" />
             </button>
           </div>
+          <div class="ios-group lk-row"><LockRow /></div>
           <p v-if="photoDays.length" class="foot">Usunięcie apki z ekranu głównego kasuje też zdjęcia. Ważne zapisz w Zdjęciach: otwórz zdjęcie → „Zapisz w Zdjęciach”.</p>
         </template>
       </div>
@@ -82,7 +93,9 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watchEffect } from 'vue'
+import { computed, reactive, ref, watch, watchEffect } from 'vue'
+import { lock, locked, unlock, forgetLock } from '../photoLock'
+import LockRow from './LockRow.vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { chevronBack, chevronForward, add, cameraOutline, lockClosedOutline, close } from 'ionicons/icons'
 import { useScrolled } from '../useScrolled'
@@ -102,9 +115,18 @@ const today = iso(new Date())
 const poseName = id => POSES.find(p => p.id === id)?.name || ''
 
 // object URLs of every photo shown
+const isLocked = computed(() => locked())
+// locked again (back after a while in the background) → close the full-screen photo and drop decoded images
+watch(isLocked, v => { if (v) { view.value = null; form.value = null; for (const k in urls) { URL.revokeObjectURL(urls[k]); delete urls[k] } } })
+async function resetLock() {
+  const r = await ask({ icon: 'trash', color: 'var(--app-bad)', title: 'Usunąć blokadę i zdjęcia?', message: 'Bez odblokowania nie pokażę zdjęć. Mogę usunąć blokadę tylko razem ze wszystkimi zdjęciami sylwetki z tego telefonu.', buttons: [{ text: 'Usuń zdjęcia i blokadę', role: 'ok', kind: 'danger' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (r.role !== 'ok') return
+  for (const d of [...photoDays.value]) await delPhotoDay(d.date)
+  forgetLock()
+}
 const urls = reactive({})
 const urlOf = id => urls[id]
-watchEffect(() => { for (const d of photoDays.value) for (const p of POSES) if (d[p.id] && !urls[d[p.id]]) photoUrl(d[p.id]).then(u => { if (u) urls[d[p.id]] = u }) })
+watchEffect(() => { if (isLocked.value) return; for (const d of photoDays.value) for (const p of POSES) if (d[p.id] && !urls[d[p.id]]) photoUrl(d[p.id]).then(u => { if (u) urls[d[p.id]] = u }) })
 
 // editor
 const form = ref(null), busy = ref(false), pickers = {}
@@ -164,6 +186,16 @@ const view = ref(null)
 </script>
 
 <style scoped>
+.locked { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22px 18px 18px; }
+.lk-blur { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-bottom: 16px; filter: blur(10px); opacity: .7; }
+.lk-blur i { aspect-ratio: 3 / 4; border-radius: 12px; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 35%, var(--app-field)), var(--app-field)); }
+.lk-ico { width: 46px; height: 46px; margin-top: -60px; margin-bottom: 12px; border-radius: 50%; display: grid; place-items: center; background: var(--app-card); box-shadow: var(--app-shadow); color: var(--accent); font-size: 22px; position: relative; }
+.locked b { font-size: 18px; }
+.locked p { margin: 4px 0 14px; font-size: 14px; color: var(--app-muted); }
+.lk-go { width: 100%; }
+.locked .lk-err { margin: 10px 0 0; color: var(--app-bad); }
+.lk-reset { margin-top: 8px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--app-muted); text-decoration: underline; }
+.lk-row { margin: 12px 16px 0; }
 .back { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 10px 10px; padding: 6px 8px; border: 0; background: none; font: inherit; font-size: 17px; color: var(--accent); }
 .back ion-icon { font-size: 22px; }
 .mb-back { position: absolute; left: 8px; bottom: 4px; width: 36px; height: 36px; border: 0; background: none; color: var(--accent); font-size: 24px; display: grid; place-items: center; pointer-events: auto; }

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const ALL = ['e2e_on', 'programs', 'full', 'nav', 'add', 'swap', 'edit2', 'plans', 'edge', 'dl2', 'prefs', 'prog2', 'rec', 'rest', 'ban2', 'weight-quick', 'weight-est', 'theme', 'en', 'catalog', 'own', 'howto', 'coachset', 'data', 'workout5', 'modes', 'measures', 'units', 'rescue', 'profile', 'ia', 'features', 'reports', 'noswipe', 'gear', 'numpad', 'comeback', 'free', 'photos']
+const ALL = ['e2e_on', 'programs', 'full', 'nav', 'add', 'swap', 'edit2', 'plans', 'edge', 'dl2', 'prefs', 'prog2', 'rec', 'rest', 'ban2', 'weight-quick', 'weight-est', 'theme', 'en', 'catalog', 'own', 'howto', 'coachset', 'data', 'workout5', 'modes', 'measures', 'units', 'rescue', 'profile', 'ia', 'features', 'reports', 'noswipe', 'gear', 'numpad', 'comeback', 'free', 'photos', 'photolock']
 const only = process.argv.slice(2)
 const list = only.length ? only : ALL
 

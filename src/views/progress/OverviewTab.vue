@@ -25,7 +25,7 @@
       <button v-for="r in reps" :key="r.kind" class="rep press" @click="router.push('/tabs/progress/report/' + r.kind + '/' + r.key)">
         <span class="rep-ico"><Ico name="chart" /></span>
         <span class="rep-t"><small>{{ r.kind === 'y' ? 'Raport roczny' : 'Raport miesięczny' }}</small><b>{{ r.label }}</b>
-          <em class="num">{{ r.avg != null ? signed(r.avg) + ' siły · ' : '' }}{{ r.n }} {{ r.n === 1 ? 'trening' : 'tren.' }}</em></span>
+          <em class="num">{{ r.avg != null ? signed(r.avg) + ' · ' : '' }}{{ r.n }} {{ r.n === 1 ? 'trening' : 'tren.' }}</em></span>
       </button>
     </div>
 
@@ -129,13 +129,13 @@ const trend = computed(() => {
 .h-stats div { display: flex; flex-direction: column; align-items: center; }
 .h-stats b { font-size: 19px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; font-family: var(--num-font); }
 .h-stats small { font-size: 11.5px; color: var(--app-muted); }
-.reps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 16px 0; }
+.reps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 12px 16px 0; }
 .rep { display: flex; align-items: center; gap: 10px; padding: 12px; border: var(--app-card-border, 0); border-radius: var(--r-md); background: var(--app-card); box-shadow: var(--app-shadow); font: inherit; color: var(--ion-text-color); text-align: left; min-width: 0; }
 .rep-ico { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center; font-size: 17px; color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .rep-t { display: flex; flex-direction: column; min-width: 0; }
 .rep-t small { font-size: 11.5px; color: var(--app-muted); }
 .rep-t b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rep-t em { font-style: normal; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.rep-t em { font-style: normal; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .weeks { margin: 0 16px; padding: 14px 14px 10px; }
 .w-head { display: flex; justify-content: space-between; align-items: baseline; }
 .w-head b { font-size: 22px; font-weight: 700; color: var(--accent); }

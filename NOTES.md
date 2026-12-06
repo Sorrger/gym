@@ -436,3 +436,9 @@ Still to solve when the database comes:
 - Choice kept in `ui.btab` (sessionStorage 'btab'); /weight links and the Start weight dialog's "Wykres" open Waga.
 - Protein card had no row styles (they were scoped to .kcal) – fixed.
 - Zdjęcia: back button had no styles (grey default button) – copied the `.back`/`.mb-back` styles from Obwody; photos e2e checks it.
+
+## Postępy review + photo lock (2026-12-06)
+- Review: Postępy had up to 3 rows of switches on top (tabs, period, Sylwetka/Waga). The period row is gone: the subtitle under "Postępy" ("Od początku ⌄") opens a small picker (4 tyg / 3 mies / od początku); on Treningi it reads "Każdy trening osobno" (period doesn't apply there). Report tiles overflowed the screen (grid 1fr min-content) → minmax(0,1fr) + shorter line "+2,7% · 8 tren.".
+- Kept as is on purpose: Treningi → training → exercise (3 taps) – records on Przegląd already jump straight to the exercise; the training page is the useful middle level (all exercises with sparklines).
+- Photo lock (`src/photoLock.js`, `LockRow.vue`): WebAuthn platform passkey made only for this, `userVerification: 'required'`, unlock = `credentials.get` + UV flag check. Privacy gate, NOT encryption (photos stay plain in IndexedDB). Per phone in localStorage 'photoLock' (credential id), not prefs. Locked → photos page shows a blurred placeholder card + "Odblokuj" (user gesture needed for Face ID on iOS), images are not even decoded; Ciało tile thumbnails blurred with a lock icon. Locks again after >60 s in the background (camera/gallery picker is shorter). Turning off needs a check too. Passkey lost → "Usuń blokadę razem ze zdjęciami" (deletes all photos, then the lock). Switch: photos page bottom + Ustawienia → Funkcje under "Zdjęcia sylwetki" (only if the phone has Face ID/Touch ID/code).
+- e2e photolock.mjs uses the Chrome DevTools virtual authenticator.

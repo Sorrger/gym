@@ -237,4 +237,13 @@ clear()
   ok(sc('oblique-crunch', { eq: 'bw', pos: 'deg45' }).view === 'f' && sc('oblique-crunch', { eq: 'bw', pos: 'sidelying' }).view === 'f', 'oblique crunch on the 45° bench / lying on the side: front view, not the floor crunch')
 }
 
+{ // photo lock: only a verified user (face / finger / code) unlocks, off by default, the passkey-lost escape clears it
+  const { lockM } = await import('./b.mjs')
+  const ad = f => { const a = new Uint8Array(37); a[32] = f; return a.buffer }
+  ok(lockM.uvOk(ad(5)) && !lockM.uvOk(ad(1)), 'photo lock: user-verified flag needed, presence alone is not enough')
+  ok(!lockM.lock.on && !lockM.locked(), 'photo lock: off by default')
+  lockM.lock.on = true; ok(lockM.locked(), 'photo lock: on and not unlocked → locked')
+  lockM.forgetLock(); ok(!lockM.lock.on && !lockM.locked(), 'photo lock: forgetLock clears it')
+}
+
 globalThis.T6 = { n, fails }
