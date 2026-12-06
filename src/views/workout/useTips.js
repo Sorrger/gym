@@ -45,8 +45,11 @@ export function useTips(ctx) {
         : [{ text: 'OK', role: 'ok', kind: 'primary' }, { text: 'Dziś trenuj normalnie', role: 'normal', kind: 'soft' }] })
     if (role === 'normal') { cancelDeload(s.value); state.flash = 'Normalny trening – lżejszy tydzień za tydzień' }
   }
+  // one lookup per exercise per change, not one per template binding
+  const infos = computed(() => { void state.sessions; return Object.fromEntries((groups.value || []).map(g => [g.key, lastInfo0(g)])) })
+  const lastInfo = g => infos.value[g.key] || lastInfo0(g)
   /** last time as data for the "Ostatnio / Dziś" card: { first } (text) or { date, ago, unit, same, sets: [{ w, r, t }] } */
-  function lastInfo(g) {
+  function lastInfo0(g) {
     const p = lastFor(g.key, s.value)
     if (!p) return { first: lastText(g) }
     const done = p.ex[g.key].filter(x => x.d && x.w != null)

@@ -71,9 +71,11 @@ export function suggest(g, session) {
   }
   // the rep range of this exercise was changed in the plan since last time (e.g. 6-8 → 10-12): a new weight from
   // the estimated max, for the bottom of the new range with ~2 reps in reserve
-  const rb = !session.deload && hist[0]?.rng && hist[0].rng !== `${range.lo}-${range.hi}` && rebase(g, hist[0], range)
+  // the same exercise in two trainings with different ranges (heavy / light day): build on the last one in this range
+  const cur = `${range.lo}-${range.hi}`, sameR = hist[0]?.rng && hist[0].rng !== cur ? hist.filter(h => h.rng === cur) : null
+  const rb = !session.deload && sameR && !sameR.length && rebase(g, hist[0], range)
   if (rb) return rb
-  const res = suggestFrom(g, session, hist, range)
+  const res = suggestFrom(g, session, sameR?.length ? sameR : hist, range)
   if (res && why && res.kind !== 'first' && res.kind !== 'stage') { res.text = why + res.text; res.offday = true }
   return res
 }

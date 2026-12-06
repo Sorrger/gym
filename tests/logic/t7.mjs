@@ -1,7 +1,7 @@
 // Whole-chain simulation: a lifter follows the coach for weeks (strength model = Epley, reps in reserve logged or not)
 // and the run is checked for sense: weights on the steps, no going down while getting stronger, comeback / light week /
 // bad day / big dumbbell jumps / injury / lb all fit together.
-const { store, plan, coach, prefsM } = await import('./b.mjs')
+const { store, plan, coach, prefsM, stats, csv } = await import('./b.mjs')
 const { state } = store
 const { prefs, DEFAULT_PREFS } = prefsM
 let n = 0, fails = 0
@@ -242,6 +242,45 @@ prefs.units = 'kg'
   ok(f.ex[bench.key]?.length === 3 && f.ex[bench.key][0].w === 60, 'free workout: the added exercise is prefilled from its history')
   ok(!plan.visiblePlans().includes(plan.FREE) && plan.PLAN.every(p => p.key !== 'free'), 'free workout: never listed as a training of the plan')
   delete state.sessions[f.id]
+}
+
+// 18) exercises only ever done in workouts without a plan still count in Postępy (strength, records, chart link)
+{
+  clear()
+  const mk = (id, date, w, r) => { state.sessions[id] = { id, date, started: Date.parse(date + 'T18:00'), day: plan.FREE, finished: true, extra: [['Wiosłowanie liną', '3 × 10-12', null, 'kg', { m: ['upperback'], h: [] }]], ex: { 'Wiosłowanie liną': [{ w, r, d: true }, { w, r, d: true }, { w, r, d: true }] } } }
+  mk('f1', '2026-03-02', 30, 10); mk('f2', '2026-03-05', 35, 10); mk('f3', '2026-03-09', 40, 12)
+  const xg = stats.extraGroups()
+  ok(xg.length === 1 && xg[0].key === 'Wiosłowanie liną', 'free-only exercise listed once (stable index for its chart)', xg.map(g => g.key))
+  const pg = stats.plansGroups(null).find(x => x.g.key === 'Wiosłowanie liną')
+  ok(pg && pg.d === plan.FREE && pg.i === 0, 'free-only exercise is part of the all-trainings numbers', pg && [pg.d, pg.i])
+  const gains = stats.gainsOf(stats.plansGroups(null))
+  ok(gains.some(e => e.key === 'Wiosłowanie liną' && e.pct > 0), 'its strength gain counts in "Siła od startu"')
+  ok(stats.recordsOf('Wiosłowanie liną', xg[0]).length >= 1, 'its records count')
+}
+// 19) an exercise added during a workout keeps the rep range it has in the plan (no "new range" ping-pong)
+{
+  clear()
+  const f = store.startSession(plan.FREE); f.date = '2026-03-05'
+  store.addExtra(f, { name: bench.key, unit: 'kg', range: [8, 12], main: ['chest'], help: [] })
+  ok(f.extra[0][1] === bench.target, `added bench press keeps the plan's range (${bench.target}), not the catalogue's 8-12`, f.extra[0][1])
+  delete state.sessions[f.id]
+}
+// 20) the same exercise on a heavy day (6-8) and a light day (10-12): each builds on its own last workout
+{
+  clear()
+  const key = bench.key, S = (id, date, day, w, r, rng) => { state.sessions[id] = { id, date, started: Date.parse(date + 'T18:00'), day, finished: true, rng: { [key]: rng }, ex: { [key]: [0, 1, 2].map(() => ({ w, r, d: true })) } } }
+  S('h1', '2026-03-02', 0, 80, 7, '6-8'); S('l1', '2026-03-05', 3, 60, 11, '10-12')
+  const sg = coach.suggest({ ...bench }, { id: 'n', date: '2026-03-09', started: Date.parse('2026-03-09T18:00'), day: 0, ex: {} })
+  ok(sg.kind === 'same' && sg.sets[0].w === 80 && sg.sets[0].r === 8, 'heavy day after a light day: builds on the last heavy day (80 × 8), no rebase', sg?.sets?.[0])
+  const pre = store.prefill(bench, 3, false, null, '2026-03-09')
+  ok(pre[0].w === 80, 'heavy day prefill: the last workout in this range (80), not the light day (60)', pre[0])
+}
+// 21) CSV: a workout without a plan comes back as one, its exercises editable
+{
+  clear()
+  const s0 = { id: 'c1', date: '2026-03-02', started: Date.parse('2026-03-02T18:00'), day: plan.FREE, finished: true, extra: [['Wiosłowanie liną', '3 × 10-12', null, 'kg', { m: [], h: [] }]], ex: { 'Wiosłowanie liną': [{ w: 30, r: 10, d: true }] } }
+  const back = Object.values(csv.fromCSV(csv.toCSV([s0])).sessions)[0]
+  ok(back?.day === plan.FREE && back.extra?.[0]?.[0] === 'Wiosłowanie liną', 'CSV round trip: free workout stays free with its exercise as an added one', back && [back.day, back.extra])
 }
 
 for (const k of Object.keys(keep)) prefs[k] = keep[k]

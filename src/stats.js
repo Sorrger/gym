@@ -1,6 +1,6 @@
 import { fmtVol } from './units'
 // Numbers for the Progress tab (overview + per plan)
-import { PLAN, isAssisted, entriesOf, rangeOf } from './plan'
+import { PLAN, FREE, isAssisted, entriesOf, rangeOf } from './plan'
 import { sorted, dataRev, iso } from './store'
 import { musclesOf } from './muscles'
 import { weights } from './weight'
@@ -58,6 +58,18 @@ export const recordsOf = memo((key, g) => recordsOf_(key, g))
 export function plansGroups(day) {
   const plans = day == null ? PLAN.map((_, i) => i) : [day], seen = new Set(), out = []
   for (const d of plans) entriesOf(d, 'all').forEach((g, i) => { if (!seen.has(g.key)) { seen.add(g.key); out.push({ g, d, i }) } })
+  // all trainings: exercises that were only ever added during a workout (incl. workouts without a plan) count too
+  if (day == null) extraGroups().forEach((g, i) => { if (!seen.has(g.key)) { seen.add(g.key); out.push({ g, d: FREE, i }) } })
+  return out
+}
+/** exercises added during workouts (session.extra) that are not in any training of the plan, oldest first – stable
+ *  indices for /exercise/-1/:i */
+export function extraGroups() {
+  const inPlan = new Set(PLAN.flatMap((_, d) => entriesOf(d, 'all').map(g => g.key))), seen = new Set(), out = []
+  for (const s of sorted().slice().reverse()) {
+    if (!s.extra?.length) continue
+    for (const g of entriesOf(s.day, s)) if (g.ex >= (PLAN[s.day]?.ex.length || 0) && !inPlan.has(g.key) && !seen.has(g.key)) { seen.add(g.key); const { ex: _ex, ...rest } = g; out.push(rest) }
+  }
   return out
 }
 // new records in a period (days = null → all time)

@@ -171,11 +171,14 @@ export function prefill(g, n, deload, self = null, date = null) {
     const all = []
     for (const o of sorted()) {
       if (o.id === self || o.deload || !(o.ex?.[key] || []).some(x => x.w != null) || !fits(o.ex[key])) continue
-      all.push({ date: o.date, sets: o.ex[key].filter(x => x.d && x.w != null && x.t !== 'w'), raw: o.ex[key] })
+      all.push({ date: o.date, sets: o.ex[key].filter(x => x.d && x.w != null && x.t !== 'w'), raw: o.ex[key], rng: o.rng?.[key] })
       if (all.length >= 5) break
     }
     if (!all.length) return null
-    const done = all.filter(h => h.sets.length)
+    let done = all.filter(h => h.sets.length)
+    // another training with another rep range (heavy / light day): the last one in this range, if there is one
+    const r = rangeOf(g.target), cur = r ? `${r.lo}-${r.hi}` : null
+    if (cur && done[0]?.rng && done[0].rng !== cur && done.some(h => h.rng === cur)) done = done.filter(h => h.rng === cur)
     if (!done.length) return all[0].raw
     return pickHistory(done, { unit: g.unit, sets: g.sets, lo: rangeOf(g.target)?.lo, assist: isAssisted(g), name: g.name || g.key }).hist[0].raw
   }

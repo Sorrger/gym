@@ -36,6 +36,16 @@ await p.evaluate(async id => {
   const r = await new Promise(res => { const o = indexedDB.open('keyval-store'); o.onsuccess = () => res(o.result) })
   await new Promise(res => { const tx = r.transaction('keyval', 'readwrite'), st = tx.objectStore('keyval'), g = st.get('s:' + id); g.onsuccess = () => { const s = g.result; const k = Object.keys(s.ex)[0]; s.ex[k][0].d = true; s.finished = true; s.updated = Date.now(); st.put(s, 's:' + id) }; tx.oncomplete = res })
 }, open.id)
+// 2b) its summary links each exercise to its chart (also exercises never in the plan)
+await p.goto('http://localhost:4173/#/session/' + open.id); await p.reload(); await p.waitForTimeout(1800)
+const heads = p.locator('.ex-head.press:visible'); console.log('linked exercises', await heads.count())
+if (!(await heads.count())) fail('summary links the exercise to its chart')
+else {
+  await heads.first().click(); await p.waitForTimeout(1500)
+  if (!/#\/exercise\//.test(p.url())) fail('chart opened')
+  const h = await p.locator('h1:visible, .t-large:visible').first().innerText().catch(() => ''); console.log('chart:', h)
+  if (!h) fail('chart page shows the exercise')
+}
 // 3) next time: "Te same ćwiczenia co ostatnio"
 await p.goto('http://localhost:4173/#/tabs/train'); await p.reload(); await p.waitForTimeout(1500)
 await p.locator('.free:visible').click(); await p.waitForTimeout(800)

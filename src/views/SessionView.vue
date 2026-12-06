@@ -40,8 +40,8 @@
         <h3 class="section-title">Ćwiczenia</h3>
         <div class="card exs">
           <div v-for="e in exList" :key="e.key" class="ex" :class="{ skip: !e.done.length }">
-            <div class="ex-head" :class="{ press: e.ix >= 0 }" :role="e.ix >= 0 ? 'button' : null" @click="e.ix >= 0 && router.push('/exercise/' + s.day + '/' + e.ix)">
-              <b>{{ e.name }}<template v-if="e.label"> · {{ e.label }}</template><ion-icon v-if="e.ix >= 0" :icon="chevronForward" class="ex-chev" /></b>
+            <div class="ex-head" :class="{ press: e.link }" :role="e.link ? 'button' : null" @click="e.link && router.push('/exercise/' + e.link)">
+              <b>{{ e.name }}<template v-if="e.label"> · {{ e.label }}</template><ion-icon v-if="e.link" :icon="chevronForward" class="ex-chev" /></b>
               <span v-if="e.pr" class="pr">{{ e.rec.kind === 'r' ? 'REKORD POWT.' : 'REKORD' }}</span>
               <span v-else-if="e.diff" class="diff num" :class="e.diff.cls">{{ e.diff.text }}</span>
             </div>
@@ -82,7 +82,7 @@ import { ask } from '../dialog'
 import { state, counts, fmtDate, sorted, remove } from '../store'
 import { PLAN, COLORS, UNITS, isAssisted, entriesOf, fmtNum, unitOfKey } from '../plan'
 import { musclesOf } from '../muscles'
-import { volumeOf, fmtTon } from '../stats'
+import { volumeOf, fmtTon, plansGroups } from '../stats'
 import BodyMap from './BodyMap.vue'
 
 
@@ -110,6 +110,7 @@ const exList = computed(() => {
   const extra = Object.keys(s.value.ex || {}).filter(k => !known.has(k) && (s.value.ex[k] || []).some(x => x.d))
     .map(k => ({ key: k, name: k, label: null, unit: unitOfKey(k, s.value.ex[k]) }))
   const all = entriesOf(s.value.day, 'all') // index into it = the exercise chart (/exercise/:day/:i)
+  const links = plansGroups(null)
   const earlier = sorted().filter(o => o.id !== s.value.id && (o.date < s.value.date || (o.date === s.value.date && (o.started || 0) < (s.value.started || 0))))
   // plan exercises that were not part of this workout at all (plan changed later) are left out
   return [...groups.filter(g => g.key in (s.value.ex || {})), ...extra].map(g => {
@@ -128,7 +129,9 @@ const exList = computed(() => {
       const d = +(best - lb).toFixed(2), good = as ? d < 0 : d > 0
       diff = d === 0 ? { text: '= jak ostatnio', cls: '' } : { text: (d > 0 ? '+' : '−') + fmtNum(Math.abs(d)) + ' ' + UNITS[g.unit].short, cls: good ? 'up' : 'down' }
     }
-    return { ...g, done, pr, rec, diff, ix: all.findIndex(x => x.key === g.key) }
+    // the exercise's chart: in this training, else in another one, else an exercise only added during workouts
+    const ix = all.findIndex(x => x.key === g.key), other = ix >= 0 ? null : links.find(x => x.g.key === g.key)
+    return { ...g, done, pr, rec, diff, link: ix >= 0 ? s.value.day + '/' + ix : other ? other.d + '/' + other.i : null }
   })
 })
 const prN = computed(() => exList.value.filter(e => e.pr).length)

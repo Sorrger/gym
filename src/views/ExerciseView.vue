@@ -51,7 +51,8 @@ import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, onIonViewDidEnter } from '@ionic/vue'
 import { Chart, LineController, LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip } from 'chart.js'
-import { PLAN, COLORS, UNITS, entriesOf, fmtNum, isAssisted } from '../plan'
+import { PLAN, FREE, COLORS, UNITS, entriesOf, fmtNum, isAssisted } from '../plan'
+import { extraGroups } from '../stats'
 import { toU } from '../units'
 import { state, sorted, fmtDate, fmtShort } from '../store'
 
@@ -63,7 +64,8 @@ const day = ref(+route.params.day)
 const i = ref(+route.params.i)
 watch(() => [route.params.day, route.params.i], ([d, k]) => { if (d != null && k != null && PLAN[+d]) { day.value = +d; i.value = +k } })
 const plan = computed(() => PLAN[day.value])
-const entry = computed(() => (plan.value ? entriesOf(day.value, 'all')[i.value] : null))
+// day −1 = an exercise only ever added during workouts (stats.js extraGroups)
+const entry = computed(() => { void state.sessions; return plan.value ? (day.value === FREE ? extraGroups()[i.value] : entriesOf(day.value, 'all')[i.value]) || null : null })
 const name = computed(() => entry.value?.key)
 const target = computed(() => entry.value?.target)
 const unit = computed(() => entry.value?.unit || 'kg')

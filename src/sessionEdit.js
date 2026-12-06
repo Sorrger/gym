@@ -39,7 +39,12 @@ export const namesIn = s => exOf(s.day, s).flatMap(e => groupsOf(e, s).map(g => 
 export function addExtra(s, { name, unit, range, main = [], help = [] }) {
   if (namesIn(s).includes(name)) return false
   const [lo, hi] = range || [8, 12]
-  const ex = [name, `3 × ${lo}-${hi}${unit === 's' ? ' s' : ''}`, null, unit || 'kg', { m: main, h: help }]
+  // the same rep range as everywhere else for this exercise (a training of the plan, else the last time it was done),
+  // so its progression isn't recalculated as "a new range" when it is added during a workout
+  const row = PLAN.flatMap(p => p.ex).find(e => e[0] === name && typeof e[1] === 'string' && e[3] !== 'stages')
+  const last = sorted().find(o => o.rng?.[name])?.rng[name]
+  const target = row ? row[1] : last ? `3 × ${last}${unit === 's' ? ' s' : ''}` : `3 × ${lo}-${hi}${unit === 's' ? ' s' : ''}`
+  const ex = [name, target, null, unit || 'kg', { m: main, h: help }]
   s.extra = [...(s.extra || []), ex]
   extraMuscles(s)
   for (const g of groupsOf(ex, s)) if (!s.ex[g.key]) s.ex[g.key] = prefill(g, s.deload ? deloadSets(g.sets || 1) : g.sets || 1, !!s.deload, s.id)

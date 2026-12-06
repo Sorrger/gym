@@ -35,6 +35,7 @@
           </div>
           <div class="legend">
             <span v-for="d in PLAN.filter(x => !x.hidden)" :key="d.key"><i :style="{ background: COLORS[d.key] }"></i>{{ d.name }}</span>
+            <span v-if="hasFree"><i :style="{ background: COLORS.free }"></i>{{ PLAN[FREE].name }}</span>
           </div>
         </div>
 
@@ -90,7 +91,7 @@ import { chevronBack, chevronForward, trashOutline, calendarOutline, timeOutline
 import Ico from './Ico.vue'
 import { fmtVolS } from '../units'
 import { workoutData } from '../workoutShare'
-import { PLAN, COLORS } from '../plan'
+import { PLAN, FREE, COLORS } from '../plan'
 import { state, doneSessions, counts, fmtDate, remove, iso } from '../store'
 
 const { scrolled, onScroll } = useScrolled()
@@ -100,6 +101,7 @@ const view = ref(new Date(new Date().getFullYear(), new Date().getMonth(), 1))
 const selected = ref(null)
 
 const all = computed(() => { void state.sessions; return doneSessions() })
+const hasFree = computed(() => all.value.some(s => s.day === FREE))
 const prefix = computed(() => iso(view.value).slice(0, 7))
 const isCurrentMonth = computed(() => prefix.value === today.slice(0, 7))
 const monthLabel = computed(() => { const s = view.value.toLocaleDateString(LOC(), { month: 'long', year: 'numeric' }); return s.charAt(0).toUpperCase() + s.slice(1) })

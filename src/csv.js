@@ -1,6 +1,7 @@
 // CSV: every done set as one row (opens in Excel / Numbers / Google Sheets), and import of this file
 // or of the exports of Strong and Hevy, so history can move between apps.
-import { PLAN, visiblePlans, unitOfKey, exId, PULLUP } from './plan'
+import { PLAN, FREE, visiblePlans, unitOfKey, exId, PULLUP, entriesOf } from './plan'
+import { musclesOf } from './muscles'
 
 const HEAD = ['Date', 'Time', 'Workout', 'Exercise', 'Part', 'Set', 'Weight (kg)', 'Reps', 'Seconds', 'RIR', 'Set type', 'Exercise id', 'Workout id']
 const TYPE = { w: 'warmup', d: 'dropset', f: 'failure' }
@@ -63,6 +64,7 @@ export function parseWhen(s) {
 const isoDay = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
 const hash = s => { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36) }
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '')
+const FREE_TITLES = ['Trening własny', 'Free workout'].map(norm)
 
 /**
  * rows → workouts { id: session } in this app's format, plus what kind of file it was.
@@ -118,6 +120,7 @@ export function fromCSV(text, enToPl = {}) {
   for (const s of Object.values(out)) {
     const byTitle = plans.find(i => norm(PLAN[i].name) === norm(s.title))
     if (byTitle != null) s.day = byTitle
+    else if (FREE_TITLES.includes(norm(s.title))) s.day = FREE
     else {
       let best = plans[0] ?? 0, score = -1
       for (const i of plans) {
@@ -125,7 +128,16 @@ export function fromCSV(text, enToPl = {}) {
         const sc = Object.keys(s.ex).filter(k => names.has(k.split(' · ')[0])).length
         if (sc > score) { score = sc; best = i }
       }
-      s.day = best
+      s.day = score > 0 ? best : FREE // nothing in common with any training: a workout without a plan
+    }
+    // exercises that aren't in that training become exercises added during the workout, so they can be edited too
+    const known = new Set(entriesOf(s.day, s).map(g => g.key))
+    for (const k of Object.keys(s.ex)) {
+      if (known.has(k) || k.includes(' · ')) continue
+      const row = PLAN.flatMap(p => p.ex).find(e => e[0] === k && typeof e[1] === 'string')
+      const unit = unitOfKey(k, s.ex[k]) || (s.ex[k].some(x => x.r != null) ? 'kg' : 'reps')
+      const { main, help } = musclesOf(k)
+      ;(s.extra ||= []).push([k, row ? row[1] : '3 × 8-12', null, unit, { m: main, h: help }])
     }
     delete s.title
     s.updated = s.started + 60 * 60e3
