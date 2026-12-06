@@ -27,6 +27,7 @@
         </span>
       </div>
     </div>
+    <EasyRow v-if="c.n" :s="s" class="sum-easy" />
     <button v-if="c.n" class="share-btn press" @click="story = true"><ion-icon :icon="imageOutline" /> Obrazek na story</button>
     <StorySheet :open="story" :workout="story ? workoutData(s) : null" @close="story = false" />
     <div class="done-foot">
@@ -38,6 +39,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
+import EasyRow from '../EasyRow.vue'
 import StorySheet from '../StorySheet.vue'
 import { workoutData } from '../../workoutShare'
 import { IonIcon } from '@ionic/vue'

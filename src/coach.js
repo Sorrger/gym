@@ -32,7 +32,7 @@ const repsWord = n => (n === 1 ? 'powtórzenie' : n % 10 >= 2 && n % 10 <= 4 && 
 function history(key, session, max = 4, unit = null) {
   const out = []
   for (const o of sorted()) {
-    if (o.deload || o.id === session.id || o.date > session.date || (o.date === session.date && o.started >= session.started)) continue
+    if (o.deload || o.easy || o.id === session.id || o.date > session.date || (o.date === session.date && o.started >= session.started)) continue
     let done = (o.ex?.[key] || []).filter(x => x.d && x.w != null && x.t !== 'w')
     if (unit && done.length && (unit === 'kg') !== done.some(x => x.r != null)) done = []
     if (done.length) out.push({ date: o.date, sets: done, ramp: !!o.ramp?.[key], rng: o.rng?.[key] })

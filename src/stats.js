@@ -115,7 +115,7 @@ export function strengthVal(g, arr) {
  *  base = the last workout before `from` (none → the first one inside); now = the better of the last 2 inside.
  *  groups = [{ g, d, i }], from/to = 'YYYY-MM-DD' ('' / null = open). Light weeks and warm-ups never count. */
 export function gainsOf(groups, from = '', to = '9999') {
-  const all = sorted().filter(s => ticked(s) && !s.deload && !s.offApp).reverse(), out = []
+  const all = sorted().filter(s => ticked(s) && !s.deload && !s.easy && !s.offApp).reverse(), out = []
   for (const { g, d, i } of groups) {
     const pts = []
     // light on purpose (comeback ramp) or trained around an injury / during a break: not a strength measure
@@ -136,7 +136,7 @@ export const avgPct = ex => (ex.length ? Math.round(ex.reduce((a, e) => a + e.pc
 function strength_(day) {
   const groups = entriesOf(day, 'all')
   // deload weeks are lighter on purpose: they don't count for the strength index
-  const list = sorted().filter(s => s.day === day && ticked(s) && !s.deload).reverse() // oldest first
+  const list = sorted().filter(s => s.day === day && ticked(s) && !s.deload && !s.easy).reverse() // oldest first
   const first = {}, last = {}, prev = {}
   const index = []
   for (const s of list) {

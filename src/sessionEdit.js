@@ -81,6 +81,12 @@ export function setNote(s, name, text) {
   s.updated = Date.now()
 }
 
+// "lżejszy trening / gorszy dzień": kept in the history, but the next weights and the strength numbers ignore it
+export function setEasy(s, on) {
+  if (on) s.easy = true; else delete s.easy
+  s.updated = Date.now()
+}
+
 // ---------- supersets ----------
 // session.ss = [[i, j]]: indices of two exercises done in turns
 export const partnerOf = (s, i) => { const p = (s?.ss || []).find(p => p.includes(i)); return p ? p.find(j => j !== i) : null }

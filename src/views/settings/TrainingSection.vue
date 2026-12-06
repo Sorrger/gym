@@ -41,6 +41,7 @@
       <SwitchRow v-bind="toggle('comeback')" />
       <template v-if="prefs.comeback">
         <SwitchRow class="nested" k="comebackAuto" t="Zauważ przerwę sama" d="Bez zaznaczania przerwy – liczą się dni bez treningu" />
+        <SwitchRow class="nested" k="comebackAsk" t="Pytaj po przerwie" d="Przed pierwszym treningiem po kontuzji lub chorobie zapytaj, czy zacząć lżej" />
         <StepRow v-if="prefs.comebackAuto" class="nested" :item="COMEBACK_GAP" />
       </template>
     </div>

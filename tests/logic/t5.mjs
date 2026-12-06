@@ -186,6 +186,11 @@ prefs.pauses = [{ from: '2026-11-11', to: '2026-11-15', why: 'injury', sev: 'lig
 s = coach.suggest(g, nowOn('2026-11-17')); ok(s.sets[0].w >= 60, 'comeback off for that break + a light workout in it → builds on Tuesday (60 kg or more)', plan3(s))
 prefs.pauses = []
 s = coach.suggest(g, nowOn('2026-11-17')); ok(s.sets[0].w >= 60, 'no break marked: one 50 % workout is an off day → builds on Tuesday (60 kg or more)', plan3(s))
+// "lżejszy trening / gorszy dzień" marked by hand: ignored for the next weights even twice in a row
+clear(); at('2026-11-10', sets3(8, 8, 8)); at('2026-11-12', sets3(5, 5, 5), { easy: true }); at('2026-11-14', sets3(5, 5, 5), { easy: true })
+s = coach.suggest(g, nowOn('2026-11-17')); ok(s.sets[0].w >= 60, 'easy: two marked lighter workouts don\'t pull the weights down', plan3(s))
+clear(); at('2026-11-10', sets3(8, 8, 8)); at('2026-11-12', sets3(5, 5, 5)); at('2026-11-14', sets3(5, 5, 5))
+s = coach.suggest(g, nowOn('2026-11-17')); ok(s.sets[0].w <= 60 && !(s.kind === 'up'), 'easy: the same two unmarked = a real drop (control)', plan3(s))
 // during an open injury break the hurt part is already on the first step; the live "too light" stays quiet
 prefs.pauses = [{ from: '2026-10-05', to: null, why: 'injury', sev: 'light', area: ['chest'] }]
 clear(); at('2026-10-01', sets3(8, 8, 8))

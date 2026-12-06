@@ -304,6 +304,17 @@ clear()
   ok(prefsM.prefs.pauses.length === 2 && prefsM.prefs.pauses.some(x => x.to === '2026-10-04'), 'break edit: an old break without a time stamp is found by start + reason')
   P.deletePause(prefsM.prefs.pauses.find(x => x.t === 7))
   ok(prefsM.prefs.pauses.length === 1 && prefsM.prefs.pauses[0].from === '2026-10-01', 'break delete: only that break goes')
+  // first workout after a finished break: asked once; "normal weights" turns the lighter start off for that break
+  const d = k => { const x = new Date(Date.now() - k * 864e5); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0') }
+  prefsM.prefs.pauses = [{ from: d(9), to: d(2), why: 'injury', sev: 'mid', area: ['shoulder'], t: 11 }]
+  const q = P.pauseToAsk([])
+  ok(q && q.t === 11, 'comeback ask: a finished injury break is asked about')
+  ok(!P.pauseToAsk([{ finished: true, date: d(1) }]), 'comeback ask: not when a workout was already done after it')
+  prefsM.prefs.comebackAsk = false; ok(!P.pauseToAsk([]), 'comeback ask: off in settings → no question'); prefsM.prefs.comebackAsk = true
+  P.answerPause(q, false)
+  ok(prefsM.prefs.pauses[0].asked && prefsM.prefs.pauses[0].light === false && !P.pauseToAsk([]), 'comeback ask: "normal weights" saved, asked only once')
+  prefsM.prefs.pauses = [{ from: d(4), to: d(2), why: 'away', t: 12 }]
+  ok(!P.pauseToAsk([]), 'comeback ask: a short trip (3 days) is not asked about')
   prefsM.prefs.pauses = keep
 }
 

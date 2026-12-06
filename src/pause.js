@@ -39,3 +39,16 @@ export function savePause(p, old = null) {
 }
 /** delete a break (the weeks it covered count normally again) */
 export function deletePause(p) { setPref('pauses', (prefs.pauses || []).filter(q => !same(q, p))) }
+
+const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00').getTime() - new Date(a + 'T12:00').getTime()) / 864e5)
+/** a finished break whose lighter start hasn't been asked about yet (first workout back, ≤ 30 days after it) */
+export function pauseToAsk(sessions) {
+  if (prefs.comeback === false || prefs.comebackAsk === false) return null
+  const t = today()
+  return (prefs.pauses || []).filter(p => p && p.to && p.to < t && dayDiff(p.to, t) <= 30 && p.light !== false && !p.asked &&
+    (p.why === 'injury' || dayDiff(p.from, p.to) + 1 >= 5) &&
+    !sessions.some(s => s.finished && s.date > p.to && !s.offApp))
+    .sort((a, b) => b.to.localeCompare(a.to))[0] || null
+}
+/** the answer: lighter (default) or the weights as before; either way it's not asked again */
+export function answerPause(p, lighter) { savePause({ ...p, asked: true, ...(lighter ? {} : { light: false }) }, p) }

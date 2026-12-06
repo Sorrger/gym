@@ -35,6 +35,7 @@ export function ramp(shape, pace = prefs.comebackPace) {
   return Array.from({ length: n }, (_, i) => r20(start + (1 - start) * i / (n - 1)))
 }
 export const injuryRamp = sev => ramp(INJURY[sev] || INJURY.light)
+export const illRamp = () => ramp(ILL)
 
 const DAY = 864e5
 const days = (a, b) => Math.round((new Date(b + 'T12:00').getTime() - new Date(a + 'T12:00').getTime()) / DAY)

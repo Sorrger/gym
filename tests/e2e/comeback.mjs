@@ -28,7 +28,8 @@ await p.evaluate(async () => { await new Promise(res => { const r = indexedDB.op
 const before = Object.values(await getSessions(p)).filter(s => s.day === 0 && s.finished).sort((a, b) => (a.date < b.date ? 1 : -1))[0]
 const key = Object.keys(before.ex)[0], W0 = Math.max(...before.ex[key].filter(x => x.d).map(x => x.w))
 await p.goto('http://localhost:4173/#/plan/0'); await p.reload(); await p.waitForTimeout(1500)
-await p.locator('.go:visible').click(); await p.waitForTimeout(1200)
+await p.locator('.go:visible').click(); await p.waitForTimeout(1000)
+if (await p.locator('.dlg-btn:visible', { hasText: 'Tak, zacznij lżej' }).count()) { await p.locator('.dlg-btn:visible', { hasText: 'Tak, zacznij lżej' }).click(); await p.waitForTimeout(1200) }
 const shown = await p.evaluate(() => [...document.querySelectorAll('.weight b')].find(e => e.offsetParent)?.textContent)
 const w = parseFloat(String(shown).replace(',', '.')); console.log('before the break', W0, '→ first set now', w)
 if (!(w <= W0 * 0.65 && w >= W0 * 0.5)) fail('first exercise for the hurt shoulder starts at about 60%')
@@ -82,6 +83,36 @@ if (await p.locator('.ps-why button:visible', { hasText: 'Kontuzja' }).count()) 
     await p.locator('.dlg-btn', { hasText: 'Usuń' }).click(); await p.waitForTimeout(800)
     if ((await prefsNow()).length !== 0) fail('delete: the break is gone')
     if (await p.locator('.brk:visible').count()) fail('delete: the row is gone from Historia')
+  }
+}
+// 5) first workout after a finished injury break: asked whether to start lighter; "normal weights" is saved
+{
+  await p.evaluate(async () => { await new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const tx = r.result.transaction('keyval', 'readwrite'); const st = tx.objectStore('keyval'); const g = st.get('profile'); g.onsuccess = () => { const pr = g.result; const d = k => { const x = new Date(Date.now() - k * 864e5); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0') }; pr.prefs.pauses = [{ from: d(8), to: d(1), why: 'injury', sev: 'mid', area: ['shoulder'], t: 99 }]; st.put(pr, 'profile') }; tx.oncomplete = res } }) })
+  // drop workouts from after the break (the earlier steps started one)
+  await p.evaluate(async () => { await new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const tx = r.result.transaction('keyval', 'readwrite'); const st = tx.objectStore('keyval'); const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); const c = st.openCursor(); c.onsuccess = () => { const cur = c.result; if (!cur) return; if (String(cur.key).startsWith('s:') && cur.value?.date > y) cur.delete(); cur.continue() }; tx.oncomplete = res } }) })
+  await p.goto('http://localhost:4173/#/plan/1'); await p.reload(); await p.waitForTimeout(1500)
+  await p.locator('.go:visible').click(); await p.waitForTimeout(800)
+  let asked = false
+  for (let k = 0; k < 4 && await p.locator('.dlg-btn:visible').count(); k++) {
+    const txt = await p.locator('.dlg:visible').innerText()
+    if (/Pierwszy trening po przerwie/.test(txt)) { asked = /\d+%/.test(txt); await p.locator('.dlg-btn:visible', { hasText: 'Nie, normalne ciężary' }).click() }
+    else await p.locator('.dlg-btn:visible').first().click()
+    await p.waitForTimeout(500)
+  }
+  const pz = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const g = r.result.transaction('keyval').objectStore('keyval').get('profile'); g.onsuccess = () => res(g.result?.prefs?.pauses || []) } }))
+  if (!asked) fail('first workout after the break asks about starting lighter (with the %)')
+  else if (!(pz[0]?.asked && pz[0].light === false)) fail('"normal weights" saved on the break ' + JSON.stringify(pz))
+}
+// 6) a finished workout can be marked "lżejszy trening / gorszy dzień" (saved, moves updated)
+{
+  const old = Object.values(await getSessions(p)).filter(x => x.finished).sort((a, b) => (a.date < b.date ? 1 : -1))[0]
+  await p.goto('http://localhost:4173/#/session/' + old.id); await p.reload(); await p.waitForTimeout(1500)
+  const row = p.locator('.easy:visible')
+  if (!(await row.count())) fail('session: the "lighter workout" switch')
+  else {
+    await row.click(); await p.waitForTimeout(800)
+    const now = (await getSessions(p))[old.id]
+    if (!(now?.easy && now.updated > (old.updated || 0))) fail('session: marked lighter is saved and moves updated')
   }
 }
 console.log('errs', errs); if (errs.filter(e => !/ionPageElement/.test(e)).length) fail('page errors')

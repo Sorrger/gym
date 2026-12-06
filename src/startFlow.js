@@ -4,6 +4,28 @@ import { barbell } from 'ionicons/icons'
 import { ask } from './dialog'
 import { PLAN, COLORS, FREE, rangeOf } from './plan'
 import { activeSession, startSession, finishSession, counts, sorted, addExtra, hasData } from './store'
+import { pauseToAsk, answerPause, pauseLabel } from './pause'
+import { injuryRamp, illRamp } from './comeback'
+
+// first workout after a marked break (injury / illness / 5+ days): say what the app suggests and let the user choose.
+// false = cancelled (don't start)
+async function askComeback() {
+  const p = pauseToAsk(sorted())
+  if (!p) return true
+  const r = p.why === 'injury' ? injuryRamp(p.sev) : p.why === 'ill' ? illRamp() : null
+  const pct = r ? Math.round(r[0] * 100) : null, n = r ? Math.max(1, r.length - 1) : 0
+  const word = n === 1 ? 'trening' : n >= 2 && n <= 4 ? 'treningi' : 'treningów'
+  const message = p.why === 'injury'
+    ? `Po kontuzji apka proponuje zacząć ćwiczenia na tę partię od ok. ${pct}% ciężaru i dojść do normy w ${n} ${word}. Reszta ciała normalnie.`
+    : p.why === 'ill' ? `Po chorobie apka proponuje pierwszy trening ok. ${100 - pct}% lżej.`
+      : `Po przerwie apka proponuje zacząć trochę lżej i dojść do normy w kilka treningów.`
+  const { role } = await ask({ icon: barbell, color: '#0a84ff', title: 'Pierwszy trening po przerwie', message: pauseLabel(p) + '. ' + message,
+    buttons: [{ text: 'Tak, zacznij lżej', role: 'light', kind: 'primary' }, { text: 'Nie, normalne ciężary', role: 'normal', kind: 'soft' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (role === 'light') answerPause(p, true)
+  else if (role === 'normal') answerPause(p, false)
+  else return false
+  return true
+}
 
 export async function startPlan(day, router, setup = null) {
   const open = id => router.push('/workout/' + id)
@@ -25,6 +47,7 @@ export async function startPlan(day, router, setup = null) {
     if (role !== 'confirm') return
     finishSession(a.id)
   }
+  if (!(await askComeback())) return
   const s = startSession(day)
   setup?.(s)
   open(s.id)

@@ -37,6 +37,8 @@
         </div>
 
 
+        <EasyRow v-if="s.finished && c.n" :s="s" />
+
         <h3 class="section-title">Ćwiczenia</h3>
         <div class="card exs">
           <div v-for="e in exList" :key="e.key" class="ex" :class="{ skip: !e.done.length }">
@@ -84,6 +86,7 @@ import { PLAN, COLORS, UNITS, isAssisted, entriesOf, fmtNum, unitOfKey } from '.
 import { musclesOf } from '../muscles'
 import { volumeOf, fmtTon, plansGroups } from '../stats'
 import BodyMap from './BodyMap.vue'
+import EasyRow from './EasyRow.vue'
 
 
 const route = useRoute(), router = useRouter()

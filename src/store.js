@@ -171,7 +171,7 @@ export function prefill(g, n, deload, self = null, date = null) {
   const find = key => {
     const all = []
     for (const o of sorted()) {
-      if (o.id === self || o.deload || !(o.ex?.[key] || []).some(x => x.w != null) || !fits(o.ex[key])) continue
+      if (o.id === self || o.deload || o.easy || !(o.ex?.[key] || []).some(x => x.w != null) || !fits(o.ex[key])) continue
       all.push({ date: o.date, sets: o.ex[key].filter(x => x.d && x.w != null && x.t !== 'w'), raw: o.ex[key], rng: o.rng?.[key] })
       if (all.length >= 5) break
     }

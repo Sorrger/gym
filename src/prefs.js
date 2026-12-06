@@ -31,6 +31,7 @@ export const DEFAULT_PREFS = {
   comeback: true,   // lighter workouts after time off / an injury (comeback.js)
   comebackPace: 'normal', // 'slow' | 'normal' | 'fast': how quickly the ramp gets back to the old weights
   comebackAuto: true, // notice a long gap by itself (no break marked)
+  comebackAsk: true, // first workout after a marked break: ask before starting lighter (startFlow.js)
   comebackGap: 14,  // days without any training that count as time off
   gearOn: false,    // Mój sprzęt: suggestions and ± only on weights the gym has (dumbbells, plates, machine steps)
   dbSet: [],        // dumbbells the gym has (kg); empty = any
