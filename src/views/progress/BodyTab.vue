@@ -1,11 +1,35 @@
 <template>
   <div>
-    <!-- body weight: everything in place (goal, pace, calories, chart, log) -->
-    <template v-if="prefs.weightOn">
-      <h3 class="section-title first">Waga</h3>
-      <WeightPanel :period="period" />
-    </template>
-    <h3 v-if="prefs.measuresOn" class="section-title">Obwody</h3>
+    <!-- two parts so the page stays short: the body (map, photos, measures, balance) and the weight with its numbers -->
+    <nav v-if="prefs.weightOn" class="bsub" role="tablist">
+      <button role="tab" class="press" :class="{ on: sub === 'shape' }" @click="ui.btab = 'shape'">Sylwetka</button>
+      <button role="tab" class="press" :class="{ on: sub === 'weight' }" @click="ui.btab = 'weight'">Waga</button>
+    </nav>
+    <WeightPanel v-if="sub === 'weight'" :period="period" />
+    <template v-else>
+    <!-- per body part -->
+    <h3 class="section-title first">Partie ciała · serie na tydzień</h3>
+    <div class="card muscles">
+      <div class="mm-map">
+        <BodyMap :main="mapMain" :help="mapHelp" labels :style="{ '--c': 'var(--accent)' }" />
+      </div>
+      <div class="mm-legend">
+        <span><i class="lg main"></i>10+ serii</span>
+        <span><i class="lg help"></i>4–10</span>
+        <span><i class="lg none"></i>mniej</span>
+      </div>
+      <div v-if="listOpen" class="mm-list">
+        <div v-for="m in muscleRows" :key="m.id" class="mrow">
+          <span class="m-name">{{ SHORT[m.id] || m.name }}</span>
+          <div class="m-bar"><span :class="m.level" :style="{ width: m.pct + '%' }"></span><i class="zone"></i></div>
+          <span class="m-val num">{{ fmtSets(m.v) }}</span>
+        </div>
+      </div>
+      <button class="mm-more press" @click="listOpen = !listOpen">{{ listOpen ? 'Zwiń' : 'Serie na każdą partię' }}<ion-icon :icon="chevronForward" :class="{ open: listOpen }" /></button>
+    </div>
+    <p v-if="listOpen" class="section-foot">Średnio na tydzień. Mięsień główny = 1 seria, pomocniczy = ½. Zielone pole = 10–20 serii, zakres, który daje najwięcej.</p>
+    <h3 v-if="prefs.measuresOn || prefs.photosOn" class="section-title">Zdjęcia i obwody</h3>
+    <div v-if="prefs.measuresOn || prefs.photosOn" class="tiles" :class="{ two: prefs.measuresOn && prefs.photosOn }">
     <!-- circumferences (Obwody page) -->
     <button v-if="prefs.measuresOn" class="card wcard mcard press" @click="router.push('/tabs/progress/measures')">
       <div class="wc-l">
@@ -25,26 +49,7 @@
       </div>
       <ion-icon :icon="chevronForward" class="pc-chev" />
     </button>
-    <!-- per body part -->
-    <h3 class="section-title">Partie ciała · serie na tydzień</h3>
-    <div class="card muscles">
-      <div class="mm-map">
-        <BodyMap :main="mapMain" :help="mapHelp" labels :style="{ '--c': 'var(--accent)' }" />
-      </div>
-      <div class="mm-legend">
-        <span><i class="lg main"></i>10+ serii</span>
-        <span><i class="lg help"></i>4–10</span>
-        <span><i class="lg none"></i>mniej</span>
-      </div>
-      <div class="mm-list">
-        <div v-for="m in muscleRows" :key="m.id" class="mrow">
-          <span class="m-name">{{ SHORT[m.id] || m.name }}</span>
-          <div class="m-bar"><span :class="m.level" :style="{ width: m.pct + '%' }"></span><i class="zone"></i></div>
-          <span class="m-val num">{{ fmtSets(m.v) }}</span>
-        </div>
-      </div>
     </div>
-    <p class="section-foot">Średnio na tydzień. Mięsień główny = 1 seria, pomocniczy = ½. Zielone pole = 10–20 serii, zakres, który daje najwięcej.</p>
 
     <h3 class="section-title">Balans ciała</h3>
     <div class="card radar-card">
@@ -65,12 +70,13 @@
       </div>
     </div>
     <p class="section-foot">Przerywana linia = rozkład z Twojego planu (nogi mniej – celowo). 100% = trenujesz dokładnie wg planu.</p>
+    </template>
   </div>
 </template>
 
 <script setup>
 // Postępy → Ciało: body weight card, sets per week per muscle, balance radar vs the plan
-import { computed, reactive, watchEffect } from 'vue'
+import { computed, reactive, ref, watchEffect } from 'vue'
 import { photoDays, photoUrl, POSES } from '../../photos'
 import { gw } from '../../account'
 import { useIonRouter, IonIcon } from '@ionic/vue'
@@ -78,7 +84,7 @@ import { chevronForward } from 'ionicons/icons'
 import BodyMap from '../BodyMap.vue'
 import WeightPanel from './WeightPanel.vue'
 import { prefs } from '../../prefs'
-import { state, fmtShort } from '../../store'
+import { state, fmtShort, ui } from '../../store'
 import { muscleWeek, muscleSets, plansDone, planMuscleSets } from '../../stats'
 import { MUSCLE_NAMES } from '../../muscles'
 // newest photos day: small thumbnails on the card
@@ -90,6 +96,8 @@ import { PARTS, byPart } from '../../measures'
 
 const props = defineProps({ period: Number }) // days, or null = all time
 const router = useIonRouter()
+const sub = computed(() => (prefs.weightOn && ui.btab === 'weight' ? 'weight' : 'shape'))
+const listOpen = ref(false)
 const plans = usePlans()
 const nPlans = computed(() => plans.value.length)
 
@@ -169,14 +177,27 @@ const radar = computed(() => {
 .mcard .mrow-t em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--app-muted); }
 .mcard .mrow-t em.ok { color: var(--app-ok); } .mcard .mrow-t em.bad { color: var(--app-bad); }
 .mcard .m-empty, .phcard .m-empty { font-size: 20px; }
-.phcard { margin-top: 12px; }
 .ph-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .ph-th { width: 34px; height: 46px; border-radius: 7px; overflow: hidden; background: var(--app-field); flex: none; }
 .ph-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ph-row em { font-style: normal; font-size: 13px; color: var(--app-muted); margin-left: 4px; }
 .pc-chev { font-size: 18px; opacity: .8; }
 .muscles { margin: 0 16px; padding: 16px; }
-.mm-map { height: 170px; display: flex; justify-content: center; }
+.mm-more { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; margin-top: 12px; padding: 9px; border: 0; border-radius: 10px; background: var(--app-field); color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; }
+.mm-more ion-icon { font-size: 15px; transition: transform .2s; transform: rotate(90deg); }
+.mm-more ion-icon.open { transform: rotate(-90deg); }
+.mm-list + .mm-more { margin-top: 14px; }
+.bsub { display: flex; gap: 2px; margin: 0 16px 12px; padding: 2px; border-radius: 9px; background: var(--app-field); }
+.bsub button { flex: 1; border: 0; padding: 6px 4px; border-radius: 7px; font: inherit; font-size: 13px; font-weight: 600; color: var(--ion-text-color); background: transparent; }
+.bsub button.on { background: var(--app-card); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.ion-palette-dark .bsub button.on { background: #636366; }
+.tiles { margin: 0 16px; display: grid; gap: 10px; }
+.tiles.two { grid-template-columns: 1fr 1fr; }
+.tiles .wcard { width: 100%; margin: 0; box-sizing: border-box; align-items: flex-start; }
+.tiles.two .mcard .mrow-t b { font-size: 15px; }
+.tiles.two .ph-th { width: 28px; height: 38px; }
+.tiles.two .ph-row { flex-wrap: wrap; }
+.mm-map { height: 220px; display: flex; justify-content: center; }
 .mm-legend { display: flex; justify-content: center; gap: 14px; margin: 8px 0 12px; font-size: 12px; color: var(--app-muted); }
 .mm-legend span { display: flex; align-items: center; gap: 5px; }
 .lg { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }

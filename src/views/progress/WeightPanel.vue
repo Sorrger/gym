@@ -15,30 +15,45 @@
           <div><small>Na tydzień</small><b :class="wk == null ? '' : tone(wk)">{{ wk == null ? '–' : sign(wk) }}</b></div>
         </div>
 
+
+
+
+
+        
+
+
+
+
+
+        <div class="card chart-card">
+          <div class="card-title">Waga <span class="leg"><i class="dot"></i>pomiar <i class="ln"></i>średnia 7 dni<template v-if="P"> <i class="ln dash"></i>prognoza</template></span></div>
+          <div v-show="shown.length" class="chart-wrap"><canvas ref="cv"></canvas></div>
+          <p v-if="P && shown.length" class="c-note">Przerywana linia = tempo z ostatnich 4 tyg. przedłużone o 4 tygodnie, pas = realny zakres.</p>
+          <div v-if="!shown.length" class="empty">Brak pomiarów{{ list.length ? ' w tym okresie' : '' }}.<br>Dodaj pierwszy przyciskiem poniżej.</div>
+        </div>
+        <div class="btns">
+          <button class="btn block primary-btn press" @click="add"><ion-icon :icon="add_" /> Dodaj dzisiejszą wagę</button>
+          <button class="btn block plain press" @click="markCheat"><ion-icon :icon="pizzaOutline" /> Był cheat day</button>
+        </div>
+        <div v-if="verdict" class="card verdict" :class="verdict.cls">
+          <span class="v-ico"><Ico :name="verdict.ico" /></span>
+          <div><b>{{ verdict.title }}</b><p>{{ verdict.text }}</p></div>
+        </div>
         <button class="goal press" @click="pickGoal">
           <span>Twój cel</span>
           <b>{{ goalName }}</b>
           <small>{{ goalHint }}</small>
           <ion-icon :icon="chevronForward" class="chev" />
         </button>
-        <div v-if="verdict" class="card verdict" :class="verdict.cls">
-          <span class="v-ico"><Ico :name="verdict.ico" /></span>
-          <div><b>{{ verdict.title }}</b><p>{{ verdict.text }}</p></div>
-        </div>
-
-        <!-- pace in detail + where it leads (estimates) -->
-        <div v-if="P" class="card est">
-          <div class="card-title">Tempo i prognoza</div>
-          <div class="e-row"><span>Tempo<small>{{ P.how === 'avg' ? 'średnia z ostatnich 2 tyg. vs średnia z 2 tyg. wcześniej' : 'linia przez pomiary z ostatnich 4 tyg.' }}</small></span>
-            <b class="num" :class="tone(P.kg)">{{ signK(P.kg) }} {{ wu() }}/tydz.</b></div>
-          <div class="e-row"><span>Realnie między<small>przy takim rozrzucie pomiarów</small></span><b class="num">{{ signK(P.lo) }} i {{ signK(P.hi) }}</b></div>
-          <div class="e-row"><span>% wagi na tydzień<small>z {{ P.n }} pomiarów w {{ P.span }} dni</small></span><b class="num" :class="tone(P.kg)">{{ signPct(P.pct) }}</b></div>
-          <div class="e-row"><span>Dziś według trendu<small>bez dziennych skoków wody</small></span><b class="num">{{ fmtKg(r1(P.level)) }} {{ wu() }}</b></div>
-          <div class="e-row" v-for="w in [4, 12]" :key="w"><span>Za {{ w }} {{ w < 5 ? 'tygodnie' : 'tygodni' }}<small>{{ fmtDate(iso(new Date(Date.now() + w * 7 * 864e5))) }}</small></span>
-            <b class="num">ok. {{ fmtKg(r1(P.level + P.kg * w)) }} {{ wu() }}<i>{{ fmtKg(r1(P.level + P.lo * w)) }}–{{ fmtKg(r1(P.level + P.hi * w)) }}</i></b></div>
-          <div class="e-row"><span>{{ kcal < 0 ? 'Deficyt' : 'Nadwyżka' }} kalorii<small>szacunek: 1 kg tłuszczu ≈ 7700 kcal</small></span><b class="num">ok. {{ Math.abs(kcal) }} kcal/dzień</b></div>
-        </div>
-
+        <!-- target weight: progress + when, at the current pace -->
+        <button v-if="list.length" class="card target press" @click="setTarget">
+          <template v-if="prefs.goalKg">
+            <div class="t-top"><b>Cel {{ fmtKg(r1(toU(prefs.goalKg))) }} {{ wu() }}</b><span class="num">{{ target.left > 0.05 ? 'zostało ' + fmtKg(r1(target.left)) + ' ' + wu() : 'cel osiągnięty!' }}</span></div>
+            <div class="bar"><i :style="{ width: target.pct + '%' }"></i></div>
+            <small>{{ target.eta }}</small>
+          </template>
+          <template v-else><div class="t-top t-empty"><b>Ustaw cel wagi</b><span>np. 80 kg – pokażę postęp i kiedy go osiągniesz</span></div></template>
+        </button>
         <!-- calories: a steady daily intake (counted elsewhere) + the weight trend → burn → how much to eat -->
         <div v-if="list.length && prefs.kcalOn" class="card kcal">
           <div class="card-title">Kalorie</div>
@@ -64,32 +79,30 @@
             <p v-else class="k-note">{{ E.need === 'kcal' ? 'Zbieram dane: ' + E.known + ' z 14 dni z kaloriami w ostatnich tygodniach.' : 'Spalanie policzę, gdy będzie tempo wagi (4 pomiary z co najmniej tygodnia).' }}</p>
           </template>
         </div>
-
         <!-- protein for the goal (shown with or without calories) -->
         <div v-if="list.length && prefs.kcalOn && prot" class="card prot">
           <div class="e-row"><span>Białko dziennie<small>{{ prot.perKg.map(fmtKg).join('–') }} g na kg · {{ prot.base }} kg{{ focusNow() === 'fat' && prefs.goalKg && prefs.goalKg < lastKg ? ' (waga docelowa)' : '' }}</small></span><b class="num">{{ prot.lo }}–{{ prot.hi }} g</b></div>
           <p class="k-note">{{ focusNow() === 'fat' || focusNow() === 'recomp' ? 'Przy deficycie i rekompozycji więcej białka lepiej chroni mięśnie.' : 'Powyżej ok. 1,6 g/kg kolejne białko przeciętnie już nie dodaje mięśni.' }}</p>
         </div>
-
-        <!-- target weight: progress + when, at the current pace -->
-        <button v-if="list.length" class="card target press" @click="setTarget">
-          <template v-if="prefs.goalKg">
-            <div class="t-top"><b>Cel {{ fmtKg(r1(toU(prefs.goalKg))) }} {{ wu() }}</b><span class="num">{{ target.left > 0.05 ? 'zostało ' + fmtKg(r1(target.left)) + ' ' + wu() : 'cel osiągnięty!' }}</span></div>
-            <div class="bar"><i :style="{ width: target.pct + '%' }"></i></div>
-            <small>{{ target.eta }}</small>
-          </template>
-          <template v-else><div class="t-top t-empty"><b>Ustaw cel wagi</b><span>np. 80 kg – pokażę postęp i kiedy go osiągniesz</span></div></template>
-        </button>
-
-        
-
-        <div class="card chart-card">
-          <div class="card-title">Waga <span class="leg"><i class="dot"></i>pomiar <i class="ln"></i>średnia 7 dni<template v-if="P"> <i class="ln dash"></i>prognoza</template></span></div>
-          <div v-show="shown.length" class="chart-wrap"><canvas ref="cv"></canvas></div>
-          <p v-if="P && shown.length" class="c-note">Przerywana linia = tempo z ostatnich 4 tyg. przedłużone o 4 tygodnie, pas = realny zakres.</p>
-          <div v-if="!shown.length" class="empty">Brak pomiarów{{ list.length ? ' w tym okresie' : '' }}.<br>Dodaj pierwszy przyciskiem poniżej.</div>
+        <!-- pace in detail + where it leads (estimates) -->
+        <div v-if="P" class="card est">
+          <div class="card-title">Tempo i prognoza</div>
+          <div class="e-row"><span>Tempo<small>{{ P.how === 'avg' ? 'średnia z ostatnich 2 tyg. vs średnia z 2 tyg. wcześniej' : 'linia przez pomiary z ostatnich 4 tyg.' }}</small></span>
+            <b class="num" :class="tone(P.kg)">{{ signK(P.kg) }} {{ wu() }}/tydz.</b></div>
+          <div class="e-row"><span>Realnie między<small>przy takim rozrzucie pomiarów</small></span><b class="num">{{ signK(P.lo) }} i {{ signK(P.hi) }}</b></div>
+          <div class="e-row"><span>% wagi na tydzień<small>z {{ P.n }} pomiarów w {{ P.span }} dni</small></span><b class="num" :class="tone(P.kg)">{{ signPct(P.pct) }}</b></div>
+          <div class="e-row"><span>Dziś według trendu<small>bez dziennych skoków wody</small></span><b class="num">{{ fmtKg(r1(P.level)) }} {{ wu() }}</b></div>
+          <div class="e-row" v-for="w in [4, 12]" :key="w"><span>Za {{ w }} {{ w < 5 ? 'tygodnie' : 'tygodni' }}<small>{{ fmtDate(iso(new Date(Date.now() + w * 7 * 864e5))) }}</small></span>
+            <b class="num">ok. {{ fmtKg(r1(P.level + P.kg * w)) }} {{ wu() }}<i>{{ fmtKg(r1(P.level + P.lo * w)) }}–{{ fmtKg(r1(P.level + P.hi * w)) }}</i></b></div>
+          <div class="e-row"><span>{{ kcal < 0 ? 'Deficyt' : 'Nadwyżka' }} kalorii<small>szacunek: 1 kg tłuszczu ≈ 7700 kcal</small></span><b class="num">ok. {{ Math.abs(kcal) }} kcal/dzień</b></div>
         </div>
 
+        <!-- history: everything per day/week, folded so the page stays short -->
+        <button v-if="list.length" class="card hist-t press" :class="{ open: histOpen }" @click="histOpen = !histOpen">
+          <span><b>Historia pomiarów</b><small class="num">{{ list.length }} {{ list.length === 1 ? 'pomiar' : 'pomiarów' }}</small></span>
+          <ion-icon :icon="chevronForward" class="chev" />
+        </button>
+        <template v-if="histOpen || !list.length">
         <!-- details for the chosen period -->
         <div v-if="shown.length > 1" class="card det num">
           <div><small>Najniżej</small><b>{{ fmtKg(r1(det.min)) }}</b></div>
@@ -99,13 +112,6 @@
           <div><small>Pomiarów</small><b>{{ shown.length }}</b></div>
           <div><small>W tym tyg.</small><b>{{ det.week }}<i>/7</i></b></div>
         </div>
-
-        <div class="btns">
-          <button class="btn block primary-btn press" @click="add"><ion-icon :icon="add_" /> Dodaj dzisiejszą wagę</button>
-          <button class="btn block plain press" @click="markCheat"><ion-icon :icon="pizzaOutline" /> Był cheat day</button>
-          <button class="btn block plain press" @click="paste"><ion-icon :icon="clipboardOutline" /> Wklej stare pomiary</button>
-        </div>
-
         <div class="card weeks" v-if="weeksList.length > 1">
           <div class="card-title">Tygodnie <span class="leg">średnia · zmiana</span></div>
           <div v-for="w in weeksList" :key="w.from" class="wk-row num">
@@ -114,7 +120,6 @@
             <small :class="w.d == null ? '' : tone(w.d)">{{ w.d == null ? '' : sign(w.d) }}</small>
           </div>
         </div>
-
         <div class="card" v-if="list.length">
           <div class="card-title">Pomiary</div>
           <button class="row press" v-for="r in rows" :key="r.date" @click="edit(r)">
@@ -126,6 +131,10 @@
             </div>
           </button>
         </div>
+        <div class="btns">
+          <button class="btn block plain press" @click="paste"><ion-icon :icon="clipboardOutline" /> Wklej stare pomiary</button>
+        </div>
+        </template>
         <p class="note">Waga skacze z dnia na dzień o 1–2 kg (woda, sól, jedzenie). Patrz na <b>średnią 7 dni</b> i tempo, nie na pojedynczy pomiar.
           <template v-if="cloud.token"> Pomiary idą też do kopii na GitHubie.</template></p>
   </div>
@@ -323,6 +332,7 @@ async function paste() {
 }
 
 const cv = ref(null)
+const histOpen = ref(false)
 let chart = null
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim()
 function draw() {
@@ -391,7 +401,6 @@ onBeforeUnmount(() => chart?.destroy())
 
 <style scoped>
 .k-warn { color: var(--app-bad); }
-.prot .e-row { padding-top: 2px; }
 .w-sub { margin: -2px 20px 10px; color: var(--app-muted); font-size: 14px; }
 .stats4 { display: grid; grid-template-columns: repeat(4, 1fr); padding: 14px 4px; }
 .stats4 > div { padding: 0 8px; min-width: 0; }
@@ -421,13 +430,14 @@ onBeforeUnmount(() => chart?.destroy())
 .kcal .k-advice b { font-size: 18px; color: var(--accent); }
 .kcal .k-advice.same b { color: var(--app-ok); }
 .kcal .k-advice p { margin: 3px 0 0; font-size: 14px; line-height: 1.35; }
-.kcal .k-note { margin: 10px 0 0; font-size: 12.5px; color: var(--app-muted); line-height: 1.4; }
-.kcal .e-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 0.5px solid var(--app-line); }
+:is(.kcal, .prot) .k-note { margin: 10px 0 0; font-size: 12.5px; color: var(--app-muted); line-height: 1.4; }
+:is(.kcal, .prot) .e-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 0.5px solid var(--app-line); }
 .kcal .card-title + .e-row { border-top: 0; }
-.kcal .e-row span { font-size: 14.5px; display: flex; flex-direction: column; }
-.kcal .e-row small { font-size: 12px; color: var(--app-muted); margin-top: 1px; }
-.kcal .e-row b { font-size: 16px; font-weight: 700; display: flex; flex-direction: column; align-items: flex-end; }
-.kcal .e-row b i { font-style: normal; font-size: 12px; font-weight: 500; color: var(--accent); }
+:is(.kcal, .prot) .e-row span { font-size: 14.5px; display: flex; flex-direction: column; }
+:is(.kcal, .prot) .e-row small { font-size: 12px; color: var(--app-muted); margin-top: 1px; }
+:is(.kcal, .prot) .e-row b { font-size: 16px; font-weight: 700; display: flex; flex-direction: column; align-items: flex-end; }
+:is(.kcal, .prot) .e-row b i { font-style: normal; font-size: 12px; font-weight: 500; color: var(--accent); }
+.prot .e-row { border-top: 0; padding-top: 2px; }
 .leg .ln.dash { background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px); }
 .c-note { margin: 8px 2px 0; font-size: 12px; color: var(--app-muted); line-height: 1.35; }
 .est .e-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 0.5px solid var(--app-line); }
@@ -461,6 +471,12 @@ onBeforeUnmount(() => chart?.destroy())
 .cheat p { margin: 2px 0 0; font-size: 13px; color: var(--app-muted); line-height: 1.35; }
 .cheat .c-x { border: 0; background: var(--app-field); color: var(--ion-text-color); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 9px; flex: none; }
 .wtag { color: #ff9500 !important; font-weight: 600; }
+.hist-t { display: flex; align-items: center; gap: 8px; width: calc(100% - 32px); margin: 14px 16px 10px; padding: 13px 14px 13px 16px; border: 0; font: inherit; color: inherit; text-align: left; }
+.hist-t span { flex: 1; display: flex; flex-direction: column; }
+.hist-t b { font-size: 16px; }
+.hist-t small { font-size: 13px; color: var(--app-muted); }
+.hist-t .chev { color: var(--app-muted); font-size: 18px; transition: transform .2s; }
+.hist-t.open .chev { transform: rotate(90deg); }
 .goal { display: flex; align-items: center; gap: 8px; width: calc(100% - 32px); margin: 0 16px 10px; padding: 11px 14px; border: var(--app-card-border, 0); border-radius: var(--r-md, 12px); background: var(--app-card); color: inherit; font: inherit; text-align: left; }
 .goal > span { font-size: 14px; color: var(--app-muted); flex: none; }
 .goal > b { font-size: 15px; }

@@ -25,7 +25,10 @@ for (const mode of ['light', 'dark']) {
   await p.locator('ion-back-button:visible').first().click(); await log('back', '/tabs/progress')
   expect(/Treningi/.test(await p.locator('.ptabs button.on').textContent()), mode + ' Postępy keeps its pill tab after back')
   await p.locator('.ptabs button', { hasText: 'Ciało' }).click(); await p.waitForTimeout(300)
-  if (!(await p.locator('.wpanel:visible').count())) expect(false, 'weight panel inside Postępy → Ciało')
+  if (!(await p.locator('.muscles:visible').count())) expect(false, 'Ciało opens on Sylwetka (muscle map)')
+  await p.locator('.bsub button', { hasText: 'Waga' }).click(); await p.waitForTimeout(300)
+  if (!(await p.locator('.wpanel:visible').count())) expect(false, 'weight panel inside Postępy → Ciało → Waga')
+  await p.locator('.bsub button', { hasText: 'Sylwetka' }).click(); await p.waitForTimeout(200)
   await p.locator('#tab-button-history').click(); await p.waitForTimeout(500)
   const row = p.locator('.hrow:visible, .ios-group .row:visible, ion-item:visible').first(); if (await row.count()) { await row.click(); expect(/^\/session\//.test((await where()).split(' | ')[0]), mode + ' history row → session'); await p.locator('.rb:visible').first().click(); await log('back', '/tabs/history') }
   await p.locator('#tab-button-home').click(); await p.waitForTimeout(400)

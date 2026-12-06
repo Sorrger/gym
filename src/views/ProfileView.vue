@@ -22,21 +22,6 @@
           <button class="edit-btn press" @click="router.push('/profile/edit')">Edytuj profil</button>
         </section>
 
-        <!-- the body at a glance: what the last 4 weeks trained (details: Postępy → Ciało) -->
-        <template v-if="body">
-          <h3 class="grp-h">Twoje ciało · 4 tygodnie</h3>
-          <button class="card body-card press" @click="openBody">
-            <div class="bc-map"><BodyMap :main="body.main" :help="body.help" :style="{ '--c': avColor }" /></div>
-            <div class="bc-txt">
-              <span v-if="body.top.length" class="bc-k">Najmocniej</span>
-              <b v-if="body.top.length"><template v-for="(m, i) in body.top" :key="m">{{ i ? ', ' : '' }}<span>{{ m }}</span></template></b>
-              <span v-if="body.low.length" class="bc-k">Mało</span>
-              <b v-if="body.low.length" class="low"><template v-for="(m, i) in body.low" :key="m">{{ i ? ', ' : '' }}<span>{{ m }}</span></template></b>
-              <span class="bc-more">Serie na partię <ion-icon :icon="chevronForward" /></span>
-            </div>
-          </button>
-        </template>
-
         <template v-if="aboutRows.length">
           <h3 class="grp-h">O mnie</h3>
           <div class="ios-group about-me">
@@ -83,28 +68,11 @@ import { computed } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { chevronForward, settingsOutline, person, ribbonOutline, personOutline, flagOutline, locationOutline, resizeOutline, sparklesOutline, cloudOutline } from 'ionicons/icons'
 import { LOC } from '../i18n'
-import { doneSessions, ui, state } from '../store'
-import BodyMap from './BodyMap.vue'
-import { muscleWeek } from '../stats'
-import { MUSCLE_NAMES } from '../muscles'
+import { doneSessions } from '../store'
 import { cloud } from '../cloud'
 import { account, initials, LEVELS, FOCUS, SEXES, AVATAR_COLORS, focusNow } from '../account'
 
 const { scrolled, onScroll } = useScrolled()
-// sets a week per muscle over the last 4 weeks: lit like Postępy → Ciało (10+ main, 4–10 helping),
-// plus the two most trained and up to two big parts that got little; hidden without a workout in that time
-const BIG = ['chest', 'lats', 'upperback', 'shoulders', 'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'calves', 'abs']
-const body = computed(() => {
-  void state.sessions
-  const recent = doneSessions().some(s => s.date >= new Date(Date.now() - 28 * 864e5).toISOString().slice(0, 10))
-  if (!recent) return null
-  const w = muscleWeek(28), k = Object.keys(w)
-  const name = m => MUSCLE_NAMES[m]
-  const top = k.filter(m => w[m] >= 4).sort((a, b) => w[b] - w[a]).slice(0, 2).map(name)
-  const low = BIG.filter(m => (w[m] || 0) < 4).sort((a, b) => (w[a] || 0) - (w[b] || 0)).slice(0, 2).map(name)
-  return { main: k.filter(m => w[m] >= 10), help: k.filter(m => w[m] >= 4 && w[m] < 10), top, low }
-})
-function openBody() { ui.ptab = 'body'; try { sessionStorage.setItem('ptab', 'body') } catch {} router.push('/tabs/progress') }
 const router = useIonRouter()
 const longDate = d => new Date(d).toLocaleDateString(LOC(), { day: 'numeric', month: 'long', year: 'numeric' })
 const since = computed(() => { const l = doneSessions(); return l.length ? longDate(l[l.length - 1].date) : '' })
@@ -160,12 +128,4 @@ const aboutRows = computed(() => [
 .soon { flex: none; font-size: 12px; font-weight: 600; color: var(--app-muted); background: var(--app-field); padding: 4px 9px; border-radius: 999px; }
 .chev { color: var(--app-faint); font-size: 18px; flex: none; }
 .dot-warn { width: 9px; height: 9px; border-radius: 50%; background: var(--app-bad); flex: none; }
-.body-card { display: flex; align-items: center; gap: 14px; width: calc(100% - 32px); box-sizing: border-box; padding: 12px 14px; border: 0; text-align: left; font: inherit; color: inherit; }
-.bc-map { flex: none; width: 150px; }
-.bc-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.bc-k { font-size: 12px; font-weight: 600; color: var(--app-muted); text-transform: uppercase; letter-spacing: .3px; margin-top: 6px; }
-.bc-k:first-child { margin-top: 0; }
-.bc-txt b { font-size: 15.5px; font-weight: 700; line-height: 1.25; }
-.bc-txt b.low { color: var(--app-muted); font-weight: 600; }
-.bc-more { margin-top: 10px; font-size: 13.5px; font-weight: 600; color: var(--accent); display: inline-flex; align-items: center; gap: 2px; }
 </style>

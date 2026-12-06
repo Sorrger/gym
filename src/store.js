@@ -30,8 +30,9 @@ export function ago(date) {
 export const state = reactive({ sessions: {}, deleted: {}, ready: false, flash: '', loadError: false })
 // period: days for the Progress tab, null = all time; the Postępy pill survives a reload (app update, /weight link)
 const ss = k => { try { return sessionStorage.getItem(k) } catch { return null } }
-export const ui = reactive({ progressDay: 0, period: null, ptab: ss('ptab') || 'all' })
+export const ui = reactive({ progressDay: 0, period: null, ptab: ss('ptab') || 'all', btab: ss('btab') || 'shape' })
 watch(() => ui.ptab, v => { try { sessionStorage.setItem('ptab', v) } catch {} })
+watch(() => ui.btab, v => { try { sessionStorage.setItem('btab', v) } catch {} })
 
 // Storage: one IndexedDB entry per workout (`s:<id>`), so a change writes only that workout.
 // Older versions kept everything in one entry `sessions`: it is read, merged and copied to the new

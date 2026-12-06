@@ -34,7 +34,7 @@ import { dropStrava } from './legacyCleanup'
 import { installNoSwipe } from './noswipe'
 import './theme.css'
 
-const toBody = () => { ui.ptab = 'body'; return '/tabs/progress' }
+const toBody = () => { ui.ptab = 'body'; ui.btab = 'weight'; return '/tabs/progress' }
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [

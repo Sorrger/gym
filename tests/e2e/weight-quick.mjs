@@ -15,6 +15,8 @@ console.log('→', p.url().split('#')[1], await p.locator('.ptabs button.on').te
 if (!p.url().endsWith('#/tabs/progress') || !/Ciało/.test(await p.locator('.ptabs button.on').textContent())) console.log('FAIL details open Postępy → Ciało')
 await p.locator('.target').click(); await p.waitForTimeout(400); await p.locator('.dlg input').fill('98'); await p.locator('.dlg-btn:has-text("Zapisz")').click(); await p.waitForTimeout(500)
 console.log('target:', (await p.locator('.target').innerText()).replace(/\s+/g, ' '))
+if (await p.locator('.det').count()) console.log('FAIL history should start folded')
+await p.locator('.hist-t').click(); await p.waitForTimeout(400)
 console.log('details:', (await p.locator('.det').innerText()).replace(/\s+/g, ' '))
 console.log('weeks:', (await p.locator('.weeks').innerText()).replace(/\s+/g, ' ').slice(0, 160))
 await p.screenshot({ path: 'wq1.png', fullPage: false })
