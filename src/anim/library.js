@@ -105,6 +105,8 @@ function chestRow(eq) {
     props: [{ k: 'pad', x1: -46, y1: -84, x2: S.x + 8, y2: S.y + 20, w: 14 }, { k: 'post', x: -10, y2: -84 }, { k: 'pad', x1: -66, y1: -84, x2: -20, y2: -84, w: 10 }],
     gear: eq === 'tb' ? [{ k: 'pole', from: { x: -170, y: -4 } }] : held('db'), lab: PULL }
 }
+const lateralStd = sel => ({ view: 'f', frames: sel.pos === 'seat' ? [{ ...FSEAT, a1: 80, a2: 88 }, { ...FSEAT, a1: 6, a2: 18 }] : [st({ a1: 80, a2: 88 }), st({ a1: 6, a2: 18 })], props: sel.pos === 'seat' ? FSEAT_PROPS : [], gear: sel.eq === 'cb' || sel.eq === 'bd' ? [{ k: sel.eq === 'bd' ? 'band' : 'cable', from: { x: -14, y: -6 } }] : sel.eq === 'mc' ? [{ k: 'armpads', z: 'front' }] : held(sel.eq), lab: UP })
+
 const LIB = {
   'bench-press': sel => ({ ...benchLike(sel, sel.width === 'close' ? [4, -86] : [6, -86], sel.width === 'close' ? [30, -14] : [24, -16]), gear: held(sel.eq, sel.eq === 'db' ? {} : { z: 'back' }) }),
   'chest-press': sel => {
@@ -130,8 +132,9 @@ const LIB = {
       const arm = (a, k, bend) => ({ ...b, a1: a, a2: a + bend, af: k, ff: k })
       const frames = [0, 25, 50, 70, 84].map(d => arm(6, Math.cos(d * Math.PI / 180), 8)).concat([arm(6, 0.04, 8), arm(178, 0.04, -8), arm(178, 0.2, -8)])
       return { view: 'f', frames, props: [{ k: 'pad', x1: 0, y1: -100, x2: 0, y2: -250, w: 40 }, { k: 'pad', x1: -34, y1: -84, x2: 34, y2: -84, w: 14 }, { k: 'post', x: 0, y2: -78 }], gear: [{ k: 'deck', y: -262 }, { k: 'handle', both: true }], lab: ['Złącz', 'Rozciągnij'] } }
-    const b = { hx: 0, hy: -150, t: -90, l1: 90, l2: 90 }
-    return { view: 'f', top: true, frames: [{ ...b, a1: 4, a2: 4, af: 0.16 }, { ...b, a1: 6, a2: 22, af: 1 }], props: [{ k: 'pad', x1: 0, y1: -120, x2: 0, y2: -268, w: 64 }], gear: held('db'), lab: ['Rozciągnij', 'Złącz'] }
+    // seen from above, lying on the bench: a wide bench under the whole back, knees bent over its end (shins go down to the floor = short)
+    const b = { hx: 0, hy: -150, t: -90, l1: 80, l2: 100, sf: 0.3 }
+    return { view: 'f', top: true, frames: [{ ...b, a1: 4, a2: 4, af: 0.16 }, { ...b, a1: 6, a2: 22, af: 1 }], props: [{ k: 'pad', x1: 0, y1: -112, x2: 0, y2: -300, w: 96 }], gear: held('db'), lab: ['Rozciągnij', 'Złącz'] }
   },
   'push-up': sel => {
     const v = sel.v || 'floor'
@@ -292,7 +295,17 @@ const LIB = {
     const top = { ...b, ...(() => { const S = shoulderOf(b); return { ax: S.x + 4, ay: S.y - 86 } })() }
     return { frames: [r(b), r(dip), top], gear: held(sel.eq), ph: [[600, 'Ugnij kolana', 0, 0.5], [500, 'Wybij i wypchnij', 0.5, 1], [700, 'Trzymaj', 1, 1], [1000, 'Opuść', 1, 0]] }
   },
-  'lateral-raise': sel => ({ view: 'f', frames: sel.pos === 'seat' ? [{ ...FSEAT, a1: 80, a2: 88 }, { ...FSEAT, a1: 6, a2: 18 }] : [st({ a1: 80, a2: 88 }), st({ a1: 6, a2: 18 })], props: sel.pos === 'seat' ? FSEAT_PROPS : [], gear: sel.eq === 'cb' || sel.eq === 'bd' ? [{ k: sel.eq === 'bd' ? 'band' : 'cable', from: { x: -14, y: -6 } }] : sel.eq === 'mc' ? [{ k: 'armpads', z: 'front' }] : held(sel.eq), lab: UP }),
+  'lateral-raise': sel => {
+    if (sel.pos === 'lying') { // seen from the front: lying on the side on a flat bench, the top arm goes from the hip up to vertical
+      const b = { hx: 0, hy: -74, t: 182, l1: 2, l2: 2, m1: 2, m2: 2, b1: 176, b2: 196 }
+      return { view: 'f', frames: [{ ...b, a1: 6, a2: 8 }, { ...b, a1: -84, a2: -86 }], props: [{ k: 'pad', x1: -120, y1: -60, x2: 70, y2: -60, w: 12 }, { k: 'post', x: -90, y2: -54 }, { k: 'post', x: 40, y2: -54 }], gear: [{ k: 'db' }], lab: UP }
+    }
+    if (sel.pos === 'incline') { // chest on an incline bench, seen from the front: the bench shows round the body, arms rise to the sides
+      const S = lateralStd(sel)
+      return { ...S, props: [{ k: 'pad', x1: 0, y1: -110, x2: 0, y2: -262, w: 62 }, { k: 'post', x: 0, y2: -104 }] }
+    }
+    return lateralStd(sel)
+  },
   'front-raise': sel => ({ frames: [st({ a1: 88, a2: 88 }), st({ a1: -10, a2: -10 })], gear: sel.eq === 'cb' || sel.eq === 'bd' ? [{ k: sel.eq === 'bd' ? 'band' : 'cable', from: { x: 30, y: -6 } }] : held(sel.eq), lab: UP }),
   'y-raise': sel => {
     if (sel.pos !== 'stand') { // chest on an incline bench, straight arms from hanging to overhead in line with the body
@@ -457,7 +470,8 @@ const LIB = {
   deadlift: sel => {
     // start: hips just above the knees, shoulders over the bar, arms straight down to the bar on the floor
     const def = sel.v === 'deficit', rack = sel.v === 'rack'
-    const bot = def ? { hx: -62, hy: -90, t: -26, fx: 8, fy: -19, a1: 90, a2: 90 } : { hx: -52, hy: -88, t: -27, fx: 8, fy: -7, a1: 90, a2: 90 }
+    const sumo = sel.stance === 'wide' // sumo: hips lower and closer to the bar, torso more upright
+    const bot = def ? { hx: -62, hy: -96, t: -24, fx: 8, fy: -19, a1: 90, a2: 90 } : sumo ? { hx: -40, hy: -84, t: -36, fx: 8, fy: -7, a1: 90, a2: 90 } : { hx: -58, hy: -100, t: -23, fx: 8, fy: -7, a1: 90, a2: 90 }
     const top = st({ fx: 8 })
     const props = def ? [{ k: 'box', x: 4, w: 60, h: 12 }] : rack ? [{ k: 'line', x1: 22, y1: 0, x2: 22, y2: -76, w: 6 }, { k: 'line', x1: 12, y1: -76, x2: 32, y2: -76, w: 5 }] : []
     return { frames: [rack ? { ...top, hx: -40, hy: -126, t: -40 } : bot, top], props, gear: held(sel.eq, sel.eq === 'bb' || sel.eq === 'hx' ? { r: 20 } : {}), lab: ['Wstań', 'Opuść'] }
