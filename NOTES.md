@@ -395,3 +395,11 @@ Still to solve when the database comes:
   Opt-in switch, off by default; private per-user rules (`users/{uid}/photos/**`); upload in the background on Wi-Fi; keep a small thumb (~300 px) for lists, full photo loaded on tap; deleting on the phone deletes in the cloud.
 - Cost: Cloud Storage for Firebase needs the Blaze (pay-as-you-go) plan since 2024, with a no-cost tier (~5 GB stored). One user = years of photos for free; 1000 users ≈ 20 GB/year ≈ well under $1/month. Set a budget alert.
 - Until then: photos stay on the phone only (not in gist/CSV); "Zapisz w Zdjęciach" is the user's own backup.
+
+## Free vs Premium (proposal Dec 6 2026, not decided, not built)
+- Rule: the user's own data is never locked or deleted when Premium ends (read-only extras, export always free). Safety stays free: break/injury/illness ramps, pain handling.
+- Free: logging, ready plans + 1 own plan, unlimited own exercises, history, records, basic charts (3 months), weight log, CSV export, local backup.
+- Premium: full coach (auto progression advice, big-jump, goal-aware cut/bulk advice, auto deload), unlimited plans, full chart history, monthly/yearly reports + share images, diet pace/protein, cloud sync on more devices, progress photos in the cloud + before/after, all animations.
+- Prices to compare (Dec 2026): Hevy Pro $2.99/mo, $23.99/yr, $74.99 lifetime; Strong Pro $4.99/mo, $29.99/yr, $99.99 lifetime. Idea: ~14.99 zł/mo, ~79.99 zł/yr, lifetime ~249 zł, 7-day trial; owner account Premium forever.
+- Payments: PWA now → web checkout (Stripe), no store cut. Store app later: Apple IAP (EU 26%, 15% small business / subs after year 1) or EU link-out to web (15%, 10% reduced); Google Play subs 15%. RevenueCat to keep one Premium flag across web/iOS/Android.
+- Tech: `premium` + expiry on the Firebase account; app caches it and works offline for ~14 days without checking. Needs: company (działalność), terms, privacy policy, invoices/VAT (EU OSS) – check before launch.
