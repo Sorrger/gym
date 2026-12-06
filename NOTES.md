@@ -455,3 +455,8 @@ Fixed:
 - CSV export: text starting with = + - @ gets a leading ' (formula injection in Excel/Sheets); import strips it; negative numbers untouched.
 - Look from a backup/account: only known keys with plain values, custom colour must be #rrggbb.
 Known limits (by design): the photo lock is a gate, not encryption – someone with the phone's raw storage sees photos and could brute-force a 4-digit PIN hash; the passkey is tied to sorrger.github.io (a future own domain → face unlock must be set again, the PIN keeps working).
+
+## Photo encryption – decision (2026-12-06): not now, yes with the cloud
+- On the phone the OS already encrypts all app data at rest (iOS Data Protection, Android file-based encryption); a thief without the phone code can't read it. Our PIN/face lock covers the realistic case: someone holding the unlocked phone.
+- App-level encryption with a key from the 4-digit PIN = fake security (10 000 combos, brute-forced in seconds offline). A strong key needs WebAuthn PRF (passkey → 32-byte secret; iOS 18+, reliable 18.4+, Android Chrome) – but a deleted passkey = photos lost forever, plus Apple's passkey sheet on every open, plus a 6+ digit PIN fallback wrapping the same key. Not worth it for photos that never leave the phone.
+- WHEN photos go to the database (Firebase Storage): client-side end-to-end encryption before upload (AES-GCM per photo, key wrapped by a PRF passkey and by a recovery code the user writes down), server sees only ciphertext. Plan this together with the database work.
