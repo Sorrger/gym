@@ -16,6 +16,8 @@ export const weights = computed(() => Object.entries(wstate.entries)
 export const weightsU = computed(() => weights.value.map(p => ({ date: p.date, kg: toU(p.kg) })))
 
 const save = () => set('weights', JSON.parse(JSON.stringify(wstate.entries))).catch(e => (wstate.error = e.message))
+/** wait for the weights to be on disk (before a reload) */
+export const flushWeights = save
 let pushT = 0
 function schedulePush() { clearTimeout(pushT); pushT = setTimeout(push, 3000) }
 

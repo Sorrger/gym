@@ -28,6 +28,8 @@ export const PROVIDERS = [
 
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12))
 const save = () => set('profile', accountData()).catch(() => {})
+/** wait for the profile to be on disk (before a reload) */
+export const flushAccount = save
 const FILE = 'gym-profile.json'
 // Today the GitHub gist plays the role of the account: one gist = one person. A phone restored from the same gist
 // takes over its uid, so every phone of that person has the same id (ready to become the database user id).

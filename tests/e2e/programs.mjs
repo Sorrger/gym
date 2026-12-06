@@ -33,6 +33,8 @@ const chat = async p => {
   await p.goto('http://localhost:4173/#/tabs/train'); await p.waitForTimeout(1500)
   const t = await p.locator('ion-content:visible').innerText()
   expect(/Góra – siła/.test(t) && /Dół – masa/.test(t) && !/Upper/.test(t), 'the app runs on the chosen plan', t.slice(0, 200))
+  const pr = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const g = r.result.transaction('keyval').objectStore('keyval').get('profile'); g.onsuccess = () => res(g.result?.prefs || {}) } }))
+  expect(pr.coach === 'set' && pr.restTimer === true && pr.streakWeek === 0, 'answers saved before the reload (4 days of a 4-training plan → streak "cały plan")', { coach: pr.coach, rest: pr.restTimer, sw: pr.streakWeek })
   await ctx.close()
 }
 // 2) "Wybiorę gotowy": the list of programs
@@ -45,6 +47,8 @@ const chat = async p => {
   await p.locator('.go.start').click(); await p.waitForTimeout(3000)
   await p.goto('http://localhost:4173/#/tabs/train'); await p.waitForTimeout(1500)
   expect(/Całe ciało A/.test(await p.locator('ion-content:visible').innerText()), 'FBW is the plan')
+  const pr = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const g = r.result.transaction('keyval').objectStore('keyval').get('profile'); g.onsuccess = () => res(g.result?.prefs || {}) } }))
+  expect(pr.streakWeek === 3, 'FBW (A/B) made for 3 days → streak counts 3 a week', pr.streakWeek)
   await ctx.close()
 }
 // 3) Plan → Gotowe plany with history: the program goes after the used trainings

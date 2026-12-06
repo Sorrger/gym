@@ -32,9 +32,11 @@ export function suggestion(now = new Date()) {
     const last = skip || done
     // a long break (as long as the comeback gap): start the plan from its first training again
     const gap = done ? Math.round((new Date(today + 'T12:00').getTime() - new Date(done.date + 'T12:00').getTime()) / 864e5) : 0
-    if (!skip && gap >= (prefs.comebackGap ?? 14)) return { day: vis[0] ?? 0, kind: 'next', restart: true }
+    // nothing done today → the next training in order is today's ("Dziś"); after one today it's "Następny"
+    const kind = done?.date === today ? 'next' : 'today'
+    if (!skip && gap >= (prefs.comebackGap ?? 14)) return { day: vis[0] ?? 0, kind, restart: true }
     const k = last ? vis.findIndex(i => i > last.day) : 0
-    return { day: vis[k < 0 ? 0 : k] ?? 0, kind: 'next' }
+    return { day: vis[k < 0 ? 0 : k] ?? 0, kind }
   }
   const todays = sched.find(x => x.wd === wd)
   if (todays && !doneWeek.has(todays.day)) return { day: todays.day, kind: 'today' }

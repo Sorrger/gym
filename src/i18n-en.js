@@ -1271,6 +1271,7 @@ export const EN = {
   "Zapisz wagę": "Log weight",
   "Waga zapisana dziś": "Weight logged today",
   "Przerwa / kontuzja": "Break / injury",
+  "waga, kalorie, obwody, zdjęcia": "weight, calories, measurements, photos",
   "Jak długo już trenujesz?": "How long have you been training?",
   "Twój nick albo imię?": "Your nickname or name?",
   "Tak będę się do Ciebie zwracać. Jestem Inch Up – zapamiętam Twoje ciężary i powiem, kiedy dołożyć.": "That's what I'll call you. I'm Inch Up – I'll remember your weights and tell you when to add more.",

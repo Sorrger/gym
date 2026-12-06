@@ -25,7 +25,7 @@ expect(/\/plans/.test(q.url()), 'own plan → the plan editor', q.url())
 await q.goto('http://localhost:4173/#/tabs/home'); await q.waitForTimeout(1500)
 expect(!(await q.locator('.w-tile').count()) && await q.locator('.home-stats', { hasText: 'Rekordy' }).count(), 'Start without the weight tile, records tile instead')
 { const pr = JSON.parse(await q.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const g = r.result.transaction('keyval').objectStore('keyval').get('profile'); g.onsuccess = () => res(JSON.stringify(g.result.prefs)) } })))
-  expect(pr.plates === true && pr.weightOn === false, 'interview choices saved (plates on, weight off)', { plates: pr.plates, weightOn: pr.weightOn }) }
+  expect(pr.plates === true && pr.weightOn === false && pr.measuresOn === false && pr.photosOn === false, 'interview choices saved (plates on, weight off)', { plates: pr.plates, weightOn: pr.weightOn }) }
 await q.goto('http://localhost:4173/#/tabs/profile'); await q.reload(); await q.waitForTimeout(1200); expect(!(await q.locator('.row:visible', { hasText: 'Waga' }).count()), 'no weight row on the profile')
 // seeded: banner tap + trening tab add row
 const c2 = await b.newContext({ ...devices['iPhone 15'] }); await c2.addInitScript(() => localStorage.setItem('onboarded', '1')); const p = await c2.newPage(); p.on('pageerror', e => errs.push(e.message))

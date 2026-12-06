@@ -71,8 +71,8 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { arrowUndo } from 'ionicons/icons'
 import { lang, setLang, LANGS } from '../i18n'
-import { setNick, setPref, setInfo, setFocus, FOCUS } from '../account'
-import { setWeight } from '../weight'
+import { setNick, setPref, setInfo, setFocus, FOCUS, flushAccount } from '../account'
+import { setWeight, flushWeights } from '../weight'
 import { iso } from '../store'
 import PlatesPick from './settings/PlatesPick.vue'
 import { savePlan } from '../customPlan'
@@ -84,7 +84,7 @@ const router = useIonRouter()
 // answers by step id; `done` = the order they were given in (for "Cofnij")
 const A = ref(/** @type {Record<string, any>} */ ({})), done = ref(/** @type {string[]} */ ([])), labels = ref(/** @type {Record<string, any>} */ ({}))
 const FEATS = [
-  { v: 'weightOn', t: 'Waga i sylwetka', s: 'tempo, cel, kalorie' }, { v: 'coach', t: 'Podpowiedzi ciężaru', s: 'kiedy dołożyć' },
+  { v: 'weightOn', t: 'Waga i sylwetka', s: 'waga, kalorie, obwody, zdjęcia' }, { v: 'coach', t: 'Podpowiedzi ciężaru', s: 'kiedy dołożyć' },
   { v: 'restTimer', t: 'Minutnik przerwy', s: 'po każdej serii' }, { v: 'warmup', t: 'Rozgrzewka', s: 'serie przy sztandze' },
   { v: 'deload', t: 'Lżejszy tydzień', s: 'co kilka tygodni' }, { v: 'plates', t: 'Talerze na stronę', s: 'co założyć na gryf' },
   { v: 'rir', t: 'Zapas powtórzeń', s: 'dokładniejsze rady' }, { v: 'setTypes', t: 'Rodzaje serii', s: 'drop set, do upadku' }]
@@ -184,13 +184,17 @@ async function finish() {
   if (a.nick) setNick(a.nick)
   if (a.sex) setInfo('sex', a.sex)
   if (a.goal) setFocus(a.goal)
-  setPref('weightOn', f.includes('weightOn')); setPref('coach', f.includes('coach') ? 'set' : 'off'); setPref('live', f.includes('coach'))
+  // "Waga i sylwetka" = the whole body part of the app: weight, calories, circumferences, progress photos
+  for (const k of ['weightOn', 'kcalOn', 'measuresOn', 'photosOn']) setPref(k, f.includes('weightOn'))
+  setPref('coach', f.includes('coach') ? 'set' : 'off'); setPref('live', f.includes('coach'))
   for (const k of ['rir', 'warmup', 'plates', 'restTimer', 'deload', 'setTypes']) setPref(k, f.includes(k))
   if (a.weight != null && f.includes('weightOn')) setWeight(iso(new Date()), fromU(a.weight))
   try { localStorage.setItem('onboarded', '1'); sessionStorage.removeItem('welLang') } catch {}
   const c = chosen()
-  // a ready program becomes the phone's own plan (saving reloads the app into it)
-  if (c) { await savePlan(planData(c.program, c.opts, []), '#/tabs/home'); return }
+  // the streak counts the days a week they said (interview) or the program is made for; = all trainings → "cały plan" (0)
+  if (c) { const per = a.days || c.program.per || 0; setPref('streakWeek', per && per !== c.program.plan.length ? per : 0) }
+  // a ready program becomes the phone's own plan (saving reloads the app into it): everything above goes to disk first
+  if (c) { await Promise.all([flushAccount(), flushWeights()]); await savePlan(planData(c.program, c.opts, []), '#/tabs/home'); return }
   router.navigate(a.how === 'own' ? '/plans' : '/tabs/home', 'root', 'replace')
 }
 
