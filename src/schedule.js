@@ -4,6 +4,7 @@ import { prefs } from './prefs'
 import { setPref } from './account'
 import { state, sorted, iso, hasData, prefill, saveNow, forget, markRamp } from './store'
 import { newId, V } from './schema'
+import { pauseOn } from './pause'
 
 export function lastDoneOf(day) { return sorted().find(s => s.day === day && hasData(s)) || null }
 // which plan to do now, from the plan's weekdays (week = Mon–Sun):
@@ -12,7 +13,7 @@ export function lastDoneOf(day) { return sorted().find(s => s.day === day && has
 //    e.g. Pull skipped on Tuesday → Wednesday or the weekend suggests Pull
 // 3) else the next scheduled plan not done yet this week, or Push of next week ("Następny")
 // A missed training is carried only within its week: a new week starts again from that week's schedule.
-// "Pomiń" (prefs.skips) = treated as done for that week. Without weekdays (own plan): the next training after the
+// "Pomiń" (prefs.skips) = treated as done for that week; so is a training whose day fell in a break. Without weekdays (own plan): the next training after the
 // last one done or skipped; after a break as long as the comeback gap the plan starts again from its first training.
 // Workouts without a plan (FREE) never move the rotation.
 // Done this week = done on any day this week (order can change). A plan done today doesn't count as missed.
@@ -37,7 +38,9 @@ export function suggestion(now = new Date()) {
   }
   const todays = sched.find(x => x.wd === wd)
   if (todays && !doneWeek.has(todays.day)) return { day: todays.day, kind: 'today' }
-  const missed = sched.find(x => x.wd < wd && !doneWeek.has(x.day))
+  // a training whose day fell in a break (injury, illness, trip) isn't carried as missed – the break skipped it
+  const dateOf = w => iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - wd + w))
+  const missed = sched.find(x => x.wd < wd && !doneWeek.has(x.day) && !pauseOn(dateOf(x.wd)))
   if (missed) return { day: missed.day, kind: 'missed' }
   const upcoming = sched.find(x => x.wd > wd && !doneWeek.has(x.day))
   return { day: (upcoming || sched[0]).day, kind: 'next' }

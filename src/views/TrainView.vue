@@ -40,7 +40,8 @@
           <button class="row press t-pause" @click="pauseTap"><ion-icon :icon="pauseNow ? snowOutline : medkitOutline" class="ri" /><div class="grow"><b>{{ pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja' }}</b><span>{{ pauseNow ? (pauseNow.to ? 'trwa do ' + fmtShort(pauseNow.to) : 'trwa do odwołania') + ' · seria stoi' : 'kontuzja, choroba, wyjazd – seria stoi, powrót lżej' }}</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
         </div>
       </div>
-      <PauseSheet :open="pauseOpen" @close="pauseOpen = false" @saved="state.flash = 'Przerwa zapisana – seria stoi'" />
+      <PauseSheet :open="pauseOpen" @close="pauseOpen = false" @saved="saved = true" />
+      <ion-toast :is-open="saved" :message="t('Przerwa zapisana – seria stoi')" :duration="2500" position="top" @didDismiss="saved = false" />
     </ion-content>
   </ion-page>
 </template>
@@ -50,7 +51,8 @@ import { addDoneDialog } from '../addDone'
 import { startFree } from '../startFlow'
 import { gw } from '../account'
 import { computed, ref } from 'vue'
-import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
+import { IonPage, IonContent, IonIcon, IonToast, useIonRouter } from '@ionic/vue'
+import { t } from '../i18n'
 import { createOutline, addCircleOutline, chevronForward, checkmark, medkitOutline, snowOutline, pauseCircleOutline } from 'ionicons/icons'
 import PauseSheet from './PauseSheet.vue'
 import { currentPause, endPause } from '../pause'
@@ -69,7 +71,7 @@ const NAMES = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb']
 const days = i => [1, 2, 3, 4, 5, 6, 0].filter(js => WEEKDAY_TO_DAY[js] === i).map(js => NAMES[js]).join(', ')
 // break: start one (injury, illness, trip) or end the running one
 const pauseNow = computed(() => { void prefs.pauses; return currentPause() })
-const pauseOpen = ref(false)
+const pauseOpen = ref(false), saved = ref(false)
 async function pauseTap() {
   if (!pauseNow.value) { pauseOpen.value = true; return }
   const r = await ask({ icon: pauseCircleOutline, color: '#0a84ff', title: 'Zakończyć przerwę?', message: 'Seria liczy się znowu od tego tygodnia.',

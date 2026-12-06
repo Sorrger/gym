@@ -169,6 +169,13 @@ ok(sug(22).day === 0 && sug(22).kind === 'missed', 'Sun, empty week → Push mis
 // unfinished but ticked counts; empty doesn't
 S(W(16), 0, {})
 ok(sug(16).day === 0, 'empty started workout does not count as done')
+// owner's case (Dec 6 2026): injury Wed–Fri, Legs was on Thursday → not "Zaległy" on Sunday, Push next
+reset()
+S(W(16), 0, { [bench]: done([60], [8]) }); S(W(17), 1, { 'Face pull na wyciągu': done([20], [12]) }); S(W(21), 3, { 'Wyciskanie na skosie na Smithie': done([40], [8]) })
+ok(sug(22).day === 2 && sug(22).kind === 'missed', 'without a break: Legs missed on Sunday')
+prefsM.prefs.pauses = [{ from: W(18), to: W(20), why: 'injury', t: 1 }]
+ok(sug(22).day === 0 && sug(22).kind === 'next', 'Legs day inside the break → not missed, Push next', sug(22))
+prefsM.prefs.pauses = []
 globalThis.T1 = { n, fails }
 // ---------- assisted numbers ----------
 reset()

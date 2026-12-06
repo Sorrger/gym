@@ -1381,8 +1381,6 @@ export const EN = {
   "dotknij, żeby wpisać": "tap to log",
   "zapisana dziś": "logged today",
   "Edytuj": "Edit",
-  "Dodaj skróty": "Add shortcuts",
-  "Edytuj skróty": "Edit shortcuts",
   "Raport miesiąca": "Monthly report",
   "Waga i ciało": "Weight and body",
   "Wyżej": "Up",
@@ -1492,6 +1490,7 @@ export const EN = {
 }
 
 export const PATTERNS = [
+  ["^(klatka|plecy|barki|ręce|nogi|pośladki|brzuch), (.+)$", "$1, $2"],
   ["^(\\d) dni → całe ciało: każda partia (\\d) razy w tygodniu$", "$1 days → full body: every muscle $2 times a week"],
   ["^Priorytet: (.+) → więcej serii na te partie$", "Priority: $1 → more sets for these parts"],
   ["^Ok\\. (\\d+) min → do (\\d+) ćwiczeń na trening$", "About $1 min → up to $2 exercises per workout"],
