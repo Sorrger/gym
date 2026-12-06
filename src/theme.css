@@ -207,49 +207,70 @@ ion-alert { --background: color-mix(in srgb, var(--app-card) 88%, transparent); 
 .look-fade, .look-fade * { transition: background-color .3s, color .3s, border-color .3s, box-shadow .3s !important; }
 .section-title.first { margin-top: 6px; }
 
-/* ---------- skins (Ustawienia → Wygląd → Motyw): the design language on top of the colours ---------- */
-/* the big surfaces every skin restyles */
-html[data-skin]:not([data-skin="classic"]) {
-  --skin-ink: var(--ion-text-color);
-}
-html[data-skin="sticker"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .banner, .sets, .last) {
-  border: 2px solid color-mix(in srgb, var(--ion-text-color) 16%, transparent) !important;
-  box-shadow: 4px 4px 0 var(--accent) !important;
-}
+/* ---------- skins (Ustawienia → Wygląd → Motyw): the design language on top of the colours ----------
+   Each skin restyles the same big surfaces, headings, main buttons and the tab bar. New skin: theme.js SKINS + a block here. */
+
+/* Naklejki – outlined stickers with a hard accent shadow, a little tilt, heavy type */
+html[data-skin="sticker"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .banner, .sets, .card.last) { border: 2px solid color-mix(in srgb, var(--ion-text-color) 18%, transparent) !important; box-shadow: 4px 4px 0 var(--accent) !important; }
+html:not(.ion-palette-dark)[data-skin="sticker"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .banner, .sets, .card.last) { border-color: color-mix(in srgb, var(--ion-text-color) 85%, transparent) !important; }
 html[data-skin="sticker"] .banner { transform: rotate(-1deg); }
 html[data-skin="sticker"] .wg:nth-child(odd) { transform: rotate(.8deg); }
 html[data-skin="sticker"] .wg:nth-child(even) { transform: rotate(-.8deg); }
 html[data-skin="sticker"] :is(.t-large, .section-title, .t-title) { font-weight: 900; letter-spacing: -1px; }
 html[data-skin="sticker"] :is(.go, .btn, .apply, .pv-btn) { border-radius: 999px !important; box-shadow: 4px 4px 0 var(--ion-text-color) !important; }
-html[data-skin="sticker"] ion-tab-bar { border: 2px solid color-mix(in srgb, var(--ion-text-color) 16%, transparent); box-shadow: 4px 4px 0 var(--accent) !important; }
+html[data-skin="sticker"] ion-tab-bar { border: 2px solid color-mix(in srgb, var(--ion-text-color) 18%, transparent); box-shadow: 4px 4px 0 var(--accent) !important; }
+html:not(.ion-palette-dark)[data-skin="sticker"] ion-tab-bar { border-color: color-mix(in srgb, var(--ion-text-color) 85%, transparent); }
 
+/* Neon – glowing accent edges on a dark haze */
 html[data-skin="neon"] ion-content { --background: radial-gradient(130% 45% at 50% -8%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 62%), var(--app-bg); }
-html[data-skin="neon"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .banner, .sets, .last) {
-  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent) !important;
-  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--accent) 18%, transparent) !important;
-}
+html[data-skin="neon"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .banner, .sets, .card.last) { border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent) !important; box-shadow: 0 0 22px -8px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--accent) 18%, transparent) !important; }
 html[data-skin="neon"] :is(.t-large, .section-title) { text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 55%, transparent); }
 html[data-skin="neon"] :is(.wg-n, .wg-v, .pv-stat b) { text-shadow: 0 0 16px color-mix(in srgb, var(--c, var(--accent)) 70%, transparent); }
 html[data-skin="neon"] :is(.go, .btn, .apply, .pv-btn) { box-shadow: 0 0 24px -4px color-mix(in srgb, var(--c, var(--accent)) 80%, transparent) !important; }
 html[data-skin="neon"] ion-tab-bar { border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: 0 0 30px -8px color-mix(in srgb, var(--accent) 70%, transparent) !important; }
 
+/* Szkło – see-through, blurred cards over soft accent blobs */
 html[data-skin="glass"] ion-content { --background: radial-gradient(55% 35% at 12% 8%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%), radial-gradient(50% 35% at 95% 32%, color-mix(in srgb, var(--accent-2) 35%, transparent), transparent 70%), radial-gradient(60% 40% at 30% 95%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%), var(--app-bg); }
-html[data-skin="glass"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .sets, .last) {
-  background: color-mix(in srgb, var(--app-card) 58%, transparent) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, .5) !important; box-shadow: 0 8px 28px rgba(0, 0, 0, .08) !important;
-}
-html.ion-palette-dark[data-skin="glass"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .sets, .last) {
-  border-color: rgba(255, 255, 255, .12) !important; box-shadow: 0 10px 30px rgba(0, 0, 0, .35) !important;
-}
+html[data-skin="glass"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .sets, .card.last) { background: color-mix(in srgb, var(--app-card) 58%, transparent) !important; -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255, 255, 255, .55) !important; box-shadow: 0 8px 28px rgba(0, 0, 0, .08) !important; }
+html.ion-palette-dark[data-skin="glass"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .sets, .card.last) { border-color: rgba(255, 255, 255, .12) !important; box-shadow: 0 10px 30px rgba(0, 0, 0, .35) !important; }
+html[data-skin="glass"] ion-tab-bar { --background: color-mix(in srgb, var(--app-card) 55%, transparent); border: 1px solid rgba(255, 255, 255, .3); }
 
-html[data-skin="retro"] { --num-font: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-html[data-skin="retro"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .banner, .sets, .last) {
-  border: 2px solid var(--ion-text-color) !important; box-shadow: 3px 3px 0 var(--ion-text-color) !important;
-}
+/* Retro – ink outlines, offset print shadow, serif headings, typewriter numbers */
+html[data-skin="retro"] :is(.wg-n, .wg-v, .tb-big, .pv-stat b, .sk-hero b, .day) { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: -.5px; }
+html[data-skin="retro"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .banner, .sets, .card.last) { border: 2px solid var(--ion-text-color) !important; box-shadow: 3px 3px 0 var(--ion-text-color) !important; }
 html[data-skin="retro"] :is(.t-large, .section-title, .t-title, .t-head, .b-name) { font-family: ui-serif, "New York", Georgia, "Times New Roman", serif; font-weight: 800; letter-spacing: -.3px; }
 html[data-skin="retro"] :is(.go, .btn, .apply, .pv-btn) { border: 2px solid var(--ion-text-color) !important; box-shadow: 3px 3px 0 var(--ion-text-color) !important; }
 html[data-skin="retro"] ion-tab-bar { border: 2px solid var(--ion-text-color); box-shadow: 3px 3px 0 var(--ion-text-color) !important; }
+
+/* Miękki – soft raised surfaces (neumorphism): cards in the background's own colour, light from the top left */
+html[data-skin="soft"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .sets, .card.last) { background: var(--app-bg) !important; border: 0 !important; box-shadow: 7px 7px 16px rgba(0, 0, 0, .13), -7px -7px 16px rgba(255, 255, 255, .9) !important; }
+html.ion-palette-dark[data-skin="soft"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .sets, .card.last) { box-shadow: 7px 7px 16px rgba(0, 0, 0, .7), -6px -6px 14px rgba(255, 255, 255, .05) !important; }
+html[data-skin="soft"] .banner { box-shadow: 7px 7px 16px rgba(0, 0, 0, .13), -7px -7px 16px rgba(255, 255, 255, .9) !important; border: 0 !important; }
+html.ion-palette-dark[data-skin="soft"] .banner { box-shadow: 7px 7px 16px rgba(0, 0, 0, .7), -6px -6px 14px rgba(255, 255, 255, .05) !important; }
+html[data-skin="soft"] :is(.go, .btn, .apply, .pv-btn) { box-shadow: 5px 5px 12px rgba(0, 0, 0, .18), -4px -4px 10px rgba(255, 255, 255, .6) !important; }
+html.ion-palette-dark[data-skin="soft"] :is(.go, .btn, .apply, .pv-btn) { box-shadow: 5px 5px 12px rgba(0, 0, 0, .6), -3px -3px 8px rgba(255, 255, 255, .05) !important; }
+html[data-skin="soft"] :is(.t-large, .section-title, .t-title) { font-weight: 650; letter-spacing: -.4px; }
+html[data-skin="soft"] ion-tab-bar { --background: var(--app-bg); box-shadow: 6px 6px 16px rgba(0, 0, 0, .14), -6px -6px 16px rgba(255, 255, 255, .85) !important; }
+html.ion-palette-dark[data-skin="soft"] ion-tab-bar { box-shadow: 6px 6px 16px rgba(0, 0, 0, .7), -5px -5px 12px rgba(255, 255, 255, .05) !important; }
+
+/* Sport – race-number type: italic, uppercase, heavy; a colour bar on the side of every card, stripes on the banner */
+html[data-skin="sport"] :is(.t-large, .section-title, .t-title) { font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: -.5px; }
+html[data-skin="sport"] :is(.t-head, .wg-l, .grp-h, .b-name) { font-style: italic; text-transform: uppercase; letter-spacing: .3px; font-weight: 800; }
+html[data-skin="sport"] :is(.wg-n, .wg-v, .b-plan, .pv-banner b) { font-style: italic; font-weight: 900; }
+html[data-skin="sport"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .banner, .sets, .card.last) { border: 0 !important; border-left: 5px solid var(--c, var(--accent)) !important; box-shadow: none !important; }
+html[data-skin="sport"] :is(.banner, .pv-banner) { background-image: repeating-linear-gradient(115deg, rgba(255, 255, 255, .06) 0 10px, transparent 10px 22px) !important; }
+html[data-skin="sport"] :is(.go, .btn, .apply, .pv-btn) { font-style: italic; text-transform: uppercase; letter-spacing: .5px; transform: skewX(-6deg); }
+
+/* Kropki – dot grid background, dashed edges, mono labels (dot-matrix devices) */
+html[data-skin="dots"] :is(.wg-n, .wg-v, .tb-big, .pv-stat b, .sk-hero b, .day) { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: -.5px; }
+html[data-skin="dots"] ion-content { --background: radial-gradient(circle, color-mix(in srgb, var(--ion-text-color) 16%, transparent) 1px, transparent 1.6px) 0 0 / 14px 14px, var(--app-bg); }
+html[data-skin="dots"] :is(.card, .ios-group, .stats, .tab-banner, .wg, .plan, .free, .ready, .rep, .row-card, .brk, .pp-card, .hist-list, .skip-row, .pv-card, .pv-banner, .sk-lv, .banner, .sets, .card.last) { border: 1.5px dashed color-mix(in srgb, var(--ion-text-color) 32%, transparent) !important; box-shadow: none !important; }
+html[data-skin="dots"] :is(.t-large, .section-title, .t-title) { font-family: ui-monospace, "SF Mono", Menlo, monospace; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+html[data-skin="dots"] :is(.t-head, .wg-l, .grp-h, .t-foot, .b-name) { font-family: ui-monospace, "SF Mono", Menlo, monospace; text-transform: uppercase; letter-spacing: .8px; }
+html[data-skin="dots"] :is(.go, .btn, .apply, .pv-btn) { border-radius: 999px !important; font-family: ui-monospace, "SF Mono", Menlo, monospace; text-transform: uppercase; letter-spacing: 1px; }
+html[data-skin="dots"] ion-tab-bar { border: 1.5px dashed color-mix(in srgb, var(--ion-text-color) 30%, transparent); }
+
 /* the Wygląd preview shows the skin's background too */
 html[data-skin="neon"] .pv { background: radial-gradient(130% 45% at 50% -8%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 62%), var(--app-bg) !important; }
 html[data-skin="glass"] .pv { background: radial-gradient(55% 35% at 12% 8%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%), radial-gradient(50% 35% at 95% 40%, color-mix(in srgb, var(--accent-2) 35%, transparent), transparent 70%), var(--app-bg) !important; }
+html[data-skin="dots"] .pv { background: radial-gradient(circle, color-mix(in srgb, var(--ion-text-color) 16%, transparent) 1px, transparent 1.6px) 0 0 / 12px 12px, var(--app-bg) !important; }

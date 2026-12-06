@@ -1,5 +1,5 @@
 import './nobounce'
-import { createApp } from 'vue'
+import { createApp, watch } from 'vue'
 import { IonicVue } from '@ionic/vue'
 import { pageAnim } from './pageAnim'
 import { createRouter, createWebHashHistory } from '@ionic/vue-router'
@@ -10,14 +10,15 @@ import { initCloud } from './cloud'
 import { initWeights } from './weight'
 import { initMeasures } from './measures'
 import { initPhotos } from './photos'
-import { initAccount, account } from './account'
+import { initAccount, account, setPref } from './account'
+import { prefs } from './prefs'
 import { initI18n, addPhrases, lang, loadLang } from './i18n'
 import { initErrors, log as logError } from './errors'
 initErrors()
 import { initUpdater } from './updater'
 import { initPlan } from './customPlan'
 import { enableStatsCache } from './stats'
-import { applyLook } from './theme'
+import { applyLook, adoptLook, onLookSaved, look, lookIsDefault } from './theme'
 applyLook() // before anything is drawn, so there is no flash of the wrong colours
 
 import '@ionic/vue/css/core.css'
@@ -108,6 +109,11 @@ router.beforeEach(to => {
 enableStatsCache()
 const langReady = loadLang().catch(() => {}) // English dictionary only on English phones
 initPlan().then(load).then(() => initAccount().catch(() => {})).then(() => langReady).then(() => {
+  // Wygląd in the account: take the saved one, or move this phone's own look into the account once
+  if (prefs.look) adoptLook(prefs.look)
+  else if (!lookIsDefault()) setPref('look', JSON.parse(JSON.stringify(look)))
+  onLookSaved(l => setPref('look', l))
+  watch(() => prefs.look, l => adoptLook(l), { deep: true })
   initCloud()
   initWeights()
   initMeasures()

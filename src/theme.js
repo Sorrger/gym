@@ -34,7 +34,10 @@ export const SKINS = [
   { id: 'sticker', name: 'Naklejki', sub: 'grube ramki, twarde cienie', radius: 'l' },
   { id: 'neon', name: 'Neon', sub: 'ciemny, świecące krawędzie', mode: 'dark' },
   { id: 'glass', name: 'Szkło', sub: 'przezroczyste karty na kolorze' },
-  { id: 'retro', name: 'Retro', sub: 'ostre rogi, tusz, maszynopis', radius: 's' }
+  { id: 'retro', name: 'Retro', sub: 'ostre rogi, tusz, maszynopis', radius: 's' },
+  { id: 'soft', name: 'Miękki', sub: 'wypukłe karty, delikatne cienie', radius: 'l' },
+  { id: 'sport', name: 'Sport', sub: 'pochylone litery, pasek koloru', radius: 's' },
+  { id: 'dots', name: 'Kropki', sub: 'siatka kropek, kreski, mono' }
 ]
 // ready colour sets = a style + an accent (+ card look); one tap sets them, everything stays adjustable below
 export const THEMES = [
@@ -109,7 +112,20 @@ export function applyLook() {
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', bg))
 }
 
-const save = () => { try { localStorage.setItem('look', JSON.stringify(look)) } catch {} }
+// the look lives on the phone (localStorage, read before the first paint) and in the account (prefs.look → backup /
+// future database), so a new phone or a restore gets it back; main.js connects the two
+let saver = null
+/** @param {(l: object) => void} fn called with a copy after every change made here */
+export const onLookSaved = fn => { saver = fn }
+const keep = () => { try { localStorage.setItem('look', JSON.stringify(look)) } catch {} }
+const save = () => { keep(); saver?.(JSON.parse(JSON.stringify(look))) }
+/** a look from the account (sync, restore, another phone): taken only when it differs */
+export function adoptLook(l) {
+  if (!l || typeof l !== 'object') return
+  const next = { ...DEFAULT_LOOK, ...l }
+  if (Object.keys(next).every(k => next[k] === look[k])) return
+  Object.assign(look, next); keep(); applyLook()
+}
 // colours cross-fade instead of jumping (View Transitions where the browser has them, else a short CSS fade)
 let fadeT = 0
 function smooth(fn) {

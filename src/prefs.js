@@ -45,6 +45,7 @@ export const DEFAULT_PREFS = {
   kcalOn: true,     // calories card on the Waga page
   measuresOn: true, // circumferences (Obwody card + shortcut)
   photosOn: true,   // progress photos (Postępy → Ciało), kept only on the phone
+  look: /** @type {object|null} */ (null), // Wygląd (theme.js look): also kept in localStorage for the first paint
   weekOn: true,     // Start: "Ten tydzień" strip
   lastOn: true,     // Start: last workout card
   recordsOn: true,  // record pop-up during a workout + records card on the summary

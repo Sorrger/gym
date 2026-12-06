@@ -31,12 +31,16 @@ await p.goto('http://localhost:4173/#/settings/look'); await p.waitForTimeout(80
 await p.locator('.st', { hasText: 'Klasyczny' }).click(); await p.locator('.seg3 button', { hasText: 'Jak telefon' }).click()
 // skins: the design language on top of the colours; the accent stays
 { const acc0 = await p.evaluate(() => JSON.parse(localStorage.getItem('look') || '{}').accent)
-  expect(await p.locator('.skn').count() === 5, 'Wygląd: 5 skins to pick', await p.locator('.skn').count())
+  expect(await p.locator('.skn').count() === 8, 'Wygląd: 8 skins to pick', await p.locator('.skn').count())
   await p.locator('.skn', { hasText: 'Naklejki' }).click(); await p.waitForTimeout(500)
   const s1 = await p.evaluate(() => ({ skin: document.documentElement.dataset.skin, acc: JSON.parse(localStorage.getItem('look') || '{}').accent, sh: getComputedStyle(document.querySelector('.pv-card')).boxShadow }))
   expect(s1.skin === 'sticker' && s1.acc === acc0 && /4px 4px 0px/.test(s1.sh), 'Naklejki: hard shadow on cards, same accent', s1)
   await p.locator('.skn', { hasText: 'Neon' }).click(); await p.waitForTimeout(500)
   expect(await p.evaluate(() => document.documentElement.dataset.skin === 'neon' && document.documentElement.classList.contains('ion-palette-dark')), 'Neon: dark mode')
+  const saved = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const g = r.result.transaction('keyval').objectStore('keyval').get('profile'); g.onsuccess = () => res(g.result?.prefs?.look || null) } }))
+  expect(saved?.skin === 'neon' && saved?.mode === 'dark', 'the look is saved in the account (backup / database)', saved)
+  // a phone that only has the account (e.g. restored): the look comes from it
+  await p.evaluate(() => localStorage.removeItem('look'))
   await p.reload(); await p.waitForTimeout(1500)
   expect(await p.evaluate(() => document.documentElement.dataset.skin) === 'neon' && await p.locator('.skn.on', { hasText: 'Neon' }).count() === 1, 'skin kept after reload')
   await p.locator('.skn', { hasText: 'Klasyczny' }).click(); await p.locator('.seg3 button', { hasText: 'Jak telefon' }).click(); await p.waitForTimeout(400)

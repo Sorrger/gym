@@ -74,7 +74,7 @@
     </div>
 
     <button v-if="!isDef" class="btn plain reset press" @click="resetLook">Przywróć domyślny wygląd</button>
-    <p class="section-foot">Wygląd zapisuje się tylko na tym telefonie.</p>
+    <p class="section-foot">Wygląd zapisuje się na Twoim koncie – wraca na nowym telefonie i z kopii.</p>
   </div>
 </template>
 
@@ -172,6 +172,14 @@ function pickOwn(v, fast) {
 .sk-glass .s-card { background: color-mix(in srgb, var(--card) 50%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.45); }
 .sk-retro .s-card { border: 1.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); border-radius: 3px; }
 .sk-retro .s-btn { border-radius: 3px; border: 1.5px solid var(--ink); }
+.sk-soft { background: var(--bg); }
+.sk-soft .s-card { background: var(--bg); box-shadow: 3px 3px 6px rgba(0,0,0,.18), -3px -3px 6px rgba(255,255,255,.7); border-radius: 9px; }
+.ion-palette-dark .sk-soft .s-card { box-shadow: 3px 3px 6px rgba(0,0,0,.7), -2px -2px 5px rgba(255,255,255,.06); }
+.sk-sport .s-card { border-left: 3px solid var(--acc); border-radius: 3px; }
+.sk-sport .s-btn { transform: skewX(-10deg); border-radius: 3px; }
+.sk-dots { background: radial-gradient(circle, var(--ln) 1px, transparent 1.4px) 0 0 / 7px 7px, var(--bg); }
+.sk-dots .s-card { border: 1px dashed var(--ln); background: var(--card); }
+.sk-dots .s-btn { border-radius: 99px; }
 .styles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .st { border: 0; border-radius: 14px; padding: 8px; background: var(--app-field); display: flex; flex-direction: column; align-items: flex-start; text-align: left; font: inherit; color: var(--ion-text-color); }
 .st.on { box-shadow: inset 0 0 0 2px var(--accent); }
