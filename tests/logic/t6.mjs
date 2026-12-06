@@ -293,4 +293,18 @@ clear()
   ok(lc && Math.abs(lc.frames[0].t) < 30 || Math.abs(Math.abs(lc.frames[0].t) - 180) < 30, 'anim: dumbbell leg curl is drawn lying (forced option reaches the scene)', lc?.frames[0].t)
 }
 
+{ // breaks: edit replaces the same one (same t), old entries without t match by start + reason; delete removes only it
+  const { pauseM: P, prefsM } = await import('./b.mjs')
+  const keep = prefsM.prefs.pauses
+  prefsM.prefs.pauses = [{ from: '2026-11-01', to: '2026-11-05', why: 'injury', sev: 'mid', t: 7 }, { from: '2026-10-01', to: '2026-10-03', why: 'ill' }]
+  P.savePause({ from: '2026-11-02', to: '2026-11-09', why: 'ill' }, prefsM.prefs.pauses[0])
+  const a = prefsM.prefs.pauses
+  ok(a.length === 2 && a.find(x => x.t === 7)?.why === 'ill' && a.find(x => x.t === 7)?.to === '2026-11-09', 'break edit: same break changed, none added', a)
+  P.savePause({ from: '2026-10-01', to: '2026-10-04', why: 'ill' }, { from: '2026-10-01', to: '2026-10-03', why: 'ill' })
+  ok(prefsM.prefs.pauses.length === 2 && prefsM.prefs.pauses.some(x => x.to === '2026-10-04'), 'break edit: an old break without a time stamp is found by start + reason')
+  P.deletePause(prefsM.prefs.pauses.find(x => x.t === 7))
+  ok(prefsM.prefs.pauses.length === 1 && prefsM.prefs.pauses[0].from === '2026-10-01', 'break delete: only that break goes')
+  prefsM.prefs.pauses = keep
+}
+
 globalThis.T6 = { n, fails }

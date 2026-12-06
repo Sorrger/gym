@@ -46,7 +46,7 @@
           <button v-if="selected" class="clear" @click="selected = null">Cały miesiąc</button>
         </div>
         <div v-if="breaks.length" class="breaks">
-          <div v-for="p in breaks" :key="p.t || p.from" class="brk"><ion-icon :icon="snowOutline" /><div><b>{{ pauseLabel(p) }}</b><span class="num">{{ pauseDates(p) }} · seria stała</span></div></div>
+          <button v-for="p in breaks" :key="p.t || p.from" class="brk press" @click="editPause = p"><ion-icon :icon="snowOutline" /><div><b>{{ pauseLabel(p) }}</b><span class="num">{{ pauseDates(p) }} · seria stała</span></div><ion-icon :icon="chevronForward" class="brk-chev" /></button>
         </div>
         <ion-list :inset="true" v-if="shown.length" class="hist-list">
           <ion-item-sliding v-for="s in shown" :key="s.id">
@@ -80,6 +80,7 @@
         <p class="hint" v-if="shown.length">Dotknij trening: szczegóły, tętno, edycja. Przesuń w lewo, żeby usunąć.</p>
       </div>
     </ion-content>
+    <PauseSheet :open="!!editPause" :edit="editPause" @close="editPause = null" />
   </ion-page>
 </template>
 
@@ -87,6 +88,7 @@
 import { LOC } from '../i18n'
 import { prefs } from '../prefs'
 import { pauseOn, pausesIn, pauseLabel, pauseDates } from '../pause'
+import PauseSheet from './PauseSheet.vue'
 import { gw } from '../account'
 import { volumeOf, fmtTon } from '../stats'
 import { useScrolled } from '../useScrolled'
@@ -122,6 +124,7 @@ const cells = computed(() => {
   })
 })
 // breaks (injury, illness, trip) in this month, or on the picked day
+const editPause = ref(null) // a saved break opened for editing / deleting
 const breaks = computed(() => { void prefs.pauses; const m = prefix.value; return selected.value ? pausesIn(selected.value, selected.value) : pausesIn(m + '-01', m + '-31') })
 const monthList = computed(() => all.value.filter(s => s.date.startsWith(prefix.value)))
 const monthVol = computed(() => monthList.value.reduce((a, s) => a + volumeOf(s), 0))
@@ -173,8 +176,10 @@ async function ask(s) {
 .day .snow { position: absolute; bottom: 1px; font-size: 10px; }
 .legend .rest-i { background: repeating-linear-gradient(135deg, #0a84ff 0 2px, color-mix(in srgb, #0a84ff 35%, transparent) 2px 4px); }
 .breaks { margin: 0 16px 10px; display: flex; flex-direction: column; gap: 8px; }
-.brk { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-lg, 18px); background: var(--app-card); box-shadow: var(--app-shadow); }
+.brk { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; font: inherit; color: inherit; text-align: left; padding: 12px 14px; border-radius: var(--r-lg, 18px); background: var(--app-card); box-shadow: var(--app-shadow); }
 .brk > ion-icon { flex: none; width: 34px; height: 34px; padding: 7px; box-sizing: border-box; border-radius: 10px; color: #0a84ff; background: color-mix(in srgb, #0a84ff 15%, transparent); }
+.brk > div { flex: 1; }
+.brk .brk-chev { flex: none; color: var(--app-muted); font-size: 18px; }
 .brk b { display: block; font-size: 15px; font-weight: 600; }
 .brk span { font-size: 13px; color: var(--app-muted); }
 .marks { position: absolute; bottom: 3px; display: flex; gap: 2px; }

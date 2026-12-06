@@ -1,10 +1,11 @@
 <!-- Break from training (injury, illness, trip): reason, quick lengths or any range on a month calendar
-     (tap the first day, then the last; the days between get a light band). Can start up to a week back. -->
+     (tap the first day, then the last; the days between get a light band). Can start up to a week back.
+     edit = a saved break: everything filled in, Save replaces it, plus Delete. -->
 <template>
   <ion-modal :is-open="open" :initial-breakpoint="1" :breakpoints="[0, 1]" class="pause-sheet" @didDismiss="emit('close')" @willPresent="reset">
     <div class="ps">
       <div class="ps-head">
-        <b>Przerwa od treningów</b>
+        <b>{{ edit ? 'Edytuj przerwę' : 'Przerwa od treningów' }}</b>
         <button class="ps-x press" @click="emit('close')" aria-label="Zamknij"><ion-icon :icon="close" /></button>
       </div>
       <p class="ps-sub">Seria się zatrzyma i nie spadnie do zera. Tygodnie przerwy nie liczą się ani na plus, ani na minus.</p>
@@ -46,7 +47,8 @@
       </div>
 
       <p class="ps-range num">{{ rangeText }}</p>
-      <button class="btn block ps-go press" :disabled="!from" @click="save">Zapisz przerwę</button>
+      <button class="btn block ps-go press" :disabled="!from" @click="save">{{ edit ? 'Zapisz zmiany' : 'Zapisz przerwę' }}</button>
+      <button v-if="edit" class="btn block plain ps-del press" @click="remove"><ion-icon :icon="trashOutline" /> Usuń przerwę</button>
     </div>
   </ion-modal>
 </template>
@@ -54,17 +56,17 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { IonModal, IonIcon } from '@ionic/vue'
-import { close, chevronBack, chevronForward } from 'ionicons/icons'
+import { close, chevronBack, chevronForward, trashOutline } from 'ionicons/icons'
 import { LOC, t } from '../i18n'
 import { prefs } from '../prefs'
-import { setPref } from '../account'
 import { iso } from '../dates'
 import { AREAS, SEVERITY } from '../injury'
-import { WHY } from '../pause'
+import { WHY, savePause, deletePause } from '../pause'
+import { ask } from '../dialog'
 import { injuryRamp } from '../comeback'
 
-defineProps({ open: Boolean })
-const emit = defineEmits(['close', 'saved'])
+const props = defineProps({ open: Boolean, edit: { type: Object, default: null } })
+const emit = defineEmits(['close', 'saved', 'deleted'])
 
 const BACK_DAYS = 7
 const QUICK = [{ d: 7, t: '1 tydz.' }, { d: 14, t: '2 tyg.' }, { d: 28, t: '4 tyg.' }, { d: 0, t: 'Do odwołania' }]
@@ -72,7 +74,8 @@ const addD = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate()
 const fmt = s => new Date(s + 'T12:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'short' })
 
 const today = ref(iso(new Date()))
-const minDay = computed(() => addD(today.value, -BACK_DAYS))
+// editing an older break: its own start stays reachable
+const minDay = computed(() => { const m = addD(today.value, -BACK_DAYS); return props.edit?.from && props.edit.from < m ? props.edit.from : m })
 const maxDay = computed(() => addD(today.value, 180))
 const why = ref('injury'), from = ref(''), to = ref(''), open_ = ref(false), sev = ref('light'), area = ref([])
 const flipArea = k => { area.value = area.value.includes(k) ? area.value.filter(x => x !== k) : [...area.value, k] }
@@ -89,6 +92,13 @@ const view = ref(new Date())
 
 function reset() {
   today.value = iso(new Date())
+  const e = props.edit
+  if (e) {
+    why.value = e.why || 'other'; sev.value = e.sev || 'light'; area.value = [...(e.area || [])]
+    from.value = e.from; to.value = e.to || ''; open_.value = !e.to
+    view.value = new Date(e.from + 'T12:00')
+    return
+  }
   why.value = 'injury'; sev.value = 'light'; area.value = []; from.value = today.value; to.value = addD(today.value, 13); open_.value = false
   view.value = new Date()
 }
@@ -135,8 +145,14 @@ const rangeText = computed(() => {
 function save() {
   if (!from.value) return
   const end = open_.value ? null : (to.value || from.value)
-  setPref('pauses', [...(prefs.pauses || []).slice(-30), { from: from.value, to: end, why: why.value, t: Date.now(), ...(why.value === 'injury' ? { sev: sev.value, area: [...area.value] } : {}) }])
+  savePause({ from: from.value, to: end, why: why.value, ...(why.value === 'injury' ? { sev: sev.value, area: [...area.value] } : {}) }, props.edit)
   emit('saved'); emit('close')
+}
+async function remove() {
+  const r = await ask({ icon: trashOutline, color: 'var(--app-bad)', title: 'Usunąć przerwę?', message: 'Tygodnie tej przerwy znowu będą się liczyć do serii normalnie.',
+    buttons: [{ text: 'Usuń', role: 'ok', kind: 'danger' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  if (r.role !== 'ok') return
+  deletePause(props.edit); emit('deleted'); emit('close')
 }
 </script>
 
@@ -185,5 +201,6 @@ function save() {
 .pause-sheet .ps-day.open.mid::before { background: linear-gradient(90deg, color-mix(in srgb, #0a84ff 16%, transparent), color-mix(in srgb, #0a84ff 7%, transparent)); }
 .pause-sheet .ps-day.s span, .pause-sheet .ps-day.e span { background: #0a84ff; color: #fff; font-weight: 700; box-shadow: none; }
 .pause-sheet .ps-range { margin: 0; text-align: center; font-size: 15px; font-weight: 600; }
-.pause-sheet .ps-go { background: #0a84ff; color: #fff; font-weight: 700; }
+.pause-sheet .ps-del { margin-top: 8px; color: var(--app-bad); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.ps-go { background: #0a84ff; color: #fff; font-weight: 700; }
 </style>

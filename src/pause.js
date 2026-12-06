@@ -29,3 +29,13 @@ export function pauseLabel(p) {
 }
 /** "3.12–5.12" / "od 3.12" (still running) */
 export const pauseDates = p => (p.to ? (p.to === p.from ? fmtShort(p.from) : fmtShort(p.from) + '–' + fmtShort(p.to)) : 'od ' + fmtShort(p.from))
+
+// the same break again: by its time stamp, older entries without one by start + reason
+const same = (a, b) => (a.t && b.t ? a.t === b.t : a.from === b.from && a.why === b.why)
+/** save a new break, or replace `old` (edit) with `p` */
+export function savePause(p, old = null) {
+  const rest = (prefs.pauses || []).filter(q => !(old && same(q, old)))
+  setPref('pauses', [...rest.slice(-30), { ...p, t: old?.t || p.t || Date.now() }].sort((a, b) => a.from.localeCompare(b.from)))
+}
+/** delete a break (the weeks it covered count normally again) */
+export function deletePause(p) { setPref('pauses', (prefs.pauses || []).filter(q => !same(q, p))) }

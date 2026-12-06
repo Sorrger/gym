@@ -40,7 +40,7 @@
           <button class="row press t-pause" @click="pauseTap"><ion-icon :icon="pauseNow ? snowOutline : medkitOutline" class="ri" /><div class="grow"><b>{{ pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja' }}</b><span>{{ pauseNow ? (pauseNow.to ? 'trwa do ' + fmtShort(pauseNow.to) : 'trwa do odwołania') + ' · seria stoi' : 'kontuzja, choroba, wyjazd – seria stoi, powrót lżej' }}</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
         </div>
       </div>
-      <PauseSheet :open="pauseOpen" @close="pauseOpen = false" @saved="saved = true" />
+      <PauseSheet :open="pauseOpen" :edit="pauseEdit" @close="pauseOpen = false; pauseEdit = null" @saved="saved = true" />
       <ion-toast :is-open="saved" :message="t('Przerwa zapisana – seria stoi')" :duration="2500" position="top" @didDismiss="saved = false" />
     </ion-content>
   </ion-page>
@@ -71,12 +71,13 @@ const NAMES = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb']
 const days = i => [1, 2, 3, 4, 5, 6, 0].filter(js => WEEKDAY_TO_DAY[js] === i).map(js => NAMES[js]).join(', ')
 // break: start one (injury, illness, trip) or end the running one
 const pauseNow = computed(() => { void prefs.pauses; return currentPause() })
-const pauseOpen = ref(false), saved = ref(false)
+const pauseOpen = ref(false), pauseEdit = ref(null), saved = ref(false)
 async function pauseTap() {
   if (!pauseNow.value) { pauseOpen.value = true; return }
   const r = await ask({ icon: pauseCircleOutline, color: '#0a84ff', title: 'Zakończyć przerwę?', message: 'Seria liczy się znowu od tego tygodnia.',
-    buttons: [{ text: 'Zakończ przerwę', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+    buttons: [{ text: 'Zakończ przerwę', role: 'ok', kind: 'primary' }, { text: 'Edytuj przerwę', role: 'edit', kind: 'soft' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   if (r.role === 'ok') endPause()
+  else if (r.role === 'edit') { pauseEdit.value = pauseNow.value; pauseOpen.value = true }
 }
 const active = computed(() => { void state.sessions; return activeSession() })
 const sug = computed(() => { void state.sessions; return suggestion() })

@@ -59,5 +59,27 @@ if (await p.locator('.ps-why button:visible', { hasText: 'Kontuzja' }).count()) 
   const how2 = await p.locator('.ps-how:visible').innerText(); console.log('slow how:', how2.slice(0, 70))
   if (!/50%/.test(how2) || !/5 treningów/.test(how2)) fail('break sheet follows the pace (slow: 50%, 5 workouts)')
 } else console.log('(break already on – sheet check skipped)')
+// 4) a saved break can be edited and deleted from Historia (tap its row)
+{
+  const prefsNow = () => p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const g = r.result.transaction('keyval').objectStore('keyval').get('profile'); g.onsuccess = () => res(g.result?.prefs?.pauses || []) } }))
+  const t0 = (await prefsNow())[0]?.t
+  await p.goto('http://localhost:4173/#/tabs/history'); await p.reload(); await p.waitForTimeout(1500)
+  const row = p.locator('.brk:visible').first()
+  if (!(await row.count())) fail('history: the break row')
+  else {
+    await row.click(); await p.waitForTimeout(800)
+    if (!/Edytuj przerwę/.test(await p.locator('.ps-head:visible').innerText())) fail('history: tapping a break opens it for editing')
+    if (!(await p.locator('.ps-why button.on:visible', { hasText: 'Kontuzja' }).count())) fail('edit: the saved reason is preselected')
+    await p.locator('.ps-why button:visible', { hasText: 'Choroba' }).click()
+    await p.locator('.ps-go:visible').click(); await p.waitForTimeout(800)
+    const after = await prefsNow()
+    if (!(after.length === 1 && after[0].why === 'ill' && after[0].t === t0)) fail('edit: the same break changed, not a new one', JSON.stringify(after))
+    await p.locator('.brk:visible').first().click(); await p.waitForTimeout(800)
+    await p.locator('.ps-del:visible').click(); await p.waitForTimeout(500)
+    await p.locator('.dlg-btn', { hasText: 'Usuń' }).click(); await p.waitForTimeout(800)
+    if ((await prefsNow()).length !== 0) fail('delete: the break is gone')
+    if (await p.locator('.brk:visible').count()) fail('delete: the row is gone from Historia')
+  }
+}
 console.log('errs', errs); if (errs.filter(e => !/ionPageElement/.test(e)).length) fail('page errors')
 await b.close()

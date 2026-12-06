@@ -104,7 +104,7 @@
       </div>
 
       <StreakSheet :open="streakOpen" :streak="streak" :paused="!!pauseNow" @close="streakOpen = false" @pause="streakOpen = false; askLater()" @endpause="streakOpen = false; endPause()" />
-      <PauseSheet :open="pauseOpen" @close="pauseOpen = false" @saved="state.flash = 'Przerwa zapisana – seria stoi'" />
+      <PauseSheet :open="pauseOpen" :edit="pauseEdit" @close="pauseOpen = false; pauseEdit = null" @saved="state.flash = 'Przerwa zapisana – seria stoi'" />
       <ion-toast :is-open="!!state.flash" :message="t(state.flash)" :duration="2500" position="top" @didDismiss="state.flash = ''" />
     </ion-content>
   </ion-page>
@@ -197,7 +197,7 @@ const streak = computed(() => { void state.sessions; return weekStreak(streakNee
 const pauseNow = computed(() => { void prefs.pauses; return currentPause() })
 const pauseText = computed(() => (pauseNow.value ? (pauseNow.value.to ? 'przerwa do ' + fmtShort(pauseNow.value.to) : 'przerwa') : ''))
 // the break sheet: reason, quick lengths or any range on a calendar (up to a week back)
-const pauseOpen = ref(false)
+const pauseOpen = ref(false), pauseEdit = ref(null)
 function askPause() { pauseOpen.value = true }
 const streakOpen = ref(false)
 // one sheet at a time: let the Seria sheet close first
@@ -217,8 +217,9 @@ const streakWeeks = computed(() => {
 const weekFrozen = computed(() => !!streakWeeks.value.at(-1)?.pz)
 async function endPauseAsk() {
   const r = await ask({ icon: pauseCircleOutline, color: '#0a84ff', title: 'Zakończyć przerwę?', message: (pauseNow.value?.to ? 'Przerwa trwa do ' + fmtShort(pauseNow.value.to) + '.' : 'Przerwa trwa do odwołania.') + ' Seria liczy się znowu od tego tygodnia.',
-    buttons: [{ text: 'Zakończ przerwę', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+    buttons: [{ text: 'Zakończ przerwę', role: 'ok', kind: 'primary' }, { text: 'Edytuj przerwę', role: 'edit', kind: 'soft' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   if (r.role === 'ok') endPause()
+  else if (r.role === 'edit') { pauseEdit.value = pauseNow.value; pauseOpen.value = true }
 }
 // the last finished workout: a quick look back + a way into its details
 const last = computed(() => { void state.sessions; return doneSessions().find(s => s.finished) || null })
