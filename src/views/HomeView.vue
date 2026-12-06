@@ -53,15 +53,13 @@
 
         <!-- widgets: streak (tall, flame colour, last 8 weeks), body weight, records -->
         <div class="widgets home-stats">
-          <div class="wg wg-streak press s-tile" :class="{ paused: !!pauseNow }" :style="{ '--c': flameCol }" role="button" @click="pickStreak" aria-label="Ile treningów w tygodniu liczy się do serii">
+          <div class="wg wg-streak press s-tile" :class="{ paused: !!pauseNow }" :style="{ '--c': flameCol }" role="button" @click="streakOpen = true" aria-label="Seria: poziomy ognia i ile treningów w tygodniu">
             <div class="wg-top"><StatIco name="flame" :streak="streak" :paused="!!pauseNow" big /><span class="wg-l">Seria</span>
               <button class="w-plus s-plus" :class="{ snow: !!pauseNow }" :aria-label="pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja'" @click.stop="pauseNow ? endPauseAsk() : askPause()"><ion-icon v-if="pauseNow" :icon="snowOutline" /><template v-else>+</template></button></div>
             <b class="wg-n num">{{ streak }}</b>
             <span class="wg-u">{{ streak === 1 ? 'tydzień z rzędu' : streak >= 2 && streak <= 4 ? 'tygodnie z rzędu' : 'tygodni z rzędu' }}</span>
-            <div class="wg-weeks" aria-hidden="true"><i v-for="w in streakWeeks" :key="w.from" :class="{ ok: w.ok, pz: w.pz, now: w.now }" /></div>
             <em v-if="pauseNow" class="wg-s num paused">{{ pauseText }}</em>
-            <template v-else><em class="wg-s num s-week" :class="{ dn: weekCount >= streakNeed }">{{ weekCount >= streakNeed ? 'ten tydzień zaliczony ✓' : 'ten tydzień: ' + weekCount + ' z ' + streakNeed }}</em>
-            <em v-if="flameName" class="wg-s num">{{ flameName }}</em></template>
+            <template v-else><em class="wg-s num s-week" :class="{ dn: weekCount >= streakNeed, frozen: weekFrozen }">{{ weekCount >= streakNeed ? 'ten tydzień zaliczony ✓' : weekFrozen ? 'ten tydzień: przerwa ❄' : 'ten tydzień: ' + weekCount + ' z ' + streakNeed }}</em></template>
           </div>
           <div v-if="prefs.weightOn" class="wg wg-small press w-tile" role="button" @click="quickWeight" aria-label="Zapisz dzisiejszą wagę">
             <div class="wg-top"><StatIco name="scale" /><span class="wg-l">Waga</span><i class="w-plus" :class="{ done: weighedToday }">{{ weighedToday ? '✓' : '+' }}</i></div>
@@ -105,6 +103,7 @@
         </div>
       </div>
 
+      <StreakSheet :open="streakOpen" :streak="streak" :paused="!!pauseNow" @close="streakOpen = false" @pause="streakOpen = false; askLater()" @endpause="streakOpen = false; endPause()" />
       <PauseSheet :open="pauseOpen" @close="pauseOpen = false" @saved="state.flash = 'Przerwa zapisana – seria stoi'" />
       <ion-toast :is-open="!!state.flash" :message="t(state.flash)" :duration="2500" position="top" @didDismiss="state.flash = ''" />
     </ion-content>
@@ -117,21 +116,21 @@ import { weightTone, deloadWords, prefs } from '../prefs'
 import { report, lastMonth } from '../report'
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
 import StatIco from './StatIco.vue'
-import { flameLevel, nextFlame } from '../flame'
+import { flameLevel } from '../flame'
 import LogoMark from './LogoMark.vue'
 import BodyMap from './BodyMap.vue'
-import { dayMuscles, MUSCLE_NAMES } from '../muscles'
+import { dayMuscles, dayFocus, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, flame, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline } from 'ionicons/icons'
 import { ui } from '../store'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
-import { setPref } from '../account'
 import { cloud } from '../cloud'
 import { weights, weightsU, smooth, paceToday } from '../weight'
 import { wu } from '../units'
 import { askWeight } from '../weightQuick'
 import PauseSheet from './PauseSheet.vue'
+import StreakSheet from './StreakSheet.vue'
 import { currentPause, endPause } from '../pause'
 import { weekStreak, weekly, overview, volumeOf, fmtTon } from '../stats'
 import { sessionRecords } from './workout/records'
@@ -200,10 +199,11 @@ const pauseText = computed(() => (pauseNow.value ? (pauseNow.value.to ? 'przerwa
 // the break sheet: reason, quick lengths or any range on a calendar (up to a week back)
 const pauseOpen = ref(false)
 function askPause() { pauseOpen.value = true }
+const streakOpen = ref(false)
+// one sheet at a time: let the Seria sheet close first
+const askLater = () => setTimeout(askPause, 350)
 // streak widget: flame colour, its name and the last 8 weeks as dots
 const flameCol = computed(() => (pauseNow.value ? '#5ac8fa' : streak.value ? flameLevel(streak.value).c : '#8e8e93'))
-// next flame level, e.g. "Płomień za 2 tyg." (the current one is the icon; its name is in the tap dialog)
-const flameName = computed(() => { const n = nextFlame(streak.value); return n ? n.name + ' za ' + n.left + ' ' + (n.left === 1 ? 'tydzień' : n.left <= 4 ? 'tygodnie' : 'tygodni') : '' })
 const streakWeeks = computed(() => {
   void state.sessions
   const ps = prefs.pauses || []
@@ -213,28 +213,12 @@ const streakWeeks = computed(() => {
     return { from: w.from, ok, pz, now: w.now }
   })
 })
+// this week had a break and isn't reached yet: it can't break the streak
+const weekFrozen = computed(() => !!streakWeeks.value.at(-1)?.pz)
 async function endPauseAsk() {
   const r = await ask({ icon: pauseCircleOutline, color: '#0a84ff', title: 'Zakończyć przerwę?', message: (pauseNow.value?.to ? 'Przerwa trwa do ' + fmtShort(pauseNow.value.to) + '.' : 'Przerwa trwa do odwołania.') + ' Seria liczy się znowu od tego tygodnia.',
     buttons: [{ text: 'Zakończ przerwę', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   if (r.role === 'ok') endPause()
-}
-function flameMsg() {
-  const f = flameLevel(streak.value), n = nextFlame(streak.value)
-  const now = streak.value ? 'Twój ogień: ' + f.name + '.' : 'Zacznij serię, a ogień zacznie rosnąć.'
-  return now + (n ? ' Następny: ' + n.name + ' za ' + n.left + ' ' + (n.left === 1 ? 'tydz.' : 'tyg.') : '')
-}
-async function pickStreak() {
-  const n = Math.max(1, visiblePlans().length), opts = []
-  for (let k = 1; k <= Math.min(7, Math.max(n, 4)); k++) opts.push({ value: k === n ? 0 : k, label: String(k), sub: k === n ? 'cały plan' : '' })
-  if (n > 7) opts.push({ value: 0, label: String(n), sub: 'cały plan' })
-  const r = await ask({ icon: flame, color: pauseNow.value ? '#5ac8fa' : streak.value ? flameLevel(streak.value).c : '#8e8e93', title: 'Seria tygodni', message: flameMsg() + ' Ile treningów w tygodniu ma się liczyć, żeby seria trwała dalej?',
-    choices: [{ key: 'n', label: 'Treningów w tygodniu', value: prefs.streakWeek === n ? 0 : prefs.streakWeek, options: opts }],
-    buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' },
-      pauseNow.value ? { text: 'Zakończ przerwę', role: 'endpause', kind: 'soft' } : { text: 'Przerwa (kontuzja, choroba…)', role: 'pause', kind: 'soft' },
-      { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
-  if (r.role === 'ok' && r.picks) setPref('streakWeek', r.picks.n)
-  if (r.role === 'pause') setTimeout(askPause, 300)
-  if (r.role === 'endpause') endPause()
 }
 // the last finished workout: a quick look back + a way into its details
 const last = computed(() => { void state.sessions; return doneSessions().find(s => s.finished) || null })
@@ -290,7 +274,7 @@ const bSub = computed(() => {
   const d = bDay.value, p = PLAN[d]; if (!p) return ''
   const sets = p.ex.flatMap(e => groupsOf(e)).reduce((a, g) => a + (g.sets || 0), 0)
   const mins = Math.round(sets * 2.5 / 5) * 5
-  const mus = (dayMuscles(d).main || []).slice(0, 2).map(m => (MUSCLE_NAMES[m] || '').toLowerCase()).filter(Boolean)
+  const mus = dayFocus(d).map(m => (MUSCLE_NAMES[m] || '').toLowerCase()).filter(Boolean)
   return p.ex.length + ' ćwiczeń · ok. ' + mins + ' min' + (mus.length ? ' · ' + mus.join(', ') : '')
 })
 </script>
@@ -365,17 +349,13 @@ const bSub = computed(() => {
 .wg-v small { font-size: 14px; color: var(--app-muted); font-weight: 600; margin-left: 2px; letter-spacing: 0; }
 .wg-v.add { color: var(--accent); font-size: 20px; }
 .wg-s.dn { color: var(--app-ok); }
+.wg-s.frozen { color: #5ac8fa; }
 .wg-s.upw { color: var(--app-bad); }
 .wg-streak { grid-row: span 2; background: color-mix(in srgb, var(--c) 13%, var(--app-card)); }
 .ion-palette-dark .wg-streak { background: color-mix(in srgb, var(--c) 20%, var(--app-card)); }
 .wg-streak .wg-l { color: var(--c); }
 .wg-n { display: block; margin-top: auto; padding-top: 10px; font-size: 54px; font-weight: 800; letter-spacing: -2px; line-height: .95; color: var(--c); font-family: var(--num-font); }
 .wg-u { font-size: 13px; font-weight: 600; color: var(--ion-text-color); margin-top: 2px; }
-.wg-weeks { display: flex; gap: 4px; margin: 10px 0 2px; }
-.wg-weeks i { flex: 1; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--c) 18%, transparent); }
-.wg-weeks i.ok { background: var(--c); }
-.wg-weeks i.pz { background: repeating-linear-gradient(135deg, #5ac8fa 0 3px, transparent 3px 6px); opacity: .8; }
-.wg-weeks i.now:not(.ok) { box-shadow: inset 0 0 0 1.5px var(--c); background: transparent; }
 .wg-streak .wg-s.paused { color: #0a84ff; font-weight: 600; white-space: normal; line-height: 1.25; }
 .b-pill.paused { color: #0a84ff; background: color-mix(in srgb, #0a84ff 14%, transparent); }
 .w-plus { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: 16px; font-weight: 700; line-height: 1; color: var(--on-accent, #fff); background: var(--accent); }

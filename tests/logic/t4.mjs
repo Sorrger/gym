@@ -242,4 +242,15 @@ ok(prefsM.prefs.plates === false && prefsM.prefs.plateSet.join() === '25,20,15,1
   ok(!bad.length, 'anim: ankles and hips stay in a human range', [...new Set(bad.map(x => x.split(' @')[0]))].slice(0, 12))
 }
 
+
+// Start banner muscles: ranked by sets from the day's own exercises (Push = chest, triceps, shoulders)
+{
+  const f = muscles.dayFocus(0)
+  ok(f.join() === 'chest,triceps,shoulders', 'banner: Push shows chest, triceps and shoulders', f)
+  for (const d of plan.PLAN.keys()) { if (!plan.PLAN[d].ex.length) continue; const x = muscles.dayFocus(d); ok(x.length >= 1 && x.length <= 3, 'banner: 1–3 muscles for ' + plan.PLAN[d].name, x) }
+  ok(muscles.dayFocus(2)[0] === 'quads', 'banner: leg day leads with legs, not the ab finishers', muscles.dayFocus(2))
+  ok(muscles.dayFocus(99).length === 0, 'banner: unknown day → none')
+  if (process.env.VERBOSE) for (const d of plan.PLAN.keys()) console.log('   ', plan.PLAN[d].name, muscles.dayFocus(d).join(', '))
+}
+
 globalThis.T4 = { n, fails }

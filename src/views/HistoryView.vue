@@ -27,21 +27,26 @@
           <div class="grid wd"><span v-for="d in ['Pn','Wt','Śr','Cz','Pt','Sb','Nd']" :key="d">{{ d }}</span></div>
           <div class="grid">
             <span v-for="n in lead" :key="'l' + n"></span>
-            <button v-for="c in cells" :key="c.date" class="day num" :class="{ today: c.date === today, has: c.items.length, sel: c.date === selected, future: c.date > today }"
+            <button v-for="c in cells" :key="c.date" class="day num" :class="{ today: c.date === today, has: c.items.length, sel: c.date === selected, future: c.date > today, rest: c.pause }"
               :style="c.items.length ? { '--c': COLORS[PLAN[c.items[0].day].key] } : null" @click="pick(c)">
               {{ c.n }}
+              <ion-icon v-if="c.pause" :icon="snowOutline" class="snow" aria-hidden="true" />
               <span class="marks" v-if="c.items.length > 1"><i v-for="s in c.items" :key="s.id" :style="{ background: COLORS[PLAN[s.day].key] }"></i></span>
             </button>
           </div>
           <div class="legend">
             <span v-for="d in PLAN.filter(x => !x.hidden)" :key="d.key"><i :style="{ background: COLORS[d.key] }"></i>{{ d.name }}</span>
             <span v-if="hasFree"><i :style="{ background: COLORS.free }"></i>{{ PLAN[FREE].name }}</span>
+            <span v-if="cells.some(c => c.pause)"><i class="rest-i"></i>Przerwa</span>
           </div>
         </div>
 
         <div class="list-head">
           <h3 class="section-title">{{ selected ? fmtDate(selected) : monthLabel }}</h3>
           <button v-if="selected" class="clear" @click="selected = null">Cały miesiąc</button>
+        </div>
+        <div v-if="breaks.length" class="breaks">
+          <div v-for="p in breaks" :key="p.t || p.from" class="brk"><ion-icon :icon="snowOutline" /><div><b>{{ pauseLabel(p) }}</b><span class="num">{{ pauseDates(p) }} · seria stała</span></div></div>
         </div>
         <ion-list :inset="true" v-if="shown.length" class="hist-list">
           <ion-item-sliding v-for="s in shown" :key="s.id">
@@ -69,7 +74,7 @@
             </ion-item-options>
           </ion-item-sliding>
         </ion-list>
-        <div v-else class="card empty">
+        <div v-else-if="!breaks.length" class="card empty">
           {{ selected ? 'Tego dnia nie było treningu.' : 'W tym miesiącu nie ma jeszcze treningów.' }}
         </div>
         <p class="hint" v-if="shown.length">Dotknij trening: szczegóły, tętno, edycja. Przesuń w lewo, żeby usunąć.</p>
@@ -80,6 +85,8 @@
 
 <script setup>
 import { LOC } from '../i18n'
+import { prefs } from '../prefs'
+import { pauseOn, pausesIn, pauseLabel, pauseDates } from '../pause'
 import { gw } from '../account'
 import { volumeOf, fmtTon } from '../stats'
 import { useScrolled } from '../useScrolled'
@@ -87,7 +94,7 @@ import { ask as askDialog } from '../dialog'
 import { computed, ref } from 'vue'
 import { IonPage, IonContent, IonList, IonItem, IonItemSliding,
   IonItemOptions, IonItemOption, IonIcon, useIonRouter } from '@ionic/vue'
-import { chevronBack, chevronForward, trashOutline, calendarOutline, timeOutline, layersOutline, barbellOutline } from 'ionicons/icons'
+import { chevronBack, chevronForward, trashOutline, calendarOutline, timeOutline, layersOutline, barbellOutline, snowOutline } from 'ionicons/icons'
 import Ico from './Ico.vue'
 import { fmtVolS } from '../units'
 import { workoutData } from '../workoutShare'
@@ -110,9 +117,12 @@ const cells = computed(() => {
   const y = view.value.getFullYear(), m = view.value.getMonth(), days = new Date(y, m + 1, 0).getDate()
   return Array.from({ length: days }, (_, i) => {
     const date = iso(new Date(y, m, i + 1))
-    return { n: i + 1, date, items: all.value.filter(s => s.date === date) }
+    const items = all.value.filter(s => s.date === date)
+    return { n: i + 1, date, items, pause: items.length ? null : pauseOn(date) }
   })
 })
+// breaks (injury, illness, trip) in this month, or on the picked day
+const breaks = computed(() => { void prefs.pauses; const m = prefix.value; return selected.value ? pausesIn(selected.value, selected.value) : pausesIn(m + '-01', m + '-31') })
 const monthList = computed(() => all.value.filter(s => s.date.startsWith(prefix.value)))
 const monthVol = computed(() => monthList.value.reduce((a, s) => a + volumeOf(s), 0))
 const monthSets = computed(() => monthList.value.reduce((a, s) => a + counts(s).n, 0))
@@ -159,6 +169,14 @@ async function ask(s) {
 .day.today { color: var(--accent); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .day.has { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); font-weight: 800; box-shadow: none; }
 .day.sel { box-shadow: 0 0 0 2px var(--app-card), 0 0 0 4px var(--c, var(--accent)); }
+.day.rest { color: #0a84ff; background: repeating-linear-gradient(135deg, color-mix(in srgb, #0a84ff 20%, transparent) 0 5px, color-mix(in srgb, #0a84ff 7%, transparent) 5px 10px); }
+.day .snow { position: absolute; bottom: 1px; font-size: 10px; }
+.legend .rest-i { background: repeating-linear-gradient(135deg, #0a84ff 0 2px, color-mix(in srgb, #0a84ff 35%, transparent) 2px 4px); }
+.breaks { margin: 0 16px 10px; display: flex; flex-direction: column; gap: 8px; }
+.brk { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-lg, 18px); background: var(--app-card); box-shadow: var(--app-shadow); }
+.brk > ion-icon { flex: none; width: 34px; height: 34px; padding: 7px; box-sizing: border-box; border-radius: 10px; color: #0a84ff; background: color-mix(in srgb, #0a84ff 15%, transparent); }
+.brk b { display: block; font-size: 15px; font-weight: 600; }
+.brk span { font-size: 13px; color: var(--app-muted); }
 .marks { position: absolute; bottom: 3px; display: flex; gap: 2px; }
 .marks i { width: 5px; height: 5px; border-radius: 50%; box-shadow: 0 0 0 1px #fff; }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 12px; padding-top: 12px;

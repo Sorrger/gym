@@ -1,4 +1,4 @@
-import { PLAN } from './plan.js'
+import { PLAN, groupsOf } from './plan.js'
 
 // Which muscles each exercise works: [main, helping]. Region ids match BodyMap.vue.
 // front: chest, shoulders, biceps, forearms, abs, obliques, quads, shins
@@ -52,6 +52,21 @@ export const MUSCLE_NAMES = { chest: 'Klatka', shoulders: 'Barki', reardelts: 'T
 export function musclesOf(name) {
   const [main = [], help = []] = MUSCLES[name] || []
   return { main, help }
+}
+
+/** what a day mostly trains: muscles ranked by sets (main = 1, helping = ½), those with at least half of the
+ *  top one, at most n. Works for any plan (own plans + own exercises fill MUSCLES too). */
+const CORE = new Set(['abs', 'obliques'])
+export function dayFocus(day, n = 3) {
+  const w = {}
+  for (const ex of PLAN[day]?.ex || []) {
+    const sets = groupsOf(ex).reduce((a, g) => a + (g.sets || 0), 0) || 3, m = musclesOf(ex[0])
+    const add = (x, k) => (w[x] = (w[x] || 0) + sets * k * (CORE.has(x) ? 0.5 : 1)) // core finishers don't headline the day
+    m.main.forEach(x => add(x, 1)); m.help.forEach(x => add(x, 0.5))
+  }
+  const top = Object.entries(w).sort((a, b) => b[1] - a[1])
+  if (!top.length) return []
+  return top.filter(([, v]) => v >= top[0][1] / 2).slice(0, n).map(([k]) => k)
 }
 
 // whole training day: a muscle is "main" if any exercise trains it as main

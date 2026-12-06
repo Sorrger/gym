@@ -60,13 +60,13 @@ import { prefs } from '../prefs'
 import { setPref } from '../account'
 import { iso } from '../dates'
 import { AREAS, SEVERITY } from '../injury'
+import { WHY } from '../pause'
 import { injuryRamp } from '../comeback'
 
 defineProps({ open: Boolean })
 const emit = defineEmits(['close', 'saved'])
 
 const BACK_DAYS = 7
-const WHY = [{ v: 'injury', t: 'Kontuzja' }, { v: 'ill', t: 'Choroba' }, { v: 'away', t: 'Wyjazd' }, { v: 'other', t: 'Inne' }]
 const QUICK = [{ d: 7, t: '1 tydz.' }, { d: 14, t: '2 tyg.' }, { d: 28, t: '4 tyg.' }, { d: 0, t: 'Do odwołania' }]
 const addD = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + n); return iso(d) }
 const fmt = s => new Date(s + 'T12:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'short' })

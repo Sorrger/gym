@@ -13,7 +13,7 @@ await home()
 if (await p.locator('.home-stats:visible', { hasText: 'Treningi' }).count()) fail('Start: no total-workouts tile while weight is on (Historia/Postępy have it)')
 // no shortcut grid on Start any more (Dec 6 2026): weight = its tile, break = the + on Seria
 if (await p.locator('.shortcuts:visible, .sc:visible').count()) fail('Start: no shortcut grid')
-{ const t = await p.locator('.s-week:visible').innerText(); if (!/^ten tydzień(: \d+ z \d+| zaliczony ✓)$/.test(t)) fail('Seria: this week under the streak', t) }
+{ const t = await p.locator('.s-week:visible').innerText(); if (!/^ten tydzień(: \d+ z \d+| zaliczony ✓|: przerwa ❄)$/.test(t)) fail('Seria: this week under the streak', t) }
 await home(); await p.locator('.w-tile:visible').click(); await p.waitForTimeout(500)
 if (!(await p.locator('.dlg:visible').count())) fail('weight tile: weight dialog')
 await p.locator('.dlg-btn:visible').last().click(); await p.waitForTimeout(300)
@@ -41,6 +41,11 @@ if (!pz?.some(x => x.from === iso(5) && x.to === iso(1))) fail('break: backdated
 { const wd = (new Date().getDay() + 6) % 7; let bad = 0
   for (let n = 1; n <= Math.min(5, wd); n++) { const d = p.locator('.week .day').nth(wd - n); if (!(await d.locator('.dot.has').count()) && !(await d.evaluate(e => e.classList.contains('rest')))) bad++ }
   if (bad) fail('break: days of the break show in the week strip (' + bad + ' missing)') }
+// … and in Historia: striped days + a row with the reason and dates
+await p.goto('http://localhost:4173/#/tabs/history'); await p.reload(); await p.waitForTimeout(1500)
+if (new Date(Date.now() - 5 * 864e5).getMonth() === new Date().getMonth() && !(await p.locator('.cal .day.rest:visible').count())) fail('Historia: break days in the calendar')
+if (!(await p.locator('.brk:visible', { hasText: 'Kontuzja' }).count()) && !(await p.locator('.brk:visible').count())) fail('Historia: break row with its reason')
+await home()
 // a running break from the quick chips
 await p.locator('.s-plus:visible').click(); await p.waitForTimeout(700)
 await p.locator('.ps-quick button', { hasText: '2 tyg.' }).click(); await p.locator('.ps-go').click(); await p.waitForTimeout(600)
