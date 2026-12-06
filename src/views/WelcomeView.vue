@@ -1,84 +1,65 @@
+<!-- First start: one question at a time on a white "sticker", answers are stickers to tap (one) or toggle (several);
+     what you've answered gathers at the bottom. "Cofnij" takes the last answer back. Nothing is saved until
+     "Zaczynamy" (except the language, which reloads the app, and the weight unit, which the plate picker needs). -->
 <template>
   <ion-page>
-    <ion-content :fullscreen="true">
-      <div class="wel">
-        <div class="dots" aria-hidden="true"><i v-for="k in 5" :key="k" :class="{ on: step >= k - 1 }"></i></div>
+    <ion-content class="wel-c" :scroll-y="true">
+      <div class="w">
+        <div class="w-top">
+          <div class="segs" aria-hidden="true"><i v-for="k in dotsN" :key="k" :class="{ on: k <= done.length + 1 }"></i></div>
+          <button v-if="canUndo" class="undo press" @click="undo"><ion-icon :icon="arrowUndo" /> Cofnij</button>
+        </div>
 
-        <!-- 1: language -->
-        <section v-if="step === 0" class="st" data-no-tr>
-          <img class="logo" src="/icon-192.png" alt="" />
-          <h1>Inch Up</h1>
-          <p class="lead">Wybierz język · Choose your language</p>
-          <button v-for="(l, k) in LANGS" :key="k" class="big press" :class="{ on: cur === k }" @click="pick(k)"><span class="flag">{{ k.toUpperCase() }}</span><b>{{ l.name }}</b></button>
-        </section>
+        <div v-if="step" :key="step.id" class="stage">
+          <div v-for="m in intro" :key="m" class="note">{{ m }}</div>
+          <div v-if="question" class="q" :data-no-tr="step.id === 'lang' ? '' : null">{{ question }}<small v-if="step.hint">{{ typeof step.hint === 'function' ? step.hint() : step.hint }}</small></div>
 
-        <!-- 2: what interests you (features you don't want stay off) -->
-        <section v-else-if="step === 1" class="st">
-          <h1>Co Cię interesuje?</h1>
-          <p class="lead">Zaznacz, czego chcesz używać. Resztę schowam – zmienisz to później w Ustawieniach.</p>
-          <div class="fld"><span>Jednostki ciężaru</span>
-            <div class="seg3 units"><button v-for="u in ['kg', 'lb']" :key="u" class="press" :class="{ on: prefs.units === u }" @click="setPref('units', u)">{{ u }}</button></div>
+          <!-- the suggested plan, as a sticker of its own -->
+          <div v-if="card" class="plan-card">
+            <span class="pc-k">Twój plan</span>
+            <b class="pc-name">{{ card.program.name }}</b>
+            <div class="pc-days"><span v-for="d in card.days" :key="d.name">{{ d.name }}</span></div>
+            <ul class="pc-why"><li v-for="w in card.why" :key="w">{{ w }}</li></ul>
+            <button class="pc-more press" @click="openPlan = !openPlan">{{ openPlan ? 'Schowaj ćwiczenia' : 'Pokaż ćwiczenia' }}</button>
+            <div v-if="openPlan" class="pc-ex">
+              <div v-for="d in card.days" :key="d.name"><b>{{ d.name }}</b><span v-for="e in d.ex" :key="e[0]">{{ e[0] }} <em class="num">{{ e[1] }}</em></span></div>
+            </div>
           </div>
-          <div class="ints">
-            <template v-for="f in FEATS" :key="f.k">
-              <button class="int press" role="switch" :aria-checked="want[f.k]" @click="want[f.k] = !want[f.k]">
-                <div class="grow"><b>{{ f.t }}</b><span>{{ f.d }}</span></div>
-                <span class="sw-t" :class="{ on: want[f.k] }"><i></i></span>
-              </button>
-              <div v-if="f.k === 'plates' && want.plates" class="int-sub"><PlatesPick /></div>
-            </template>
-          </div>
-        </section>
 
-        <!-- 3: account -->
-        <section v-else-if="step === 2" class="st">
-          <h1>Twoje konto</h1>
-          <p class="lead">Dane zostają na tym telefonie. Logowanie i kopia w chmurze – wkrótce.</p>
-          <label class="fld"><span>Nick</span><input v-model="nick" maxlength="24" placeholder="np. Kuba" autocomplete="nickname" /></label>
-          <div class="fld"><span>Płeć (sylwetka w apce, opcjonalnie)</span>
-            <div class="seg3 units"><button v-for="o in SEXES" :key="o.v" class="press" :class="{ on: sex === o.v }" @click="sex = sex === o.v ? '' : o.v">{{ o.t }}</button></div>
-          </div>
-          <div class="fld"><span>Twój cel</span>
-            <div class="seg3"><button v-for="g in FOCUS" :key="g.v" class="press" :class="{ on: goal === g.v }" @click="goal = g.v">{{ g.t }}</button></div>
-          </div>
-          <template v-if="want.weightOn">
-          <label class="fld"><span>Waga dziś ({{ wu() }}, opcjonalnie)</span><input v-model="kg" v-num:decimal="0.1" placeholder="np. 82,5" /></label>
-          </template>
-          <div class="or"><span>albo</span></div>
-          <button class="soc press" @click="soon('Google')"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34a853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#fbbc05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z"/><path fill="#ea4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 5.9 12 5.9z"/></svg>Kontynuuj z Google<small>wkrótce</small></button>
-          <button class="soc press" @click="soon('Apple')"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9a4.9 4.9 0 0 0-4.1 2.5c-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.7-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3-2.4a10 10 0 0 0 1.4-2.8 4.3 4.3 0 0 1-2.7-4.2zM13.9 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>Kontynuuj z Apple<small>wkrótce</small></button>
-        </section>
-
-        <!-- 4: the training plan: picked for me (short interview), a ready one, or my own -->
-        <section v-else-if="step === 3" class="st">
-          <h1>Twój plan</h1>
-          <p class="lead">Jak chcesz zacząć?</p>
-          <div class="how3">
-            <button v-for="o in HOW" :key="o.v" class="big how press" :class="['how-' + o.v, { on: how === o.v }]" @click="how = o.v">
-              <span class="flag">{{ o.i }}</span><div class="grow"><b>{{ o.t }}</b><small>{{ o.s }}</small></div>
+          <div v-if="step.kind === 'pick'" class="st" :class="{ wide: step.cards }" :data-no-tr="step.id === 'lang' ? '' : null">
+            <button v-for="o in step.options()" :key="String(o.v)" class="opt press" :class="{ on: picked === o.v }" @click="tap(o)">
+              <b>{{ o.t }}</b><small v-if="o.s">{{ o.s }}</small>
             </button>
           </div>
-          <ProgramPicker v-if="how === 'suggest' || how === 'list'" v-model="choice" :start="how" hide-tabs basic :goal="goal" class="wel-pp" />
-          <p v-else-if="how === 'own'" class="own-note">Zaczniesz od planu podstawowego ({{ planNames }}) i od razu przejdziesz do edycji – zmienisz nazwy, ćwiczenia, serie i dni.</p>
-          <p class="later">Plan zmienisz później w każdej chwili: Trening → Edytuj plan.</p>
-        </section>
-
-        <!-- 5: ready -->
-        <section v-else class="st">
-          <h1>{{ nick ? 'Gotowe, ' + nick + '!' : 'Gotowe!' }}</h1>
-          <p class="lead">{{ readyText }}</p>
-          <div class="tips">
-            <p><b>Podpowiedzi</b> – apka sama mówi, kiedy dodać ciężar.</p>
-            <p><b>Ustawienia</b> – Profil → Ustawienia: zasady progresji, lżejszy tydzień, motyw, język.</p>
-            <p><b>Bez internetu</b> – wszystko działa na siłowni bez zasięgu.</p>
+          <div v-else-if="step.kind === 'multi'" class="st">
+            <button v-for="o in step.options()" :key="o.v" class="opt tog press" :class="{ on: multi.includes(o.v) }" :aria-pressed="multi.includes(o.v)" @click="flip(o.v)">
+              <b>{{ o.t }}</b><small v-if="o.s">{{ o.s }}</small>
+            </button>
           </div>
-          <p class="legal-note">Apka nie zastępuje lekarza ani trenera – przy bólu przerwij ćwiczenie. Zaczynając, akceptujesz
+          <form v-else-if="step.kind === 'text' || step.kind === 'number'" class="inp" @submit.prevent="sendText">
+            <input v-if="step.kind === 'text'" v-model="text" :placeholder="step.ph" maxlength="24" autocomplete="nickname" enterkeyhint="done" />
+            <input v-else v-model="text" v-num:decimal="0.1" :placeholder="step.ph" @blur="onNumBlur" />
+          </form>
+          <div v-else-if="step.kind === 'plates'" class="plates"><PlatesPick /></div>
+          <div v-else-if="step.kind === 'programs'" class="progs">
+            <button v-for="p in PROGRAMS" :key="p.id" class="prog press" :class="{ on: picked === p.id }" @click="tap({ v: p.id, t: p.name })">
+              <div class="pg-top"><b>{{ p.name }}</b><span class="num">{{ p.days.length > 1 ? p.days.join(' lub ') : p.days[0] }} dni</span></div>
+              <small>{{ p.d }}</small>
+            </button>
+          </div>
+          <p v-else-if="step.kind === 'start'" class="legal">Apka nie zastępuje lekarza ani trenera – przy bólu przerwij ćwiczenie. Zaczynając, akceptujesz
             <a href="#/legal/terms">Regulamin</a> i <a href="#/legal/privacy">Politykę prywatności</a>.</p>
-        </section>
+        </div>
 
-        <div class="foot">
-          <button v-if="step > 0" class="back press" @click="step--">Wstecz</button>
-          <button class="next press" @click="next">{{ step === 4 ? 'Zaczynamy' : 'Dalej' }}</button>
+        <div class="w-foot">
+          <div v-if="given.length" class="given"><span class="g-k">Twoje odpowiedzi</span><div><template v-for="(g, i) in given" :key="i"><b>{{ g }}</b></template></div></div>
+          <template v-if="step?.kind === 'multi'"><button class="go press" @click="sendMulti">{{ multi.length ? step.done : step.none }}</button></template>
+          <template v-else-if="step?.kind === 'text' || step?.kind === 'number'">
+            <button class="go press" :disabled="!text.trim()" @click="sendText">Dalej</button>
+            <button class="skip press" @click="answer(null, step.skip)">{{ step.skip }}</button>
+          </template>
+          <button v-else-if="step?.kind === 'plates'" class="go press" @click="answer(true, 'Talerze')">Dalej</button>
+          <button v-else-if="step?.kind === 'start'" class="go start press" @click="finish">Zaczynamy</button>
         </div>
       </div>
     </ion-content>
@@ -86,128 +67,203 @@
 </template>
 
 <script setup>
-import { ref, computed, reactive } from 'vue'
-import { IonPage, IonContent, useIonRouter } from '@ionic/vue'
+import { ref, computed, watch, onMounted } from 'vue'
+import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
+import { arrowUndo } from 'ionicons/icons'
 import { lang, setLang, LANGS } from '../i18n'
-import { setNick, setPref, setInfo, setFocus, SEXES, FOCUS } from '../account'
+import { setNick, setPref, setInfo, setFocus, FOCUS } from '../account'
 import { setWeight } from '../weight'
 import { iso } from '../store'
-import { PLAN } from '../plan'
 import PlatesPick from './settings/PlatesPick.vue'
-import ProgramPicker from './ProgramPicker.vue'
 import { savePlan } from '../customPlan'
-import { planData, buildDays } from '../programs'
-import { ask } from '../dialog'
-import { prefs } from '../prefs'
-import { wu, fromU } from '../units'
+import { PROGRAMS, PARTS, suggest, buildDays, planData } from '../programs'
+import { fromU, wu } from '../units'
 import { parseKg } from '../weightQuick'
 
 const router = useIonRouter()
-const step = ref((() => { try { return +sessionStorage.getItem('welStep') || 0 } catch { return 0 } })())
-const cur = ref(lang)
-const nick = ref(''), goal = ref('fat'), kg = ref(''), sex = ref('')
-// interview: new users choose the features; what they don't want is switched off (Ustawienia can bring it back)
+// answers by step id; `done` = the order they were given in (for "Cofnij")
+const A = ref({}), done = ref([]), labels = ref({})
 const FEATS = [
-  { k: 'weightOn', t: 'Waga i sylwetka', d: 'Zapisywanie wagi, tempo, cel' },
-  { k: 'coach', t: 'Podpowiedzi trenera', d: 'Ile dźwignąć dziś, kiedy dodać ciężar' },
-  { k: 'restTimer', t: 'Minutnik przerwy', d: 'Odlicza przerwę po każdej serii' },
-  { k: 'warmup', t: 'Rozgrzewka', d: 'Serie rozgrzewkowe przy sztandze' },
-  { k: 'plates', t: 'Talerze na stronę', d: 'Przy sztandze: co założyć na każdą stronę gryfu' },
-  { k: 'rir', t: 'Zapas powtórzeń', d: 'Ile zostało do upadku – dla dokładniejszych podpowiedzi' },
-  { k: 'deload', t: 'Lżejszy tydzień', d: 'Co kilka tygodni lżej, żeby odpocząć' },
-  { k: 'setTypes', t: 'Rodzaje serii', d: 'Rozgrzewkowa, drop set, do upadku' }]
-const want = reactive({ weightOn: true, coach: true, restTimer: true, warmup: true, plates: false, rir: false, deload: true, setTypes: false })
-const planNames = computed(() => PLAN.filter(p => !p.hidden).map(p => p.name).join(', '))
-const HOW = [{ v: 'suggest', i: '✦', t: 'Dobierz plan za mnie', s: 'kilka pytań: dni, doświadczenie, przerwa, cel' },
-  { v: 'list', i: '☰', t: 'Wybiorę gotowy plan', s: 'FBW, Góra/Dół, PPL, 5×5…' },
-  { v: 'own', i: '✎', t: 'Stworzę własny', s: 'swoje treningi i ćwiczenia' }]
-const how = ref('suggest'), choice = ref(null)
-const ready = computed(() => (how.value === 'own' ? null : choice.value?.program?.plan ? choice.value : null))
-const readyText = computed(() => ready.value
-  ? 'Twój plan: ' + ready.value.program.name + ' – ' + buildDays(ready.value.program, ready.value.opts).days.map(d => d.name).join(', ') + '. Apka podpowie, który trening dziś i ile dźwignąć.'
-  : how.value === 'own' ? 'Za chwilę otworzę edycję planu – ułóż go po swojemu.' : 'Na start masz plan podstawowy: ' + planNames.value + '. Zmienisz go w Trening → Edytuj plan – ćwiczenia, dni, ile chcesz treningów.')
+  { v: 'weightOn', t: 'Waga i sylwetka', s: 'tempo, cel, kalorie' }, { v: 'coach', t: 'Podpowiedzi ciężaru', s: 'kiedy dołożyć' },
+  { v: 'restTimer', t: 'Minutnik przerwy', s: 'po każdej serii' }, { v: 'warmup', t: 'Rozgrzewka', s: 'serie przy sztandze' },
+  { v: 'deload', t: 'Lżejszy tydzień', s: 'co kilka tygodni' }, { v: 'plates', t: 'Talerze na stronę', s: 'co założyć na gryf' },
+  { v: 'rir', t: 'Zapas powtórzeń', s: 'dokładniejsze rady' }, { v: 'setTypes', t: 'Rodzaje serii', s: 'drop set, do upadku' }]
+const FEATS_ON = ['weightOn', 'coach', 'restTimer', 'warmup', 'deload']
+const LEVELS = [{ v: 1, t: 'Zaczynam', s: 'do pół roku' }, { v: 2, t: 'Trochę już trenuję', s: 'pół roku – 2 lata' }, { v: 3, t: 'Długo', s: 'ponad 2 lata' }]
+const BACK = [{ v: 'none', t: 'Nie, trenuję teraz' }, { v: 'short', t: 'Tak, krótka przerwa', s: 'do 2 miesięcy' }, { v: 'long', t: 'Tak, długa przerwa', s: 'ponad 2 miesiące' }]
+const goalOf = f => (f === 'strength' ? 'strength' : f === 'fit' ? 'fit' : 'muscle')
+const nick = () => A.value.nick || ''
+const dotsN = computed(() => active.value.length)
+const sug = () => suggest({ days: A.value.days, level: A.value.level, back: A.value.back, time: A.value.time, goal: goalOf(A.value.goal), parts: A.value.parts || [] })
+const planCard = () => { const s = sug(); return { program: s.program, why: s.why, days: buildDays(s.program, s.opts).days } }
 
-// another language than the page has now → reload into it (texts are translated while the page is built), go on at step 2
-function pick(l) {
-  cur.value = l
-  if (l !== lang) { try { sessionStorage.setItem('welStep', '1') } catch {} setLang(l, true); return }
-  setLang(l, false); step.value = 1
+// the conversation: each step = what the app says + how you answer; `when` skips steps that don't apply
+const STEPS = [
+  { id: 'lang', say: () => ['Cześć! Hi!', 'Wybierz język'], hint: 'Choose your language', kind: 'pick', options: () => Object.entries(LANGS).map(([v, l]) => ({ v, t: l.name })) },
+  { id: 'nick', say: () => ['Jak mam do Ciebie mówić?'], hint: 'Jestem Inch Up – zapamiętam Twoje ciężary i powiem, kiedy dołożyć.', kind: 'text', ph: 'Imię albo nick', skip: 'Wolę nie mówić' },
+  { id: 'sex', say: () => [nick() ? 'Miło mi, ' + nick() + '!' : 'Jasne, bez imion.', 'Sylwetka w apce: męska czy damska?'], hint: 'Do mapy mięśni i podsumowań.', kind: 'pick', options: () => [{ v: 'm', t: 'Męska' }, { v: 'f', t: 'Damska' }, { v: '', t: 'Wszystko jedno' }] },
+  { id: 'goal', say: () => ['Po co przychodzisz na siłownię?'], hint: 'Wybierz jedno – dopasuję podpowiedzi.', kind: 'pick', options: () => FOCUS.map(f => ({ v: f.v, t: f.t, s: f.s })) },
+  { id: 'units', say: () => ['W czym liczysz ciężar?'], kind: 'pick', options: () => [{ v: 'kg', t: 'Kilogramy' }, { v: 'lb', t: 'Funty' }] },
+  { id: 'feats', say: () => ['Co mam dla Ciebie robić?'], hint: 'Zaznacz, resztę schowam – włączysz ją później w Ustawieniach.', kind: 'multi', options: () => FEATS, done: 'Gotowe', none: 'Nic z tego', pre: FEATS_ON },
+  { id: 'plates', when: () => A.value.feats?.includes('plates'), say: () => ['Jakie talerze są na Twojej siłowni?'], hint: 'Policzę z nich, co założyć na stronę.', kind: 'plates' },
+  { id: 'weight', when: () => A.value.feats?.includes('weightOn'), say: () => ['Ile dziś ważysz?'], hint: () => 'W ' + wu() + '. Jedna liczba na start – potem sam policzę tempo.', kind: 'number', ph: 'np. 82,5', skip: 'Wpiszę później' },
+  { id: 'how', say: () => ['Teraz najważniejsze: plan.'], hint: 'Jak chcesz zacząć?', kind: 'pick', cards: true, options: () => [
+    { v: 'suggest', t: 'Dobierz plan za mnie', s: 'kilka szybkich pytań' }, { v: 'list', t: 'Wybiorę gotowy', s: 'FBW, Góra/Dół, PPL, 5×5…' }, { v: 'own', t: 'Ułożę własny', s: 'swoje treningi i ćwiczenia' }] },
+  { id: 'days', when: () => A.value.how === 'suggest', say: () => ['Ile dni w tygodniu realnie dasz radę?'], kind: 'pick', options: () => [2, 3, 4, 5, 6].map(v => ({ v, t: String(v) })) },
+  { id: 'level', when: () => A.value.how === 'suggest', say: () => ['Jak długo już trenujesz?'], kind: 'pick', options: () => LEVELS },
+  { id: 'back', when: () => A.value.how === 'suggest', say: () => ['Wracasz po przerwie?'], kind: 'pick', options: () => BACK },
+  { id: 'time', when: () => A.value.how === 'suggest', say: () => ['Ile masz czasu na jeden trening?'], kind: 'pick', options: () => [45, 60, 75, 90].map(v => ({ v, t: v === 90 ? '90+ min' : v + ' min' })) },
+  { id: 'parts', when: () => A.value.how === 'suggest', say: () => ['Na czym Ci najbardziej zależy?'], hint: 'Te partie dostaną więcej serii. Możesz wybrać kilka.', kind: 'multi', options: () => PARTS.map(p => ({ v: p.k, t: p.t })), done: 'Gotowe', none: 'Wszystkie po równo', pre: [] },
+  { id: 'result', when: () => A.value.how === 'suggest', say: () => [{ card: 'plan' }, 'Mam coś dla Ciebie. Pasuje?'], kind: 'pick', options: () => [{ v: 'take', t: 'Biorę ten plan' }, { v: 'list', t: 'Pokaż inne' }] },
+  { id: 'pick', when: () => A.value.how === 'list' || A.value.result === 'list', say: () => ['Wybierz plan'], hint: 'Każdy da się później zmienić.', kind: 'programs' },
+  { id: 'end', say: () => [nick() ? 'Gotowe, ' + nick() + '!' : 'Gotowe!'], hint: () => endText(), kind: 'start' }]
+
+function chosen() {
+  if (A.value.how === 'own') return null
+  if (A.value.pick) return { program: PROGRAMS.find(p => p.id === A.value.pick), opts: {} }
+  if (A.value.result === 'take') { const s = sug(); return { program: s.program, opts: s.opts } }
+  return null
 }
-function soon(p) { ask({ title: 'Logowanie przez ' + p, message: 'Będzie wkrótce. Na razie załóż konto lokalne – dane przeniesiesz później jednym dotknięciem.', buttons: [{ text: 'OK', role: 'ok', kind: 'primary' }] }) }
-function next() {
-  if (step.value === 0) { pick(cur.value); return }
-  if (step.value === 1) {
-    setPref('weightOn', want.weightOn); setPref('coach', want.coach ? 'set' : 'off'); setPref('live', want.coach)
-    for (const k of ['rir', 'warmup', 'plates', 'restTimer', 'deload', 'setTypes']) setPref(k, want[k])
-    step.value = 2; return
+function endText() {
+  const c = chosen()
+  if (c) return 'Twój plan: ' + c.program.name + '. Na każdym treningu podpowiem, ile dźwignąć. Wszystko zmienisz później.'
+  return 'Za chwilę otworzę edytor planu – zacznij od planu podstawowego i zmień, co chcesz.'
+}
+
+const active = computed(() => STEPS.filter(s => !s.when || s.when()))
+const step = computed(() => active.value.find(s => !(s.id in A.value)))
+const canUndo = computed(() => done.value.length > 1)
+// what the app says: earlier lines = a small note above the sticker, the last line = the question
+const said = computed(() => step.value ? step.value.say() : [])
+const intro = computed(() => said.value.slice(0, -1).filter(m => typeof m === 'string'))
+const question = computed(() => { const l = said.value[said.value.length - 1]; return typeof l === 'string' ? l : null })
+const hasCard = computed(() => said.value.some(m => typeof m === 'object'))
+const card = computed(() => (hasCard.value ? planCard() : null))
+// answers so far, as small stickers at the bottom (lists become one sticker each)
+const given = computed(() => done.value.filter(id => id !== 'lang' && A.value[id] != null && labels.value[id] != null).flatMap(id => (Array.isArray(labels.value[id]) ? labels.value[id] : [labels.value[id]])).slice(-8))
+const text = ref(''), multi = ref([]), openPlan = ref(false), picked = ref(null)
+watch(() => step.value?.id, () => { multi.value = [...(step.value?.pre || [])]; text.value = ''; picked.value = null; openPlan.value = false }, { immediate: true })
+// a tap on a single choice: it lights up, then the next question comes
+function tap(o) { if (picked.value != null) return; picked.value = o.v; setTimeout(() => answer(o.v, o.t), 260) }
+function answer(v, label) {
+  const id = step.value.id
+  if (id === 'lang') {
+    if (v !== lang) { try { sessionStorage.setItem('welLang', '1') } catch {} setLang(v, true); return }
+    setLang(v, false)
   }
-  if (step.value === 2) {
-    if (nick.value.trim()) setNick(nick.value)
-    if (sex.value) setInfo('sex', sex.value)
-    if (goal.value) setFocus(goal.value)
-    if (want.weightOn) {
-      const w = parseKg(kg.value)
-      if (w != null) setWeight(iso(new Date()), fromU(w))
-    }
-    step.value = 3; return
-  }
-  if (step.value === 3) { step.value = 4; return }
-  try { localStorage.setItem('onboarded', '1'); sessionStorage.removeItem('welStep') } catch {}
+  if (id === 'units') setPref('units', v)
+  A.value = { ...A.value, [id]: v }; labels.value = { ...labels.value, [id]: label }; done.value = [...done.value, id]
+}
+function flip(v) { multi.value = multi.value.includes(v) ? multi.value.filter(x => x !== v) : [...multi.value, v] }
+function sendMulti() {
+  const opts = step.value.options()
+  answer([...multi.value], multi.value.length ? opts.filter(o => multi.value.includes(o.v)).map(o => o.t) : step.value.none)
+}
+function sendText() {
+  const s = text.value.trim(); if (!s) return
+  if (step.value.kind === 'number') { const w = parseKg(s); if (w == null) return; answer(w, s + ' ' + wu()); return }
+  answer(s, s)
+}
+// the keypad's "Gotowe" sends a valid weight right away
+function onNumBlur() { setTimeout(() => { if (step.value?.kind === 'number' && parseKg(text.value.trim()) != null) sendText() }, 80) }
+function undo() {
+  const last = done.value[done.value.length - 1]; if (!last || last === 'lang') return
+  const a = { ...A.value }; delete a[last]
+  // answers of steps that no longer apply go too (e.g. the interview after switching to "gotowy")
+  done.value = done.value.slice(0, -1); A.value = a
+  for (const id of [...done.value]) if (!active.value.some(s => s.id === id)) { delete A.value[id]; done.value = done.value.filter(x => x !== id) }
+}
+
+async function finish() {
+  const a = A.value, f = a.feats || []
+  if (a.nick) setNick(a.nick)
+  if (a.sex) setInfo('sex', a.sex)
+  if (a.goal) setFocus(a.goal)
+  setPref('weightOn', f.includes('weightOn')); setPref('coach', f.includes('coach') ? 'set' : 'off'); setPref('live', f.includes('coach'))
+  for (const k of ['rir', 'warmup', 'plates', 'restTimer', 'deload', 'setTypes']) setPref(k, f.includes(k))
+  if (a.weight != null && f.includes('weightOn')) setWeight(iso(new Date()), fromU(a.weight))
+  try { localStorage.setItem('onboarded', '1'); sessionStorage.removeItem('welLang') } catch {}
+  const c = chosen()
   // a ready program becomes the phone's own plan (saving reloads the app into it)
-  if (ready.value) { savePlan(planData(ready.value.program, ready.value.opts, []), '#/tabs/home'); return }
-  router.navigate(how.value === 'own' ? '/plans' : '/tabs/home', 'root', 'replace')
+  if (c) { await savePlan(planData(c.program, c.opts, []), '#/tabs/home'); return }
+  router.navigate(a.how === 'own' ? '/plans' : '/tabs/home', 'root', 'replace')
 }
+
+// back from the language reload: the language is answered already
+onMounted(() => {
+  let back = false; try { back = !!sessionStorage.getItem('welLang') } catch {}
+  if (back) { A.value = { lang }; labels.value = { lang: LANGS[lang]?.name }; done.value = ['lang'] }
+})
 </script>
 
 <style scoped>
-.wel { min-height: 100%; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 18px); }
-.dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 18px; }
-.dots i { width: 22px; height: 5px; border-radius: 3px; background: var(--app-field); }
-.dots i.on { background: var(--accent); }
-.st { flex: 1; display: flex; flex-direction: column; }
-.logo { width: 92px; height: 92px; border-radius: 22px; margin: 28px auto 10px; box-shadow: 0 10px 30px rgba(var(--accent-rgb), .35); }
-h1 { font-size: 32px; font-weight: 800; letter-spacing: -.5px; margin: 8px 0 6px; text-align: center; }
-.lead { text-align: center; color: var(--app-muted); font-size: 16px; line-height: 1.4; margin: 0 0 22px; }
-.big { display: flex; align-items: center; gap: 14px; padding: 18px; margin-bottom: 12px; border: 2px solid transparent; border-radius: 18px; background: var(--app-card); font: inherit; font-size: 19px; color: inherit; text-align: left; }
-.big.on { border-color: var(--accent); }
-.flag { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 15px; font-weight: 800; color: #fff; background: linear-gradient(145deg, var(--accent-2, var(--accent)), var(--accent)); }
-.fld { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-.fld > span { font-size: 14px; color: var(--app-muted); font-weight: 600; }
-.fld input { font: inherit; font-size: 17px; padding: 13px 14px; border-radius: 12px; border: 0; background: var(--app-card); color: var(--ion-text-color); }
-.legal-note { margin-top: 18px; font-size: 13px; line-height: 1.4; color: var(--app-muted); }
-.legal-note a { color: var(--accent); }
-.seg3.units { grid-template-columns: repeat(2, 1fr); }
-.seg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border-radius: 12px; background: var(--app-field); }
-.seg3 button { border: 0; padding: 10px 4px; border-radius: 9px; font: inherit; font-size: 15px; font-weight: 600; background: none; color: var(--ion-text-color); }
-.seg3 button.on { background: var(--app-card); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-.or { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; color: var(--app-muted); font-size: 13px; }
-.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--app-line); }
-.soc { display: flex; align-items: center; gap: 10px; padding: 13px 16px; margin-bottom: 10px; border: 0; border-radius: 14px; background: var(--app-card); font: inherit; font-size: 16px; font-weight: 600; color: inherit; }
-.soc svg { width: 20px; height: 20px; }
-.soc small { margin-left: auto; font-size: 12px; color: var(--app-muted); background: var(--app-field); padding: 3px 8px; border-radius: 999px; font-weight: 600; }
-.tips p { background: var(--app-card); border-radius: 14px; padding: 13px 15px; margin: 0 0 10px; font-size: 15px; line-height: 1.4; color: var(--app-muted); }
-.tips b { color: var(--ion-text-color); }
-.foot { display: flex; gap: 10px; margin-top: 16px; }
-.foot button { flex: 1; padding: 16px; border: 0; border-radius: 16px; font: inherit; font-size: 17px; font-weight: 700; }
-.next { background: var(--accent); color: #fff; flex: 2 !important; }
-.back { background: var(--app-card); color: var(--accent); }
-.ints { display: flex; flex-direction: column; background: var(--app-card); border-radius: 16px; overflow: hidden; }
-.int { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
-.int + .int, .int-sub + .int { border-top: 0.5px solid var(--app-line); }
-.int .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.int b { font-size: 16px; font-weight: 600; }
-.int span { font-size: 13px; color: var(--app-muted); }
-.sw-t { width: 51px; height: 31px; border-radius: 999px; background: var(--app-field); position: relative; flex: none; transition: background .2s; }
-.sw-t i { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform .2s; }
-.sw-t.on { background: #34c759; }
-.sw-t.on i { transform: translateX(20px); }
-.int-sub { padding: 4px 14px 14px; }
-.how3 { display: flex; flex-direction: column; }
-.how { padding: 13px 14px; margin-bottom: 8px; font-size: 16px; }
-.how .flag { width: 38px; height: 38px; font-size: 18px; border-radius: 11px; }
-.how .grow { display: flex; flex-direction: column; }
-.how small { font-size: 13px; color: var(--app-muted); font-weight: 400; }
-.wel-pp { margin-top: 6px; }
-.own-note, .later { font-size: 14px; line-height: 1.4; color: var(--app-muted); margin: 6px 2px; }
-.later { margin-top: 14px; text-align: center; }
+.wel-c { --background: #0b0b0e; }
+.w { min-height: 100%; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 18px); }
+.w-top { display: flex; align-items: center; gap: 12px; min-height: 34px; }
+.segs { flex: 1; display: flex; gap: 5px; }
+.segs i { flex: 1; height: 6px; border-radius: 3px; background: #26262c; transition: background .3s; }
+.segs i.on { background: var(--accent); }
+.undo { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: #9a9aa2; font: inherit; font-size: 14px; font-weight: 700; padding: 6px 2px; }
+
+.stage { flex: 1; display: flex; flex-direction: column; padding-top: 26px; animation: in .38s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes in { from { opacity: 0; transform: translateY(18px) rotate(1deg); } to { opacity: 1; transform: none; } }
+.note { align-self: flex-start; margin: 0 0 12px 6px; padding: 7px 13px; border-radius: 14px; font-size: 15px; font-weight: 700; color: #d8d8de; background: #1d1d22; transform: rotate(1.5deg); }
+.q { align-self: flex-start; max-width: 330px; background: #fff; color: #111; border-radius: 28px 28px 28px 8px; padding: 22px 24px;
+  font-size: 29px; font-weight: 900; letter-spacing: -.8px; line-height: 1.1; transform: rotate(-2deg); box-shadow: 6px 6px 0 var(--accent); margin: 4px 0 34px; }
+.q small { display: block; font-size: 15px; font-weight: 600; color: #666; letter-spacing: 0; line-height: 1.35; margin-top: 8px; }
+
+.st { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; padding: 0 4px; }
+.opt { border: 2px solid #2d2d34; background: #1d1d22; color: #fff; border-radius: 999px; padding: 12px 20px; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  transition: transform .15s, background .15s, box-shadow .15s; }
+.opt b { font-size: 18px; font-weight: 850; letter-spacing: -.2px; }
+.opt small { font-size: 12px; font-weight: 600; color: #8e8e93; }
+.st .opt:nth-child(6n+1) { transform: rotate(-4deg); } .st .opt:nth-child(6n+2) { transform: rotate(3deg); } .st .opt:nth-child(6n+3) { transform: rotate(-2deg); }
+.st .opt:nth-child(6n+4) { transform: rotate(4deg); } .st .opt:nth-child(6n+5) { transform: rotate(-3deg); } .st .opt:nth-child(6n) { transform: rotate(2deg); }
+.st .opt.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 4px 4px 0 #fff; transform: rotate(0) scale(1.06); }
+.st .opt.on small { color: rgba(255, 255, 255, .82); }
+.st.wide { flex-direction: column; align-items: stretch; gap: 14px; }
+.st.wide .opt { border-radius: 22px; padding: 16px 20px; align-items: flex-start; }
+.st.wide .opt b { font-size: 20px; }
+.st.wide .opt:nth-child(odd) { transform: rotate(-1.2deg); } .st.wide .opt:nth-child(even) { transform: rotate(1.2deg); }
+.st.wide .opt.on { transform: none; }
+
+.inp input { width: 100%; font: inherit; font-size: 26px; font-weight: 850; letter-spacing: -.4px; padding: 18px 22px; border-radius: 22px; border: 2px solid #2d2d34; background: #1d1d22; color: #fff; transform: rotate(1deg); }
+.inp input:focus { outline: none; border-color: var(--accent); box-shadow: 4px 4px 0 var(--accent); }
+.inp input::placeholder { color: #55555c; }
+.plates { background: #16161a; border: 2px solid #26262c; border-radius: 22px; padding: 14px; transform: rotate(-.6deg); }
+
+/* the suggested plan */
+.plan-card { background: #fff; color: #111; border-radius: 24px; padding: 18px 20px; transform: rotate(1.2deg); box-shadow: -6px 6px 0 var(--accent); margin: -10px 4px 28px; }
+.pc-k { font-size: 12px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #8a8a90; }
+.pc-name { display: block; font-size: 27px; font-weight: 900; letter-spacing: -.7px; margin-top: 2px; }
+.pc-days { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+.pc-days span { font-size: 13px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: #111; color: #fff; }
+.pc-why { margin: 6px 0 2px; padding-left: 18px; font-size: 14.5px; line-height: 1.4; color: #444; }
+.pc-why li { margin: 3px 0; }
+.pc-more { border: 0; background: none; padding: 6px 0 0; color: var(--accent); font: inherit; font-size: 15px; font-weight: 800; }
+.pc-ex { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; font-size: 13.5px; }
+.pc-ex b { display: block; font-size: 14px; }
+.pc-ex span { display: block; color: #555; }
+.pc-ex em { font-style: normal; color: #111; font-weight: 700; white-space: nowrap; }
+
+.progs { display: flex; flex-direction: column; gap: 12px; }
+.prog { border: 2px solid #2d2d34; border-radius: 22px; padding: 14px 16px; background: #1d1d22; color: #fff; font: inherit; text-align: left; display: flex; flex-direction: column; gap: 4px; transition: transform .15s; }
+.prog:nth-child(odd) { transform: rotate(-.8deg); } .prog:nth-child(even) { transform: rotate(.8deg); }
+.prog.on { border-color: var(--accent); box-shadow: 4px 4px 0 var(--accent); transform: none; }
+.pg-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.pg-top b { font-size: 17px; font-weight: 850; }
+.pg-top span { font-size: 12.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+.prog small { font-size: 13px; color: #8e8e93; line-height: 1.35; }
+.legal { margin: 0 6px; font-size: 13px; line-height: 1.45; color: #8e8e93; }
+.legal a { color: var(--accent); }
+
+.w-foot { display: flex; flex-direction: column; gap: 12px; padding-top: 26px; }
+.given { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+.g-k { font-size: 12px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #6c6c73; }
+.given div { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.given b { font-size: 13px; font-weight: 700; padding: 6px 11px; border-radius: 999px; background: #1d1d22; color: #ddd; }
+.go { height: 58px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 18px; font-weight: 850; letter-spacing: -.2px; }
+.go:disabled { opacity: .35; }
+.go.start { box-shadow: 5px 5px 0 #fff; }
+.skip { align-self: center; border: 0; background: none; color: #8e8e93; font: inherit; font-size: 15px; font-weight: 700; padding: 2px 8px; }
 </style>
