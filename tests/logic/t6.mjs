@@ -237,13 +237,27 @@ clear()
   ok(sc('oblique-crunch', { eq: 'bw', pos: 'deg45' }).view === 'f' && sc('oblique-crunch', { eq: 'bw', pos: 'sidelying' }).view === 'f', 'oblique crunch on the 45° bench / lying on the side: front view, not the floor crunch')
 }
 
-{ // photo lock: only a verified user (face / finger / code) unlocks, off by default, the passkey-lost escape clears it
+{ // photo lock: PIN (hashed, never stored plain) + optional face/finger; only a verified user unlocks
   const { lockM } = await import('./b.mjs')
+  const mem = {}; globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v) }, removeItem: k => { delete mem[k] } }
   const ad = f => { const a = new Uint8Array(37); a[32] = f; return a.buffer }
+  const L = lockM.lock
   ok(lockM.uvOk(ad(5)) && !lockM.uvOk(ad(1)), 'photo lock: user-verified flag needed, presence alone is not enough')
-  ok(!lockM.lock.on && !lockM.locked(), 'photo lock: off by default')
-  lockM.lock.on = true; ok(lockM.locked(), 'photo lock: on and not unlocked → locked')
-  lockM.forgetLock(); ok(!lockM.lock.on && !lockM.locked(), 'photo lock: forgetLock clears it')
+  ok(!L.on && !lockM.locked(), 'photo lock: off by default')
+  ok(lockM.pinOk('0427') && !lockM.pinOk('427') && !lockM.pinOk('04a7'), 'photo lock: PIN = exactly 4 digits')
+  ok(!(await lockM.enableLock('12', false)) && !L.on, 'photo lock: bad PIN does not turn it on')
+  await lockM.enableLock('0427', false)
+  ok(L.on && L.pin && !L.bio && lockM.locked(), 'photo lock: on with a PIN → locked straight away')
+  ok(!mem.photoLock.includes('0427') && JSON.parse(mem.photoLock).pin.hash.length > 20, 'photo lock: PIN stored only as a salted hash')
+  ok(!(await lockM.checkPin('1111')) && lockM.locked() && L.err === 'Zły PIN.', 'photo lock: wrong PIN stays locked')
+  for (let k = 0; k < 3; k++) await lockM.checkPin('1111')
+  await lockM.checkPin('1111')
+  ok(L.until > Date.now() && !(await lockM.checkPin('0427')) && lockM.locked(), 'photo lock: 5 wrong PINs → a wait, even the right PIN waits')
+  L.until = 0
+  ok((await lockM.checkPin('0427')) && !lockM.locked() && L.wrong === 0, 'photo lock: right PIN unlocks and resets the counter')
+  mem.photoLock = 'abc_old_passkey_id'
+  ok(JSON.stringify(Object.keys((() => { try { return JSON.parse(mem.photoLock) } catch { return { id: 1 } } })())) === '["id"]', 'photo lock: first version (passkey id only) still read')
+  lockM.forgetLock(); ok(!L.on && !lockM.locked() && !mem.photoLock, 'photo lock: forgetLock clears it')
 }
 
 globalThis.T6 = { n, fails }

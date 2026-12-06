@@ -1,5 +1,5 @@
-// Photo lock (Face ID / Touch ID / code through WebAuthn, virtual authenticator here): turn on, photos blurred after
-// a reload (page + Postępy → Ciało tile), unlock, off needs a check too. Plus Postępy: period picked from the subtitle.
+// Photo lock: PIN (own keypad) + optional face / finger (WebAuthn, virtual authenticator here): set up, locked at once,
+// wrong / right PIN, face unlock by itself on open, Ciało tile blurred, off from Settings needs the PIN. Plus Postępy: period picked from the subtitle.
 import { launch, expect } from './lib.mjs'
 import { devices } from 'playwright-core'
 import { seed, load } from './seed.mjs'
@@ -16,34 +16,50 @@ await p.locator('.add-btn:visible').click(); await p.waitForTimeout(400)
 await p.locator('input.picker[data-pose="front"]').setInputFiles({ name: 'f.png', mimeType: 'image/png', buffer: await png('#c33') }); await p.waitForTimeout(900)
 await p.locator('.editor .primary-btn').click(); await p.waitForTimeout(600)
 
-// on
-const row = p.locator('.lk-row .sw-row')
-expect(await row.count(), 'lock switch on the photos page (phone can do it)')
-await row.click(); await p.waitForTimeout(800)
-expect(await p.locator('.locked:visible').count() && !(await p.locator('img:visible').count()), 'turned on → locked straight away (no restart needed)')
-// face not recognised: opening the page tries by itself, stays locked, no error shown
+// on: PIN 0427 twice, PIN only
+const row = p.locator('.lk-row .sw-row').first()
+const pin = async (code, scope = '.ls') => { for (const d of code) await p.locator(scope + ' .key', { hasText: new RegExp('^' + d + '$') }).click(); await p.waitForTimeout(700) }
+expect(await row.count(), 'lock switch on the photos page')
+await row.click(); await p.waitForTimeout(400)
+expect(/Ustaw PIN/.test(await p.locator('.ls').innerText()), 'setup sheet asks for a PIN')
+await pin('0427'); await pin('9999')
+expect(/różnią/.test(await p.locator('.ls').innerText()), 'different repeat → set again')
+await pin('0427'); await pin('0427')
+expect(/twarzą albo odciskiem/.test(await p.locator('.ls').innerText()), 'phone can → asks about face / fingerprint')
+await p.locator('.ls button', { hasText: 'Tylko PIN' }).click(); await p.waitForTimeout(900)
+expect(!(await p.locator('.ls').count()) && await p.locator('.locked:visible').count() && !(await p.locator('img:visible').count()), 'turned on → locked straight away, no photos')
+expect(!(await p.locator('.locked .key.fn[aria-label="Twarz lub odcisk"]').count()), 'PIN only → no face key')
+await pin('1111', '.locked')
+expect(/Zły PIN/.test(await p.locator('.locked').innerText()), 'wrong PIN → message')
+await pin('0427', '.locked')
+expect(!(await p.locator('.locked:visible').count()) && await p.locator('.days img:visible').count() > 0, 'right PIN → photos back')
+// off while unlocked: straight away
+await row.click(); await p.waitForTimeout(500)
+expect(!(await p.locator('.ls').count()) && await row.getAttribute('aria-checked') === 'false', 'unlocked → off without asking again')
+// on again with face / fingerprint
+await row.click(); await p.waitForTimeout(400)
+await pin('2580'); await pin('2580')
+await p.locator('.ls button', { hasText: 'Tak, dodaj' }).click(); await p.waitForTimeout(1500)
+expect(await p.locator('.locked .key.fn[aria-label="Twarz lub odcisk"]').count(), 'face key on the PIN pad')
+await p.reload(); await p.waitForTimeout(2000)
+expect(!(await p.locator('.locked:visible').count()) && await p.locator('.days img:visible').count() > 0, 'opening the page asks for the face by itself')
+// face not recognised: stays locked, PIN still works
 await cdp.send('WebAuthn.setUserVerified', { authenticatorId: aid, isUserVerified: false })
-await p.reload(); await p.waitForTimeout(1500)
-expect(!(await p.locator('.lk-err:visible').count()), 'quiet try on open: no error text')
-expect(await p.locator('.locked:visible').count() && !(await p.locator('.days:visible, img:visible').count()), 'after reload: locked card, no photos', await p.locator('img:visible').count())
+await p.reload(); await p.waitForTimeout(2000)
+expect(await p.locator('.locked:visible').count() && !(await p.locator('.lk-err:visible, .pin-err:visible').filter({ hasText: /\S/ }).count()), 'face refused quietly → locked, PIN pad, no error')
 await p.evaluate(() => { sessionStorage.setItem('ptab', 'body'); sessionStorage.setItem('btab', 'shape') })
 await p.goto('http://localhost:4173/#/tabs/progress'); await p.reload(); await p.waitForTimeout(1500)
-expect(await p.locator('.ph-row.blur:visible .ph-lock, .ph-row.blur:visible ion-icon').count() && !(await p.locator('.phcard img').count()), 'Ciało tile: blurred, no thumbnails')
-// unlock
-await p.goto('http://localhost:4173/#/tabs/progress/photos'); await p.reload(); await p.waitForTimeout(1500)
-await cdp.send('WebAuthn.setUserVerified', { authenticatorId: aid, isUserVerified: true })
-await p.locator('.lk-go').click(); await p.waitForTimeout(1200)
-expect(!(await p.locator('.locked:visible').count()) && await p.locator('.days img:visible').count() > 0, 'unlocked → photos back')
-// off
-await row.click(); await p.waitForTimeout(800)
-expect(await row.getAttribute('aria-checked') === 'false', 'lock turned off')
-await p.reload(); await p.waitForTimeout(1500)
-expect(!(await p.locator('.locked:visible').count()), 'off → no lock after reload')
-// on again, then opening the page unlocks by itself (Face ID straight away, no button)
-await row.click(); await p.waitForTimeout(800)
-await p.reload(); await p.waitForTimeout(2000)
-expect(!(await p.locator('.locked:visible').count()) && await p.locator('.days img:visible').count() > 0, 'opening the page asks for Face ID by itself')
-await row.click(); await p.waitForTimeout(800)
+expect(await p.locator('.ph-row.blur:visible .ph-lock').count() && !(await p.locator('.phcard img').count()), 'Ciało tile: blurred, no thumbnails')
+// Settings: off while locked → PIN first
+await p.goto('http://localhost:4173/#/settings/features'); await p.reload(); await p.waitForTimeout(1500)
+const srow = p.locator('.sw-row', { hasText: 'Blokada zdjęć' }).first()
+if (await srow.count()) {
+  await srow.click(); await p.waitForTimeout(400)
+  expect(/Wpisz PIN/.test(await p.locator('.ls').innerText()), 'Settings: turning off asks for the PIN')
+  await pin('2580')
+  expect(!(await p.locator('.ls').count()) && await srow.getAttribute('aria-checked') === 'false', 'right PIN → off')
+} else expect(false, 'lock switch in Settings → Funkcje', p.url())
+
 
 // Postępy: no second switch row; the subtitle picks the period
 await p.evaluate(() => sessionStorage.setItem('ptab', 'all'))

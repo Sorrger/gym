@@ -12,7 +12,7 @@
       <div class="ios-group toggles icons">
         <template v-for="f in g.rows" :key="f.k">
           <SwitchRow v-if="!f.under || prefs[f.under]" :k="f.k" :t="f.t" :d="f.d" :i="f.i" :c="f.c" :class="{ nested: f.under }" />
-          <LockRow v-if="f.k === 'photosOn' && prefs.photosOn" class="nested" />
+          <LockRow v-if="f.k === 'photosOn' && prefs.photosOn" />
         </template>
       </div>
       <p v-if="g.foot && (g.h !== 'Ciało' || prefs.weightOn)" class="section-foot">{{ g.foot }}</p>

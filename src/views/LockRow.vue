@@ -1,20 +1,31 @@
-<!-- switch row: lock progress photos with Face ID / Touch ID / the phone code (only where the phone can do it) -->
+<!-- photo lock switches: PIN lock on/off (+ face / fingerprint on top, where the phone can) -->
 <template>
-  <button v-if="can || lock.on" class="row press sw-row" role="switch" :aria-checked="lock.on" :disabled="lock.busy" @click="flip">
+  <button class="row press sw-row" role="switch" :aria-checked="lock.on" :disabled="lock.busy" @click="flip">
     <span class="sq" style="--c: #34c759"><ion-icon :icon="lockClosedOutline" /></span>
-    <div class="grow"><b>Blokada zdjęć</b><span v-if="lock.err" class="lr-err">{{ lock.err }}</span><span v-else>Face ID, odcisk albo kod telefonu · zdjęcia rozmyte do odblokowania</span></div>
-    <span class="sw-t" :class="{ on: lock.on }"><i></i></span>
+    <div class="grow"><b>Blokada zdjęć</b>
+      <span v-if="lock.on && !lock.pin" class="lr-warn">Ustaw PIN – dotknij</span>
+      <span v-else>PIN{{ can ? ' albo twarz / odcisk' : '' }} · zdjęcia rozmyte do odblokowania</span></div>
+    <span class="sw-t" :class="{ on: lock.on && lock.pin }"><i></i></span>
+  </button>
+  <button v-if="lock.on && lock.pin && can" class="row press sw-row lr-sub" role="switch" :aria-checked="lock.bio" :disabled="lock.busy || !lock.open" @click="setBio(!lock.bio)">
+    <span class="sq" style="--c: #007aff"><ion-icon :icon="scanOutline" /></span>
+    <div class="grow"><b>Twarz albo odcisk</b><span v-if="lock.err && lock.open" class="lr-warn">{{ lock.err }}</span><span v-else>{{ lock.open ? 'Oprócz PIN-u' : 'Najpierw odblokuj zdjęcia' }}</span></div>
+    <span class="sw-t" :class="{ on: lock.bio }"><i></i></span>
   </button>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
 import { IonIcon } from '@ionic/vue'
-import { lockClosedOutline } from 'ionicons/icons'
-import { lock, lockAvailable, enableLock, disableLock } from '../photoLock'
+import { lockClosedOutline, scanOutline } from 'ionicons/icons'
+import { lock, bioAvailable, disableLock, setBio } from '../photoLock'
 const can = ref(false)
-onMounted(async () => { can.value = await lockAvailable() })
-const flip = () => (lock.on ? disableLock() : enableLock())
+onMounted(async () => { can.value = await bioAvailable() })
+function flip() {
+  if (!lock.on || !lock.pin) lock.sheet = 'new' // off, or the first version without a PIN → set one
+  else if (lock.open) disableLock() // already proved it's you
+  else lock.sheet = 'off'
+}
 </script>
 
 <style scoped>
@@ -23,5 +34,6 @@ const flip = () => (lock.on ? disableLock() : enableLock())
 .ion-palette-dark .sw-t { background: rgba(120,120,128,.4); }
 .sw-t.on { background: #34c759; }
 .sw-t.on i { transform: translateX(20px); }
-.grow .lr-err { color: var(--app-bad); }
+.grow .lr-warn { color: var(--app-bad); }
+.lr-sub:disabled { opacity: .6; }
 </style>
