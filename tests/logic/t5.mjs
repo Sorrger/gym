@@ -164,6 +164,8 @@ s = coach.suggest(g, nowOn('2026-11-15')); ok(s.kind === 'same' && s.sets[0].w =
 clear(); at('2026-10-01', sets3(8, 8, 8))
 prefs.pauses = [{ from: '2026-10-05', to: '2026-10-09', why: 'injury', sev: 'mid', area: ['shoulder'] }]
 s = coach.suggest(g, nowOn('2026-10-10')); ok(s.kind === 'comeback' && s.sets[0].w === 35 && /Bolało/.test(s.note), 'comeback: medium shoulder injury → bench 60% + pain rule', [plan3(s), s.note])
+prefs.pauses = [{ from: '2026-10-05', to: '2026-10-09', why: 'injury', sev: 'mid', area: ['shoulder'], light: false }]
+s = coach.suggest(g, nowOn('2026-10-10')); ok(s.kind !== 'comeback' && s.sets[0].w >= 60, 'comeback: a break marked "don\'t start lighter" keeps the weights', plan3(s))
 prefs.pauses = [{ from: '2026-10-05', to: '2026-10-09', why: 'injury', sev: 'mid', area: ['knee'] }]
 s = coach.suggest(g, nowOn('2026-10-10')); ok(s.kind !== 'comeback', 'comeback: knee injury does not slow the bench press')
 prefs.pauses = [{ from: '2026-10-05', to: '2026-10-09', why: 'injury', sev: 'hard', area: [] }]
@@ -176,6 +178,14 @@ at('2026-10-13', [st(47.5, 6), st(47.5, 6), st(47.5, 6)])
 s = coach.suggest(g, nowOn('2026-10-16')); ok(s.sets[0].w === 55, 'comeback: a good workout after a painful one → the next step', plan3(s))
 at('2026-10-16', [st(55, 6), st(55, 6), st(55, 6)], { pain: { [bench]: true } })
 s = coach.suggest(g, nowOn('2026-10-19')); ok(s.sets[0].w === 47.5, 'comeback: it hurt a second time → one step back', plan3(s))
+// the owner's case: hurt after Tuesday, a light 50 % workout on Saturday inside the break → Monday builds on Tuesday, not Saturday
+clear(); at('2026-11-10', sets3(8, 8, 8)); at('2026-11-14', [st(30, 8), st(30, 8), st(30, 8)])
+prefs.pauses = [{ from: '2026-11-11', to: '2026-11-15', why: 'injury', sev: 'light', area: ['chest'] }]
+s = coach.suggest(g, nowOn('2026-11-17')); ok(s.sets[0].w >= 45 && s.sets[0].w <= 60, 'comeback: a light workout during the injury break does not set the weights – the ramp starts from before it', plan3(s))
+prefs.pauses = [{ from: '2026-11-11', to: '2026-11-15', why: 'injury', sev: 'light', area: ['chest'], light: false }]
+s = coach.suggest(g, nowOn('2026-11-17')); ok(s.sets[0].w >= 60, 'comeback off for that break + a light workout in it → builds on Tuesday (60 kg or more)', plan3(s))
+prefs.pauses = []
+s = coach.suggest(g, nowOn('2026-11-17')); ok(s.sets[0].w >= 60, 'no break marked: one 50 % workout is an off day → builds on Tuesday (60 kg or more)', plan3(s))
 // during an open injury break the hurt part is already on the first step; the live "too light" stays quiet
 prefs.pauses = [{ from: '2026-10-05', to: null, why: 'injury', sev: 'light', area: ['chest'] }]
 clear(); at('2026-10-01', sets3(8, 8, 8))

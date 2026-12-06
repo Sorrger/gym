@@ -1,4 +1,4 @@
-// Breaks (injury, illness, trip) – prefs.pauses [{ from, to|null, why, t, sev?, area? }]
+// Breaks (injury, illness, trip) – prefs.pauses [{ from, to|null, why, t, sev?, area?, light? }] (light: false = don't start lighter after it)
 import { prefs } from './prefs'
 import { setPref } from './account'
 import { iso, fmtShort } from './store'

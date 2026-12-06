@@ -23,9 +23,15 @@
         <div class="ps-area">
           <button v-for="a in AREAS" :key="a.k" class="press" :class="{ on: area.includes(a.k) }" @click="flipArea(a.k)">{{ a.t }}</button>
         </div>
-        <p class="ps-how"><span>{{ how.a }}</span> <span v-if="how.b">{{ how.b }}</span></p>
+        <p v-if="light" class="ps-how"><span>{{ how.a }}</span> <span v-if="how.b">{{ how.b }}</span></p>
       </template>
-      <p v-else-if="prefs.comeback !== false" class="ps-how">{{ why === 'ill' ? 'Po chorobie (5+ dni) pierwszy trening będzie ok. 10% lżejszy. Po 2+ tygodniach bez treningu apka i tak zacznie lżej i dojdzie do normy w kilka treningów.' : 'Po 2+ tygodniach bez treningu apka zacznie lżej i dojdzie do normy w kilka treningów.' }}</p>
+      <p v-else-if="prefs.comeback !== false && light" class="ps-how">{{ why === 'ill' ? 'Po chorobie (5+ dni) pierwszy trening będzie ok. 10% lżejszy. Po 2+ tygodniach bez treningu apka i tak zacznie lżej i dojdzie do normy w kilka treningów.' : 'Po 2+ tygodniach bez treningu apka zacznie lżej i dojdzie do normy w kilka treningów.' }}</p>
+
+      <!-- per break: start lighter after it (default) or keep the weights as they were -->
+      <button v-if="prefs.comeback !== false" class="ps-light press" role="switch" :aria-checked="light" @click="light = !light">
+        <span><b>Po powrocie zacznij lżej</b><small>{{ light ? 'Apka zmniejszy ciężary i dojdzie do normy w kilka treningów' : 'Ciężary zostaną jak przed przerwą' }}</small></span>
+        <span class="sw-t" :class="{ on: light }"><i></i></span>
+      </button>
 
       <div class="ps-quick">
         <button v-for="q in QUICK" :key="q.d" class="press" :class="{ on: quickOn(q.d) }" @click="setQuick(q.d)">{{ q.t }}</button>
@@ -47,8 +53,8 @@
       </div>
 
       <p class="ps-range num">{{ rangeText }}</p>
-      <button class="btn block ps-go press" :disabled="!from" @click="save">{{ edit ? 'Zapisz zmiany' : 'Zapisz przerwę' }}</button>
-      <button v-if="edit" class="btn block plain ps-del press" @click="remove"><ion-icon :icon="trashOutline" /> Usuń przerwę</button>
+      <button class="ps-go press" :disabled="!from" @click="save">{{ edit ? 'Zapisz zmiany' : 'Zapisz przerwę' }}</button>
+      <button v-if="edit" class="ps-del press" @click="remove"><ion-icon :icon="trashOutline" /> Usuń przerwę</button>
     </div>
   </ion-modal>
 </template>
@@ -77,7 +83,7 @@ const today = ref(iso(new Date()))
 // editing an older break: its own start stays reachable
 const minDay = computed(() => { const m = addD(today.value, -BACK_DAYS); return props.edit?.from && props.edit.from < m ? props.edit.from : m })
 const maxDay = computed(() => addD(today.value, 180))
-const why = ref('injury'), from = ref(''), to = ref(''), open_ = ref(false), sev = ref('light'), area = ref([])
+const light = ref(true), why = ref('injury'), from = ref(''), to = ref(''), open_ = ref(false), sev = ref('light'), area = ref([])
 const flipArea = k => { area.value = area.value.includes(k) ? area.value.filter(x => x !== k) : [...area.value, k] }
 // what the app will do after the break (comeback.js); the rest of the body trains as usual
 const workoutsWord = n => (n === 1 ? 'trening' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'treningi' : 'treningów')
@@ -94,11 +100,13 @@ function reset() {
   today.value = iso(new Date())
   const e = props.edit
   if (e) {
+    light.value = e.light !== false
     why.value = e.why || 'other'; sev.value = e.sev || 'light'; area.value = [...(e.area || [])]
     from.value = e.from; to.value = e.to || ''; open_.value = !e.to
     view.value = new Date(e.from + 'T12:00')
     return
   }
+  light.value = true
   why.value = 'injury'; sev.value = 'light'; area.value = []; from.value = today.value; to.value = addD(today.value, 13); open_.value = false
   view.value = new Date()
 }
@@ -145,7 +153,7 @@ const rangeText = computed(() => {
 function save() {
   if (!from.value) return
   const end = open_.value ? null : (to.value || from.value)
-  savePause({ from: from.value, to: end, why: why.value, ...(why.value === 'injury' ? { sev: sev.value, area: [...area.value] } : {}) }, props.edit)
+  savePause({ from: from.value, to: end, why: why.value, ...(why.value === 'injury' ? { sev: sev.value, area: [...area.value] } : {}), ...(light.value ? {} : { light: false }) }, props.edit)
   emit('saved'); emit('close')
 }
 async function remove() {
@@ -201,6 +209,16 @@ async function remove() {
 .pause-sheet .ps-day.open.mid::before { background: linear-gradient(90deg, color-mix(in srgb, #0a84ff 16%, transparent), color-mix(in srgb, #0a84ff 7%, transparent)); }
 .pause-sheet .ps-day.s span, .pause-sheet .ps-day.e span { background: #0a84ff; color: #fff; font-weight: 700; box-shadow: none; }
 .pause-sheet .ps-range { margin: 0; text-align: center; font-size: 15px; font-weight: 600; }
-.pause-sheet .ps-del { margin-top: 8px; color: var(--app-bad); display: flex; align-items: center; justify-content: center; gap: 6px; }
-.ps-go { background: #0a84ff; color: #fff; font-weight: 700; }
+.pause-sheet .ps-go { flex: none; display: block; width: 100%; height: 52px; margin-top: 2px; border: 0; border-radius: 14px; background: #0a84ff; color: #fff; font: inherit; font-size: 17px; font-weight: 700; }
+.pause-sheet .ps-go:disabled { opacity: .45; }
+.pause-sheet .ps-del { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 48px; margin-top: 8px; border: 0; border-radius: 14px; background: var(--app-field); color: var(--app-bad); font: inherit; font-size: 16px; font-weight: 600; }
+.pause-sheet .ps-del ion-icon { font-size: 18px; }
+.pause-sheet .ps-light { flex: none; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--app-field); color: inherit; font: inherit; text-align: left; }
+.pause-sheet .ps-light > span:first-child { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.pause-sheet .ps-light b { font-size: 15px; }
+.pause-sheet .ps-light small { font-size: 12.5px; color: var(--app-muted); }
+.pause-sheet .sw-t { width: 51px; height: 31px; border-radius: 999px; background: rgba(120,120,128,.2); position: relative; flex: none; transition: background .2s; }
+.pause-sheet .sw-t i { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform .2s; }
+.pause-sheet .sw-t.on { background: #34c759; }
+.pause-sheet .sw-t.on i { transform: translateX(20px); }
 </style>

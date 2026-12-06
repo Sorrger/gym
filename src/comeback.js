@@ -70,7 +70,9 @@ export function comeback(g, date, list, self = null) {
     if (days(next, date) > 120) break
     const off = days(d, next)
     const shape = gapShape(off)
-    const marked = (prefs.pauses || []).some(p => p && p.from <= next && (p.to || date) >= d)
+    const inGap = (prefs.pauses || []).filter(p => p && p.from <= next && (p.to || date) >= d), marked = inGap.length > 0
+    // a break marked "don't start lighter" keeps the weights for that time off
+    if (inGap.some(p => p.light === false)) break
     if (shape && (prefs.comebackAuto !== false || marked)) {
       const ref = earlier.find(o => o.date <= d && did(o, key))
       add(ramp(shape), next, ref, { injured: false, sev: null, pause: null, days: off - 1 })
@@ -79,13 +81,13 @@ export function comeback(g, date, list, self = null) {
     next = d
   }
   // a marked illness (5+ days): the first workout after it a bit lighter, for everything
-  for (const p of (prefs.pauses || []).filter(p => p && p.why === 'ill' && p.from <= date && p.to && p.to < date)) {
+  for (const p of (prefs.pauses || []).filter(p => p && p.why === 'ill' && p.light !== false && p.from <= date && p.to && p.to < date)) {
     if (days(p.from, p.to) + 1 < 5 || days(p.to, date) > 30) continue
     const ref = earlier.find(o => o.date < p.from && did(o, key))
     add(ramp(ILL), addDay(p.to), ref, { injured: false, sev: null, pause: p, days: null, ill: true })
   }
   // injuries that touch this exercise, newest first, ignored half a year after they ended
-  for (const p of (prefs.pauses || []).filter(p => p && p.why === 'injury' && p.from <= date)) {
+  for (const p of (prefs.pauses || []).filter(p => p && p.why === 'injury' && p.light !== false && p.from <= date)) {
     if (days(p.to || date, date) > 180 || !hits(p, name)) continue
     // a workout already done when the break was saved (e.g. the one where it happened) is the "before"
     const pre = o => o.date < p.from || (p.t && (o.started || 0) < p.t)
