@@ -288,7 +288,13 @@ const LIB = {
     const lo = { x: S.x + 18, y: S.y - 6 }, up = { x: S.x + 2, y: S.y - 87.5 }
     return { frames: [{ ...b, ax: lo.x, ay: lo.y, ab: 1 }, { ...b, ax: up.x, ay: up.y }], props: seated ? [SEAT_PROP, BACKREST] : [], gear: sel.eq === 'mc' ? [{ k: 'lever', pivot: pivotFor(lo, up, 112) }, { k: 'handle' }] : held(sel.eq), lab: ['Wypchnij', 'Opuść'] }
   },
-  arnold: sel => LIB.ohp({ ...sel, eq: 'db' }),
+  arnold: sel => {
+    // seen from the front (the turn is invisible from the side): starts with the elbows in front of the body (upper arms
+    // towards the viewer = short), hands by the chin; while pressing the elbows open to the sides and the arms go overhead
+    const base = sel.pos === 'stand' ? st({}) : { ...FSEAT }
+    const start = { ...base, a1: 100, a2: -60, af: 0.34, ff: 1, ab: -1 }, mid = { ...base, a1: 8, a2: -84, af: 1, ab: -1 }, top = { ...base, a1: -72, a2: -82, af: 1, ab: -1 }
+    return { view: 'f', frames: [start, mid, top], props: sel.pos === 'stand' ? [] : FSEAT_PROPS, gear: held('db'), ph: [[500, 'Obróć', 0, 0.5], [800, 'Wyciśnij', 0.5, 1], [300, 'Wyciśnij', 1, 1], [1300, 'Opuść', 1, 0], [400, 'Opuść', 0, 0]] }
+  },
   'push-press': sel => {
     const b = st({}), dip = st({ hy: -128, hx: -6 })
     const r = p => { const S = shoulderOf(p); return { ...p, ax: S.x + 18, ay: S.y - 6 } }
@@ -519,7 +525,16 @@ const LIB = {
     const pos = sel.pos || (sel.eq === 'mc' ? 'seat' : 'stand')
     if (pos === 'seat') return { view: 'f', frames: [SEAT_IN, SEAT_OUT], props: FSEAT_PROPS, lab: ['Rozsuń', 'Złącz'] }
     if (pos === 'stand') { const b = st({ fx: null, fy: null, m1: 90, m2: 90, a1: 84, a2: 84 }); return { view: 'f', frames: [{ ...b, l1: 90, l2: 90 }, { ...b, l1: 58, l2: 58 }], props: sel.eq === 'cb' ? [tower(-150, -40, -20)] : [], lab: UP } }
-    return { view: 'f', frames: [{ hx: 0, hy: -20, t: 180, l1: 0, l2: 0, m1: 0, m2: 0, a1: 0, a2: 0, b1: 196, b2: 300 }, { hx: 0, hy: -20, t: 180, l1: -36, l2: -36, m1: 0, m2: 0, a1: 0, a2: 0, b1: 196, b2: 300 }], lab: UP }
+    if (pos === 'kneel') { // fire hydrant, side view on all fours: the near knee lifts out to the side = towards the viewer (shorter thigh), shin stays back
+      const b = { hx: 0, hy: -72, t: -13, l1: 90, l2: 180, fo: 180, m1: 90, m2: 180, ax: 80, ay: -4, bx: 80, by: -4 }
+      return { frames: [b, { ...b, tf1: 0.38 }], lab: UP }
+    }
+    const lie = { hx: 0, hy: -20, t: 180, a1: 0, a2: 0, b1: 196, b2: 300 }
+    if (sel.v === 'clam') { // knees bent and hips bent (towards the viewer = short legs), feet stay together, the top knee opens up
+      const legs = { hy: -30, l1: 4, l2: 14, m1: 4, m2: 14, tf: 0.75, sf: 0.6 }
+      return { view: 'f', frames: [{ ...lie, ...legs }, { ...lie, ...legs, l1: -32, l2: 44 }], lab: UP }
+    }
+    return { view: 'f', frames: [{ ...lie, l1: 0, l2: 0, m1: 0, m2: 0 }, { ...lie, l1: -36, l2: -36, m1: 0, m2: 0 }], lab: UP }
   },
   'hip-adduction': sel => {
     if (sel.eq === 'cb') { const b = st({ fx: null, fy: null, m1: 90, m2: 90, a1: 84, a2: 84 }); return { view: 'f', frames: [{ ...b, l1: 72, l2: 72 }, { ...b, l1: 100, l2: 100 }], props: [tower(150, -40, -20)], lab: ['Przyciągnij', 'Wróć'] } }
@@ -610,7 +625,13 @@ const LIB = {
     const tw = hl ? { x: 170, top: -310, y: -40 } : { x: -170, top: -310, y: -300 }
     return { view: 'f', frames: hl ? [lo, mid, hi] : [hi, mid, lo], props: [tower(tw.x, tw.top, tw.y)], gear: [{ k: sel.eq === 'bd' ? 'band' : 'cable', from: { x: tw.x, y: tw.y } }], lab: ['Przeciągnij', 'Wróć'] }
   },
-  'russian-twist': sel => { const b = { cu: 0.5, hx: 0, hy: -13, t: -130, l1: -40, l2: 20 }; return { frames: [hand(b, 46, 30), hand(b, 24, 50)], gear: sel.eq === 'bw' ? [] : [{ k: sel.eq === 'db' ? 'db' : 'pl' }], lab: ['Skręć', 'Skręć'] } },
+  'russian-twist': sel => {
+    // seen from the front (the twist is invisible from the side): sitting, feet up towards the viewer (short legs),
+    // both hands together swing from one hip to the other while the shoulders lean after them
+    const b = { hx: 0, hy: -16, l1: -24, l2: 28, m1: 204, m2: 152, tf: 0.5, sf: 0.5 }
+    const side = k => ({ ...b, t: -90 + k * 16, ax: k * 64, ay: -30, bx: k * 64, by: -30 })
+    return { view: 'f', frames: [side(-1), side(1)], gear: sel.eq === 'bw' ? [] : [{ k: sel.eq === 'db' ? 'db' : 'pl', both: true }], lab: ['Skręć', 'Skręć'] }
+  },
   'side-bend': sel => ({ view: 'f', frames: [st({ fx: 12, gx: -12, a1: 90, a2: 90, b1: 90, b2: 90 }), st({ fx: 12, gx: -12, t: -74, a1: 90, a2: 90, b1: 90, b2: 90 })], gear: [{ k: sel.eq === 'cb' ? 'db' : sel.eq }], lab: ['Pochyl w bok', 'Wróć'] }),
   'knee-tuck': sel => {
     const v = sel.v || 'bench'

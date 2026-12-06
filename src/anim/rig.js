@@ -61,7 +61,8 @@ export function joints(p, view) {
   if (p.b1 != null || p.rb1 != null || p.bx != null) far = chain(SL, UA, FA, p.rb1 != null ? t + p.rb1 : p.b1, p.rb2 != null ? t + p.rb2 : p.b2, p.bx, p.by, front || p.eo ? p.bb ?? p.ab ?? 1 : anat(p.bb ?? p.ab, 1))
   else if (front) { const m = tgt && !P ? mirrorPt(tgt, H, t) : P; far = chain(SL, UA, FA, mirrorAng(a1, t), mirrorAng(a2, t), m?.x, m?.y, -(p.ab ?? 1)) }
   else far = arm
-  const leg = chain(HR, TH, SH, p.l1, p.l2, p.fx, p.fy, front ? p.lb ?? -1 : anat(p.lb, -1))
+  // tf1: the near thigh alone foreshortened (a knee lifted out to the side, towards the viewer – fire hydrant)
+  const leg = chain(HR, FIG.thigh * (p.tf1 ?? p.tf ?? 1), SH, p.l1, p.l2, p.fx, p.fy, front ? p.lb ?? -1 : anat(p.lb, -1))
   let leg2
   if (p.m1 != null || p.gx != null) leg2 = chain(HL, TH, SH, p.m1, p.m2, p.gx, p.gy, front ? p.gb ?? p.lb ?? -1 : anat(p.gb ?? p.lb, -1))
   else if (front) { const m = p.fx != null ? mirrorPt({ x: p.fx, y: p.fy }, H, t) : null; leg2 = chain(HL, TH, SH, mirrorAng(p.l1, t), mirrorAng(p.l2, t), m?.x, m?.y, -(p.lb ?? -1)) }
@@ -75,7 +76,7 @@ const BEND = new Set(['ab', 'bb', 'lb', 'gb']) // bend sides switch, they don't 
 // a bend side flips where that limb is straightest in the move, so the elbow / knee never jumps across
 const LIMB = { ab: ['S', 'W'], bb: ['S', 'W2'], lb: ['H', 'A'], gb: ['H', 'A2'] }
 const bendOf = (p, key) => (key === 'ab' ? p.ab ?? 1 : key === 'bb' ? p.bb ?? p.ab ?? 1 : key === 'lb' ? p.lb ?? -1 : p.gb ?? p.lb ?? -1)
-const NEUTRAL = { af: 1, tf: 1, sf: 1, cu: 0, sg: 0, lift: 0, hd: 0 }
+const NEUTRAL = { af: 1, tf: 1, tf1: 1, sf: 1, cu: 0, sg: 0, lift: 0, hd: 0 }
 const flipAt = new WeakMap()
 function flipPoint(a, b, key) {
   let m = flipAt.get(a); if (!m) flipAt.set(a, (m = new Map()))

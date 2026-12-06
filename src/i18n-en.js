@@ -492,6 +492,7 @@ export const EN = {
   "Opuść": "Lower",
   "Dotknij klatki": "Touch the chest",
   "Wypchnij": "Press",
+  "Wyciśnij": "Press",
   "Góra": "Top",
   "Jak to zrobić": "How to do it",
   "Dla tego ćwiczenia nie ma jeszcze opisu techniki.": "There is no technique description for this exercise yet.",
