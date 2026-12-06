@@ -651,6 +651,10 @@ const LIB = {
     const feetY = v === 'ball' ? -38 : v === 'trx' ? -40 : v === 'bench' ? -46 : -7
     const hand = shoulderX(-122, -23)
     const mk = (fx, hy, t, fy = feetY) => ({ hx: 0, hy, t, fx, fy, ax: hand, ay: -4, ab: -1 })
+    if (v === 'bench') { // sitting on the edge of a bench, leaning back on the hands; legs stretch out and tuck to the chest
+      const b = { hx: 0, hy: -54, t: -128, ax: -34, ay: -50, ab: -1 }
+      return { frames: [{ ...b, l1: -12, l2: -8, t: -140 }, { ...b, l1: -72, l2: 34 }], props: [{ k: 'pad', x1: -100, y1: -44, x2: 14, y2: -44, w: 10 }, { k: 'post', x: -80, y2: -40 }, { k: 'post', x: -6, y2: -40 }], gear: sel.eq === 'db' ? [{ k: 'db', at: 'foot' }] : [], lab: ['Przyciągnij kolana', 'Wróć'] }
+    }
     if (v === 'pike') return { frames: [board(-122, -36, -16, { ax: hand, ay: -4, ab: -1 }), mk(-100, -129, 26, -36)], gear: [{ k: 'ball', at: 'foot', dir: 90, off: 14, r: 22 }], lab: ['Unieś biodra', 'Wróć'] }
     return { frames: [board(-122, feetY, feetY < -20 ? -12 : -23, { ax: hand, ay: -4, ab: -1 }), mk(v === 'bench' ? -96 : -50, -112, 14)], gear: v === 'ball' ? [{ k: 'ball', at: 'foot', dir: 90, off: 14, r: 22 }] : v === 'trx' ? [{ k: 'cable', from: { x: -100, y: -330 }, at: 'foot' }] : [], props: v === 'bench' ? [{ k: 'bench', x: -136, y: -40, len: 80 }] : [], lab: ['Przyciągnij kolana', 'Wróć'] }
   },
