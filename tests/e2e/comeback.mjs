@@ -28,6 +28,7 @@ await p.evaluate(async () => { await new Promise(res => { const r = indexedDB.op
 const before = Object.values(await getSessions(p)).filter(s => s.day === 0 && s.finished).sort((a, b) => (a.date < b.date ? 1 : -1))[0]
 const key = Object.keys(before.ex)[0], W0 = Math.max(...before.ex[key].filter(x => x.d).map(x => x.w))
 await p.goto('http://localhost:4173/#/plan/0'); await p.reload(); await p.waitForTimeout(1500)
+if (!/(zwykle|ok\.) \d+ min/.test(await p.locator('.sh-title span:visible').innerText())) fail('plan: time shown (own average "zwykle" or an estimate)')
 await p.locator('.go:visible').click(); await p.waitForTimeout(1000)
 if (await p.locator('.dlg-btn:visible', { hasText: 'Tak, zacznij lżej' }).count()) { await p.locator('.dlg-btn:visible', { hasText: 'Tak, zacznij lżej' }).click(); await p.waitForTimeout(1200) }
 const shown = await p.evaluate(() => [...document.querySelectorAll('.weight b')].find(e => e.offsetParent)?.textContent)

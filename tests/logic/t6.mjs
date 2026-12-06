@@ -334,4 +334,19 @@ clear()
   delete S.state.sessions.len2
 }
 
+{ // training time: estimate until 3 real workouts of that training, then the user's own median ("zwykle")
+  const { store: S } = await import('./b.mjs')
+  const keep = { ...S.state.sessions }
+  for (const k of Object.keys(S.state.sessions)) delete S.state.sessions[k]
+  ok(S.timeOf(0, 20).min === 50 && !S.timeOf(0, 20).own, 'time: no history → 20 sets × 2,5 min = 50 min (estimate)')
+  const mk = (id, date, min, day = 0) => { const st = Date.parse(date + 'T18:00'); S.state.sessions[id] = { id, date, day, started: st, ended: st + min * 6e4, updated: st + min * 6e4, finished: true, ex: { a: Array.from({ length: 20 }, () => ({ w: 10, r: 8, d: true })) } } }
+  mk('t1', '2026-11-01', 70); mk('t2', '2026-11-04', 75)
+  ok(!S.timeOf(0, 20).own, 'time: 2 workouts → still an estimate')
+  mk('t3', '2026-11-08', 90)
+  const t = S.timeOf(0, 20); ok(t.own && t.min === 75, 'time: 3 workouts → own median 75 min', t)
+  ok(!S.timeOf(1, 20).own && S.timeOf(1, 20).min === 75, 'time: another training → estimate from own minutes per set (3,75 × 20 ≈ 75)', S.timeOf(1, 20))
+  for (const k of Object.keys(S.state.sessions)) delete S.state.sessions[k]
+  Object.assign(S.state.sessions, keep)
+}
+
 globalThis.T6 = { n, fails }

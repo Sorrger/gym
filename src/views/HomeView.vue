@@ -135,7 +135,7 @@ import { currentPause, endPause } from '../pause'
 import { weekStreak, weekly, overview, volumeOf, fmtTon } from '../stats'
 import { sessionRecords } from './workout/records'
 import { skipDay } from '../schedule'
-import { state, activeSession, suggestion, deloadState, doneSessions, counts, iso, offMarks, remove, dropEmptyManual, ago, fmtShort } from '../store'
+import { state, activeSession, suggestion, deloadState, doneSessions, counts, iso, offMarks, remove, dropEmptyManual, ago, fmtShort, timeOf } from '../store'
 import { ask } from '../dialog'
 
 const router = useIonRouter()
@@ -274,9 +274,9 @@ const todayShort = computed(() => new Date().toLocaleDateString(LOC(), { weekday
 const bSub = computed(() => {
   const d = bDay.value, p = PLAN[d]; if (!p) return ''
   const sets = p.ex.flatMap(e => groupsOf(e)).reduce((a, g) => a + (g.sets || 0), 0)
-  const mins = Math.round(sets * 2.5 / 5) * 5
+  const tm = timeOf(d, sets)
   const mus = dayFocus(d).map(m => (MUSCLE_NAMES[m] || '').toLowerCase()).filter(Boolean)
-  return p.ex.length + ' ćwiczeń · ok. ' + mins + ' min' + (mus.length ? ' · ' + mus.join(', ') : '')
+  return p.ex.length + ' ćwiczeń · ' + (tm.own ? 'zwykle ' : 'ok. ') + tm.min + ' min' + (mus.length ? ' · ' + mus.join(', ') : '')
 })
 </script>
 

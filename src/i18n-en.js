@@ -1962,6 +1962,7 @@ export const PATTERNS = [
   ["wczoraj", "yesterday"],
   ["dzisiaj", "today"],
   ["ok\\. (\\d+) min", "about $1 min"],
+  ["zwykle (\\d+) min", "usually $1 min"],
   ["Rekord (.+)", "Record $1"],
   ["Ustaw: (.+)", "Apply: $1"],
   ["„([^”]+)” zniknie z katalogu po zapisaniu planu. Zrobione serie zostają w historii.", "“$1” disappears from the catalogue when you save the plan. Done sets stay in the history."],

@@ -4,7 +4,7 @@
       <ion-toolbar>
         <div class="sh-bar" :style="{ '--c': color }">
           <button class="rb press" @click="goBack" aria-label="Wróć"><ion-icon :icon="chevronBack" /></button>
-          <div class="sh-title"><b>Plan treningu</b><span v-if="plan">{{ plan.ex.length }} ćwiczeń · ok. {{ minutes }} min</span></div>
+          <div class="sh-title"><b>Plan treningu</b><span v-if="plan">{{ plan.ex.length }} ćwiczeń · {{ time.own ? 'zwykle' : 'ok.' }} {{ time.min }} min</span></div>
           <div class="sh-right">
             <button v-if="plan" class="rb press" @click="router.push('/plan/' + day + '/edit')" aria-label="Edytuj plan"><ion-icon :icon="createOutline" /></button>
             <button v-if="plan" class="rb tint press" @click="router.push('/progress/' + day)" aria-label="Postępy planu"><ion-icon :icon="statsChart" /></button>
@@ -66,7 +66,7 @@ import { chevronBack, statsChart, play, informationCircle, trendingDown, createO
 import { PLAN, COLORS, UNITS, groupsOf, fmtNum, targetOf, PULLUP_STAGES, stageOf, altOf } from '../plan'
 import { dayMuscles, musclesOf } from '../muscles'
 import HowToSheet from './HowToSheet.vue'
-import { state, sorted, lastDoneOf, activeSession, ago, deloadState, deloadSets, noteFor } from '../store'
+import { state, sorted, lastDoneOf, activeSession, ago, deloadState, deloadSets, noteFor, timeOf } from '../store'
 import { startPlan } from '../startFlow'
 import BodyMap from './BodyMap.vue'
 
@@ -78,9 +78,9 @@ const plan = computed(() => PLAN[day.value] || null)
 const color = computed(() => (plan.value ? COLORS[plan.value.key] : 'var(--accent)'))
 const active = computed(() => { void state.sessions; return activeSession() })
 const lastTxt = computed(() => { void state.sessions; const l = lastDoneOf(day.value); return l ? 'Ostatnio ' + ago(l.date) : 'Jeszcze nie robiony' })
-// rough time: ~2,5 min per set incl. rest
+// time: the user's own average for this training after a few workouts, else an estimate (store.timeOf)
 const dl = computed(() => { void state.sessions; return deloadState() })
-const minutes = computed(() => { void state.sessions; const half = dl.value.active || dl.value.due; return Math.round(plan.value.ex.flatMap(e => groupsOf(e)).reduce((a, g) => a + (half ? deloadSets(g.sets) : g.sets), 0) * 2.5 / 5) * 5 })
+const time = computed(() => { void state.sessions; const half = dl.value.active || dl.value.due; return timeOf(day.value, plan.value.ex.flatMap(e => groupsOf(e)).reduce((a, g) => a + (half ? deloadSets(g.sets) : g.sets), 0), !!half) })
 
 function lastOf(g) {
   const s = sorted().find(o => (o.ex?.[g.key] || []).some(x => x.d))
