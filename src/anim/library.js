@@ -171,10 +171,12 @@ const LIB = {
   // ---------- back ----------
   'pull-up': sel => {
     // front view: hanging from the bar, pulled up until the chin is over it
-    const bar = -330, w = sel.width === 'close' || sel.grip === 'under' || sel.grip === 'neutral' ? 22 : sel.width === 'wide' ? 52 : 38
+    const bar = -330, w = sel.width === 'close' || sel.grip === 'under' || sel.grip === 'neutral' ? 22 : sel.width === 'wide' ? 64 : 40
     const mk = hy => ({ hx: 0, hy, t: -90, l1: 92, l2: 98, ax: w, ay: bar, ab: 1, ...(sel.eq === 'as' ? { tf: 0.4, sf: 0.35 } : {}) }) // assisted: kneeling on the pad (thighs towards the viewer)
     const props = [{ k: 'line', x1: -84, y1: bar, x2: 84, y2: bar, w: 5 }, { k: 'line', x1: -84, y1: bar, x2: -84, y2: 0, w: 6 }, { k: 'line', x1: 84, y1: bar, x2: 84, y2: 0, w: 6 }]
-    return { view: 'f', frames: [mk(bar + 168), mk(bar + 104)], props, gear: sel.eq === 'pl' ? [{ k: 'belt' }] : sel.eq === 'as' ? [{ k: 'footpad' }] : sel.eq === 'bd' ? [{ k: 'footband', top: bar }] : [], lab: ['Podciągnij', 'Opuść'] }
+    // narrow / underhand / neutral: the elbows come forward in front of the body at the top (upper arm foreshortened), not out to the sides
+    const top = w < 30 ? { ...mk(bar + 104), af: 0.62, ff: 1 } : mk(bar + 104)
+    return { view: 'f', frames: [mk(bar + 168), top], props, gear: sel.eq === 'pl' ? [{ k: 'belt' }] : sel.eq === 'as' ? [{ k: 'footpad' }] : sel.eq === 'bd' ? [{ k: 'footband', top: bar }] : [], lab: ['Podciągnij', 'Opuść'] }
   },
   'lat-pulldown': sel => {
     // front view: arms in a wide V, elbows drive down to the sides, bar to the upper chest
@@ -618,13 +620,16 @@ const LIB = {
   'dragon-flag': () => { const b = { hx: 0, hy: -64, a1: 190, a2: -80, ax: -90, ay: -60, ab: 1 }; return { frames: [{ ...b, hx: -30, hy: -110, t: 160, l1: -70, l2: -70 }, { ...b, hx: 20, hy: -66, t: 180, l1: -8, l2: -8 }], props: [{ k: 'bench', x: -40, y: -50, len: 140 }], lab: ['Opuszczaj powoli', 'Unieś'] } },
   'l-sit': sel => {
     if (sel.v === 'hang') { const bar = { x: 8, y: -330 }, p = { hx: -2, hy: bar.y + 172, t: -90, l1: 0, l2: 0, ax: bar.x, ay: bar.y }; return { frames: [p, { ...p, hy: p.hy - 1 }], props: [{ k: 'bar', x: bar.x, y: bar.y, side: -70 }], ph: holdPh } }
-    const bars = sel.v === 'bars', y = bars ? -100 : -4, p = { hx: 0, hy: y - 8, t: -90, l1: 0, l2: 0, ax: 8, ay: y, ab: -1 }
-    return { frames: [p, { ...p, hy: p.hy - 2 }], props: bars ? [{ k: 'post', x: 8, y2: y }, { k: 'pad', x1: -10, y1: y, x2: 30, y2: y, w: 6 }] : [], ph: holdPh }
+    // floor: hands on low handles (parallettes) so the hips and straight legs clear the floor – the body is off the ground
+    const bars = sel.v === 'bars', y = bars ? -100 : -16, p = { hx: 0, hy: y - 8, t: -90, l1: 0, l2: 0, ax: 8, ay: y, ab: -1 }
+    return { frames: [p, { ...p, hy: p.hy - 2 }], props: bars ? [{ k: 'post', x: 8, y2: y }, { k: 'pad', x1: -10, y1: y, x2: 30, y2: y, w: 6 }] : [{ k: 'post', x: 8, y2: y }, { k: 'pad', x1: -2, y1: y, x2: 18, y2: y, w: 5 }], ph: holdPh }
   },
   'mountain-climber': () => {
     const hx = shoulderX(-122, -23), B = board(-122, -7, -23, { ax: hx, ay: -4 })
-    const mk = (fx, gx) => ({ hx: B.hx, hy: B.hy, t: B.t, fx, fy: -7, gx, gy: -7, ax: hx, ay: -4, ab: -1 })
-    return { frames: [mk(-10, -122), mk(-122, -10)], lab: ['Kolano do klatki', 'Zmień nogę'] }
+    // the driving foot stays off the floor (knee under the chest), the other leg is straight back on the toes
+    const b = { hx: B.hx, hy: B.hy, t: B.t, ax: hx, ay: -4, ab: -1 }
+    const dx = hx - 78, dy = -22 // driving foot: up off the floor, under the chest
+    return { frames: [{ ...b, fx: dx, fy: dy, gx: -122, gy: -7 }, { ...b, fx: -122, fy: -7, gx: dx, gy: dy }], lab: ['Kolano do klatki', 'Zmień nogę'] }
   },
   'heel-touch': () => { const b = { cu: 0.6, hx: 30, hy: -13, t: 196, fx: 86, fy: -7 }; return { frames: [{ ...b, a1: 12, a2: 12 }, { ...b, a1: 26, a2: 26 }], lab: ['Dotknij pięty', 'Druga strona'] } },
   'torso-rotation': () => ({ frames: [seat({ t: -86, hold: 'rack', ab: 1 }), seat({ t: -94, hold: 'rack', ab: 1 })], props: [SEAT_PROP, BACKREST], lab: ['Skręć', 'Wróć'] }),

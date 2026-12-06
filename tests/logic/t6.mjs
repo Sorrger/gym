@@ -264,4 +264,19 @@ clear()
   lockM.forgetLock(); ok(!L.on && !lockM.locked() && !mem.photoLock, 'photo lock: forgetLock clears it')
 }
 
+{ // technique cue follows the chosen option (incline bench, preacher curl, sumo, Pendlay…)
+  const { catalog: C } = await import('./b.mjs')
+  const bad = []
+  for (const b of C.BASES) for (const [k, v] of Object.entries(b.hw || {})) {
+    const [ax, val] = k.split(':')
+    const real = ax === 'v' ? (b.v || []).some(x => x[0] === val) : (b.o[ax] || []).includes(val)
+    if (!real || !Array.isArray(v) || v.length !== 2 || !v[0] || !v[1]) bad.push(b.id + ' ' + k)
+  }
+  ok(!bad.length, 'catalog: every option cue points to a real option and has PL + EN', bad)
+  const H = (id, sel) => C.howOf(C.byId[id], sel)[0]
+  ok(/górnej części klatki/.test(H('bench-press', { angle: 'incline' })) && H('bench-press', {}) === C.byId['bench-press'].how[0], 'catalog: incline bench cue = upper chest, flat = the base cue')
+  ok(/modlitewniku/.test(H('curl', { pos: 'preacher' })) && /szeroko/i.test(H('deadlift', { stance: 'wide' })) && /podłogi/.test(H('bb-row', { v: 'pendlay' })), 'catalog: preacher, sumo and Pendlay get their own cue')
+  ok(/Wąski chwyt/.test(H('upright-row', { width: 'close' })), 'catalog: close-grip upright row no longer says wide grip')
+}
+
 globalThis.T6 = { n, fails }

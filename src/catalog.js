@@ -34,13 +34,15 @@ export const GROUPS = [
 // base fields: id, g = group, pl / en = name, u = unit ('kg' | 'reps' | 's'), uq = unit per equipment,
 // m / h = main / helping muscles, r = suggested rep range, o = options per axis (first = default),
 // v = own variants [key, pl, en, effect?], x = effects 'axis:value' → { m: add main, h: add helping, d: main → helping },
-// when = axis shown only for some equipment, how = [Polish, English] one-line technique cue
+// when = axis shown only for some equipment, how = [Polish, English] one-line technique cue,
+// hw = cue for one option ('axis:value' or 'v:key' → [pl, en]); the first that matches the choice wins, else how
 /** @type {any[]} */
 export const BASES = [
   // ---------- chest ----------
   { id: 'bench-press', akaEn: 'bench, flat bench, BP, close-grip bench (CGBP)', aka: 'ławka, klata, wyciskanie leżąc', g: 'chest', pl: 'Wyciskanie na ławce', en: 'Bench press', m: ['chest'], h: ['shoulders', 'triceps'], r: [6, 8],
     o: { eq: ['bb', 'db', 'sm'], angle: ['flat', 'incline', 'decline'], width: ['normal', 'wide', 'close'], grip: ['over', 'neutral', 'under'] }, when: { grip: ['bb', 'db'] },
     x: { 'width:close': { m: ['triceps'] }, 'grip:under': { h: ['biceps'] } }, k: 'klata wąskim chwytem close grip triceps płaska skośna',
+    hw: { 'width:close': ['Wąski chwyt (na szerokość barków), łokcie blisko tułowia, opuszczaj do dolnej części klatki.', 'Shoulder-width grip, elbows close to the body, lower to the lower chest.'], 'angle:incline': ['Łopatki ściągnięte, stopy na ziemi, opuszczaj do górnej części klatki.', 'Shoulder blades pinched, feet down, lower to the upper chest.'], 'angle:decline': ['Nogi zablokowane, łopatki ściągnięte, opuszczaj do dolnej krawędzi klatki.', 'Legs hooked, shoulder blades pinched, lower to the bottom of the chest.'] },
     how: ['Łopatki ściągnięte, stopy na ziemi, opuszczaj do dolnej części klatki.', 'Shoulder blades pinched, feet down, lower to the lower chest.'] },
   { id: 'chest-press', only: { 'eq:cb': { angle: ['flat', 'incline'] } }, akaEn: 'chest press machine, Hammer Strength press', aka: 'maszyna na klatę, hammer, wyciskanie na wyciągu', g: 'chest', pl: 'Wyciskanie przed siebie (chest press)', en: 'Chest press', m: ['chest'], h: ['shoulders', 'triceps'], r: [8, 12],
     o: { eq: ['mc', 'cb'], angle: ['flat', 'incline', 'decline'], grip: ['over', 'neutral'], side: ['both', 'one'] }, k: 'hammer strength',
@@ -53,10 +55,12 @@ export const BASES = [
     o: { eq: ['bw', 'pl', 'bd'], width: ['normal', 'wide', 'close'] }, uq: { pl: 'kg' },
     v: [['floor', 'na podłodze', 'on the floor'], ['feetup', 'stopy wyżej', 'feet elevated'], ['handsup', 'ręce wyżej', 'hands elevated'], ['knees', 'na kolanach', 'from the knees'], ['archer', 'łucznicze', 'archer']],
     x: { 'width:close': { m: ['triceps'] } },
+    hw: { 'v:archer': ['Szeroko, jedna ręka prosta w bok, opuszczaj się nad drugą dłoń.', 'Wide hands, one arm straight to the side, lower over the other hand.'], 'v:knees': ['Na kolanach, ciało prosto od kolan do głowy, klatka do podłogi.', 'On the knees, straight line from knees to head, chest to the floor.'], 'width:close': ['Dłonie pod klatką, łokcie blisko tułowia, ciało w jednej linii.', 'Hands under the chest, elbows close to the body, body in one line.'] },
     how: ['Ciało w jednej linii, klatka do podłogi, łokcie ok. 45° od tułowia.', 'Body in one line, chest to the floor, elbows about 45° out.'] },
   { id: 'dip', akaEn: 'dips, chest dips, parallel bar dips', aka: 'dipy, dipsy, poręcze', g: 'chest', pl: 'Pompki na poręczach', en: 'Dips', u: 'reps', m: ['chest', 'triceps'], h: ['shoulders'], r: [6, 12],
     o: { eq: ['bw', 'pl', 'as'] }, uq: { pl: 'kg', as: 'kg' }, assisted: ['as'],
     v: [['lean', 'pochylony (klatka)', 'leaning forward (chest)'], ['upright', 'wyprostowany (triceps)', 'upright (triceps)', { d: ['chest'] }]],
+    hw: { 'v:upright': ['Tułów pionowo, łokcie do tyłu, zejdź do ok. 90° w łokciu.', 'Upright torso, elbows back, lower to about 90° at the elbow.'], 'v:lean': ['Tułów pochylony w przód, łokcie lekko na boki, zejdź do ok. 90° w łokciu.', 'Lean forward, elbows slightly out, lower to about 90° at the elbow.'] },
     how: ['Zejdź do ok. 90° w łokciu, barki z dala od uszu.', 'Lower to about 90° at the elbow, shoulders away from the ears.'] },
   { id: 'pullover', akaEn: 'DB pullover', aka: 'przenoszenie hantla za głowę', g: 'chest', pl: 'Przenoszenie ciężaru za głowę (pullover)', en: 'Pullover', m: ['chest', 'lats'], h: ['triceps'], r: [10, 12],
     o: { eq: ['db', 'cb', 'mc'] }, how: ['Ramiona prawie proste, opuszczaj ciężar za głowę do rozciągnięcia.', 'Arms almost straight, lower behind the head to a stretch.'] },
@@ -68,16 +72,20 @@ export const BASES = [
   // ---------- back ----------
   { id: 'pull-up', akaEn: 'pull-ups, chin-ups (underhand), weighted pull-ups', aka: 'drążek, chin-up (podchwytem)', g: 'back', pl: 'Podciąganie na drążku', en: 'Pull-up', u: 'reps', m: ['lats'], h: ['biceps', 'upperback', 'forearms'], r: [5, 10],
     o: { eq: ['bw', 'pl', 'as', 'bd'], grip: ['over', 'under', 'neutral'], width: ['normal', 'wide', 'close'] }, uq: { pl: 'kg', as: 'kg' }, assisted: ['as'], k: 'chin-up podchwyt wspomaganie',
-    x: { 'grip:under': { m: ['biceps'] } }, how: ['Z pełnego zwisu, klatka do drążka, bez bujania.', 'From a dead hang, chest to the bar, no swinging.'] },
+    x: { 'grip:under': { m: ['biceps'] } }, hw: { 'grip:under': ['Podchwyt na szerokość barków, z pełnego zwisu broda nad drążek.', 'Underhand at shoulder width, from a dead hang chin over the bar.'], 'eq:as': ['Kolana na podnóżku, z pełnego zwisu klatka do drążka. Mniej kg wspomagania = trudniej.', 'Knees on the pad, from a dead hang chest to the bar. Less assistance = harder.'], 'eq:bd': ['Guma pod stopą albo kolanem, z pełnego zwisu klatka do drążka.', 'Band under the foot or knee, from a dead hang chest to the bar.'] },
+    how: ['Z pełnego zwisu, klatka do drążka, bez bujania.', 'From a dead hang, chest to the bar, no swinging.'] },
   { id: 'lat-pulldown', akaEn: 'lat pulldown, pulldowns, lats, kneeling pulldown', aka: 'wyciąg górny, ściąganie do klatki, ściąganie klęcząc', g: 'back', pl: 'Ściąganie drążka', en: 'Lat pulldown', m: ['lats'], h: ['biceps', 'upperback', 'reardelts'], r: [8, 12],
     o: { eq: ['cb', 'mc'], grip: ['over', 'under', 'neutral'], width: ['wide', 'normal', 'close'], side: ['both', 'one'], pos: ['seat', 'kneel'] }, when: { pos: ['cb'] },
-    x: { 'grip:under': { m: ['biceps'] } }, how: ['Drążek do górnej części klatki, łokcie w dół i do tułowia.', 'Bar to the upper chest, elbows down and in.'] },
+    x: { 'grip:under': { m: ['biceps'] } }, hw: { 'side:one': ['Uchwyt jednorącz, łokieć w dół do boku, tułów bez skrętu.', 'One handle, elbow down to the side, no twisting.'], 'grip:under': ['Podchwyt na szerokość barków, drążek do górnej części klatki, łokcie w dół.', 'Underhand at shoulder width, bar to the upper chest, elbows down.'] },
+    how: ['Drążek do górnej części klatki, łokcie w dół i do tułowia.', 'Bar to the upper chest, elbows down and in.'] },
   { id: 'bb-row', akaEn: 'barbell row, BB row, Pendlay row, Yates row', aka: 'wiosło, wiosłowanie sztangą', g: 'back', pl: 'Wiosłowanie sztangą w opadzie', en: 'Bent-over barbell row', m: ['upperback', 'lats'], h: ['biceps', 'reardelts', 'lowerback', 'forearms'], r: [6, 10],
     o: { eq: ['bb', 'sm', 'ez'], grip: ['over', 'under'], width: ['normal', 'wide'] }, x: { 'width:wide': { m: ['reardelts'] } }, k: 'pendlay yates',
     v: [['bent', 'klasycznie', 'classic'], ['pendlay', 'z podłogi (Pendlay)', 'Pendlay'], ['yates', 'tułów wyżej (Yates)', 'Yates']],
+    hw: { 'v:pendlay': ['Tułów prawie poziomo, każde powtórzenie startuje z podłogi, szarpnij do brzucha.', 'Torso nearly flat, every rep starts from the floor, row hard to the belly.'], 'v:yates': ['Tułów wyżej (ok. 70°), sztanga do pępka, łokcie blisko tułowia.', 'Torso higher (about 70°), bar to the navel, elbows close.'] },
     how: ['Tułów pochylony ok. 45°, plecy proste, sztanga do brzucha.', 'Torso at about 45°, flat back, bar to the belly.'] },
   { id: 'db-row', only: { 'pos:bench': { side: ['one'] } }, akaEn: 'one-arm row, DB row, Kroc row', aka: 'wiosło hantlem, kroc row', g: 'back', pl: 'Wiosłowanie hantlem', en: 'Dumbbell row', m: ['lats', 'upperback'], h: ['biceps', 'reardelts'], r: [8, 12],
     o: { eq: ['db'], pos: ['bench', 'bent', 'chest'], side: ['one', 'both'] },
+    hw: { 'pos:chest': ['Klatka na ławce skośnej, ciągnij łokcie do bioder.', 'Chest on an incline bench, drive the elbows to the hips.'], 'pos:bent': ['W opadzie, plecy proste, łokcie do bioder, na dole pełne rozciągnięcie.', 'Bent over, flat back, elbows to the hips, full stretch at the bottom.'] },
     how: ['Łokieć prowadź do biodra, na dole pełne rozciągnięcie.', 'Drive the elbow to the hip, full stretch at the bottom.'] },
   { id: 'cable-row', akaEn: 'seated row, low row, cable row', aka: 'linka do brzucha, wioślarz, wyciąg dolny', g: 'back', pl: 'Wiosłowanie na wyciągu dolnym', en: 'Seated cable row', m: ['upperback', 'lats'], h: ['biceps', 'reardelts'], r: [8, 12],
     o: { eq: ['cb'], grip: ['neutral', 'over', 'under'], width: ['close', 'wide'], side: ['both', 'one'] },
@@ -85,9 +93,11 @@ export const BASES = [
     how: ['Tułów nieruchomy, ściągnij łopatki, uchwyt do brzucha.', 'Still torso, squeeze the shoulder blades, handle to the belly.'] },
   { id: 'tbar-row', akaEn: 'T-bar, chest-supported T-bar', aka: 'T-bar, wiosło T', g: 'back', pl: 'Wiosłowanie T-gryfem', en: 'T-bar row', m: ['upperback', 'lats'], h: ['biceps', 'reardelts', 'lowerback'], r: [8, 12],
     o: { eq: ['tb'], pos: ['bent', 'chest'], grip: ['neutral', 'over'], width: ['close', 'wide'] },
+    hw: { 'pos:chest': ['Klatka na poduszce, ciągnij uchwyty do brzucha, łopatki razem.', 'Chest on the pad, pull the handles to the belly, squeeze the shoulder blades.'] },
     how: ['Klatka nad sztangą, plecy proste, ciągnij do brzucha.', 'Chest over the bar, flat back, pull to the belly.'] },
   { id: 'machine-row', akaEn: 'Hammer Strength row, iso-lateral row, high row', aka: 'wioślarz na maszynie, T-bar na maszynie, hammer', g: 'back', pl: 'Wiosłowanie na maszynie', en: 'Machine row', m: ['upperback', 'lats'], h: ['biceps', 'reardelts'], r: [8, 12],
     o: { eq: ['mc'], grip: ['neutral', 'over'], side: ['both', 'one'] }, v: [['mid', 'do brzucha', 'to the belly'], ['high', 'z góry (high row)', 'high row', { m: ['lats'], d: ['upperback'] }]],
+    hw: { 'v:high': ['Ciągnij z góry w dół i do tyłu, łokcie do boków.', 'Pull down and back from above, elbows to the sides.'] },
     how: ['Klatka na oparciu, ciągnij łokcie do tyłu.', 'Chest on the pad, drive the elbows back.'] },
   { id: 'seal-row', akaEn: 'seal row, bench row', aka: 'seal row, wiosło leżąc', g: 'back', pl: 'Wiosłowanie leżąc na ławce (seal row)', en: 'Seal row', m: ['upperback', 'lats'], h: ['biceps', 'reardelts'], r: [8, 10],
     o: { eq: ['bb', 'db'] }, how: ['Leżąc przodem na wysokiej ławce, ciągnij do ławki bez odrywania klatki.', 'Lying face down on a high bench, pull to the bench without lifting the chest.'] },
@@ -114,16 +124,19 @@ export const BASES = [
   // ---------- shoulders ----------
   { id: 'ohp', only: { 'eq:mc': { pos: ['seat'] }, 'eq:bb': { side: ['both'] }, 'eq:sm': { pos: ['seat', 'stand'], side: ['both'] } }, akaEn: 'OHP, military press, shoulder press, strict press, Z-press', aka: 'żołnierskie, wyciskanie żołnierskie, military press, OHP, Z-press', g: 'shoulders', pl: 'Wyciskanie nad głowę', en: 'Overhead press', m: ['shoulders'], h: ['triceps', 'traps'], r: [6, 10],
     o: { eq: ['bb', 'db', 'sm', 'mc', 'kb'], pos: ['stand', 'seat', 'floor'], side: ['both', 'one'] }, x: { 'pos:stand': { h: ['abs'] } },
+    hw: { 'pos:floor': ['Siedząc na podłodze z prostymi nogami, wyciskaj nad głowę bez odchylania.', 'Sitting on the floor with straight legs, press overhead without leaning back.'], 'eq:mc': ['Plecy przy oparciu, wyciskaj uchwyty nad głowę, bez blokowania łokci na siłę.', 'Back on the pad, press the handles overhead.'], 'eq:db': ['Brzuch napięty, hantle z wysokości barków prosto nad głowę.', 'Brace, dumbbells from shoulder height straight overhead.'], 'eq:kb': ['Brzuch napięty, kettlebell z barku prosto nad głowę, nadgarstek prosto.', 'Brace, kettlebell from the shoulder straight overhead, wrist straight.'] },
     how: ['Brzuch napięty, sztanga po linii twarzy, na górze głowa pod ciężarem.', 'Brace, bar past the face, head through at the top.'] },
   { id: 'arnold', akaEn: 'Arnolds', aka: 'arnoldki', g: 'shoulders', pl: 'Wyciskanie Arnolda (arnoldki)', en: 'Arnold press', m: ['shoulders'], h: ['triceps'], r: [8, 12],
     o: { eq: ['db'], pos: ['seat', 'stand'] }, how: ['Zaczynasz dłońmi do siebie, w trakcie obracasz na zewnątrz.', 'Start palms facing you, rotate out as you press.'] },
   { id: 'lateral-raise', only: { 'eq:mc': { pos: ['seat'] }, 'eq:cb': { pos: ['stand', 'seat'] }, 'eq:bd': { pos: ['stand'] } }, akaEn: 'laterals, side raises, side delt raise', aka: 'wznosy bokiem, boki barków', g: 'shoulders', pl: 'Unoszenie ramion bokiem', en: 'Lateral raise', m: ['shoulders'], h: ['traps'], r: [10, 15],
     o: { eq: ['db', 'cb', 'mc', 'bd'], pos: ['stand', 'seat', 'incline', 'lying'], side: ['both', 'one'] }, k: 'boki barków wznosy',
+    hw: { 'eq:mc': ['Ramiona na poduszkach, unoś łokciami do wysokości barków.', 'Arms on the pads, raise with the elbows to shoulder height.'] },
     how: ['Unoś do wysokości barków, łokieć prowadzi, bez machania.', 'Raise to shoulder height, elbow leads, no swinging.'] },
   { id: 'front-raise', only: { 'eq:bb': { side: ['both'] }, 'eq:pl': { side: ['both'] } }, akaEn: 'front raises, front delt raise', aka: 'wznosy w przód', g: 'shoulders', pl: 'Unoszenie ramion w przód', en: 'Front raise', m: ['shoulders'], h: ['chest'], r: [10, 15],
     o: { eq: ['db', 'bb', 'cb', 'pl'], side: ['both', 'one'] }, how: ['Do wysokości barków, ramię prawie proste, bez bujania tułowiem.', 'Up to shoulder height, arm almost straight, no swinging.'] },
   { id: 'upright-row', akaEn: 'upright rows', aka: 'wiosłowanie stojąc, sztanga pod brodę', g: 'shoulders', pl: 'Podciąganie wzdłuż tułowia', en: 'Upright row', m: ['shoulders'], r: [10, 12],
     o: { eq: ['bb', 'ez', 'db', 'cb', 'sm'], width: ['wide', 'close'] }, x: { 'width:close': { m: ['traps'] } }, h: ['traps', 'biceps'],
+    hw: { 'width:close': ['Wąski chwyt, łokcie prowadzą, unoś do wysokości barków, nie wyżej.', 'Close grip, elbows lead, up to shoulder height, not higher.'] },
     how: ['Szeroki chwyt, łokcie do wysokości barków, nie wyżej.', 'Wide grip, elbows to shoulder height, not higher.'] },
   { id: 'pike-push-up', akaEn: 'pike push-ups, HSPU', aka: 'pompki pike, pompki w staniu na rękach', g: 'shoulders', pl: 'Pompki z biodrami w górze', en: 'Pike push-up', u: 'reps', m: ['shoulders'], h: ['triceps'], r: [6, 12],
     o: { eq: ['bw'] }, v: [['pike', 'pike', 'pike'], ['hspu', 'w staniu na rękach', 'handstand']],
@@ -135,6 +148,7 @@ export const BASES = [
     k: 'młotkowe hammer modlitewnik spider bayesian odwrotne reverse drag zottman',
     v: [['normal', 'klasycznie', 'classic'], ['drag', 'wzdłuż tułowia (drag)', 'drag curl'], ['zottman', 'Zottmana', 'Zottman', { m: ['forearms'] }], ['cross', 'w poprzek tułowia', 'cross-body']], vwhen: { eq: ['db', 'bb', 'ez', 'cb'], pos: ['stand', 'seat'] },
     x: { 'grip:neutral': { m: ['forearms'] }, 'grip:over': { m: ['forearms'], d: ['biceps'] } },
+    hw: { 'pos:preacher': ['Ramiona płasko na modlitewniku, opuszczaj prawie do wyprostu, powoli.', 'Upper arms flat on the pad, lower almost straight, slowly.'], 'pos:conc': ['Łokieć oparty o wnętrze uda, uginaj do barku, powoli w dół.', 'Elbow against the inner thigh, curl to the shoulder, slow down.'], 'pos:incline': ['Leżąc na ławce skośnej, ręce zwisają w dół, łokcie nieruchomo.', 'On an incline bench, arms hang down, elbows still.'], 'pos:overhead': ['Ramiona w górze na wysokości barków, uginaj w stronę głowy.', 'Upper arms up at shoulder height, curl towards the head.'], 'pos:behind': ['Tyłem do wyciągu, łokieć lekko za tułowiem, uginaj bez wysuwania łokcia.', 'Back to the cable, elbow slightly behind the body, curl without moving it forward.'], 'pos:chest': ['Klatka na ławce skośnej, ramiona zwisają pionowo, uginaj bez bujania.', 'Chest on an incline bench, arms hang straight down, curl without swinging.'], 'v:drag': ['Sztanga sunie po tułowiu w górę, łokcie idą do tyłu.', 'Bar slides up the body, elbows go back.'], 'v:zottman': ['W górę podchwytem, na górze obróć dłonie w dół i opuszczaj nachwytem.', 'Up palms up, turn palms down at the top, lower overhand.'], 'v:cross': ['Hantel w poprzek tułowia do przeciwnego barku, łokieć przy boku.', 'Dumbbell across the body to the other shoulder, elbow at the side.'], 'grip:neutral': ['Chwyt młotkowy (kciuki w górę), łokcie przy tułowiu, pełny zakres.', 'Hammer grip (thumbs up), elbows at the sides, full range.'], 'grip:over': ['Nachwyt (dłonie w dół), łokcie przy tułowiu, ruch spokojny.', 'Overhand (palms down), elbows at the sides, controlled.'] },
     how: ['Łokcie przy tułowiu, pełny zakres, powoli w dół.', 'Elbows at the sides, full range, slow on the way down.'] },
   // ---------- triceps ----------
   { id: 'pushdown', akaEn: 'pushdowns, rope pushdown, tricep pressdown', aka: 'triceps na wyciągu, prostowanie na wyciągu, ściąganie linki w dół', g: 'triceps', pl: 'Prostowanie ramion w dół (pushdown)', en: 'Triceps pushdown', m: ['triceps'], r: [10, 12],
@@ -164,9 +178,11 @@ export const BASES = [
     o: { eq: ['bb', 'sm'], stance: ['normal', 'wide', 'narrow'] },
     v: [['back', 'sztanga z tyłu', 'back squat'], ['front', 'przedni', 'front squat', { h: ['abs'] }], ['zercher', 'Zerchera', 'Zercher', { h: ['abs', 'biceps', 'upperback'] }], ['box', 'do skrzyni', 'box squat'], ['overhead', 'nad głową (overhead squat)', 'overhead squat', { h: ['shoulders', 'upperback', 'abs'] }]],
     x: { 'stance:wide': { m: ['adductors'] } },
+    hw: { 'v:front': ['Sztanga z przodu na barkach, łokcie wysoko, tułów pionowo.', 'Bar on the front of the shoulders, elbows high, torso upright.'], 'v:zercher': ['Sztanga w zgięciach łokci przy brzuchu, tułów pionowo, schodź głęboko.', 'Bar in the crook of the elbows, torso upright, go deep.'], 'v:box': ['Usiądź na skrzyni z kontrolą, krótka pauza, wstań bez bujania.', 'Sit back onto the box, brief pause, stand without rocking.'], 'v:overhead': ['Sztanga nad głową na prostych rękach, szeroki chwyt, tułów pionowo.', 'Bar overhead on straight arms, wide grip, torso upright.'], 'stance:wide': ['Stopy szeroko, palce na zewnątrz, kolana w linii stóp, tułów wyżej.', 'Wide stance, toes out, knees over the toes, torso more upright.'] },
     how: ['Kolana w linii stóp, plecy proste, schodź co najmniej do równoległej.', 'Knees in line with the feet, flat back, go at least to parallel.'] },
   { id: 'hack-squat', only: { 'eq:bb': { stance: ['normal'] } }, akaEn: 'hack squat', aka: 'hack, hacken', g: 'quads', pl: 'Przysiad hack', en: 'Hack squat', m: ['quads'], h: ['glutes', 'adductors'], r: [8, 12],
-    o: { eq: ['mc', 'bb'], stance: ['normal', 'narrow', 'wide'] }, how: ['Plecy na oparciu, głęboko w dół, kolana do przodu.', 'Back on the pad, deep, knees travel forward.'] },
+    o: { eq: ['mc', 'bb'], stance: ['normal', 'narrow', 'wide'] }, hw: { 'eq:bb': ['Sztanga za nogami w dłoniach, plecy proste, wstań pchając nogami.', 'Bar behind the legs in the hands, flat back, stand by pushing with the legs.'] },
+    how: ['Plecy na oparciu, głęboko w dół, kolana do przodu.', 'Back on the pad, deep, knees travel forward.'] },
   { id: 'pendulum', akaEn: 'pendulum', aka: 'wahadło', g: 'quads', pl: 'Przysiad na maszynie wahadłowej', en: 'Pendulum squat', m: ['quads'], h: ['glutes'], r: [8, 12],
     o: { eq: ['mc'] }, how: ['Pełny zakres, kolana daleko w przód.', 'Full range, knees far forward.'] },
   { id: 'leg-press', akaEn: 'leg press, 45° leg press', aka: 'suwnica, wypychanie nóg', g: 'quads', pl: 'Wypychanie nóg na suwnicy', en: 'Leg press', m: ['quads', 'glutes'], h: ['adductors', 'hamstrings'], r: [8, 12],
@@ -176,6 +192,7 @@ export const BASES = [
   { id: 'lunge', only: { 'eq:sm': { v: ['fwd', 'rev'] } }, akaEn: 'lunges, walking lunges, reverse lunges', aka: 'wykroki, zakroki (w tył)', g: 'quads', pl: 'Wykroki', en: 'Lunge', m: ['quads', 'glutes'], h: ['adductors', 'hamstrings'], r: [8, 12],
     o: { eq: ['db', 'bb', 'sm', 'kb', 'bw'] }, uq: { bw: 'reps' },
     v: [['fwd', 'w przód', 'forward'], ['rev', 'w tył', 'reverse'], ['walk', 'chodzone', 'walking'], ['side', 'w bok', 'lateral', { m: ['adductors'] }]],
+    hw: { 'v:side': ['Krok w bok, zegnij nogę kroczną, druga prosta, biodra do tyłu.', 'Step to the side, bend the stepping leg, the other straight, hips back.'], 'v:rev': ['Krok w tył, tylne kolano prawie do ziemi, tułów prosto.', 'Step back, back knee near the floor, upright torso.'] },
     how: ['Długi krok, tylne kolano prawie do ziemi, tułów prosto.', 'Long step, back knee near the floor, upright torso.'] },
   { id: 'split-squat', akaEn: 'Bulgarians, BSS, Bulgarian split squat', aka: 'bułgary, przysiad bułgarski', g: 'quads', pl: 'Przysiad wykroczny (split squat)', en: 'Split squat', m: ['quads', 'glutes'], h: ['adductors'], r: [8, 12],
     o: { eq: ['db', 'bb', 'sm', 'kb', 'bw'] }, uq: { bw: 'reps' }, v: [['bulgarian', 'bułgarski (tylna noga na ławce)', 'Bulgarian (rear foot elevated)'], ['floor', 'obie stopy na podłodze', 'both feet on the floor'], ['front', 'przednia stopa wyżej', 'front foot elevated']], how: ['Tułów prosto, schodź pionowo w dół, przednie kolano nad stopą.', 'Upright torso, go straight down, front knee over the foot.'] },
@@ -190,9 +207,11 @@ export const BASES = [
   { id: 'deadlift', only: { 'eq:db': { stance: ['normal', 'wide'] } }, akaEn: 'deadlift, DL, deads, sumo, trap bar deadlift, rack pull', aka: 'martwy, MC, sumo, rack pull', g: 'post', pl: 'Martwy ciąg', en: 'Deadlift', m: ['glutes', 'hamstrings', 'lowerback'], h: ['quads', 'upperback', 'traps', 'forearms'], r: [3, 6],
     o: { eq: ['bb', 'hx', 'db', 'kb'], stance: ['normal', 'wide'] }, x: { 'stance:wide': { m: ['quads', 'adductors'] }, 'eq:hx': { m: ['quads'] } }, k: 'sumo trap bar rack pull deficyt',
     v: [['floor', 'z podłogi', 'from the floor'], ['deficit', 'z podwyższenia (deficyt)', 'deficit'], ['rack', 'z podpórek (rack pull)', 'rack pull', { m: ['upperback', 'traps'], d: ['hamstrings'] }]], vwhen: ['bb', 'hx'],
+    hw: { 'stance:wide': ['Stopy szeroko, chwyt między nogami, biodra niżej, tułów wyżej, pchaj kolana na boki.', 'Wide stance, hands inside the legs, hips lower, torso higher, knees out.'], 'v:rack': ['Sztanga ze stojaka na wysokości kolan, plecy proste, wyprost bioder.', 'Bar from the rack at knee height, flat back, lock out the hips.'], 'eq:hx': ['Stań w środku gryfu, uchwyty po bokach, pchaj podłogę nogami.', 'Stand inside the bar, handles at the sides, push the floor away.'] },
     how: ['Ciężar blisko nóg, plecy proste, pchaj podłogę nogami.', 'Weight close to the legs, flat back, push the floor away.'] },
   { id: 'rdl', only: { 'eq:sm': { v: ['rdl', 'sldl'] } }, akaEn: 'RDL, SLDL, stiff-legged deadlift, single-leg RDL', aka: 'rumuński, RDL, martwy na prostych nogach', g: 'post', pl: 'Martwy ciąg rumuński', en: 'Romanian deadlift', m: ['hamstrings', 'glutes'], h: ['lowerback', 'forearms'], r: [8, 10],
     o: { eq: ['bb', 'db', 'sm', 'kb'] }, v: [['rdl', 'kolana lekko ugięte', 'soft knees'], ['sldl', 'na sztywnych nogach', 'stiff-legged'], ['single', 'na jednej nodze', 'single-leg']],
+    hw: { 'v:single': ['Na jednej nodze, druga prosta w tył, biodra równo, ciężar blisko nogi.', 'On one leg, the other straight back, hips square, weight close to the leg.'], 'v:sldl': ['Kolana prawie proste, biodra do tyłu, schodź do rozciągnięcia tyłu ud.', 'Knees almost straight, hips back, lower to a hamstring stretch.'] },
     how: ['Biodra do tyłu, ciężar blisko nóg, schodź do rozciągnięcia.', 'Hips back, weight close to the legs, lower to a stretch.'] },
   { id: 'leg-curl', only: { 'eq:db': { pos: ['lying'], side: ['both'] }, 'eq:cb': { pos: ['stand', 'lying'], side: ['one'] } }, akaEn: 'hamstring curl, lying/seated leg curl', aka: 'dwójki na maszynie, uginanie nóg', g: 'post', pl: 'Uginanie nóg (leg curl)', en: 'Leg curl', m: ['hamstrings'], h: ['calves'], r: [10, 12],
     o: { eq: ['mc', 'cb', 'db'], pos: ['seat', 'lying', 'stand'], side: ['both', 'one'] },
@@ -202,7 +221,8 @@ export const BASES = [
   { id: 'hip-thrust', akaEn: 'hip thrusts, glute thrust', aka: 'hip thrusty, mostki ze sztangą', g: 'post', pl: 'Wypychanie bioder (hip thrust)', en: 'Hip thrust', m: ['glutes'], h: ['hamstrings', 'quads'], r: [8, 12],
     o: { eq: ['bb', 'sm', 'mc', 'db', 'bd'], side: ['both', 'one'] }, how: ['Łopatki na ławce, broda w dół, wypchnij biodra do linii prostej.', 'Shoulder blades on a bench, chin down, drive the hips to a straight line.'] },
   { id: 'glute-bridge', only: { 'eq:bb': { v: ['classic'] } }, akaEn: 'glute bridges, frog pumps', aka: 'mostki, unoszenie bioder', g: 'post', pl: 'Mostek biodrowy', en: 'Glute bridge', u: 'reps', m: ['glutes'], h: ['hamstrings'], r: [10, 20],
-    o: { eq: ['bw', 'bb', 'db', 'bd'], side: ['both', 'one'] }, v: [['classic', 'klasycznie', 'classic'], ['frog', 'żabka (frog pump)', 'frog pump']], uq: { bb: 'kg', db: 'kg' }, how: ['Leżąc, pięty blisko, unoś biodra, pauza na górze.', 'Lying, heels close, lift the hips, pause at the top.'] },
+    o: { eq: ['bw', 'bb', 'db', 'bd'], side: ['both', 'one'] }, v: [['classic', 'klasycznie', 'classic'], ['frog', 'żabka (frog pump)', 'frog pump']], uq: { bb: 'kg', db: 'kg' }, hw: { 'v:frog': ['Stopy złączone podeszwami, kolana na boki, unoś biodra.', 'Soles together, knees out, lift the hips.'] },
+    how: ['Leżąc, pięty blisko, unoś biodra, pauza na górze.', 'Lying, heels close, lift the hips, pause at the top.'] },
   { id: 'glute-kickback', akaEn: 'cable kickbacks, donkey kicks', aka: 'kopnięcia w tył, kickback pośladka', g: 'post', pl: 'Wymachy nogi w tył (kickback)', en: 'Glute kickback', m: ['glutes'], h: ['hamstrings'], r: [10, 15],
     o: { eq: ['cb', 'mc', 'bd'] }, how: ['Biodra nieruchome, noga w tył bez wyginania pleców.', 'Still hips, leg back without arching the back.'] },
   { id: 'hip-abduction', only: { 'eq:mc': { pos: ['seat'] }, 'eq:cb': { pos: ['stand'] }, 'eq:bw': { pos: ['sidelying', 'kneel'] }, 'pos:seat': { v: ['straight'] }, 'pos:stand': { v: ['straight'] }, 'pos:kneel': { v: ['straight'] } }, akaEn: 'abductor machine, clamshells, fire hydrants', aka: 'odwodziciele, muszelki, fire hydrant (w klęku)', g: 'post', pl: 'Odwodzenie nóg', en: 'Hip abduction', m: ['glutes'], r: [12, 20],
@@ -226,9 +246,11 @@ export const BASES = [
     how: ['Zwijaj tułów kręg po kręgu, wydech na górze.', 'Curl the spine one vertebra at a time, exhale at the top.'] },
   { id: 'leg-raise', only: { 'pos:captain': { v: ['bent', 'straight', 'oblique'] }, 'pos:lying': { v: ['bent', 'straight'] }, 'pos:incline': { v: ['bent', 'straight'] } }, akaEn: "hanging leg raise, captain's chair, knee raise, toes to bar, T2B", aka: 'unoszenie nóg na poręczach, kapitańskie krzesło, T2B, palce do drążka', g: 'core', pl: 'Unoszenie nóg', en: 'Leg raise', u: 'reps', m: ['abs'], h: ['obliques'], r: [10, 15],
     o: { eq: ['bw', 'db'], pos: ['captain', 'hang', 'lying', 'incline'] }, uq: { db: 'kg' }, v: [['bent', 'kolana zgięte', 'bent knees'], ['straight', 'nogi proste', 'straight legs'], ['oblique', 'skośnie na boki', 'to the sides', { m: ['obliques'] }], ['t2b', 'stopy do drążka (toes to bar)', 'toes to bar', { h: ['lats', 'forearms'] }]],
+    hw: { 'v:t2b': ['W zwisie podnieś stopy do drążka, bez bujania.', 'Hanging, bring the toes to the bar, no swinging.'], 'v:oblique': ['Unoś kolana skośnie do jednego boku, na zmianę.', 'Raise the knees diagonally to one side, alternate.'] },
     how: ['Podwiń miednicę na górze, bez bujania.', 'Tuck the pelvis at the top, no swinging.'] },
   { id: 'plank', akaEn: 'plank, front plank, side plank, RKC plank', aka: 'deska, plank', g: 'core', pl: 'Deska (plank)', en: 'Plank', u: 's', m: ['abs'], h: ['obliques', 'shoulders'], r: [30, 60],
     o: { eq: ['bw', 'pl'] }, v: [['front', 'przodem', 'front'], ['side', 'bokiem', 'side', { m: ['obliques'] }], ['updown', 'z przejściem na dłonie', 'up-downs', { h: ['triceps'] }], ['taps', 'z dotykaniem barków', 'shoulder taps', { m: ['obliques'] }], ['rkc', 'z maksymalnym napięciem (RKC)', 'RKC']],
+    hw: { 'v:side': ['Bokiem na przedramieniu, ciało w linii, biodra wysoko.', 'On the side on one forearm, body in line, hips high.'], 'v:updown': ['Z deski na przedramionach na dłonie i z powrotem, biodra bez kołysania.', 'From a forearm plank to the hands and back, hips steady.'], 'v:taps': ['Deska na prostych rękach, dotykaj dłonią przeciwnego barku, biodra nieruchomo.', 'High plank, tap the opposite shoulder, hips still.'], 'v:rkc': ['Deska z maksymalnym napięciem: łokcie do stóp, pośladki i uda mocno spięte.', 'Plank at full tension: pull elbows to toes, squeeze glutes and thighs hard.'] },
     how: ['Ciało w linii, pośladki i brzuch napięte.', 'Body in a line, glutes and abs tight.'] },
   { id: 'ab-wheel', only: { 'eq:bb': { v: ['knees', 'standing'] } }, akaEn: 'ab wheel, rollouts', aka: 'kółko, roller', g: 'core', pl: 'Rolowanie kółkiem do brzucha', en: 'Ab wheel rollout', u: 'reps', m: ['abs'], h: ['lats', 'obliques'], r: [6, 12],
     o: { eq: ['bw', 'bb'] }, v: [['knees', 'z kolan', 'from the knees'], ['standing', 'ze stania', 'standing'], ['ball', 'na piłce', 'on a stability ball']],
@@ -249,6 +271,7 @@ export const BASES = [
     o: { eq: ['bw', 'pl', 'db'] }, how: ['Plecy przy ścianie, uda poziomo, trzymaj.', 'Back against the wall, thighs level, hold.'] },
   { id: 'jumps', akaEn: 'box jumps, jump squats, broad jumps, plyos', aka: 'skoki na skrzynię, wyskoki, box jump', g: 'full', pl: 'Skoki (plyometria)', en: 'Jumps (plyometrics)', u: 'reps', m: ['quads', 'glutes'], h: ['calves', 'hamstrings'], r: [5, 10],
     o: { eq: ['bw', 'db'] }, v: [['box', 'na skrzynię', 'box jump'], ['squat', 'z przysiadu', 'jump squat'], ['broad', 'w dal', 'broad jump'], ['lunge', 'wykroczne', 'jumping lunge']],
+    hw: { 'v:broad': ['Zamach rękami, wybij się daleko w przód, wyląduj miękko na ugiętych nogach.', 'Swing the arms, jump far forward, land softly on bent legs.'], 'v:lunge': ['Z wykroku wyskocz i zmień nogi w powietrzu, miękko wyląduj.', 'From a lunge jump and switch legs in the air, land softly.'] },
     how: ['Wybuchowo w górę, miękkie lądowanie na ugiętych nogach.', 'Explode up, land softly on bent legs.'] },
   { id: 'forearm-rotation', akaEn: 'pronation/supination, wrist rotations', aka: 'rotacje nadgarstka, pronacja, supinacja', g: 'forearms', pl: 'Obroty przedramienia (pronacja i supinacja)', en: 'Forearm rotation', m: ['forearms'], r: [12, 20],
     o: { eq: ['db', 'bd'] }, v: [['both', 'w obie strony', 'both ways'], ['pron', 'do środka (pronacja)', 'pronation'], ['sup', 'na zewnątrz (supinacja)', 'supination']],
@@ -328,6 +351,7 @@ export const BASES = [
     o: { eq: ['pl'] }, how: ['Ściśnij dwa talerze gładką stroną na zewnątrz i trzymaj.', 'Pinch two plates smooth side out and hold.'] },
   { id: 'goblet-squat', akaEn: 'goblet squat, DB squat, KB squat', aka: 'goblet, przysiad z kettlebell, sumo z hantlą', g: 'quads', pl: 'Przysiad z hantlami lub kettlebell', en: 'Dumbbell or kettlebell squat', m: ['quads', 'glutes'], h: ['adductors', 'abs'], r: [8, 15],
     o: { eq: ['db', 'kb'], stance: ['normal', 'wide'] }, x: { 'stance:wide': { m: ['adductors'] } }, v: [['goblet', 'goblet (ciężar przy klatce)', 'goblet'], ['sides', 'hantle po bokach', 'dumbbells at the sides']],
+    hw: { 'v:sides': ['Ciężary wzdłuż boków, plecy proste, schodź głęboko.', 'Weights at the sides, flat back, go deep.'] },
     how: ['Ciężar przy klatce, łokcie między kolanami na dole.', 'Weight at the chest, elbows between the knees at the bottom.'] },
   { id: 'belt-squat', akaEn: 'belt squat', aka: 'belt squat, przysiad z pasem', g: 'quads', pl: 'Przysiad z pasem (belt squat)', en: 'Belt squat', m: ['quads', 'glutes'], h: ['adductors'], r: [8, 12],
     o: { eq: ['mc', 'pl'] }, how: ['Ciężar na pasie przy biodrach – plecy nie są obciążone.', 'Load on a hip belt – the spine is not loaded.'] },
@@ -360,9 +384,11 @@ export const BASES = [
     o: { eq: ['bw', 'cb', 'db', 'pl'], pos: ['lying', 'sidelying', 'stand', 'deg45', 'roman'] }, uq: { cb: 'kg', db: 'kg', pl: 'kg' }, how: ['Skręt i spięcie w bok, bez szarpania szyją. Na ławce rzymskiej: bokiem, biodro na poduszce, ciężar w dolnej ręce – opuść tułów w dół i unieś bokiem w górę.', 'Twist and crunch to the side, no neck pulling. On a Roman chair: sideways, hip on the pad, weight in the lower hand – lower the torso and lift it sideways.'] },
   { id: 'power-clean', akaEn: 'cleans, hang clean', aka: 'zarzut', g: 'full', pl: 'Zarzut siłowy (power clean)', en: 'Power clean', m: ['glutes', 'hamstrings', 'quads', 'traps'], h: ['upperback', 'shoulders', 'lowerback', 'calves', 'forearms'], r: [2, 5],
     o: { eq: ['bb', 'db', 'kb'] }, v: [['floor', 'z podłogi', 'from the floor'], ['hang', 'ze zwisu', 'hang']],
+    hw: { 'v:hang': ['Z zawieszenia nad kolanami: wybicie bioder, łokcie szybko pod sztangę, przyjmij na barki.', 'From the hang above the knees: hip drive, elbows fast under, catch on the shoulders.'] },
     how: ['Wybuchowy wyprost bioder, szybko podbij łokcie i przyjmij sztangę na barki.', 'Explosive hip extension, fast elbows, catch on the shoulders.'] },
   { id: 'snatch', akaEn: 'snatch, power snatch', aka: 'rwanie', g: 'full', pl: 'Rwanie', en: 'Snatch', m: ['glutes', 'hamstrings', 'quads', 'shoulders', 'traps'], h: ['upperback', 'lowerback', 'triceps', 'abs'], r: [1, 3],
     o: { eq: ['bb', 'db', 'kb'] }, v: [['power', 'siłowe', 'power'], ['full', 'pełne', 'full'], ['hang', 'ze zwisu', 'hang']],
+    hw: { 'v:hang': ['Z zawieszenia nad kolanami: wybicie bioder i sztanga jednym ruchem nad głowę.', 'From the hang above the knees: hip drive and the bar overhead in one move.'], 'eq:db': ['Hantel z podłogi jednym ruchem nad głowę, ręka prosta.', 'Dumbbell from the floor overhead in one move, arm straight.'], 'eq:kb': ['Kettlebell z podłogi jednym ruchem nad głowę, ręka prosta.', 'Kettlebell from the floor overhead in one move, arm straight.'] },
     how: ['Jednym ruchem z podłogi nad głowę; sztanga szerokim chwytem.', 'From the floor to overhead in one move; barbell with a wide grip.'] },
   { id: 'clean-jerk', akaEn: 'C&J, clean and jerk', aka: 'podrzut', g: 'full', pl: 'Podrzut', en: 'Clean and jerk', m: ['glutes', 'quads', 'shoulders', 'hamstrings'], h: ['traps', 'triceps', 'upperback', 'abs'], r: [1, 3],
     o: { eq: ['bb', 'kb'] }, how: ['Zarzut na klatkę, potem wybicie nogami i wyrzut nad głowę.', 'Clean to the shoulders, then dip, drive and jerk overhead.'] },
@@ -488,6 +514,13 @@ export function byName(name) {
   return c.name === name ? { base: b, sel: c.sel } : null
 }
 
+/** technique cue for the chosen combination: [Polish, English] */
+export function howOf(b, sel = {}) {
+  const s = fullSel(b, sel)
+  for (const [k, v] of Object.entries(b.hw || {})) { const [ax, val] = k.split(':'); if (s[ax] === val) return v }
+  return b.how || null
+}
+
 /** Polish → English phrases of the catalogue, for the English UI */
 export function catalogEN() {
   const out = {}
@@ -496,6 +529,7 @@ export function catalogEN() {
   for (const b of BASES) {
     out[b.pl] = b.en
     if (b.how) out[b.how[0]] = b.how[1]
+    for (const h of Object.values(b.hw || {})) out[h[0]] = h[1]
     for (const v of b.v || []) out[v[1]] = v[2]
   }
   return out

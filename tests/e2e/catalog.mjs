@@ -26,6 +26,7 @@ ok(await nm() === 'Wyciskanie sztangi na ławce płaskiej', 'default options = t
 await sheet.locator('.ochip', { hasText: 'hantle' }).click(); await sheet.locator('.ochip', { hasText: 'wąsko' }).click()
 ok(await nm() === 'Wyciskanie na ławce – hantle, wąsko', 'options build the name: ' + await nm())
 ok(/Triceps/.test(await sheet.locator('.ep-info p').first().textContent()), 'close grip: triceps becomes a main muscle')
+ok(await sheet.locator('.ep-how', { hasText: 'łokcie blisko tułowia' }).count() === 1, 'technique cue follows the option (close grip)')
 
 await sheet.locator('.ep-pick').click(); await p.waitForTimeout(700)
 const last = p.locator('.card.ex').nth(n0)

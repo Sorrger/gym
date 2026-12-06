@@ -77,7 +77,7 @@
         </div>
         <p v-if="lang === 'pl' && base.aka" class="ep-how" data-no-tr>Potocznie: {{ base.aka }}<br>Po angielsku: {{ base.akaEn }}</p>
         <p v-else-if="base.akaEn" class="ep-how" data-no-tr>Also called: {{ base.akaEn }}</p>
-        <p v-if="base.how" class="ep-how">{{ base.how[0] }}</p>
+        <p v-if="how" class="ep-how">{{ how[0] }}</p>
         <p v-if="res.assisted" class="ep-how">Wpisujesz ciężar wspomagania – mniej kg = trudniej.</p>
       </div>
       <div v-if="making" class="ep-foot"><button class="ep-pick press" @click="makeOwn">Utwórz i wybierz</button></div>
@@ -90,7 +90,7 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { IonModal, IonIcon } from '@ionic/vue'
 import { close, chevronBack, chevronForward, add, trashOutline } from 'ionicons/icons'
-import { BASES, GROUPS, AXES, axesOf, fullSel, compose, catalogEN, byName } from '../catalog'
+import { BASES, GROUPS, AXES, axesOf, fullSel, compose, catalogEN, byName, howOf } from '../catalog'
 import { MUSCLE_NAMES } from '../muscles'
 import { lang, addPhrases } from '../i18n'
 import BodyMap from './BodyMap.vue'
@@ -167,6 +167,7 @@ function choose(b) {
 function setOpt(ax, k) { const s = fullSel(base.value, { ...sel, [ax]: k }); for (const x of Object.keys(sel)) delete sel[x]; Object.assign(sel, s) }
 const opts = computed(() => axesOf(base.value, sel))
 const res = computed(() => compose(base.value, sel))
+const how = computed(() => (base.value ? howOf(base.value, sel) : null))
 function pick() { const r = res.value; emit('pick', { name: r.name, unit: r.unit, main: r.main, help: r.help, range: r.range }); emit('close') }
 </script>
 
