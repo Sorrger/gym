@@ -1,6 +1,6 @@
 // Data from outside (backup file, CSV, cloud, later the database) can't break or take over the app (sanitize.js):
 // special keys, absurd numbers, wrong types, huge sizes, colours that are really CSS.
-const { sanitizeM: Z, store, prefsM, plan, idb, privacyM: PV, vaultM: VL, photosM: PH } = await import('./b.mjs')
+const { sanitizeM: Z, store, prefsM, plan, idb, privacyM: PV, vaultM: VL, photosM: PH, accountM: AC, schedM: SC, badgesM: BG } = await import('./b.mjs')
 const { state } = store
 let n = 0, fails = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : '') } else if (process.env.VERBOSE) console.log('ok  ', m) }
@@ -82,5 +82,21 @@ for (const k of Object.keys(state.sessions)) if (!(k in keep)) delete state.sess
   const added = await PH.importPhotos({ days: { '2026-12-01': { front: 'p-1', side: 'p-2', t: 1 }, 'bad': { front: 'p-3' }, '2026-12-02': { weird: 'p-4', back: '../x' } }, blobs: { 'p-1': btoa('A'), 'p-2': btoa('B'), 'p-3': btoa('C'), 'p-4': btoa('D') } }, VL.blobFrom)
   ok(added === 1 && PH.pstate.days['2026-12-01'].front === 'p-1' && PH.pstate.days['2026-12-01'].side === 'old-1' && idb.mem.has('ph:p-1') && !PH.pstate.days.bad, 'photos: adds the missing one, never replaces, skips odd entries', [added, PH.pstate.days])
   PH.pstate.days = {}; idb.mem.delete('ph:p-1') }
+
+// Start for a brand-new user: nothing is "missed" from before they started; the month challenge fits the days left
+{ const keepS = { ...state.sessions }; for (const k of Object.keys(state.sessions)) delete state.sessions[k]
+  const keepC = AC.account.created
+  const wed = new Date(); wed.setHours(10, 0, 0, 0); while (wed.getDay() !== 3) wed.setDate(wed.getDate() - 1) // a Wednesday
+  AC.account.created = wed.getTime() - 3600e3 // account made that morning
+  const s1 = SC.suggestion(wed)
+  ok(s1.kind !== 'missed', 'new user on day one: Monday\'s training is not shown as missed', s1)
+  AC.account.created = wed.getTime() - 30 * 864e5 // using the app for a month
+  const s2 = SC.suggestion(wed)
+  ok(s2.kind === 'missed', 'someone using the app for a month: Monday\'s training is missed', s2)
+  AC.account.created = keepC
+  const m = BG.monthKey(), t = BG.challengeTargets(m, []), now = new Date(), left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1
+  const per = plan.visiblePlans().length || 3
+  ok(t.fresh && Math.abs(t.base - per * left / 7) < 0.11 && t.easy < t.normal && t.normal < t.hard, 'no history: the challenge is the plan for the days left in the month, and says so', { t, left, per })
+  Object.assign(state.sessions, keepS) }
 
 globalThis.T10 = { n, fails }

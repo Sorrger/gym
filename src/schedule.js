@@ -1,7 +1,7 @@
 // What to train and when: today's suggestion, trainings marked as done outside the app, workouts added afterwards
 import { PLAN, FREE, entriesOf, WEEKDAY_TO_DAY, visiblePlans } from './plan'
 import { prefs } from './prefs'
-import { setPref } from './account'
+import { setPref, account } from './account'
 import { state, sorted, iso, hasData, prefill, saveNow, forget, markRamp } from './store'
 import { newId, V } from './schema'
 import { pauseOn } from './pause'
@@ -44,7 +44,11 @@ export function suggestion(now = new Date()) {
   if (todays && !doneWeek.has(todays.day)) return { day: todays.day, kind: 'today' }
   // a training whose day fell in a break (injury, illness, trip) isn't carried as missed – the break skipped it
   const dateOf = w => iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - wd + w))
-  const missed = sched.find(x => x.wd < wd && !doneWeek.has(x.day) && !pauseOn(dateOf(x.wd)))
+  // …nor one from before the person started using the app (a new user isn't behind on day one)
+  // start = when this phone's account was made, or the first workout if that's older (imported history)
+  const made = account.created ? iso(new Date(account.created)) : null, first = sorted().at(-1)?.date
+  const since = made && first && first < made ? first : made
+  const missed = sched.find(x => x.wd < wd && !doneWeek.has(x.day) && !pauseOn(dateOf(x.wd)) && (!since || dateOf(x.wd) >= since))
   if (missed) return { day: missed.day, kind: 'missed' }
   const upcoming = sched.find(x => x.wd > wd && !doneWeek.has(x.day))
   return { day: (upcoming || sched[0]).day, kind: 'next' }

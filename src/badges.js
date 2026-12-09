@@ -188,7 +188,8 @@ function weightEvents() { return (prefs.goalHits || []).map((h, i) => ({ date: h
 const rising = ev => { const out = []; let top = -Infinity; for (const e of ev) if (e.v > top) { top = e.v; out.push(e) } return out }
 
 // ---- monthly challenge: the person picks the level, the target comes from their own last months ----
-export const LEVELS = [{ v: 'easy', t: 'Lekkie', d: 'mniej niż zwykle – np. po kontuzji albo w gorący miesiąc' }, { v: 'normal', t: 'Jak zwykle', d: 'tyle, ile średnio robisz w miesiącu' }, { v: 'hard', t: 'Ambitne', d: 'więcej niż w Twoim najlepszym miesiącu' }]
+// dNew: the words when there's no recent history yet (new user, back after months off): the target comes from the plan
+export const LEVELS = [{ v: 'easy', t: 'Lekkie', d: 'mniej niż zwykle – np. po kontuzji albo w gorący miesiąc', dNew: 'na spokojny start' }, { v: 'normal', t: 'Jak zwykle', d: 'tyle, ile średnio robisz w miesiącu', dNew: 'według planu do końca miesiąca' }, { v: 'hard', t: 'Ambitne', d: 'więcej niż w Twoim najlepszym miesiącu', dNew: 'więcej niż plan' }]
 export const monthKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1)
 const monthCount = (list, m) => list.filter(s => s.date.startsWith(m)).length
 /** targets for the month `m` from the months before it (workouts per month) */
@@ -197,13 +198,17 @@ export function challengeTargets(m = monthKey(), list = sorted().filter(counted)
   for (let k = 1; k <= 12; k++) { const d = new Date(y, mo - 1 - k, 1); prev.push(monthCount(list, monthKey(d))) }
   const recent = prev.slice(0, 3).filter(n => n > 0)
   const perWeek = visiblePlans().length || 3
-  const base = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : perWeek * 4
+  // no recent months (new user, back after a long break): the plan's workouts for the rest of THIS month – someone
+  // starting on the 20th can't do a whole month's plan
+  let weeks = 4
+  if (!recent.length && m === monthKey()) { const now = new Date(), end = new Date(y, mo, 0).getDate(); weeks = (end - now.getDate() + 1) / 7 }
+  const base = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : perWeek * weeks
   // the best month counts only for someone training lately (back after months off, an old record isn't "hard")
   const best = recent.length ? Math.max(0, ...prev) : 0
   const easy = Math.max(2, Math.round(base * 0.75))
   const normal = Math.max(easy + 1, Math.round(base))
   const hard = Math.max(normal + 1, best + 1, Math.ceil(base * 1.25))
-  return { easy, normal, hard, base: Math.round(base * 10) / 10, best }
+  return { easy, normal, hard, base: Math.round(base * 10) / 10, best, fresh: !recent.length }
 }
 /** the challenge of month `m` (picked or not) and how far it is */
 export function challengeOf(m = monthKey(), list = sorted().filter(counted)) {

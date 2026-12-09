@@ -5,15 +5,15 @@
       <BadgeIco ico="flag" c="#ff9500" :on="ch.ok" :tier="7" :pct="ch.target ? Math.min(1, ch.done / ch.target) : 0" />
       <div class="grow">
         <b>Wyzwanie: {{ monthName }}</b>
-        <span v-if="!ch.target">Wybierz poziom – cel liczę z Twoich ostatnich miesięcy</span>
+        <span v-if="!ch.target">{{ t.fresh ? 'Wybierz poziom – cel liczę z Twojego planu na resztę miesiąca' : 'Wybierz poziom – cel liczę z Twoich ostatnich miesięcy' }}</span>
         <span v-else-if="ch.ok">Zrobione! {{ ch.done }} z {{ ch.target }} treningów</span>
-        <span v-else class="num">{{ ch.done }} z {{ ch.target }} treningów · zostało {{ daysLeft }} {{ daysLeft === 1 ? 'dzień' : 'dni' }}</span>
+        <span v-else class="num">{{ ch.done }} z {{ ch.target }} {{ word(ch.target) }} · zostało {{ daysLeft }} {{ daysLeft === 1 ? 'dzień' : 'dni' }}</span>
       </div>
     </div>
     <div v-if="ch.target" class="bar"><i :style="{ width: Math.min(100, Math.round(ch.done / ch.target * 100)) + '%' }"></i></div>
     <div v-if="!ch.target || picking" class="lv">
       <button v-for="l in LEVELS" :key="l.v" class="lv-b press" :class="{ on: ch.lvl === l.v, hint: paused && l.v === 'easy' }" @click="pick(l.v)">
-        <b>{{ l.t }}</b><span class="num">{{ t[l.v] }} treningów</span><small>{{ l.d }}</small>
+        <b>{{ l.t }}</b><span class="num">{{ t[l.v] }} {{ word(t[l.v]) }}</span><small>{{ t.fresh ? l.dNew : l.d }}</small>
       </button>
     </div>
     <p v-if="(!ch.target || picking) && paused" class="note">W tym miesiącu masz przerwę – lekkie wyzwanie będzie rozsądne.</p>
@@ -34,6 +34,7 @@ const m = monthKey()
 const picking = ref(false)
 const ch = computed(() => { void state.sessions; void prefs.challenges; return challengeOf(m) })
 const t = computed(() => { void state.sessions; return challengeTargets(m) })
+const word = n => (n === 1 ? 'trening' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'treningi' : 'treningów')
 const monthName = new Date().toLocaleDateString(LOC(), { month: 'long' })
 const lvlName = computed(() => LEVELS.find(l => l.v === ch.value.lvl)?.t.toLowerCase() || '')
 const daysLeft = computed(() => { const d = new Date(), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return last - d.getDate() + 1 })

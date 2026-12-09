@@ -12,7 +12,7 @@
         <StatIco name="flame" :streak="streak" :paused="paused" bare class="sk-big" />
         <div>
           <b class="num">{{ streak }}</b>
-          <span>{{ streak === 1 ? 'tydzień z rzędu' : streak >= 2 && streak <= 4 ? 'tygodnie z rzędu' : 'tygodni z rzędu' }}</span>
+          <span>{{ streak === 1 ? 'tydzień z rzędu' : streak % 10 >= 2 && streak % 10 <= 4 && (streak % 100 < 10 || streak % 100 >= 20) ? 'tygodnie z rzędu' : 'tygodni z rzędu' }}</span>
           <em>{{ paused ? 'Przerwa – seria stoi' : streak ? flameLevel(streak).name : 'Zacznij serię' }}</em>
         </div>
       </div>

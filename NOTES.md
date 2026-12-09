@@ -661,3 +661,15 @@ what stays on the phone. Privacy policy: legal-basis line added. t10 checks priv
 - keyboard.js: besides holding the page, the focused field is scrolled above the keys inside its ion-content
   (scrollNeeded + reveal) and ion-content gets bottom room while the keyboard is up (body.kb-open). New e2e suite
   `keyboard` fakes visualViewport to simulate the iOS keyboard. Photos subtitle: "w kopii tylko tej z hasłem".
+
+## Start screen pass (Dec 9 2026)
+- New user on day one saw "Zaległy" + "Nie zrobisz Push w tym tygodniu? Pomiń" for Monday's training from before they
+  started: schedule.js now ignores missed days before the account was made (or the first workout, if older).
+- Month challenge with no recent history (new user, back after months off) = plan × weeks LEFT in the month, with
+  "fresh" texts (na spokojny start / według planu do końca miesiąca / więcej niż plan) instead of "your best month".
+- Polish plurals fixed above 21 (22 tygodnie, 22 treningi…) on Start, streak sheet, history, workout summary.
+- Welcome flow walked end to end (language → name → body → goal → units → features → plan interview → plan → start):
+  works; the last step now says you confirm you're 16+.
+- e2e `start` suite (pinned clock, fresh user). Research doc for stores / database / notifications / widgets:
+  Docs artifact "Inch Up – sklepy, baza danych, powiadomienia i widżety" (Capacitor + Firebase stays; local
+  notifications; Live Activity for the rest timer first; Codemagic for iOS builds; Google Play 12 testers × 14 days).

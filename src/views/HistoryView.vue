@@ -10,7 +10,7 @@
 
         <div class="tab-banner">
           <div class="tb-head"><span class="tb-ico"><ion-icon :icon="calendarOutline" /></span><span class="tb-title">{{ isCurrentMonth ? 'W tym miesiącu' : 'Miesiąc' }}</span><span class="tb-meta">{{ monthLabel }}</span></div>
-          <span class="tb-big num">{{ monthList.length }}<small>{{ monthList.length === 1 ? 'trening' : monthList.length >= 2 && monthList.length <= 4 ? 'treningi' : 'treningów' }}</small></span>
+          <span class="tb-big num">{{ monthList.length }}<small>{{ monthList.length === 1 ? 'trening' : monthList.length % 10 >= 2 && monthList.length % 10 <= 4 && (monthList.length % 100 < 10 || monthList.length % 100 >= 20) ? 'treningi' : 'treningów' }}</small></span>
           <div class="tb-nums">
             <div><b class="num">{{ monthSets }}</b><span>serie</span></div>
             <div><b class="num">{{ fmtTon(monthVol) }}</b><span>podniesione</span></div>

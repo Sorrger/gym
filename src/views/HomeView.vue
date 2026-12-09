@@ -45,7 +45,7 @@
         <div v-if="prefs.weekOn" class="card week">
           <div class="week-head">
             <span class="t-head">Ten tydzień</span>
-            <span class="t-foot num">{{ weekCount }} {{ weekCount === 1 ? 'trening' : weekCount >= 2 && weekCount <= 4 ? 'treningi' : 'treningów' }}</span>
+            <span class="t-foot num">{{ weekCount }} {{ weekCount === 1 ? 'trening' : weekCount % 10 >= 2 && weekCount % 10 <= 4 && (weekCount % 100 < 10 || weekCount % 100 >= 20) ? 'treningi' : 'treningów' }}</span>
           </div>
           <div class="days">
             <div v-for="d in week" :key="d.date" class="day" :class="{ today: d.today, future: d.future, off: d.off, both: d.both, rest: d.pause }" @click="dayTap(d)">
@@ -63,7 +63,7 @@
             <div class="wg-top"><StatIco name="flame" :streak="streak" :paused="!!pauseNow" big /><span class="wg-l">Seria</span>
               <button class="w-plus s-plus" :class="{ snow: !!pauseNow }" :aria-label="pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja'" @click.stop="pauseNow ? endPauseAsk() : askPause()"><ion-icon v-if="pauseNow" :icon="snowOutline" /><template v-else>+</template></button></div>
             <b class="wg-n num">{{ streak }}</b>
-            <span class="wg-u">{{ streak === 1 ? 'tydzień z rzędu' : streak >= 2 && streak <= 4 ? 'tygodnie z rzędu' : 'tygodni z rzędu' }}</span>
+            <span class="wg-u">{{ streak === 1 ? 'tydzień z rzędu' : streak % 10 >= 2 && streak % 10 <= 4 && (streak % 100 < 10 || streak % 100 >= 20) ? 'tygodnie z rzędu' : 'tygodni z rzędu' }}</span>
             <em v-if="pauseNow" class="wg-s num paused">{{ pauseText }}</em>
             <template v-else><em class="wg-s num s-week" :class="{ dn: weekCount >= streakNeed, frozen: weekFrozen }">{{ weekCount >= streakNeed ? 'ten tydzień zaliczony ✓' : weekFrozen ? 'ten tydzień: przerwa ❄' : 'ten tydzień: ' + weekCount + ' z ' + streakNeed }}</em></template>
           </div>
