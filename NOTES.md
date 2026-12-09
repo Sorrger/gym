@@ -528,3 +528,20 @@ Known limits (by design): the photo lock is a gate, not encryption – someone w
 - **People simulations (Dec 9 2026, user: check every kind of person – beginner, advanced, plan / goal change, cut / bulk, change in the middle):** logic `t9.mjs` = whole plans followed for months with the coach driving every exercise and a strength model per exercise (seeded random): beginner 3×/wk 6 months (light start, learning, fast gains), advanced 4×/wk (real working weights, slow, light week every 6th), back after 4 months off (15 % weaker), plan → ready program after 8 weeks, cut 82 → 76 then goal 80 bulking, irregular 1–2×/wk with a break + off-app marks, a 10× typo. After EVERY workout: coach never above the range (non-dumbbell), weights valid, badge steps never lost / dated in order / not in the future / numbers finite, challenge targets ordered; per person: pace checks. `VERBOSE=1 npm test` prints a summary line per person.
   - Found + fixed: (1) records counted every reps record (455–590 in half a year) → "Rekordzista" counts WEIGHT records only, steps 10/25/50/100/250/500 (6 months: advanced ~67, beginner ~169); (2) strength steps inflated by a light start (advanced +35 % "best exercise" vs ~11 % real) → the start = best of the first 4 WEEKS of each exercise (`SETTLE_DAYS`, at least 3 workouts); (3) "Jak zwykle" challenge = the monthly average (was above it); (4) tonnes reached 1000 t in 6 months for an advanced lifter → steps 25/100/250/500/1000/2500/5000.
   - Ladder ids changed for the stricter rules (records → prs, tons → tonnes, lift → lifts, strength → gains) so steps kept under the old, looser rules aren't read (prefs.badges keeps them as unused keys).
+
+## Very long breaks: 8 months / 2 years (Dec 9 2026)
+- comeback.js gapShape: 14–27 d [0.9,2], 28–55 [0.8,3], 56–119 [0.7,4], 120–239 [0.6,5], 240–364 [0.55,6 → ends 0.9],
+  ≥365 [0.5,6 → ends 0.8]. Shape got an optional 3rd value = last share. After ~8+ months a real part of the strength
+  is gone (~20–40 % after a year+), so the ramp ends BELOW the old weight; normal double progression (and its
+  stuck → drop rule) takes it from there. Tip says "Ostatni krok powrotu" on the last step (cb.last) and explains the
+  lower finish (cb.long = gap ≥ 240 days).
+- Tried and dropped: holding a ramp step when reps fall short of the range – exercises got stuck in the ramp for months
+  and the comeback never finished. The coach's normal stuck/drop rule handles a too-heavy last step.
+- badges.js comebackEvents: a return is finished at a 100 % step OR the first normal workout after a run of ramped ones
+  (long ramps never reach 100 %). Deloads / off-app workouts ignored.
+- Strength badges are NOT re-based after a long break on purpose: steps measure the best ever, so getting back to old
+  numbers earns nothing new (the comeback badge + workouts/streak/challenge reward the return).
+- challengeTargets: the best month of the last 12 counts for "hard" only when the person trained in the last 3 months
+  (after months off an old record isn't the measure; targets then come from plan × 4).
+- t9 personas "8 months" (−20 %) and "2 years" (−28 %): start ≤ 55 / 50 %, ramp ends at 90 / 80 %, weights after the
+  ramp fit the real strength, no strength step in the first 4 weeks back, comeback badge, sane challenge.

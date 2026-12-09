@@ -147,6 +147,32 @@ const common = (r, who) => {
   ok(after.every(e => e.date >= addD('2026-08-03', 28)), 'returner: getting back to old weights earns no strength step in the first 4 weeks', after.filter(e => e.date < addD('2026-08-03', 28)).map(e => e.id + ' ' + e.date))
   ok(r.byId.comeback.value >= 1, 'returner: the comeback is a badge', r.byId.comeback.value) }
 
+// 3b) very long breaks: 8 months and 2 years off (Dec 2026). The ramp starts lower and ends below the old weight
+// (strength really is lower), the comeback is a badge, nothing earned disappears, no strength step for getting back,
+// and the month challenge after the return isn't measured against an old record.
+for (const [who, from, train, off, lose, start, end] of [['8 months', '2025-01-06', 16, 35, 0.8, 0.55, 0.9], ['2 years', '2023-01-02', 12, 104, 0.72, 0.5, 0.8]]) {
+  const back = addD(from, (train + off) * 7)
+  const r = person({ name: 'long' + off, from, weeks: train + off + 16, perWeek: 3, start: 1, knows: true, grow: () => 0.003, challenge: 'hard',
+    gap: (d, wk) => (wk >= train && wk < train + off ? 7 : 0),
+    at: (wk, d, S) => { if (wk === train + off) for (const k of Object.keys(S)) S[k] *= lose } })
+  say('LONG BREAK ' + who, brief(r)); common(r, who + ' off')
+  const ss = Object.values(state.sessions).sort((a, b) => a.date.localeCompare(b.date))
+  const first = ss.find(s => s.date >= back), ramps = ss.filter(s => s.date >= back && s.ramp).map(s => Math.min(...Object.values(s.ramp)))
+  const ramped = Object.values(first?.ramp || {})
+  ok(ramped.length && ramped.every(v => v <= start + 0.001), `${who} off: the first workout back starts at ≤ ${start * 100} % of the old weights`, first?.ramp)
+  ok(ramps.length >= 6 && Math.max(...ramps) <= end + 0.001 && Math.max(...ramps) >= end - 0.001, `${who} off: the ramp ends at ${end * 100} %, below the old weight`, ramps)
+  // the steps after the ramp: the coach goes on from the ramp's last weight, reps stay in the range (not crushed)
+  const after = ss.filter(s => s.date >= back && !s.ramp && !s.deload).slice(0, 6)
+  const low = []
+  for (const s of after) for (const [k, sets] of Object.entries(s.ex)) { const g = plan.entriesOf(s.day, s).find(x => x.key === k); const rg = g && plan.rangeOf(g.target); if (g?.unit === 'kg' && rg && !plan.isAssisted(g) && sets.some(x => x.r < rg.lo - 2)) low.push(k + ' ' + s.date) }
+  ok(low.length <= 2, `${who} off: after the ramp the weights fit the real (lower) strength`, low.slice(0, 6))
+  const strength = r.earned.filter(e => e.date >= back && /lifts|gains/.test(e.ladder))
+  ok(strength.every(e => e.date >= addD(back, 28)), `${who} off: getting back earns no strength step in the first 4 weeks`, strength.map(e => e.id + ' ' + e.date))
+  ok(r.byId.comeback.value >= 1, `${who} off: the comeback is a badge even when the ramp ends below 100 %`, r.byId.comeback.value)
+  const t = B.challengeTargets(back.slice(0, 7))
+  ok(t.hard <= Math.ceil(t.base * 1.25) + 1, `${who} off: the first month back isn't measured against an old record`, t)
+}
+
 // 4) plan change in the middle: default plan 8 weeks, then a ready program (new exercises, new training numbers)
 { const from = '2026-05-04', P = programsM.PROGRAMS
   const prog = P.find(x => x.per >= 4) || P[0]

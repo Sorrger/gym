@@ -14,25 +14,29 @@ import { lighter } from './gear'
 import { hits } from './injury'
 export { AREAS, SEVERITY, hits } from './injury'
 
-// ramp = [start share, number of workouts incl. the last one at 100 %]
+// ramp = [start share, number of workouts incl. the last one, last share (default 100 %)]
 const INJURY = { light: [0.8, 3], mid: [0.6, 5], hard: [0.5, 6] }
 function gapShape(days) {
   if (days < (prefs.comebackGap ?? 14)) return null
   if (days < 28) return [0.9, 2]
   if (days < 56) return [0.8, 3]
   if (days < 120) return [0.7, 4]
-  return [0.6, 5] // months away: more is lost
+  if (days < 240) return [0.6, 5]
+  // very long breaks (Dec 2026): after ~8+ months a real part of the strength is gone (roughly 20–40 % after a year or
+  // more), so the ramp starts lower and ends BELOW the old weight; normal double progression takes it from there
+  if (days < 365) return [0.55, 6, 0.9]
+  return [0.5, 6, 0.8]
 }
 const ILL = [0.9, 2] // a marked illness of 5+ days: one easier workout, even when the gap itself is short
 const r20 = v => Math.round(v * 20) / 20
 /** the shares of the old weight, one per comeback workout, shaped by prefs.comebackPace */
 export function ramp(shape, pace = prefs.comebackPace) {
   if (!shape) return []
-  let [start, n] = shape
+  let [start, n, end = 1] = shape
   if (pace === 'slow') { start = Math.max(0.4, start - 0.1); n++ }
   if (pace === 'fast') { start += 0.1; n-- }
-  if (start >= 0.95 || n < 2) return []
-  return Array.from({ length: n }, (_, i) => r20(start + (1 - start) * i / (n - 1)))
+  if (start >= Math.min(0.95, end) || n < 2) return []
+  return Array.from({ length: n }, (_, i) => r20(start + (end - start) * i / (n - 1)))
 }
 export const injuryRamp = sev => ramp(INJURY[sev] || INJURY.light)
 export const illRamp = () => ramp(ILL)
@@ -61,7 +65,7 @@ export function comeback(g, date, list, self = null) {
   const add = (r, from, ref, extra, pre) => {
     if (!r.length || !ref) return
     const step = steps(from, pre)
-    if (step < r.length) cands.push({ pct: r[step], step, steps: r.length, before: ref.ex[key].filter(working), ...extra })
+    if (step < r.length) cands.push({ pct: r[step], step, steps: r.length, last: step === r.length - 1, before: ref.ex[key].filter(working), ...extra })
   }
   // time off: the newest gap between training days (or up to today) of at least comebackGap days, ended ≤ 120 days ago
   const dates = [...new Set(earlier.filter(trained).map(o => o.date))].sort().reverse()
@@ -76,7 +80,7 @@ export function comeback(g, date, list, self = null) {
     if (inGap.some(p => p.light === false)) break
     if (shape && (prefs.comebackAuto !== false || marked)) {
       const ref = earlier.find(o => o.date <= d && did(o, key))
-      add(ramp(shape), next, ref, { injured: false, sev: null, pause: null, days: off - 1 })
+      add(ramp(shape), next, ref, { injured: false, sev: null, pause: null, days: off - 1, long: off >= 240 })
       break
     }
     next = d

@@ -91,10 +91,11 @@ const pctTxt = p => Math.round(p * 100) + '%'
 // the comeback step as a suggestion: share of the weight (or reps/seconds) from before the break, bottom of the range
 export function comebackTip(g, cb, { lo }) {
   const title = cb.injured ? 'Powrót po kontuzji' : cb.ill ? 'Powrót po chorobie' : 'Powrót po przerwie'
-  const stepTxt = cb.pct >= 1 ? 'Ostatni krok powrotu' : `Krok ${cb.step + 1} z ${cb.steps}`
+  const stepTxt = cb.pct >= 1 || cb.last ? 'Ostatni krok powrotu' : `Krok ${cb.step + 1} z ${cb.steps}`
   const pain = cb.injured ? (cb.sev === 'hard' ? 'Po poważnej kontuzji ćwicz tę partię tylko za zgodą lekarza lub fizjoterapeuty i trzymaj się ich zaleceń. ' : '') +
     'Ból w trakcie do 3 na 10, który mija do rana, jest w porządku – następnym razem krok dalej. Mocniejszy ból albo nie mija do rana – zaznacz „Bolało”: zostaniesz na tym kroku, a gdy zaboli znowu, wrócisz krok niżej.'
     : cb.ill ? 'Po chorobie organizm jeszcze się regeneruje – jeden lżejszy trening, potem normalnie. Jeśli w ostatnich dniach była gorączka, odpuść jeszcze dzień lub dwa.'
+    : cb.long ? 'Po tak długiej przerwie część siły uciekła – powrót kończy się poniżej dawnego ciężaru, a dalej rośniesz normalnie, zwykle szybciej niż za pierwszym razem.'
     : 'Po przerwie siła szybko wraca – kilka lżejszych treningów chroni stawy i ścięgna, które odzwyczaiły się od ciężaru.'
   const { sets, from, to } = comebackSets(g, cb, lo)
   let short, what

@@ -150,13 +150,16 @@ function fullWeekEvents(list) {
   for (const [, w] of [...per].sort((a, b) => a[0].localeCompare(b[0]))) if (w.days.size >= need) out.push({ date: w.last, v: ++n })
   return out
 }
-// a finished comeback: a workout where an exercise was back at 100 % after a lighter ramp (a run of them = one return)
+// a finished comeback: the last step of a ramp (100 %, or below it after a very long break) or the first normal workout
+// after a run of ramped ones; a run of them = one return
 function comebackEvents(list) {
-  let n = 0, prev = false; const out = []
+  let n = 0, open = false, got = false; const out = []
   for (const s of list) {
-    const full = Object.values(s.ramp || {}).some(v => v >= 0.999)
-    if (full && !prev) out.push({ date: s.date, v: ++n })
-    prev = full || (prev && !!s.ramp)
+    if (s.deload || s.offApp) continue
+    const r = Object.values(s.ramp || {}), full = r.some(v => v >= 0.999)
+    if (!got && (full || (open && !r.length))) { out.push({ date: s.date, v: ++n }); got = true }
+    if (r.length) open = true
+    else { open = false; got = false }
   }
   return out
 }
@@ -195,7 +198,8 @@ export function challengeTargets(m = monthKey(), list = sorted().filter(counted)
   const recent = prev.slice(0, 3).filter(n => n > 0)
   const perWeek = visiblePlans().length || 3
   const base = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : perWeek * 4
-  const best = Math.max(0, ...prev)
+  // the best month counts only for someone training lately (back after months off, an old record isn't "hard")
+  const best = recent.length ? Math.max(0, ...prev) : 0
   const easy = Math.max(2, Math.round(base * 0.75))
   const normal = Math.max(easy + 1, Math.round(base))
   const hard = Math.max(normal + 1, best + 1, Math.ceil(base * 1.25))
