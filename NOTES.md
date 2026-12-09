@@ -620,7 +620,7 @@ consumer rights untouched. Still open (needs the owner): a privacy contact e-mai
 the provider name (UŚUDE art. 5) – asked Dec 9.
 
 ## Legal for the stores (Dec 9 2026)
-- legal.js: OWNER Dawid Połczyk, EMAIL sorrger@gmail.com (owner approved). Privacy rewritten (who, what, why, how
+- legal.js: OWNER Dawid Polczyk, EMAIL sorrger@gmail.com (owner approved). Privacy rewritten (who, what, why, how
   long, rights incl. UODO complaint, outside-Poland rights EU/UK/CH/US states, 16+, security, changes); new doc
   `healthdata` (Washington MHMDA consumer health data policy; Settings → Informacje → "Dane o zdrowiu"); terms with
   provider, requirements, complaints 14 days, store clause, Polish law without losing home-country consumer

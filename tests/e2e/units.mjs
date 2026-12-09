@@ -41,7 +41,7 @@ ok(stored?.v === 2 && stored?.plan && /-/.test(stored.id), 'new workout in the d
 await p.goto('http://localhost:4173/#/settings'); await p.reload(); await p.waitForTimeout(1300)
 await p.locator('.legal-links .row', { hasText: 'Polityka prywatności' }).click(); await p.waitForTimeout(1200)
 ok(p.url().endsWith('/legal/privacy') && (await p.locator('.legal:visible').innerText()).includes('nie ma własnego serwera'), 'privacy policy opens')
-ok((await p.locator('.legal:visible').innerText()).includes('Dawid Połczyk'), 'privacy policy names who provides the app')
+ok((await p.locator('.legal:visible').innerText()).includes('Dawid Polczyk'), 'privacy policy names who provides the app')
 await p.goto('http://localhost:4173/#/legal/healthdata'); await p.reload(); await p.waitForTimeout(1200)
 ok((await p.locator('.legal:visible').innerText()).includes('Komu udostępniamy'), 'separate health-data policy opens')
 await p.evaluate(() => localStorage.setItem('lang', 'en'))

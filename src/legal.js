@@ -2,7 +2,7 @@
 // everything on the phone, optional backup in the user's own GitHub. Update when the database comes.
 export const LEGAL_DATE = '2026-12-09'
 // who provides the app (Polish law on electronic services, App Store / Google Play contact, GDPR controller)
-export const OWNER = 'Dawid Połczyk'
+export const OWNER = 'Dawid Polczyk'
 export const EMAIL = 'sorrger@gmail.com'
 export const CONTACT = EMAIL
 export const SITE = 'https://sorrger.github.io/gym/'
