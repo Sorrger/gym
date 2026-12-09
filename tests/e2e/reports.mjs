@@ -10,11 +10,14 @@ const S = seed()
 await load(p, S)
 // weigh-ins + circumferences spread over the seeded weeks
 // days back from the end of the month the report opens on (last month in the first week of a month)
-const now = new Date(), anchor = now.getDate() <= 7 ? new Date(now.getFullYear(), now.getMonth(), 0, 12) : now
+// the report opens on the month of the first seeded workout: weigh-ins + circumferences all end inside that month
+// (anchor = its last day, or today when it is this month), whatever day of the month the tests run on
+const month = Object.values(S).map(s => s.date).sort()[0].slice(0, 7)
+const [my, mm] = month.split('-').map(Number), now = new Date(), end = new Date(my, mm, 0, 12)
+const anchor = end < now ? end : now
 const iso = n => new Date(anchor.getTime() - n * 864e5).toISOString().slice(0, 10)
 await p.evaluate(([W, M]) => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const tx = r.result.transaction('keyval', 'readwrite'); tx.objectStore('keyval').put(W, 'weights'); tx.objectStore('keyval').put(M, 'measures'); tx.oncomplete = res } }),
   [Object.fromEntries([18, 15, 12, 9, 6, 3, 1].map((n, i) => [iso(n), { kg: 90 - i * 0.3, t: 1 }])), { [iso(17)]: { v: { waist: 92, arm: 40 }, t: 1 }, [iso(2)]: { v: { waist: 90.5, arm: 40.5 }, t: 1 } }])
-const month = Object.values(S).map(s => s.date).sort()[0].slice(0, 7)
 await p.goto('http://localhost:4173/#/tabs/progress/report/m/' + month); await p.reload(); await p.waitForTimeout(1800)
 const txt = (await p.locator('ion-content:visible').last().innerText()).replace(/\s+/g, ' ')
 console.log('report', month, '|', txt.slice(0, 260))

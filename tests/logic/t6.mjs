@@ -130,6 +130,18 @@ H2(dbs(24, [14, 14, 14, 14]))
   const sf = coach.suggest(FP, { id: 'now', date: '2026-12-08', started: Date.parse('2026-12-08T18:00'), day: 0, ex: {} })
   ok(sf.kind === 'up' && sf.sets[0].w === 25.5 && sf.sets.every(x => x.r === 12), 'coach: 12-15 at the top → +2,5 kg × 12, never 16 reps', JSON.stringify(sf))
   ok(coach.jumpOk(20, 22.5, 8, 6) && !coach.jumpOk(8, 10, 10, 8), 'coach: 20 → 22,5 is a normal step, 8 → 10 kg dumbbells is a big jump')
+  // every bar / cable / machine exercise of the plan, any weight 5-150 kg, all sets at the top → never above the range
+  const bad = [], seen = new Set()
+  for (let d = 0; d < plan.PLAN.length; d++) for (const g0 of plan.entriesOf(d, 'all')) {
+    if (g0.unit !== 'kg' || seen.has(g0.key) || plan.isAssisted(g0) || gearM.gearKind(g0) === 'db') continue
+    seen.add(g0.key); const rg = plan.rangeOf(g0.target); if (!rg) continue
+    for (let w = 5; w <= 150; w += 2.5) {
+      clear(); state.sessions.h = { id: 'h', day: d, date: '2026-12-01', started: Date.parse('2026-12-01T18:00'), finished: true, ex: { [g0.key]: Array.from({ length: g0.sets || 3 }, () => ({ w, r: rg.hi, d: true })) } }
+      const sg = coach.suggest(g0, { id: 'now', day: d, date: '2026-12-08', started: Date.parse('2026-12-08T18:00'), ex: {} })
+      if (sg?.sets?.some(x => x.r > rg.hi)) bad.push(g0.key + ' ' + w)
+    }
+  }
+  ok(seen.size > 10 && !bad.length, 'coach: no bar/cable/machine exercise is ever told to go above its range', bad.slice(0, 5))
   pf.gearOn = true }
 ok(store.deloadKg(28, DB) === 24, 'light week: lands on an existing dumbbell')
 for (const k of Object.keys(keepP)) pf[k] = keepP[k]

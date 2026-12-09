@@ -11,7 +11,7 @@ import { prefs, rirLabel, deloadWords, failNow, dropNow, cutting, bulking } from
 import { paceToday, weights } from './weight'
 import { fmtWU } from './units'
 import { gw } from './account'
-import { heavier, lighter, floorOf } from './gear'
+import { heavier, lighter, floorOf, gearKind } from './gear'
 import { pickHistory, stuck } from './offday'
 import { comeback, comebackSets } from './comeback'
 
@@ -21,10 +21,12 @@ const roundTo = (v, st) => Math.round(v / st) * st
 export const MAX_REPS = 30
 const repsAt = (W, r, w) => Math.floor(30 * (W * (1 + r / 30) / w - 1) + 1e-9) // Epley: reps a set at w would give
 // one rep under the bottom right after a jump is normal (8, 7, 6), so lo − 1 is still fine.
-// A normal step (up to SMALL_JUMP, e.g. 23 → 25,5 kg on a cable, 20 → 22,5 kg on a bar) is never "big": Epley is
-// too strict for those, and the reps would go above the range (face pull 12-15 → 16, 16, 16)
+// Never "big": a jump ≤ SMALL_JUMP, or – on a bar, cable or machine – one normal step (inc): there the lifter can
+// take that step, and Epley is too strict at high reps (face pull 12-15 at 23 kg said 16, 16, 16 – above the range).
+// Only dumbbells (fixed pairs, 8 → 10 kg = +25 %) and bigger jumps forced by the gym's own equipment go reps first.
 export const SMALL_JUMP = 0.125
-export const jumpOk = (W, w, r, lo) => prefs.bigJump === false || w <= W || w <= W * (1 + SMALL_JUMP) + 1e-9 || repsAt(W, r, w) >= lo - 1
+export const jumpOk = (W, w, r, lo, g = null, inc = 0) => prefs.bigJump === false || w <= W || w <= W * (1 + SMALL_JUMP) + 1e-9 ||
+  (g != null && gearKind(g) !== 'db' && w - W <= inc + 1e-9) || repsAt(W, r, w) >= lo - 1
 const needAt = (W, w, lo) => Math.ceil(30 * (w * (1 + (lo - 1) / 30) / W - 1) - 1e-9) // reps at W that make the jump fine
 const gain = q => (q == null ? prefs.repsGain : q >= prefs.rirUp ? prefs.repsGain + 1 : q >= 1 ? prefs.repsGain : 0)
 const qTxt = sets => (sets.some(x => x.q != null) ? ` (zapas ${sets.map(x => (x.q == null ? '?' : rirLabel(x.q))).join(', ')})` : '')
@@ -180,8 +182,8 @@ function suggestFrom(g, session, hist, range) {
     const k = reps.every(r => r >= hi + 3) ? 2 : 1
     let w = assist ? Math.max(0, W - k * inc) : heavier(g, W, k, inc)
     const able = Math.min(...work.map(x => (x.r ?? lo) + (x.q ?? 0))) // reps that were possible, reserve included
-    if (!assist && k === 2 && !jumpOk(W, w, able, lo)) w = heavier(g, W, 1, inc)
-    if (!assist && !jumpOk(W, w, able, lo) && Math.min(...reps) < MAX_REPS) {
+    if (!assist && k === 2 && !jumpOk(W, w, able, lo, g, inc)) w = heavier(g, W, 1, inc)
+    if (!assist && !jumpOk(W, w, able, lo, g, inc) && Math.min(...reps) < MAX_REPS) {
       const need = Math.min(MAX_REPS, needAt(W, w, lo))
       const target = Array.from({ length: n }, (_, i) => {
         const x = work[i] ?? work[work.length - 1], r = x.r ?? lo
@@ -246,7 +248,7 @@ export function live(g, session) {
   }
   if (((q != null && q >= prefs.rirUp && r >= hi) || r >= hi + 3) && !comeback(g, session.date, sorted(), session.id)) {
     const w = assist ? Math.max(0, last.w - inc) : heavier(g, last.w, 1, inc)
-    if (!assist && !jumpOk(last.w, w, r + (q ?? 0), lo)) return null
+    if (!assist && !jumpOk(last.w, w, r + (q ?? 0), lo, g, inc)) return null
     if (rest.every(x => x.w != null && (assist ? x.w <= w : x.w >= w))) return null
     return { kind: 'up', w, r: lo, short: `${kg(w)} × ${lo}`,
       text: `Za lekko (${r}${q != null && q >= prefs.rirUp ? ', zapas ' + rirLabel(q) : ''}). ${assist ? 'Mniej pomocy' : 'Kolejne serie'}: ${kg(w)} × ${lo}` }

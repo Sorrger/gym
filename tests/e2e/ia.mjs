@@ -22,14 +22,15 @@ await p.waitForTimeout(500); await p.locator('.s-plus:visible').click(); await p
 const iso = n => { const d = new Date(Date.now() - n * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
 const dayBtn = async n => {
   const sel = `.ps-day[data-d="${iso(n)}"]`
-  for (const b of ['first', 'last', 'last']) {
+  for (const b of ['first', 'first', 'first', 'last', 'last', 'last']) { // back first, then forward (a miss may have moved on)
     if (await p.locator(sel).count()) break
     const btn = p.locator('.ps-mon button')[b]()
     if (!(await btn.isDisabled())) { await btn.click(); await p.waitForTimeout(200) }
   }
   return p.locator(sel)
 }
-const far = await dayBtn(9); if (!(await far.isDisabled())) fail('break: more than a week back is blocked')
+// early in a month the earlier month can't even be opened (its days are all too far back) – also blocked
+const far = await dayBtn(9); if ((await far.count()) && !(await far.isDisabled())) fail('break: more than a week back is blocked')
 await (await dayBtn(5)).click(); await (await dayBtn(1)).click(); await p.waitForTimeout(200)
 console.log('break range:', await p.locator('.ps-range').innerText())
 if (!(await p.locator('.ps-day.mid').count()) || (await p.locator('.ps-day.e').count()) !== 1) fail('break: days between are marked')
