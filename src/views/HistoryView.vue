@@ -77,7 +77,7 @@
         <div v-else-if="!breaks.length" class="card empty">
           {{ selected ? 'Tego dnia nie było treningu.' : 'W tym miesiącu nie ma jeszcze treningów.' }}
         </div>
-        <p class="hint" v-if="shown.length">Puchar = nowe rekordy, „t” = ile ton łącznie podniesiono (ciężar × powtórzenia). Dotknij trening: szczegóły, tętno, edycja. Przesuń w lewo, żeby usunąć.</p>
+        <p class="hint" v-if="shown.length">Puchar = nowe rekordy, „t” = ile ton łącznie podniesiono (ciężar × powtórzenia). Dotknij trening: szczegóły i edycja. Przesuń w lewo, żeby usunąć.</p>
       </div>
     </ion-content>
     <PauseSheet :open="!!editPause" :edit="editPause" @close="editPause = null" />
@@ -129,7 +129,7 @@ const breaks = computed(() => { void prefs.pauses; const m = prefix.value; retur
 const monthList = computed(() => all.value.filter(s => s.date.startsWith(prefix.value)))
 const monthVol = computed(() => monthList.value.reduce((a, s) => a + volumeOf(s), 0))
 const monthSets = computed(() => monthList.value.reduce((a, s) => a + counts(s).n, 0))
-// numbers per listed workout (time, volume, records, heart rate)
+// numbers per listed workout (time, volume, records)
 const info = computed(() => Object.fromEntries(shown.value.map(s => [s.id, workoutData(s)])))
 const shown = computed(() => (selected.value ? monthList.value.filter(s => s.date === selected.value) : monthList.value))
 

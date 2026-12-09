@@ -618,3 +618,12 @@ Privacy: lists every health datum (weight, measurements, heart rate, injury/illn
 photos phone-only, GitHub Pages hosting logs IPs, no tracking cookies. Terms: "as is" only as far as the law allows,
 consumer rights untouched. Still open (needs the owner): a privacy contact e-mail instead of public GitHub issues and
 the provider name (UŚUDE art. 5) – asked Dec 9.
+
+## Legal for the stores (Dec 9 2026)
+- legal.js: OWNER Dawid Połczyk, EMAIL sorrger@gmail.com (owner approved). Privacy rewritten (who, what, why, how
+  long, rights incl. UODO complaint, outside-Poland rights EU/UK/CH/US states, 16+, security, changes); new doc
+  `healthdata` (Washington MHMDA consumer health data policy; Settings → Informacje → "Dane o zdrowiu"); terms with
+  provider, requirements, complaints 14 days, store clause, Polish law without losing home-country consumer
+  protection. Heart rate removed from the texts (Strava gone – the app stores none) and from the Historia hint.
+- vite.config.js legalPages(): builds docs/privacy.html, healthdata.html, terms.html, health.html, support.html
+  (static, no scripts) for the store listings. e2e units.mjs checks them. Store checklist in SECURITY.md.

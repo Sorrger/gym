@@ -41,8 +41,17 @@ ok(stored?.v === 2 && stored?.plan && /-/.test(stored.id), 'new workout in the d
 await p.goto('http://localhost:4173/#/settings'); await p.reload(); await p.waitForTimeout(1300)
 await p.locator('.legal-links .row', { hasText: 'Polityka prywatności' }).click(); await p.waitForTimeout(1200)
 ok(p.url().endsWith('/legal/privacy') && (await p.locator('.legal:visible').innerText()).includes('nie ma własnego serwera'), 'privacy policy opens')
-await p.evaluate(() => localStorage.setItem('lang', 'en')); await p.reload(); await p.waitForTimeout(1500)
+ok((await p.locator('.legal:visible').innerText()).includes('Dawid Połczyk'), 'privacy policy names who provides the app')
+await p.goto('http://localhost:4173/#/legal/healthdata'); await p.reload(); await p.waitForTimeout(1200)
+ok((await p.locator('.legal:visible').innerText()).includes('Komu udostępniamy'), 'separate health-data policy opens')
+await p.evaluate(() => localStorage.setItem('lang', 'en'))
+await p.goto('http://localhost:4173/#/legal/privacy'); await p.reload(); await p.waitForTimeout(1500)
 ok((await p.locator('.legal:visible').innerText()).includes('no server of its own'), 'privacy policy in English')
+// plain public pages for the store listings (privacy policy URL, support URL)
+for (const f of ['privacy', 'healthdata', 'terms', 'support']) {
+  const r = await p.request.get('http://localhost:4173/' + f + '.html')
+  ok(r.ok() && (await r.text()).includes('sorrger@gmail.com'), 'public page ' + f + '.html with contact')
+}
 await p.goto('http://localhost:4173/#/settings/lang'); await p.reload(); await p.waitForTimeout(1300)
 const foot = await p.locator('.section-foot:visible').allInnerTexts()
 ok(foot.some(t => t.includes('always saved in kg')), 'units hint in English', foot)

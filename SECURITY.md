@@ -49,6 +49,22 @@ Before the first upload to Firebase:
 5. Store listings: App Store privacy labels (health & fitness, identifiers), Google Play data-safety form.
 6. Not a medical device: the coach gives general training suggestions (already in "Zdrowie i bezpieczeństwo").
 
+## Store submission checklist (legal, Dec 9 2026)
+Public pages (built from src/legal.js, both languages): `privacy.html` (privacy policy URL), `healthdata.html`
+(separate consumer-health-data policy – Washington My Health My Data Act wants its own link in the app AND on the
+store page), `terms.html`, `health.html`, `support.html` (support URL) under https://sorrger.github.io/gym/.
+- App Store: privacy policy link in App Store Connect + in the app (Ustawienia → Informacje); support URL; privacy
+  "nutrition label" (today: data not collected by the developer – everything stays on the device); DSA trader
+  status: free app, no money → declare **non-trader** (else name/address/phone are published on the EU page);
+  export compliance: HTTPS only → exempt; with accounts: in-app account deletion (5.1.1(v)), Sign in with Apple
+  next to Google.
+- Google Play: Health apps declaration (every app must fill it; ours = fitness tracking), Data safety form, privacy
+  policy URL, target audience 16+ (not "designed for children"), account deletion link once accounts exist.
+- Provider identification (Polish UŚUDE art. 5): name + e-mail are in the terms and privacy policy. The law also
+  names an address for a natural person – add a correspondence address if the owner wants to be 100 % covered.
+- US: FTC Health Breach Notification Rule covers health apps → if a cloud database is ever breached, notify users
+  (and the FTC). No sale/sharing of health data, ever.
+
 ## The app never stays stuck
 - `public/rescue.js` (plain script, independent of the app code): if the app is not on screen after 15 s (or its
   files fail to load), a rescue screen offers **Try again**, **Repair** (drops the cached app files, keeps all data)
