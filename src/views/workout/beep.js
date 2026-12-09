@@ -12,4 +12,4 @@ export function beep(freq = 880, ms = 140) {
     o.start(); o.stop(audio.currentTime + ms / 1000)
   } catch {}
 }
-export function vibrate(p) { try { navigator.vibrate?.(p) } catch {} }
+export { vibrate } from '../../files'

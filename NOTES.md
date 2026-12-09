@@ -568,3 +568,17 @@ powtórzenie" / "szacowany maks. na 1 powtórzenie:"; "śr. X / tydz." → "śre
 on the weight panel; drop set explained in Rodzaje serii; "Zejdź z ciężaru po" shows "2 treningi" (not "2 tr.");
 comeback pace "Normalnie" lists the new long-break ramps and the rhythm rule. EN entries/PATTERNS added for all.
 Already clear: coach tips (each says why), superseria dialog, warm-up card, settings descriptions.
+
+## Database + store app readiness (Dec 9 2026)
+- firestore.rules (real, not a draft): owner only, no user listing, srv == request.time, id formats, field limits,
+  weight 20–400 kg, known collections/meta docs only, delete allowed (account deletion without Cloud Functions).
+  Emulator can't be downloaded in the cloud session (proxy 403) → tested in CI: .github/workflows/rules.yml
+  (Java 21, test-only npm i --no-save, tests/rules/rules.test.mjs, 22 checks), runs when rules/tests change.
+- files.js = the one place for phone-level calls: saveFile, download, shareFiles, shareText, vibrate, keepAwake.
+  StorySheet, SessionView, ReportView, HangTimer and beep.js use it. Capacitor: swap in Share/Filesystem/Haptics/
+  KeepAwake plugins there only.
+- Store app checklist (Capacitor): isNative() already turns off the service worker/update screen; hash router OK;
+  safe areas via env(); storage.persist requested. To do: Capacitor project (needs a Mac or a cloud Mac build, e.g.
+  Codemagic / Ionic Appflow – the owner has no Mac), Info.plist camera/photos texts, native sign-in plugin, rest
+  timer when the screen is locked (local notification), Health/Health Connect later, App Store privacy labels
+  (health + fitness data), in-app account deletion.

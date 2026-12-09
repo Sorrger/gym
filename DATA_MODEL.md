@@ -34,7 +34,9 @@ cur?, deload?, noDeload?, offApp?, manual?, swap?, extra?, ss?, notes?, tipped?,
 - Downsides: Cloud Functions need the Blaze plan (card, still a free quota) – needed later for deleting accounts
   server-side; vendor lock-in is limited because all cloud calls go through `src/sync.js` + `cloud.js`.
 
-## Security rules (draft, `firestore.rules` later)
+## Security rules (`firestore.rules`, tested in CI by `.github/workflows/rules.yml` + `tests/rules/rules.test.mjs`)
+The real file is `firestore.rules` (owner only, no listing users, `srv == request.time` on every write, id formats,
+field limits, sane body weight, only known collections and meta docs). The sketch below was the first draft:
 ```
 rules_version = '2';
 service cloud.firestore {
@@ -75,3 +77,15 @@ To do with the database:
 4. CSP in vite.config.js: add the Firebase hosts to connect-src (`firestore.googleapis.com`, `identitytoolkit.googleapis.com`,
    `securetoken.googleapis.com`) and the sign-in frame host to frame-src.
 5. Legal texts (`src/legal.js`): describe the server, ask consent before the first upload of health data.
+
+## Readiness check (Dec 9 2026)
+Done since Dec 3: `firestore.rules` + emulator tests in CI; `firebase.json`; every phone-level call (share files /
+text, downloads, vibration, keep-awake) goes through `src/files.js` (one place for Capacitor plugins).
+Still to do at the switch (needs the Firebase project = the owner's Google account):
+1. Create the project (Spark), enable Auth (Google + Apple), deploy `firestore.rules`.
+2. `src/auth.js` (new): sign-in / sign-out / `onUser(uid)`; web = Firebase JS SDK popup/redirect, store app =
+   `@capacitor-firebase/authentication` (popups don't work inside the app's WebView).
+3. `sync.js` per-record `putRecord` / `pullSince` (srv), first sign-in merge, then CSP hosts (vite.config.js).
+4. Consent screen before the first upload (weight, measurements, injuries = health data, GDPR art. 9) + legal.js.
+5. Delete account: the app can delete its own docs (rules allow the owner) → no paid Cloud Function needed at the
+   start; App Store requires in-app account deletion.

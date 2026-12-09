@@ -110,6 +110,7 @@
 </template>
 
 <script setup>
+import { shareText } from '../files'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
@@ -180,10 +181,9 @@ async function share() {
     best && best.pct > 0 ? t('Najwięcej') + ': ' + best.name + ' ' + pct(best.pct) : '',
     bodyW.value ? t('Waga') + ': ' + (bodyW.value.change > 0 ? '+' : '') + fmtW(bodyW.value.change) + ' ' + wu() : ''].filter(Boolean)
   const text = lines.join('\n')
-  try {
-    if (navigator.share) { await navigator.share({ text }); return }
-    await navigator.clipboard.writeText(text); msg.value = t('Skopiowano – wklej, gdzie chcesz')
-  } catch (e) { if (e?.name !== 'AbortError') msg.value = t('Nie udało się udostępnić') }
+  const res = await shareText(text)
+  if (res === 'copied') msg.value = t('Skopiowano – wklej, gdzie chcesz')
+  else if (res === 'failed') msg.value = t('Nie udało się udostępnić')
 }
 </script>
 

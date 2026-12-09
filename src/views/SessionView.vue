@@ -57,7 +57,7 @@
 
         <template v-if="s.finished && c.n">
           <button class="btn block share press" @click="story = true"><ion-icon :icon="imageOutline" /> Obrazek na story</button>
-          <button class="btn block plain txt-share press" @click="shareText"><ion-icon :icon="shareOutline" /> Udostępnij jako tekst</button>
+          <button class="btn block plain txt-share press" @click="shareWorkoutText"><ion-icon :icon="shareOutline" /> Udostępnij jako tekst</button>
           <p v-if="msg" class="share-msg">{{ msg }}</p>
         </template>
 
@@ -69,6 +69,7 @@
 </template>
 
 <script setup>
+import { shareText } from '../files'
 import { bestRecord, isWork } from '../recordRule'
 import { fmtW } from '../units'
 import { rirLabel } from '../prefs'
@@ -152,12 +153,11 @@ const setText = (x, unit) => (TYPE_TXT[x.t] || '') + (x.w == null ? '✓' : unit
 // sharing: story picture + text
 const story = ref(false), msg = ref('')
 const wd = computed(() => (s.value ? workoutData(s.value) : null))
-async function shareText() {
+async function shareWorkoutText() {
   const text = workoutText(wd.value)
-  try {
-    if (navigator.share) { await navigator.share({ text }); return }
-    await navigator.clipboard.writeText(text); msg.value = t('Skopiowano – wklej, gdzie chcesz')
-  } catch (e) { if (e?.name !== 'AbortError') msg.value = t('Nie udało się udostępnić') }
+  const r = await shareText(text)
+  if (r === 'copied') msg.value = t('Skopiowano – wklej, gdzie chcesz')
+  else if (r === 'failed') msg.value = t('Nie udało się udostępnić')
 }
 function edit() { router.push('/workout/' + s.value.id) }
 // the end time can be fixed by hand (unknown on older workouts edited after the fact)

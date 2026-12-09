@@ -39,6 +39,7 @@
 </template>
 
 <script setup>
+import { keepAwake } from '../../files'
 import { ref, computed, onUnmounted } from 'vue'
 import { beep } from './beep'
 
@@ -78,7 +79,7 @@ function tick() {
   }
 }
 async function start() {
-  try { wake = await navigator.wakeLock?.request('screen') } catch {}
+  wake = await keepAwake()
   const t = Date.now()
   beeped = new Set()
   go = t + PREP * 1000; end = go + secs.value * 1000
@@ -117,7 +118,7 @@ function dialUp() { dragging = false; dial.value = null } // knob settles on the
 
 onUnmounted(() => {
   clearInterval(iv); clearTimeout(doneT); cancelAnimationFrame(raf)
-  try { wake?.release() } catch {}
+  wake?.(); wake = null
 })
 </script>
 

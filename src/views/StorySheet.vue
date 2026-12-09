@@ -31,6 +31,7 @@
 </template>
 
 <script setup>
+import { shareFiles } from '../files'
 import { ref, computed, watch, onUnmounted } from 'vue'
 import { IonModal, IonIcon } from '@ionic/vue'
 import { close, shareOutline, downloadOutline, checkmark } from 'ionicons/icons'
@@ -73,9 +74,6 @@ function free() { for (const x of pics.value) if (x.url) URL.revokeObjectURL(x.u
 // swiping the strip: which picture is in the middle
 function onScroll() { const el = strip.value; if (el) cur.value = Math.max(0, Math.min(pics.value.length - 1, Math.round(el.scrollLeft / el.clientWidth))) }
 function go(i) { strip.value?.scrollTo({ left: i * strip.value.clientWidth, behavior: 'smooth' }); cur.value = i }
-function download(x) {
-  const a = document.createElement('a'); a.href = x.url; a.download = fileName(x); document.body.appendChild(a); a.click(); a.remove()
-}
 // picked with the round checks (like Photos); none picked = the one in view
 const picked = computed(() => pics.value.filter(x => x.on))
 const shareLabel = computed(() => {
@@ -88,10 +86,7 @@ function selectAll() { const on = picked.value.length !== pics.value.length; pic
 async function share() {
   const list = picked.value.length ? picked.value : [pics.value[cur.value]]
   if (!list.every(x => x?.blob)) return
-  const files = list.map(x => new File([x.blob], fileName(x), { type: 'image/png' }))
-  if (canShare && (files.length === 1 || navigator.canShare?.({ files }))) {
-    try { await navigator.share({ files }) } catch (e) { if (e?.name !== 'AbortError') list.forEach(download) }
-  } else list.forEach(download)
+  await shareFiles(list.map(x => new File([x.blob], fileName(x), { type: 'image/png' })))
 }
 onUnmounted(free)
 </script>
