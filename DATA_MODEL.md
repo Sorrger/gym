@@ -76,7 +76,7 @@ To do with the database:
    copy kept (like `sessions-v1`).
 4. CSP in vite.config.js: add the Firebase hosts to connect-src (`firestore.googleapis.com`, `identitytoolkit.googleapis.com`,
    `securetoken.googleapis.com`) and the sign-in frame host to frame-src.
-5. Legal texts (`src/legal.js`): describe the server, ask consent before the first upload of health data.
+5. Legal texts (`src/legal.js`, updated Dec 9 2026: all health data listed, GitHub Pages hosting, consumer-rights note): at the switch describe the server, ask consent before the first upload of health data.
 
 ## Readiness check (Dec 9 2026)
 Done since Dec 3: `firestore.rules` + emulator tests in CI; `firebase.json`; every phone-level call (share files /

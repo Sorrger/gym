@@ -612,3 +612,9 @@ Already clear: coach tips (each says why), superseria dialog, warm-up card, sett
 - GDPR fines: consent not specific about which health data (Finland), health consent bundled with marketing (Italy,
   €1.5M), forced transfer outside the EU (noyb vs Fitbit). → consent screen listing each data type, separate,
   no marketing, EU region, app fully usable without the cloud.
+
+## Legal texts updated (Dec 9 2026)
+Privacy: lists every health datum (weight, measurements, heart rate, injury/illness breaks, pain marks, body photos),
+photos phone-only, GitHub Pages hosting logs IPs, no tracking cookies. Terms: "as is" only as far as the law allows,
+consumer rights untouched. Still open (needs the owner): a privacy contact e-mail instead of public GitHub issues and
+the provider name (UŚUDE art. 5) – asked Dec 9.
