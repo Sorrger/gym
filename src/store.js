@@ -1,4 +1,5 @@
 import { ladder, lighter, floorOf } from './gear'
+import { cleanSessions, cleanDeleted } from './sanitize'
 import { pickHistory } from './offday'
 import { comeback, comebackSets } from './comeback'
 import { prefs } from './prefs'
@@ -295,6 +296,8 @@ export function remove(id) { forget(id); saveNow() }
 // (deleted: id -> time): a workout deleted after its last change is removed on every phone.
 export function mergeSessions(src, deleted = {}) {
   let n = 0, gone = 0 // n = workouts added or updated
+  // from outside (file, CSV, cloud): only well-formed workouts, see sanitize.js
+  src = cleanSessions(src); deleted = cleanDeleted(deleted)
   for (const [k, t] of Object.entries(deleted || {})) if (t > (state.deleted[k] || 0)) state.deleted[k] = t
   for (const [k, t] of Object.entries(state.deleted)) {
     const a = state.sessions[k]

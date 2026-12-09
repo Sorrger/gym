@@ -5,7 +5,8 @@
 import { reactive } from 'vue'
 import { get, set } from './db'
 import { canSync, readFile, writeFile, onConnected } from './sync'
-import { prefs, setPrefsLocal, prefsData } from './prefs'
+import { prefs, setPrefsLocal, prefsData, DEFAULT_PREFS } from './prefs'
+import { cleanPrefs, safeKey } from './sanitize'
 
 export const account = reactive({ uid: '', nick: '', username: '', created: 0, updated: 0, provider: 'local', email: '', info: {}, loaded: false })
 
@@ -18,7 +19,7 @@ export const gw = (m, f) => (isFemale() ? f : m)
 export const LEVELS = [{ v: 'new', t: 'Początkujący', s: 'Do roku treningu' }, { v: 'mid', t: 'Średni', s: '1–3 lata' }, { v: 'pro', t: 'Zaawansowany', s: 'Ponad 3 lata' }]
 export const FOCUS = [{ v: 'strength', t: 'Siła', s: 'Większe ciężary' }, { v: 'muscle', t: 'Masa', s: 'Więcej mięśni' }, { v: 'fat', t: 'Redukcja', s: 'Mniej tłuszczu' }, { v: 'recomp', t: 'Rekompozycja', s: 'Mniej tłuszczu, więcej mięśni' }, { v: 'fit', t: 'Forma', s: 'Zdrowie, kondycja' }]
 export const AVATAR_COLORS = ['#7346f5', '#0a84ff', '#30b0c7', '#34c759', '#ff9500', '#ff3b30', '#ff2d55', '#8e8e93']
-const cleanInfo = i => (i && typeof i === 'object' && !Array.isArray(i) ? JSON.parse(JSON.stringify(i)) : {})
+const cleanInfo = i => (i && typeof i === 'object' && !Array.isArray(i) ? Object.fromEntries(Object.entries(i).filter(([k, v]) => safeKey(k, 20) && (v == null || typeof v !== 'object')).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 60) : v])) : {})
 
 // sign-in options shown in Profil; `ready: false` = shown as "wkrótce"
 export const PROVIDERS = [
@@ -42,8 +43,8 @@ export async function syncAccount() {
       if (r.uid !== account.uid) { account.uid = r.uid; account.created = Math.min(r.created || Infinity, account.created || Infinity) }
       // badges, weight goals reached and challenges only ever grow: union of both copies, whichever profile is newer
       const mine = { badges: prefs.badges, goalHits: prefs.goalHits, challenges: prefs.challenges }
-      const grown = mergeGrowing(mine, r.prefs || {})
-      if ((r.updated || 0) > (account.updated || 0)) { account.nick = r.nick || ''; account.username = r.username || ''; account.info = cleanInfo(r.info); setPrefsLocal({ ...(r.prefs || {}), ...grown.out }); account.updated = r.updated; if (grown.localHadMore) { account.updated = Date.now(); up = true } } else {
+      const grown = mergeGrowing(mine, cleanPrefs(r.prefs, DEFAULT_PREFS))
+      if ((r.updated || 0) > (account.updated || 0)) { account.nick = String(r.nick || '').slice(0, 40); account.username = cleanUsername(r.username).slice(0, 24); account.info = cleanInfo(r.info); setPrefsLocal({ ...cleanPrefs(r.prefs, DEFAULT_PREFS), ...grown.out }); account.updated = r.updated; if (grown.localHadMore) { account.updated = Date.now(); up = true } } else {
         Object.assign(prefs, grown.out)
         if ((account.updated || 0) > (r.updated || 0) || grown.remoteHadMore) { if (grown.remoteHadMore) account.updated = Date.now(); up = true }
       }
@@ -87,7 +88,7 @@ export function setNick(nick) {
 export function importAccount(a) {
   if (!a || typeof a !== 'object') return false
   if ((a.updated || 0) <= (account.updated || 0)) return false
-  account.nick = a.nick; account.username = a.username || ''; account.info = cleanInfo(a.info); setPrefsLocal(a.prefs); account.updated = a.updated; save(); return true
+  account.nick = String(a.nick || '').slice(0, 40); account.username = cleanUsername(a.username).slice(0, 24); account.info = cleanInfo(a.info); setPrefsLocal(cleanPrefs(a.prefs, DEFAULT_PREFS)); account.updated = a.updated; save(); return true
 }
 // @handle: 3-24 of a-z 0-9 . _ (lowercase); '' = ok. Whether it is free gets checked by the server once accounts exist.
 export const cleanUsername = u => String(u || '').trim().replace(/^@/, '').toLowerCase()

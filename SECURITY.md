@@ -14,6 +14,41 @@ details publicly – write that you found a security issue and wait for a contac
 - **Data safety rules** (CLAUDE.md "Rules"): never overwrite workouts, tombstones for deletes, IndexedDB read errors
   block saving, an empty phone never overwrites a backup.
 
+## Data from outside can't break or take over the app (Dec 9 2026)
+Every backup file, CSV, cloud copy (and later database record) passes `src/sanitize.js` before it touches the app:
+known shapes only, no special keys (`__proto__`, `constructor`, `prototype`), sane numbers (no "training number one
+billion", which used to freeze the app), text and list lengths capped, plan colours must be colours, settings only
+known keys of the right kind, files over 30 MB refused. Tests: `tests/logic/t10.mjs`. No `v-html` / `innerHTML` with
+data anywhere (the only `innerHTML` is the fixed update-screen markup) – everything is shown as text.
+
+## The database (Firestore, when accounts arrive) – `firestore.rules`, tested in CI
+- Only the signed-in owner reads/writes `users/{uid}/…`; nobody can list users; unknown collections are closed.
+- Server time on every write (`srv`), ids and dates in fixed formats, field counts, text lengths and body weight limited.
+- Spam: the same record at most once a second; sign-in only with Google / Apple (no throw-away e-mail accounts);
+  at the switch also turn on **App Check** (App Attest on iPhone, Play Integrity on Android, reCAPTCHA Enterprise on
+  the web) so only the real app can call the database, and a **budget alert**. On the free Spark plan nobody can run
+  up a bill – the worst case is the daily quota, which App Check protects.
+- Owner accounts: 2-step sign-in on GitHub, Google (Firebase) and Apple Developer; nobody else gets project access.
+
+## Prompt injection / AI
+The app has no AI model and sends nothing to one. If an AI coach is added later: user text (notes, exercise names,
+plan names) is data, never instructions; the model gets no tools that write data or reach other users; its answers
+are shown as plain text; it runs through our own backend with a per-user limit, never with a key in the app.
+
+## Legal (EU / Poland, GDPR) – what changes with cloud accounts
+Today nothing leaves the phone except the user's own optional GitHub copy, so we process no personal data.
+Before the first upload to Firebase:
+1. Weight, measurements, injuries, heart rate = **health data (GDPR art. 9)** → explicit, separate consent screen
+   before anything is sent, withdrawable in Settings (withdraw = stop syncing + delete cloud copy).
+2. New privacy policy: who is the controller (name + contact e-mail), what is stored where (Firebase, EU region
+   `europe-central2` Warsaw or `eur3`), why, how long, the user's rights (access = export, correction, deletion,
+   portability = JSON/CSV export, complaint to UODO), Google as processor (Firebase data processing terms accepted
+   in the console), no selling, no ads, no tracking.
+3. Minimum age 16 (consent age in Poland) in the terms and at sign-up.
+4. In-app account deletion that removes the cloud data too (also an App Store / Google Play requirement).
+5. Store listings: App Store privacy labels (health & fitness, identifiers), Google Play data-safety form.
+6. Not a medical device: the coach gives general training suggestions (already in "Zdrowie i bezpieczeństwo").
+
 ## The app never stays stuck
 - `public/rescue.js` (plain script, independent of the app code): if the app is not on screen after 15 s (or its
   files fail to load), a rescue screen offers **Try again**, **Repair** (drops the cached app files, keeps all data)

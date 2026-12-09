@@ -1,5 +1,6 @@
 // The phone's own version of the plan (see applyPlan in plan.js). IndexedDB key `plan` + gist file gym-plan.json
 // (newer `t` wins). Changes take effect after a reload, so every screen and cache starts from the same plan.
+import { cleanPlan } from './sanitize'
 import { reactive } from 'vue'
 import { get, set } from './db'
 import { applyPlan, ALT } from './plan'
@@ -38,7 +39,7 @@ export async function savePlan(c, go) {
 async function pull() {
   if (!canSync()) return
   try {
-    const remote = await readFile(FILE), local = (await get('plan')) || null
+    const remote = cleanPlan(await readFile(FILE)), local = (await get('plan')) || null
     if (remote && (remote.t || 0) > (local?.t || 0)) {
       await set('plan', remote)
       const { activeSession } = await import('./store')
@@ -48,6 +49,7 @@ async function pull() {
 }
 // from a backup file (Kopia → Wczytaj z pliku)
 export async function importPlan(c) {
+  c = cleanPlan(c)
   const local = (await get('plan')) || null
   if (c && (c.t || 0) > (local?.t || 0)) { await set('plan', c); return true }
   return false

@@ -1,5 +1,6 @@
 // Body weight log. One entry per day: date -> { kg, t } (t = when changed; deleted days keep { del: true, t } so deletes sync).
 // Stored on the phone (IndexedDB key `weights`) and, when the GitHub backup is connected, in the same secret gist (file gym-weights.json).
+import { cleanWeight } from './sanitize'
 import { reactive, computed } from 'vue'
 import { get, set } from './db'
 import { canSync, readFile, writeFile, onConnected } from './sync'
@@ -41,8 +42,9 @@ export function parseList(text) {
 
 function merge(remote) {
   let changed = 0
-  for (const [date, e] of Object.entries(remote || {})) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !e || (!e.del && !(e.kg > 0))) continue
+  for (const [date, raw] of Object.entries(remote || {})) {
+    const e = cleanWeight(date, raw)
+    if (!e) continue
     const l = wstate.entries[date]
     if (!l || (e.t || 0) > (l.t || 0)) { wstate.entries[date] = e; changed++ }
   }

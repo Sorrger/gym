@@ -582,3 +582,15 @@ Already clear: coach tips (each says why), superseria dialog, warm-up card, sett
   Codemagic / Ionic Appflow – the owner has no Mac), Info.plist camera/photos texts, native sign-in plugin, rest
   timer when the screen is locked (local notification), Health/Health Connect later, App Store privacy labels
   (health + fitness data), in-app account deletion.
+
+## Security hardening (Dec 9 2026)
+- sanitize.js (+ t10): all outside data (backup file, CSV, gist copy, future DB) cleaned before use. Found and fixed:
+  a backup file with a workout `day: 1e9` froze the app (ensurePlans looped to 1e9 – now capped at 20 trainings);
+  `__proto__` in imported settings could change the prefs object's prototype (Object.assign); settings of the wrong
+  type were taken as they were; a plan colour went into a style unchecked; CSV workout ids unchecked; weight entries
+  stored with any extra fields. Files over 30 MB refused.
+- firestore.rules: + one write per record per second (calm()), nick/username/email lengths; tests for spam, long
+  nick, many different records still fine. Client must batch uploads per record (cloud.js already does).
+- SECURITY.md: spam plan (App Check, Google/Apple only, budget alert, Spark = no bill), owner 2-step sign-in,
+  prompt-injection rules for a future AI coach, GDPR checklist for the cloud stage (health data consent art. 9, EU
+  region, controller, age 16, deletion, store privacy forms).

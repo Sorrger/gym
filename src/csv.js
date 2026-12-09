@@ -106,7 +106,7 @@ export function fromCSV(text, enToPl = {}) {
     }
     if (!start || !exName) continue
     const name = enToPl[norm(exName)] || exName
-    const id = wid || 'imp-' + hash(start + '|' + title)
+    const id = wid && /^[A-Za-z0-9._~-]{1,80}$/.test(wid) ? wid : 'imp-' + hash(start + '|' + title)
     const s = (out[id] ||= { id, date: isoDay(start), day: -1, title, ex: {}, started: start, finished: true, updated: start, imported: kind })
     const key = part ? name + ' · ' + part : name
     if (reps === 0) reps = null

@@ -83,6 +83,7 @@
 </template>
 
 <script setup>
+import { LIMITS } from '../../sanitize'
 import { saveFile } from '../../files'
 import { exportAll, askWipe as askWipe2 } from '../../dataTools'
 import { ref, computed } from 'vue'
@@ -118,6 +119,7 @@ async function exportData() {
 // merges into what is on the phone (never deletes); a different own plan reloads the app
 function importData(e) {
   const file = e.target.files[0]; if (!file) return
+  if (file.size > LIMITS.file) { say('Plik jest za duży'); e.target.value = ''; return }
   const r = new FileReader()
   r.onload = async () => {
     try {
@@ -143,6 +145,7 @@ async function exportCSV() {
 }
 function importCSV(e) {
   const file = e.target.files[0]; if (!file) return
+  if (file.size > LIMITS.file) { say('Plik jest za duży'); e.target.value = ''; return }
   const r = new FileReader()
   r.onload = async () => {
     try {

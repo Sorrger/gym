@@ -1629,6 +1629,7 @@ export const EN = {
   "Powrót": "Comeback",
   "Powrót po kontuzji": "Back after an injury",
   "Powrót po przerwie": "Back after a break",
+  "Plik jest za duży": "The file is too big",
   "Ponad rok bez treningu": "Over a year without training",
   "Trener zacznie od ok. połowy dawnych ciężarów i przez kilka treningów dojdzie do 80–90% – dalej rośniesz normalnie.": "The coach starts at about half your old weights and gets to 80–90% over a few workouts – then you progress as usual.",
   "Trener zacznie lżej i przez kilka treningów wróci do Twoich ciężarów.": "The coach starts lighter and gets back to your weights over a few workouts.",

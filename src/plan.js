@@ -102,7 +102,7 @@ export function resolveName(n) {
 }
 export const canon = k => { const [b, ...p] = String(k ?? '').split(' · '); return ORIGIN[b] ? [ORIGIN[b], ...p].join(' · ') : k }
 // a workout may point at a training this phone doesn't know (e.g. restored from another phone): add a hidden placeholder
-export function ensurePlans(maxDay) { for (let i = PLAN.length; i <= maxDay; i++) { PLAN[i] = { ...blank(i), hidden: true }; if (!COLORS[PLAN[i].key]) COLORS[PLAN[i].key] = PALETTE[i % PALETTE.length] } }
+export function ensurePlans(maxDay) { maxDay = Math.min(maxDay, 19); for (let i = PLAN.length; i <= maxDay; i++) { PLAN[i] = { ...blank(i), hidden: true }; if (!COLORS[PLAN[i].key]) COLORS[PLAN[i].key] = PALETTE[i % PALETTE.length] } }
 // indices of the trainings shown on Start / Plan / Postępy
 export const visiblePlans = () => PLAN.map((p, i) => i).filter(i => !PLAN[i].hidden)
 
