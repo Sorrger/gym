@@ -10,6 +10,7 @@ Short version, loaded every session. **Details, history and the reasons behind e
 - **Don't change the training plan unless asked.** Never put the user's body data (weights, measurements) into the repo.
 
 ## Ship
+- **Work on `main` only – never create other branches** (user, Dec 9 2026).
 - Live: https://sorrger.github.io/gym/ (Pages from `main`, folder `/docs` = build output, never edit by hand).
 - `npm run deploy` = secrets check + lint + typecheck + logic tests → build → commit docs → push. Phone updates on next open (src/updater.js).
 - Cloud session: `npm ci` first. Commit only src/tests/notes yourself (`git checkout -- docs; git clean -fdq docs` before), then `npm run deploy`.
