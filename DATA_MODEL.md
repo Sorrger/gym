@@ -13,14 +13,19 @@ Today the cloud is the user's own secret GitHub Gist; next it is **Firebase (Fir
   exercises `xid` (catalogue `c-…`, own `u-…`, others `x-<slug>`); trainings `plan` key (`push`, `pull`, `legs`, `chestback`, `p<i>`).
 
 ## Records (today → Firestore)
+Owner's decision (Dec 9 2026): **health data never goes to our cloud.** Everything uploaded passes
+`src/privacy.js forCloud()` (strips `pain` from workouts; goal / weight goal / calories / breaks from prefs; sex /
+height / focus from the profile; weight badges) and `firestore.rules` refuses the same fields again.
+
 | Data | Phone (IndexedDB key) | Today in the Gist | Firestore path | Time / delete |
 | --- | --- | --- | --- | --- |
 | Workout | `s:<id>` | gym-backup.json `sessions` | `users/{uid}/sessions/{id}` | `updated`; tombstone doc `{ del: true, updated }` |
 | Deleted workouts | `deleted` (id → time) | gym-backup.json `deleted` | same docs as above (`del: true`) | time of delete |
 | Plan + own exercises + ids + renames | `plan` | gym-plan.json | `users/{uid}/meta/plan` | `t` |
 | Profile + preferences (+ `info`: name, level, focus, gym, height, color; `prefs.badges` earned badge steps `{ 'ladder:step': date }`, `prefs.goalHits`, `prefs.challenges`) | `profile` | gym-profile.json | `users/{uid}` (badges may move to `users/{uid}/meta/badges` if the profile doc grows) | `updated`; badge steps are only ever added (union on merge) |
-| Body weight (per day) | `weights` | gym-weights.json | `users/{uid}/weights/{YYYY-MM-DD}` | `t`; `del: true` |
-| Measurements (per day) | `measures` | gym-measures.json | `users/{uid}/measures/{YYYY-MM-DD}` | `t`; `del: true` |
+| Body weight (per day) | `weights` | gym-weights.json (user's own gist) | **never** – health data stays on the phone | `t`; `del: true` |
+| Measurements (per day) | `measures` | gym-measures.json (user's own gist) | **never** – health data stays on the phone | `t`; `del: true` |
+| Body photos | `photos` + `ph:<id>` | never | **never** (only the user's password backup file) | `t` |
 
 Workout shape (v2): `{ id, v, date, day, plan, ex: { key: [{ w, r?, d, q?, t? }] }, xid: { key: id }, started, finished, updated,
 cur?, deload?, noDeload?, offApp?, manual?, swap?, extra?, ss?, notes?, tipped?, hr?… }` (see `src/types.d.ts`).
@@ -45,7 +50,7 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
       match /{col}/{doc} {
         allow read, write: if request.auth != null && request.auth.uid == uid
-          && col in ['sessions', 'weights', 'measures', 'meta'];
+          && col in ['sessions', 'meta'];  // (draft; the real file has no weights / measures)
       }
       match /private/{doc} { allow read, write: if false; } // server only
     }

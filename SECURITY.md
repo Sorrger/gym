@@ -36,23 +36,26 @@ plan names) is data, never instructions; the model gets no tools that write data
 are shown as plain text; it runs through our own backend with a per-user limit, never with a key in the app.
 
 ## Legal (EU / Poland, GDPR) – what changes with cloud accounts
-Today nothing leaves the phone except the user's own optional GitHub copy, so we process no personal data.
-Before the first upload to Firebase:
-1. Weight, measurements, injuries, heart rate = **health data (GDPR art. 9)** → explicit, separate consent screen
-   before anything is sent, withdrawable in Settings (withdraw = stop syncing + delete cloud copy).
-2. New privacy policy: who is the controller (name + contact e-mail), what is stored where (Firebase, EU region
-   `europe-central2` Warsaw or `eur3`), why, how long, the user's rights (access = export, correction, deletion,
-   portability = JSON/CSV export, complaint to UODO), Google as processor (Firebase data processing terms accepted
-   in the console), no selling, no ads, no tracking.
-3. Minimum age 16 (consent age in Poland) in the terms and at sign-up.
-4. In-app account deletion that removes the cloud data too (also an App Store / Google Play requirement).
-5. Store listings: App Store privacy labels (health & fitness, identifiers), Google Play data-safety form.
+Today nothing leaves the phone except the user's own optional GitHub copy and files they save, so we process no
+personal data. With Firebase accounts (only workouts, plan, ordinary settings, nickname, e-mail – never health data):
+1. Legal basis: providing the service the user signs up for (GDPR art. 6(1)(b)) – no consent checkbox for the
+   workouts themselves. At sign-up: confirm 16+, link to the terms + privacy policy (updated before launch),
+   say plainly what goes to the account and that health data and photos stay on the phone.
+2. No health-data consent is needed because no health data is collected (art. 9 not triggered). Residual risk:
+   workout notes are free text, and some US state laws (Washington MHMDA) read "fitness" broadly – the privacy policy
+   and the separate "Dane o zdrowiu" page cover that (no sale, no sharing, deletion on request).
+3. Privacy policy update before launch: Firebase/Google as processor (accept the Firebase data processing terms in
+   the console), EU location (`europe-central2` Warsaw), retention (until the account is deleted), the user's rights.
+4. In-app account deletion that removes the cloud data too (App Store 5.1.1(v), Google Play, GDPR art. 17).
+5. Store forms: App Store privacy labels (identifiers + "fitness" workouts, linked to the user, not for tracking),
+   Google Play data safety + health apps declaration.
 6. Not a medical device: the coach gives general training suggestions (already in "Zdrowie i bezpieczeństwo").
 
 ## Health data never goes to our cloud (owner's decision, Dec 9 2026 – `src/privacy.js`, tests t10)
 The cloud (future Firebase) gets workouts, the plan and ordinary settings only. Weight, measurements, calories,
 injury/illness breaks, pain marks, sex/height/goal, weight badges and body photos stay on the phone – no consent
-switch, no exceptions. Every upload goes through `forCloud(kind, data)`, every download through `fromCloud`.
+switch, no exceptions. Every upload goes through `forCloud(kind, data)`, every download through `fromCloud`; `firestore.rules` refuses the
+same fields again (no weights / measures collections, no health keys in the profile, no `pain` in workouts).
 This keeps us out of GDPR art. 9 health-data processing, the Washington MHMDA and the FTC health-breach rule for
 the cloud. Residual: workout notes are free text – the privacy policy asks not to write health details there.
 A new health field in the app → add it to `HEALTH` in privacy.js (and to the "Dane o zdrowiu" text).

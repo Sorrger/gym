@@ -353,7 +353,7 @@ Still to solve when the database comes:
 - Rest timer can't beep while the phone is locked (PWA sleeps) – needs Web Push from a server (after the database) or the store app (local notifications).
 - Ready programs for new users (PPL, Upper/Lower, FBW 3×, 5×5) to pick at first start / in Plany.
 - Muscle map during a workout (sets per muscle done today vs this week).
-- Progress photos next to weight + circumferences (only on the phone, never uploaded without consent).
+- Progress photos next to weight + circumferences (only on the phone, never uploaded to our cloud; only in the user's password backup file).
 - Estimated 1RM per lift + strength level vs body weight (beginner / intermediate / advanced).
 - Reminders ("dziś Pull") – Web Push on iOS home-screen apps, needs a server.
 - **Account types (user, Dec 2 2026 – future, after the database):** normal user account (as today); **trainer account** that follows its clients (sees their workouts, plans, progress; can send/edit a plan; client invites the trainer and can revoke); maybe later a **gym account** (members, gym-wide stats/challenges). **Friends in the app:** add friends, compare progress/records/streaks, feed or leaderboard (opt-in, privacy per item). Needs the database + per-record sharing rules (Firestore rules by uid + share lists).
@@ -385,7 +385,7 @@ Still to solve when the database comes:
 - Tests: t7 24–25.
 
 ## Progress photos (Dec 6 2026, user)
-- `src/photos.js`: front / side / back per day, ONLY on the phone (never in the gist backup, file export or a database without explicit consent). IndexedDB index `photos` = { date: { front?, side?, back?: id, t } } + one Blob per photo `ph:<id>` (index stays small). `shrink(file)` = JPEG ≤ 1440 px via createImageBitmap (orientation from EXIF) + canvas; add / replace / delete / delete day / move day; `photoUrl(id)` caches object URLs; `nearest(list, date, days)` for weight (±3 d) and waist (±7 d) next to a photo.
+- `src/photos.js`: front / side / back per day, ONLY on the phone (never in the gist backup, the plain file export or our cloud; only the password backup file, vault.js). IndexedDB index `photos` = { date: { front?, side?, back?: id, t } } + one Blob per photo `ph:<id>` (index stays small). `shrink(file)` = JPEG ≤ 1440 px via createImageBitmap (orientation from EXIF) + canvas; add / replace / delete / delete day / move day; `photoUrl(id)` caches object URLs; `nearest(list, date, days)` for weight (±3 d) and waist (±7 d) next to a photo.
 - `/tabs/progress/photos` (PhotosView): editor (date + 3 slots, hidden `input.picker[data-pose]` per pose – camera or library on iPhone), before / after (pose segment, two date selects, weight + waist of those days, difference + weeks), list of days, full screen with "Zapisz w Zdjęciach" (`saveFile`). Note: removing the home-screen app deletes them – save important ones to Photos.
 - Postępy → Ciało card `.phcard` (latest thumbnails), feature switch `prefs.photosOn` (Funkcje, FEATURE_KEYS → 9), Start shortcut `photos` (not default). e2e `photos.mjs`.
 
@@ -643,3 +643,10 @@ password / changed file → refused; photos.importPhotos adds only missing days/
 ids/dates/poses. Password min 8, typed twice, can't be recovered (said in the UI + privacy policy). File size limit
 raised to 250 MB (photos). Tests: t10 (lock/unlock, tamper, salt, photos import) + e2e photos.mjs (download → new
 phone, wrong then right password).
+
+## Consistency pass: health data local, workouts in the cloud (Dec 9 2026)
+firestore.rules: weights / measures collections removed; noHealthProfile() refuses health keys in the profile;
+workouts with `pain` refused (tests/rules updated). DATA_MODEL.md table + SECURITY.md legal section rewritten for the
+"no health data in the cloud" decision (legal basis = service contract art. 6(1)(b), no art. 9 consent needed,
+16+ at sign-up, deletion, processor terms, EU region). Account screen footnote says what moves to the account and
+what stays on the phone. Privacy policy: legal-basis line added. t10 checks privacy.js HEALTH vs firestore.rules.

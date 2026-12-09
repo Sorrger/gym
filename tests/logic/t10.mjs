@@ -58,7 +58,10 @@ for (const k of Object.keys(state.sessions)) if (!(k in keep)) delete state.sess
   const w = PV.forCloud('sessions', { id: 'a', ex: { B: [{ w: 50, r: 8 }] }, pain: { B: true } })
   ok(w.pain === undefined && w.id === 'a' && w.ex.B.length === 1, 'workouts go without the pain marks')
   ok(PV.fromCloud('profile', { prefs: { goalKg: 70, units: 'lb' } }).prefs.goalKg === undefined, 'health fields arriving from the cloud are ignored')
-  ok(PV.HEALTH.prefs.every(k => k in prefsM.DEFAULT_PREFS), 'every health setting on the list really exists (the list is not stale)', PV.HEALTH.prefs.filter(k => !(k in prefsM.DEFAULT_PREFS))) }
+  ok(PV.HEALTH.prefs.every(k => k in prefsM.DEFAULT_PREFS), 'every health setting on the list really exists (the list is not stale)', PV.HEALTH.prefs.filter(k => !(k in prefsM.DEFAULT_PREFS)))
+  const { readFileSync } = await import('node:fs'); const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8')
+  const miss = [...PV.HEALTH.prefs, ...PV.HEALTH.info, ...PV.HEALTH.session].filter(k => !rules.includes("'" + k + "'"))
+  ok(!miss.length && !/match \/(weights|measures|photos)\//.test(rules), 'database rules refuse every health field too (second lock)', miss) }
 
 // the password-locked backup (Signal-style): everything incl. health data and photos, unreadable without the password
 { const data = { app: 'silownia', sessions: { a: { date: '2026-12-01' } }, weights: { '2026-12-01': { kg: 81.3, t: 1 } }, photos: { days: { '2026-12-01': { front: 'p-1', t: 1 } }, blobs: { 'p-1': btoa('JPEGDATA') } } }

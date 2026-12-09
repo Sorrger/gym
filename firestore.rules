@@ -3,6 +3,8 @@ rules_version = '2';
 // • only the signed-in owner reaches users/{uid} and its sub-collections, nobody can list other users
 // • every write carries srv = the server's time (a wrong phone clock can't win a merge, pulls use srv > lastPull)
 // • one record at most once a second; ids, text lengths and sizes are limited so a bug or a stolen token can't fill the database with junk
+// • health data never lives here (owner's decision): no weights / measures / photos collections, and health fields
+//   (src/privacy.js HEALTH) are refused in the profile and in workouts – a second lock behind the app's own gate
 // • deleting is allowed (tombstones are normal writes; deleting the account removes everything)
 service cloud.firestore {
   match /databases/{db}/documents {
@@ -10,31 +12,27 @@ service cloud.firestore {
     function stamped() { return request.resource.data.srv == request.time; }
     function fewKeys(n) { return request.resource.data.keys().size() <= n; }
     function okId(id) { return id.matches('^[A-Za-z0-9._-]{1,80}$'); }
-    function day(id) { return id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
     // the same record at most once a second (the app batches its uploads; a script hammering one doc is refused)
     function calm() { return resource == null || request.time > resource.data.srv + duration.value(1, 's'); }
+    function noHealthProfile() {
+      let d = request.resource.data;
+      return !d.keys().hasAny(['weights', 'measures', 'photos'])
+        && (!('prefs' in d) || !d.prefs.keys().hasAny(['goal', 'goalKg', 'goalSet', 'goalHits', 'paceGoal', 'cheatDays', 'kcalLog', 'pauses']))
+        && (!('info' in d) || !d.info.keys().hasAny(['sex', 'height', 'focus']));
+    }
     function shortText(f, n) { return !(f in request.resource.data) || (request.resource.data[f] is string && request.resource.data[f].size() <= n); }
 
     match /users/{uid} {
       allow get, delete: if owner(uid);
       allow create, update: if owner(uid) && stamped() && calm() && fewKeys(40)
-        && shortText('nick', 40) && shortText('username', 24) && shortText('email', 254);
+        && shortText('nick', 40) && shortText('username', 24) && shortText('email', 254) && noHealthProfile();
       allow list: if false;
 
       match /sessions/{id} {
         allow get, list, delete: if owner(uid);
         allow create, update: if owner(uid) && stamped() && calm() && okId(id) && fewKeys(60)
-          && (request.resource.data.get('del', false) == true || request.resource.data.get('ex', {}) is map);
-      }
-      match /weights/{d} {
-        allow get, list, delete: if owner(uid);
-        allow create, update: if owner(uid) && stamped() && calm() && day(d) && fewKeys(8)
-          && (request.resource.data.get('del', false) == true
-              || (request.resource.data.kg is number && request.resource.data.kg > 20 && request.resource.data.kg < 400));
-      }
-      match /measures/{d} {
-        allow get, list, delete: if owner(uid);
-        allow create, update: if owner(uid) && stamped() && calm() && day(d) && fewKeys(30);
+          && (request.resource.data.get('del', false) == true || request.resource.data.get('ex', {}) is map)
+          && !request.resource.data.keys().hasAny(['pain']);
       }
       match /meta/{doc} {
         allow get, list, delete: if owner(uid);

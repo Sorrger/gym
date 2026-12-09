@@ -31,7 +31,7 @@
         <span v-if="!p.ready" class="soon">Wkrótce</span>
       </button>
     </div>
-    <p class="section-foot">Konta będą wkrótce. Przy zakładaniu sprawdzimy, czy nazwa użytkownika i e-mail są wolne, a treningi z tego telefonu przejdą na Twoje konto.</p>
+    <p class="section-foot">Konta będą wkrótce. Przy zakładaniu sprawdzimy, czy nazwa użytkownika i e-mail są wolne, a treningi, plan i ustawienia z tego telefonu przejdą na Twoje konto. Dane o zdrowiu (waga, obwody, kontuzje) i zdjęcia zostaną tylko w telefonie.</p>
 
     <h3 class="grp-h">To urządzenie</h3>
     <div class="ios-group icons">
