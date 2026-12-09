@@ -3,7 +3,7 @@
 // driving every exercise, the body following a strength model. After EVERY workout the whole picture is checked:
 // coach suggestions in range and on steps, badges never lost / dated in order / not from start-up noise, streak and
 // challenge numbers sane. VERBOSE=1 prints a summary per person.
-const { store, plan, coach, prefsM, badgesM: B, weight, programsM, stats, gearM } = await import('./b.mjs')
+const { store, plan, coach, prefsM, badgesM: B, weight, programsM, stats, gearM, schedM } = await import('./b.mjs')
 const { state } = store
 const { prefs, DEFAULT_PREFS } = prefsM
 let n = 0, fails = 0
@@ -172,6 +172,35 @@ for (const [who, from, train, off, lose, start, end] of [['8 months', '2025-01-0
   const t = B.challengeTargets(back.slice(0, 7))
   ok(t.hard <= Math.ceil(t.base * 1.25) + 1, `${who} off: the first month back isn't measured against an old record`, t)
 }
+
+// 3c) a weak phase: 8 normal weeks, then 4 weeks ~12 % weaker (stress, sleep, a hard cut), then strong again.
+// The coach may go lighter (stuck rule) but not crash, gets back to the old weights after, and nothing is lost.
+{ const from = '2026-03-02'
+  const r = person({ name: 'weak', from, weeks: 22, perWeek: 3, start: 1, knows: true, grow: () => 0.002,
+    at: (wk, d, S) => { if (wk === 8) for (const k of Object.keys(S)) S[k] *= 0.88; if (wk === 12) for (const k of Object.keys(S)) S[k] /= 0.88 } })
+  say('WEAK PHASE', brief(r)); common(r, 'weak phase')
+  const ss = Object.values(state.sessions).filter(s => !s.deload).sort((a, b) => a.date.localeCompare(b.date))
+  const bench = k => ss.filter(s => s.ex[k]?.length).map(s => ({ d: s.date, w: Math.max(...s.ex[k].map(x => x.w)) }))
+  const key = Object.keys(r.S).find(k => /ławce płaskiej/.test(k)), b = bench(key)
+  const before = Math.max(...b.filter(x => x.d < addD(from, 56)).map(x => x.w)), low = Math.min(...b.filter(x => x.d >= addD(from, 56)).map(x => x.w)), end = b.at(-1).w
+  ok(low >= before * 0.8, 'weak phase: the coach goes lighter at most ~20 %, no crash', { before, low })
+  ok(end >= before, 'weak phase: 10 weeks later back at (or above) the old weight', { before, end })
+  ok(!ss.some(s => s.ramp), 'weak phase: weaker workouts are not mistaken for a break', ss.filter(s => s.ramp).map(s => s.date)) }
+
+// 3d) training every ~2 weeks (and every 10–13 days): that's the person's rhythm, not a break each time – no endless
+// comeback ramps (before, every gap of 14+ days started lighter, at 90 %), the plan rotation goes on (not
+// back to the first training every time), and the strength still counts for badges.
+for (const [who, every] of [['every 2 weeks', 14], ['every 10–13 days', 11.5]]) {
+  const from = '2026-01-05'
+  const r = person({ name: 'rare' + every, from, weeks: 40, perWeek: 7 / every, start: 1, knows: true, grow: () => 0.004 })
+  say('RARE ' + who, brief(r)); common(r, who)
+  const ss = Object.values(state.sessions).sort((a, b) => a.date.localeCompare(b.date))
+  ok(!ss.some(s => s.ramp), `${who}: no comeback ramps – that rhythm isn't a break`, ss.filter(s => s.ramp).map(s => s.date))
+  ok(new Set(ss.map(s => s.day)).size >= 2, `${who}: the plan rotation goes on`, [...new Set(ss.map(s => s.day))])
+  ok(Object.keys(r.S).length && r.byId.lifts.value > 0, `${who}: strength progress counts`, r.byId.lifts.value)
+  // the next suggestion after a normal gap is not a "restart" of the plan
+  const t = new Date(addD(ss.at(-1).date, Math.round(every)) + 'T10:00')
+  ok(!schedM.suggestion(t).restart, `${who}: a usual gap doesn't restart the plan`, schedM.suggestion(t)) }
 
 // 4) plan change in the middle: default plan 8 weeks, then a ready program (new exercises, new training numbers)
 { const from = '2026-05-04', P = programsM.PROGRAMS

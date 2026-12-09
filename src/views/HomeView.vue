@@ -18,7 +18,7 @@
             <span class="logo" aria-hidden="true"><LogoMark /></span>
             <span class="b-name">Inch Up</span>
             <span class="b-date">{{ todayShort }}</span>
-            <span class="b-pill" :class="{ paused: pauseNow && !active }">{{ active ? 'W toku' : pauseNow ? 'Przerwa' : { today: 'Dziś', missed: 'Zaległy', next: 'Następny' }[sug.kind] }}</span>
+            <span class="b-pill" :class="{ paused: pauseNow && !active }">{{ active ? 'W toku' : pauseNow ? 'Przerwa' : back ? 'Dziś' : { today: 'Dziś', missed: 'Zaległy', next: 'Następny' }[sug.kind] }}</span>
           </div>
           <div class="b-mid">
             <div class="b-text">
@@ -30,8 +30,14 @@
           </div>
         </section>
 
+        <!-- back after time off: say what the coach will do, so lighter weights aren't a surprise (no "missed" after months away) -->
+        <div v-if="back" class="skip-row back-row" role="note">
+          <ion-icon :icon="refreshOutline" aria-hidden="true" />
+          <span><b>{{ back.title }}</b>{{ back.text }}</span>
+        </div>
+
         <!-- a missed training: skip it on purpose this week (weights and streak stay, the suggestion moves on) -->
-        <button v-if="!active && !pauseNow && sug.kind === 'missed' && bDay != null" class="skip-row press" @click="skipAsk">
+        <button v-if="!active && !pauseNow && !back && sug.kind === 'missed' && bDay != null" class="skip-row press" @click="skipAsk">
           <span>Nie zrobisz {{ PLAN[bDay].name }} w tym tygodniu?</span><b>Pomiń</b>
         </button>
 
@@ -130,7 +136,7 @@ import BodyMap from './BodyMap.vue'
 import { dayMuscles, dayFocus, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline, refreshOutline } from 'ionicons/icons'
 import { ui } from '../store'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
 import { cloud } from '../cloud'
@@ -143,7 +149,8 @@ import { currentPause, endPause } from '../pause'
 import { weekStreak, weekly, volumeOf, fmtTon } from '../stats'
 import { sessionRecords } from './workout/records'
 import { skipDay } from '../schedule'
-import { state, activeSession, suggestion, deloadState, doneSessions, counts, iso, offMarks, remove, dropEmptyManual, ago, fmtShort, timeOf } from '../store'
+import { isBreak, usualGap } from '../comeback'
+import { state, sorted, hasData, activeSession, suggestion, deloadState, doneSessions, counts, iso, offMarks, remove, dropEmptyManual, ago, fmtShort, timeOf } from '../store'
 import { ask } from '../dialog'
 
 const router = useIonRouter()
@@ -203,6 +210,20 @@ const streakNeed = computed(() => (prefs.streakWeek ? prefs.streakWeek : visible
 const streak = computed(() => { void state.sessions; return weekStreak(streakNeed.value, prefs.pauses || []) })
 // a break (injury, illness, holiday) freezes the streak: weeks that touch it don't break it
 const pauseNow = computed(() => { void prefs.pauses; return currentPause() })
+// days since the last training, when that's a break for this person's rhythm (comeback.js isBreak)
+const back = computed(() => {
+  void state.sessions; void nowTick.value
+  if (active.value || pauseNow.value) return null
+  const dates = [...new Set(sorted().filter(s => hasData(s) || s.offApp).map(s => s.date))]
+  if (!dates.length) return null
+  const gap = Math.round((new Date(iso(new Date()) + 'T12:00').getTime() - new Date(dates[0] + 'T12:00').getTime()) / 864e5)
+  if (!isBreak(gap, usualGap(dates))) return null
+  const title = gap >= 365 ? 'Ponad rok bez treningu' : gap >= 60 ? `${Math.floor(gap / 30)} mies. bez treningu` : `${gap} dni bez treningu`
+  const coachOn = prefs.comeback !== false && prefs.comebackAuto !== false
+  const text = (coachOn ? (gap >= 240 ? 'Trener zacznie od ok. połowy dawnych ciężarów i przez kilka treningów dojdzie do 80–90% – dalej rośniesz normalnie.'
+    : 'Trener zacznie lżej i przez kilka treningów wróci do Twoich ciężarów.') : '') + (sug.value.restart ? (coachOn ? ' ' : '') + 'Plan zaczynasz od pierwszego treningu.' : '')
+  return text ? { title, text } : null
+})
 const pauseText = computed(() => (pauseNow.value ? (pauseNow.value.to ? 'przerwa do ' + fmtShort(pauseNow.value.to) : 'przerwa') : ''))
 // the break sheet: reason, quick lengths or any range on a calendar (up to a week back)
 const pauseOpen = ref(false), pauseEdit = ref(null)
@@ -394,6 +415,9 @@ const bSub = computed(() => {
 .foot { margin-top: 16px; }
 .skip-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: calc(100% - 32px); margin: -6px 16px 14px; padding: 10px 14px; border: 0; border-radius: 14px; font-size: 14px; color: var(--ion-color-medium); background: var(--app-card); text-align: left; }
 .skip-row b { color: var(--accent); font-weight: 700; flex: none; }
+.back-row { justify-content: flex-start; align-items: flex-start; line-height: 1.35; }
+.back-row ion-icon { flex: none; font-size: 20px; margin-top: 1px; color: var(--accent); }
+.back-row b { display: block; color: var(--ion-text-color); }
 .banner { margin: 6px 16px 14px; padding: 14px 16px 16px; border-radius: 22px; color: var(--ion-text-color);
   background: color-mix(in srgb, var(--c) 14%, var(--app-card)); }
 .ion-palette-dark .banner { background: color-mix(in srgb, var(--c) 22%, var(--app-card)); }

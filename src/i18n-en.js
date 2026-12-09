@@ -1627,6 +1627,12 @@ export const EN = {
   "Powrót": "Comeback",
   "Powrót po kontuzji": "Back after an injury",
   "Powrót po przerwie": "Back after a break",
+  "Ponad rok bez treningu": "Over a year without training",
+  "Trener zacznie od ok. połowy dawnych ciężarów i przez kilka treningów dojdzie do 80–90% – dalej rośniesz normalnie.": "The coach starts at about half your old weights and gets to 80–90% over a few workouts – then you progress as usual.",
+  "Trener zacznie lżej i przez kilka treningów wróci do Twoich ciężarów.": "The coach starts lighter and gets back to your weights over a few workouts.",
+  "Plan zaczynasz od pierwszego treningu.": "You start the plan from its first training.",
+  "Trener zacznie lżej i przez kilka treningów wróci do Twoich ciężarów. Plan zaczynasz od pierwszego treningu.": "The coach starts lighter and gets back to your weights over a few workouts. You start the plan from its first training.",
+  "Trener zacznie od ok. połowy dawnych ciężarów i przez kilka treningów dojdzie do 80–90% – dalej rośniesz normalnie. Plan zaczynasz od pierwszego treningu.": "The coach starts at about half your old weights and gets to 80–90% over a few workouts – then you progress as usual. You start the plan from its first training.",
   "Po przerwie siła szybko wraca – kilka lżejszych treningów chroni stawy i ścięgna, które odzwyczaiły się od ciężaru.": "Strength comes back fast after a break – a few lighter workouts protect joints and tendons that got used to no weight.",
   "Po tak długiej przerwie część siły uciekła – powrót kończy się poniżej dawnego ciężaru, a dalej rośniesz normalnie, zwykle szybciej niż za pierwszym razem.": "After such a long break some strength is gone – the comeback ends below your old weight, then you progress as usual, usually faster than the first time.",
   "Ból w trakcie do 3 na 10, który mija do rana, jest w porządku – następnym razem krok dalej. Mocniejszy ból albo nie mija do rana – zaznacz „Bolało”: zostaniesz na tym kroku, a gdy zaboli znowu, wrócisz krok niżej.": "Pain up to 3 out of 10 during the workout that is gone by the next morning is fine – next time one step further. More pain, or it isn’t gone by the morning – tap “It hurt”: you stay on this step, and if it hurts again you go one step back.",
@@ -1703,6 +1709,8 @@ export const EN = {
 }
 
 export const PATTERNS = [
+  ["^(\\d+) dni bez treningu$", "$1 days without training"],
+  ["^(\\d+) mies\\. bez treningu$", "$1 months without training"],
   ["^(\\d+) (?:funkcja|funkcje|funkcji)$", "$1 features"],
   ["^Gotowe, (.+)!$", "Done, $1!"],
   ["^W (kg|lb)\\. Jedna liczba na start – potem sam policzę tempo\\.$", "In $1. One number to start – I'll work out the pace later."],

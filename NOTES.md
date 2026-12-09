@@ -545,3 +545,16 @@ Known limits (by design): the photo lock is a gate, not encryption – someone w
   (after months off an old record isn't the measure; targets then come from plan × 4).
 - t9 personas "8 months" (−20 %) and "2 years" (−28 %): start ≤ 55 / 50 %, ramp ends at 90 / 80 %, weights after the
   ramp fit the real strength, no strength step in the first 4 weeks back, comeback badge, sane challenge.
+
+## Weak phases, rare / irregular training, Start note after time off (Dec 9 2026)
+- Break = isBreak(off, usualGap) in comeback.js: ≥ comebackGap AND (≥ 28 days OR ≥ 2× the person's usual gap = median
+  of the last 6 gaps before it; first gap ever → rhythm of the whole history; a marked break ignores the rhythm).
+  Bug fixed: someone training every ~2 weeks got a 90 % comeback ramp EVERY workout (never progressed, strength never
+  counted for badges) and the plan rotation (own plan, schedule.js) restarted at the first training every time, so
+  only training A was ever suggested. schedule.js uses the same rule.
+- Weak phase (4 weeks ~12 % weaker): one weak workout is skipped (offday.js, explained in the tip), two in a row are
+  real, the stuck rule goes lighter (≤ ~20 %), back at the old weight within ~10 weeks after; never mistaken for a break.
+- Start (HomeView): `.back-row` note when the gap since the last training is a break: "N dni / N mies. / Ponad rok bez
+  treningu" + what the coach does (≥ 240 days: from ~half to 80–90 %), + "Plan zaczynasz od pierwszego treningu" on a
+  restart. Pill says "Dziś" instead of "Zaległy" and no "Pomiń" row then. e2e: comeback.mjs part 4.
+- t9 personas: weak phase, every 2 weeks, every 10–13 days.

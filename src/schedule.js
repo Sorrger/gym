@@ -5,6 +5,7 @@ import { setPref } from './account'
 import { state, sorted, iso, hasData, prefill, saveNow, forget, markRamp } from './store'
 import { newId, V } from './schema'
 import { pauseOn } from './pause'
+import { isBreak, usualGap } from './comeback'
 
 export function lastDoneOf(day) { return sorted().find(s => s.day === day && hasData(s)) || null }
 // which plan to do now, from the plan's weekdays (week = Mon–Sun):
@@ -34,7 +35,8 @@ export function suggestion(now = new Date()) {
     const gap = done ? Math.round((new Date(today + 'T12:00').getTime() - new Date(done.date + 'T12:00').getTime()) / 864e5) : 0
     // nothing done today → the next training in order is today's ("Dziś"); after one today it's "Następny"
     const kind = done?.date === today ? 'next' : 'today'
-    if (!skip && gap >= (prefs.comebackGap ?? 14)) return { day: vis[0] ?? 0, kind, restart: true }
+    const trainedOn = [...new Set(sorted().filter(s => hasData(s) || s.offApp).map(s => s.date))]
+    if (!skip && isBreak(gap, usualGap(trainedOn))) return { day: vis[0] ?? 0, kind, restart: true }
     const k = last ? vis.findIndex(i => i > last.day) : 0
     return { day: vis[k < 0 ? 0 : k] ?? 0, kind }
   }

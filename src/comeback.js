@@ -27,6 +27,21 @@ function gapShape(days) {
   if (days < 365) return [0.55, 6, 0.9]
   return [0.5, 6, 0.8]
 }
+/** the person's usual days between training days: median of the (up to) 6 newest gaps in `datesDesc` (training
+ *  dates, newest first); null without any gap yet */
+export function usualGap(datesDesc) {
+  const g = []
+  for (let i = 1; i < datesDesc.length && g.length < 6; i++) g.push(days(datesDesc[i], datesDesc[i - 1]))
+  if (!g.length) return null
+  g.sort((a, b) => a - b)
+  return g[Math.floor(g.length / 2)]
+}
+/** is `off` days without training a break? At least prefs.comebackGap, and below 4 weeks also clearly longer than the
+ *  person's usual rhythm (2×): someone who trains every ~2 weeks isn't "coming back" every time (Dec 2026).
+ *  usual null = rhythm unknown (or a marked break) → only the gap setting counts */
+export function isBreak(off, usual = null) {
+  return off >= (prefs.comebackGap ?? 14) && (off >= 28 || !usual || off >= 2 * usual)
+}
 const ILL = [0.9, 2] // a marked illness of 5+ days: one easier workout, even when the gap itself is short
 const r20 = v => Math.round(v * 20) / 20
 /** the shares of the old weight, one per comeback workout, shaped by prefs.comebackPace */
@@ -70,12 +85,13 @@ export function comeback(g, date, list, self = null) {
   // time off: the newest gap between training days (or up to today) of at least comebackGap days, ended ≤ 120 days ago
   const dates = [...new Set(earlier.filter(trained).map(o => o.date))].sort().reverse()
   let next = date
-  for (const d of dates) {
+  for (const [i, d] of dates.entries()) {
     if (d === next) continue
     if (days(next, date) > 120) break
     const off = days(d, next)
-    const shape = gapShape(off)
     const inGap = (prefs.pauses || []).filter(p => p && p.from <= next && (p.to || date) >= d), marked = inGap.length > 0
+    // the rhythm before this gap; for the first gap ever the rhythm since (a marked break always counts)
+    const shape = isBreak(off, marked ? null : usualGap(dates.slice(i)) ?? usualGap(dates)) ? gapShape(off) : null
     // a break marked "don't start lighter" keeps the weights for that time off
     if (inGap.some(p => p.light === false)) break
     if (shape && (prefs.comebackAuto !== false || marked)) {

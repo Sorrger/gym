@@ -122,5 +122,15 @@ if (await p.locator('.ps-why button:visible', { hasText: 'Kontuzja' }).count()) 
     if (!(now?.easy && now.updated > (old.updated || 0))) fail('session: marked lighter is saved and moves updated')
   }
 }
+// 4) Start says what happens after time off: nothing after a normal rhythm, a note after ~10 months away
+{ const c2 = await b.newContext({ ...devices['iPhone 15'] }); await c2.addInitScript(() => localStorage.setItem('onboarded', '1'))
+  const q = await c2.newPage(); q.on('pageerror', e => errs.push(e.message))
+  await load(q, seed())
+  if (await q.locator('.back-row:visible').count()) fail('home: no "back after a break" note when training normally')
+  const old = Object.fromEntries(Object.entries(seed()).map(([id, s]) => { const d = new Date(s.date + 'T12:00'); d.setDate(d.getDate() - 300); return [id, { ...s, date: d.toISOString().slice(0, 10), started: s.started - 300 * 864e5, updated: s.updated - 300 * 864e5 }] }))
+  await load(q, old)
+  const note = await q.locator('.back-row:visible').innerText().catch(() => '')
+  if (!(/mies\. bez treningu/.test(note) && /połowy dawnych ciężarów/.test(note))) fail('home: after ~10 months off the note says how the coach starts: ' + note)
+  await c2.close() }
 console.log('errs', errs); if (errs.filter(e => !/ionPageElement/.test(e)).length) fail('page errors')
 await b.close()
