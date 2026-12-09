@@ -31,6 +31,9 @@ expect(await p.locator('.best-set:visible').count() === 1 && /kg/.test(await p.l
 // English
 await p.evaluate(() => localStorage.setItem('lang', 'en'))
 await p.goto('http://localhost:4173/#/tabs/profile/badges'); await p.reload(); await p.waitForTimeout(1800)
+{ const st = await p.locator('.big-head .back:visible').evaluate(e => { const s = getComputedStyle(e); return s.fontSize + '|' + s.color + '|' + (s.backgroundColor) })
+  const ref = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent'))
+  expect(st.startsWith('17px|') && /rgba\(0, 0, 0, 0\)$/.test(st), 'badges: the "‹ Profil" link looks like on every other sub-page (17 px, accent, no box)', st + ' ' + ref) }
 const en = await p.locator('ion-content:visible').last().innerText()
 expect(/Badges/.test(en) && /Consistency/.test(en) && !/Regularność|Następny|treningów/.test(en), 'badges page in English', en.slice(0, 300))
 expect(!errs.filter(e => !/ionPageElement/.test(e)).length, 'no page errors', errs)

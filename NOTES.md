@@ -650,3 +650,14 @@ workouts with `pain` refused (tests/rules updated). DATA_MODEL.md table + SECURI
 "no health data in the cloud" decision (legal basis = service contract art. 6(1)(b), no art. 9 consent needed,
 16+ at sign-up, deletion, processor terms, EU region). Account screen footnote says what moves to the account and
 what stays on the phone. Privacy policy: legal-basis line added. t10 checks privacy.js HEALTH vs firestore.rules.
+
+## Sub-page headers + keyboard (Dec 9 2026)
+- Odznaki and Najlepsze serie had a tiny grey "‹ Profil" (their scoped CSS lacked the .back / .mb-back styles every
+  other sub-page copies). The sub-page header styles now live once in theme.css (.big-head.sub-page .back,
+  .mini-bar .mb-back); e2e badges.mjs checks the link (17 px, accent, no box).
+- Navigation pattern (kept): drill-downs from a tab stay in the tab (tab bar visible: Odznaki, Najlepsze serie,
+  Obwody, Zdjęcia, Raport); the workout is a full-screen task (no tab bar, like Strong/Hevy); Ustawienia, plan
+  editing, legal pages are their own stack from Profil/Trening.
+- keyboard.js: besides holding the page, the focused field is scrolled above the keys inside its ion-content
+  (scrollNeeded + reveal) and ion-content gets bottom room while the keyboard is up (body.kb-open). New e2e suite
+  `keyboard` fakes visualViewport to simulate the iOS keyboard. Photos subtitle: "w kopii tylko tej z hasłem".

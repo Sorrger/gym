@@ -5,7 +5,7 @@
       <header class="big-head sub-page">
         <button class="back press" @click="goBack"><ion-icon :icon="chevronBack" /> Postępy</button>
         <h1 class="t-large">Zdjęcia sylwetki</h1>
-        <p v-if="!isLocked" class="sub"><ion-icon :icon="lockClosedOutline" /> Tylko na tym telefonie – nie trafiają do kopii</p>
+        <p v-if="!isLocked" class="sub"><ion-icon :icon="lockClosedOutline" /> Tylko na tym telefonie – w kopii tylko tej z hasłem</p>
       </header>
       <div class="page">
         <!-- hidden file pickers, one per pose (on iPhone: camera or photo library) -->

@@ -1666,7 +1666,7 @@ export const EN = {
   "Po chorobie organizm jeszcze się regeneruje – jeden lżejszy trening, potem normalnie. Jeśli w ostatnich dniach była gorączka, odpuść jeszcze dzień lub dwa.": "After an illness the body is still recovering – one lighter workout, then as usual. If you had a fever in the last few days, wait another day or two.",
   "Nowy zakres": "New range",
   "Zdjęcia sylwetki": "Progress photos",
-  "Tylko na tym telefonie – nie trafiają do kopii": "Only on this phone – not in the backup",
+  "Tylko na tym telefonie – w kopii tylko tej z hasłem": "Only on this phone – in the password backup only",
   "Nowe zdjęcia": "New photos",
   "Bok": "Side",
   "Zapisuję…": "Saving…",

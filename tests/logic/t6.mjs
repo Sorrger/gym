@@ -378,6 +378,7 @@ globalThis.T6 = { n, fails }
   okk(kbM.kbHeight(844, 508) === 336 && kbM.kbHeight(844, 844) === 0 && kbM.kbHeight(844, 800) === 0, 'keyboard: height, none when the view is (almost) full')
   okk(kbM.typesText({ tagName: 'TEXTAREA', dataset: {} }) && kbM.typesText({ tagName: 'INPUT', type: 'search', dataset: {} }), 'keyboard: textarea + search open the keyboard')
   okk(!kbM.typesText({ tagName: 'INPUT', type: 'text', dataset: { numpad: '' } }) && !kbM.typesText({ tagName: 'INPUT', type: 'checkbox', dataset: {} }) && !kbM.typesText(null), 'keyboard: own keypad / checkbox / nothing → no keyboard')
+  okk(kbM.scrollNeeded({ top: 600, bottom: 640 }, 508) === 148 && kbM.scrollNeeded({ top: 200, bottom: 240 }, 508) === 0 && kbM.scrollNeeded({ top: 20, bottom: 60 }, 508) === -56, 'keyboard: a field under the keys scrolls up above them, one under the top bar scrolls down, a visible one stays')
   globalThis.T6.n += k; globalThis.T6.fails += kn }
 // coming back to the app: the top page left invisible by an interrupted transition is shown again, pages under it stay
 { const { wakeM } = await import('./b.mjs')
