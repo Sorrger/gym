@@ -17,11 +17,17 @@
       </div>
     </div>
 
+    <!-- the one look everyone starts with: classic skin, Inch Up violet, light/dark like the phone -->
+    <button class="card def-look press" :class="{ on: isDef }" @click="!isDef && resetLook()">
+      <span class="dl-ico"><ion-icon :icon="isDef ? checkmarkCircle : sparklesOutline" /></span>
+      <span class="dl-t"><b>Domyślny wygląd Inch Up</b><small>{{ isDef ? 'Używasz go – taki dostaje każdy na start' : 'Klasyczny, fioletowy, jasny lub ciemny jak telefon – dotknij, żeby wrócić' }}</small></span>
+    </button>
+
     <h3 class="grp-h">Motyw</h3>
     <div class="skins">
       <button v-for="sk in SKINS" :key="sk.id" class="skn press" :class="{ on: (look.skin || 'classic') === sk.id }" @click="applySkin(sk)">
         <span class="sk-mock" :class="'sk-' + sk.id" :style="skMock()"><i class="s-card"><i class="s-dot"></i><i class="s-line"></i></i><i class="s-card short"><i class="s-line"></i></i><i class="s-btn"></i></span>
-        <b>{{ sk.name }}</b><small>{{ sk.sub }}</small>
+        <b>{{ sk.name }}<em v-if="sk.id === DEFAULT_LOOK.skin" class="def-tag">domyślny</em></b><small>{{ sk.sub }}</small>
       </button>
     </div>
     <p class="skin-foot">Kolor wybierasz niżej – pasuje do każdego motywu.</p>
@@ -30,7 +36,7 @@
     <div class="themes">
       <button v-for="th in THEMES" :key="th.id" class="th press" :class="{ on: themeOn(th) }" @click="applyTheme(th)">
         <span class="th-mock" :style="thMock(th)"><i class="a"></i><i class="c"></i></span>
-        <b>{{ th.name }}</b>
+        <b>{{ th.name }}</b><em v-if="th.style === DEFAULT_LOOK.style && th.accent === DEFAULT_LOOK.accent" class="def-tag">domyślny</em>
       </button>
     </div>
 
@@ -73,14 +79,15 @@
       </div>
     </div>
 
-    <button v-if="!isDef" class="btn plain reset press" @click="resetLook">Przywróć domyślny wygląd</button>
     <p class="section-foot">Wygląd zapisuje się na Twoim koncie – wraca na nowym telefonie i z kopii.</p>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { look, setLook, setLooks, ACCENTS, STYLES, THEMES, SKINS, CARDS, RADII, surfaces, accentFor, styleOf, cardsOf, isDark, applyTheme, applySkin, themeOn, resetLook, lookIsDefault } from '../../theme'
+import { IonIcon } from '@ionic/vue'
+import { checkmarkCircle, sparklesOutline } from 'ionicons/icons'
+import { look, setLook, setLooks, ACCENTS, STYLES, THEMES, SKINS, CARDS, RADII, surfaces, accentFor, styleOf, cardsOf, isDark, applyTheme, applySkin, themeOn, resetLook, lookIsDefault, DEFAULT_LOOK } from '../../theme'
 const MODES = [{ v: 'system', t: 'Jak telefon' }, { v: 'light', t: 'Jasny' }, { v: 'dark', t: 'Ciemny' }]
 const dark = computed(() => { void look.mode; return isDark() })
 const isDef = computed(() => { void JSON.stringify(look); return lookIsDefault() })
@@ -153,6 +160,14 @@ function pickOwn(v, fast) {
 .skn { flex: none; width: 128px; border: 0; border-radius: 16px; padding: 8px; background: var(--app-card); display: flex; flex-direction: column; align-items: flex-start; text-align: left; font: inherit; color: var(--ion-text-color); }
 .skn.on { box-shadow: inset 0 0 0 2px var(--accent); }
 .skn b { font-size: 14px; margin-top: 8px; }
+.def-look { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 14px 16px 0; padding: 12px 14px; border: 0; font: inherit; text-align: left; color: var(--ion-text-color); }
+.def-look.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.dl-ico { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 20px; color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.dl-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dl-t b { font-size: 15px; }
+.dl-t small { font-size: 12.5px; color: var(--app-muted); line-height: 1.3; }
+.def-tag { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px; font-style: normal; font-size: 10px; font-weight: 700; vertical-align: 1px; color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.th .def-tag { margin: -3px 0 0; }
 .skn small { font-size: 11px; color: var(--app-muted); line-height: 1.25; }
 .skin-foot { margin: -2px 20px 10px; font-size: 12.5px; color: var(--app-muted); }
 .sk-mock { width: 100%; height: 84px; border-radius: 10px; background: var(--bg); padding: 9px; display: flex; flex-direction: column; gap: 7px; overflow: hidden; position: relative; }
@@ -201,5 +216,4 @@ function pickOwn(v, fast) {
 .tint-l em { font-style: normal; font-variant-numeric: tabular-nums; }
 .tint { width: 100%; margin: 2px 0 16px; accent-color: var(--accent); }
 .seg3.last { margin-bottom: 0; }
-.reset { display: block; width: calc(100% - 32px); margin: 14px 16px 0; }
 </style>

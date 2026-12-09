@@ -386,3 +386,8 @@ globalThis.T6 = { n, fails }
   const n = wakeM.unhidePages({ querySelectorAll: () => [under, top] })
   const good = n === 1 && !top.classList.has('ion-page-invisible') && under.classList.has('ion-page-invisible')
   globalThis.T6.n++; if (!good) { globalThis.T6.fails++; console.log('FAIL wake: only the top hidden page is shown again') } else console.log('ok   wake: only the top hidden page is shown again') }
+// one default look for everyone: classic skin + classic background + Inch Up violet, light/dark like the phone
+{ const { themeM: T } = await import('./b.mjs')
+  const d = T.DEFAULT_LOOK, inch = T.THEMES.find(t => t.id === 'inchup')
+  const good = d.skin === 'classic' && d.style === 'classic' && d.accent === 'violet' && d.mode === 'system' && inch.style === d.style && inch.accent === d.accent && T.ACCENTS.find(a => a.id === 'violet').light === '#7346f5'
+  globalThis.T6.n++; if (!good) { globalThis.T6.fails++; console.log('FAIL theme: one classic default look (= the Inch Up colours)') } else console.log('ok   theme: one classic default look (= the Inch Up colours)') }
