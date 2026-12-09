@@ -1,6 +1,6 @@
 // Data from outside (backup file, CSV, cloud, later the database) can't break or take over the app (sanitize.js):
 // special keys, absurd numbers, wrong types, huge sizes, colours that are really CSS.
-const { sanitizeM: Z, store, prefsM, plan, idb, privacyM: PV } = await import('./b.mjs')
+const { sanitizeM: Z, store, prefsM, plan, idb, privacyM: PV, vaultM: VL, photosM: PH } = await import('./b.mjs')
 const { state } = store
 let n = 0, fails = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : '') } else if (process.env.VERBOSE) console.log('ok  ', m) }
@@ -59,5 +59,25 @@ for (const k of Object.keys(state.sessions)) if (!(k in keep)) delete state.sess
   ok(w.pain === undefined && w.id === 'a' && w.ex.B.length === 1, 'workouts go without the pain marks')
   ok(PV.fromCloud('profile', { prefs: { goalKg: 70, units: 'lb' } }).prefs.goalKg === undefined, 'health fields arriving from the cloud are ignored')
   ok(PV.HEALTH.prefs.every(k => k in prefsM.DEFAULT_PREFS), 'every health setting on the list really exists (the list is not stale)', PV.HEALTH.prefs.filter(k => !(k in prefsM.DEFAULT_PREFS))) }
+
+// the password-locked backup (Signal-style): everything incl. health data and photos, unreadable without the password
+{ const data = { app: 'silownia', sessions: { a: { date: '2026-12-01' } }, weights: { '2026-12-01': { kg: 81.3, t: 1 } }, photos: { days: { '2026-12-01': { front: 'p-1', t: 1 } }, blobs: { 'p-1': btoa('JPEGDATA') } } }
+  const text = await VL.lock(data, 'tajne-haslo-1', 100000)
+  ok(!text.includes('81.3') && !text.includes('2026-12-01') && !text.includes('silownia'), 'locked file: nothing readable inside (weights, dates, app data)')
+  const back = await VL.unlock(JSON.parse(text), 'tajne-haslo-1')
+  ok(back.weights['2026-12-01'].kg === 81.3 && back.photos.blobs['p-1'], 'right password: everything comes back, photos too')
+  let err = ''; try { await VL.unlock(JSON.parse(text), 'zle-haslo-12') } catch (e) { err = e.message }
+  ok(err === 'password', 'wrong password: refused, nothing loaded', err)
+  const t2 = JSON.parse(text); t2.data = t2.data.slice(0, -8) + 'AAAAAAAA'
+  err = ''; try { await VL.unlock(t2, 'tajne-haslo-1') } catch (e) { err = e.message }
+  ok(err === 'password', 'a changed file is detected (not loaded half-broken)', err)
+  err = ''; try { await VL.lock(data, 'krotkie') } catch (e) { err = e.message }
+  ok(err === 'short', 'a password under 8 characters is refused')
+  ok(JSON.parse(text).salt !== JSON.parse(await VL.lock(data, 'tajne-haslo-1', 100000)).salt, 'every file gets its own salt (same password ≠ same file)')
+  // photos into the phone: only missing ones, odd ids / poses / dates skipped
+  PH.pstate.days = { '2026-12-01': { side: 'old-1', t: 1 } }; PH.pstate.loaded = true
+  const added = await PH.importPhotos({ days: { '2026-12-01': { front: 'p-1', side: 'p-2', t: 1 }, 'bad': { front: 'p-3' }, '2026-12-02': { weird: 'p-4', back: '../x' } }, blobs: { 'p-1': btoa('A'), 'p-2': btoa('B'), 'p-3': btoa('C'), 'p-4': btoa('D') } }, VL.blobFrom)
+  ok(added === 1 && PH.pstate.days['2026-12-01'].front === 'p-1' && PH.pstate.days['2026-12-01'].side === 'old-1' && idb.mem.has('ph:p-1') && !PH.pstate.days.bad, 'photos: adds the missing one, never replaces, skips odd entries', [added, PH.pstate.days])
+  PH.pstate.days = {}; idb.mem.delete('ph:p-1') }
 
 globalThis.T10 = { n, fails }

@@ -2,7 +2,7 @@
 // passes through here before it touches the app's state: only known shapes, sane sizes and numbers, no special keys
 // (__proto__ / constructor / prototype – they could change how a whole object behaves). Unknown simple fields are
 // kept (newer app versions may add them, see schema.js), unknown nested objects inside sets are dropped.
-export const LIMITS = { file: 30 * 1024 * 1024, sessions: 20000, exPerSession: 60, setsPerEx: 60, str: 4000, key: 160, days: 20, exPerDay: 40, weight: [20, 400] }
+export const LIMITS = { file: 250 * 1024 * 1024, sessions: 20000, exPerSession: 60, setsPerEx: 60, str: 4000, key: 160, days: 20, exPerDay: 40, weight: [20, 400] }
 const BAD = new Set(['__proto__', 'constructor', 'prototype'])
 export const safeKey = (k, max = LIMITS.key) => typeof k === 'string' && k.length > 0 && k.length <= max && !BAD.has(k)
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o)

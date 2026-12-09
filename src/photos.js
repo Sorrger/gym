@@ -1,5 +1,5 @@
-// Progress photos (front / side / back per day). They stay ON THIS PHONE ONLY: never in the GitHub backup, the
-// file export or a future database without the user's explicit consent. IndexedDB: index `photos` =
+// Progress photos (front / side / back per day). They stay ON THIS PHONE: never in the GitHub backup, the plain
+// file export or our cloud; only in the password-locked backup the user saves (vault.js). IndexedDB: index `photos` =
 // { 'YYYY-MM-DD': { front?, side?, back?: id, t } } and one Blob per photo under `ph:<id>` (the index stays small).
 import { reactive, computed } from 'vue'
 import { get, set, del } from './db'
@@ -88,4 +88,25 @@ export function nearest(list, date, maxDays = 3) {
   let best = null, bd = Infinity
   for (const e of list || []) { const d = Math.abs(Date.parse(e.date + 'T12:00') - t) / 864e5; if (d <= maxDays && d < bd) { best = e; bd = d } }
   return best
+}
+
+/** photos from a password-locked backup (vault.js): adds days / poses this phone doesn't have yet, never replaces
+ *  one → how many photos were added */
+export async function importPhotos(pack, blobFrom) {
+  if (!pack || typeof pack !== 'object' || !pack.days || !pack.blobs) return 0
+  const ok = new Set(POSES.map(p => p.id)), ID = /^[a-z0-9-]{1,40}$/
+  let n = 0
+  for (const [date, d] of Object.entries(pack.days).slice(0, 5000)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !d || typeof d !== 'object') continue
+    const day = { ...(pstate.days[date] || {}) }
+    let added = false
+    for (const [pose, id] of Object.entries(d)) {
+      if (!ok.has(pose) || day[pose] || typeof id !== 'string' || !ID.test(id) || typeof pack.blobs[id] !== 'string') continue
+      await set('ph:' + id, blobFrom(pack.blobs[id]))
+      day[pose] = id; added = true; n++
+    }
+    if (added) { day.t = Date.now(); pstate.days[date] = day }
+  }
+  if (n) await saveIndex()
+  return n
 }

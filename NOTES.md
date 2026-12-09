@@ -634,3 +634,12 @@ weight badges), forCloud() strips without consent, photos never; CONSENT_TEXT pl
 giveConsent / withdrawConsent / healthConsent; prefs.healthSync (default null) syncs with the profile. t10 tests.
 Owner decided later the same day: NO opt-in – health data stays on the phone, always. Consent text/switch removed.
 Legal requirements for that consent: SECURITY.md "Health data in the cloud".
+
+## Backup with a password (Signal-style, Dec 9 2026)
+vault.js: AES-GCM 256, PBKDF2-SHA256 600k, random salt/iv per file, gzip (CompressionStream), file *.inchup
+{ app: 'inchup-vault', v: 1, … }. dataTools.exportLocked(pass) = everything (workouts, weights, measures, plan,
+profile) + photos (packPhotos base64). Import (BackupSection importData) detects the vault, asks the password, wrong
+password / changed file → refused; photos.importPhotos adds only missing days/poses, never replaces, validates
+ids/dates/poses. Password min 8, typed twice, can't be recovered (said in the UI + privacy policy). File size limit
+raised to 250 MB (photos). Tests: t10 (lock/unlock, tamper, salt, photos import) + e2e photos.mjs (download → new
+phone, wrong then right password).

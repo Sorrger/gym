@@ -48,12 +48,18 @@
         <div class="grow"><b>Zapisz kopię do pliku</b><span>Pliki, iCloud albo AirDrop</span></div>
         <ion-icon :icon="chevronForward" class="chev" />
       </button>
+      <button class="row" @click="exportLockedAsk">
+        <span class="sq" style="--c: #5856d6"><ion-icon :icon="lockClosedOutline" /></span>
+        <div class="grow"><b>Kopia z hasłem</b><span>Wszystko, także waga, obwody i zdjęcia</span></div>
+        <ion-icon :icon="chevronForward" class="chev" />
+      </button>
       <button class="row" @click="fileInput.click()">
         <span class="sq" style="--c: #ff9500"><ion-icon :icon="downloadOutline" /></span>
         <div class="grow"><b>Wczytaj kopię z pliku</b><span>Dołącza treningi, niczego nie kasuje</span></div>
         <ion-icon :icon="chevronForward" class="chev" />
       </button>
     </div>
+    <p class="section-foot">Kopia z hasłem jest zaszyfrowana – bez hasła nikt jej nie otworzy, także my. Trzymasz ją, gdzie chcesz (Pliki, iCloud, komputer) i wczytujesz na nowym telefonie. Hasła nie da się odzyskać – zapisz je w bezpiecznym miejscu.</p>
 
     <h3 class="section-title">Arkusz (CSV)</h3>
     <div class="ios-group">
@@ -77,7 +83,7 @@
     <div class="ios-group gap">
       <button class="row danger" @click="askWipe"><div class="grow"><b>Usuń wszystkie moje dane</b><span>Treningi, waga, plan i ustawienia z tego telefonu</span></div></button>
     </div>
-    <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="importData" />
+    <input ref="fileInput" type="file" accept=".json,.inchup,application/json,application/octet-stream" hidden @change="importData" />
     <input ref="csvInput" type="file" accept=".csv,text/csv,text/plain" hidden @change="importCSV" />
   </div>
 </template>
@@ -85,10 +91,10 @@
 <script setup>
 import { LIMITS } from '../../sanitize'
 import { saveFile } from '../../files'
-import { exportAll, askWipe as askWipe2 } from '../../dataTools'
+import { exportAll, exportLocked, askWipe as askWipe2 } from '../../dataTools'
 import { ref, computed } from 'vue'
 import { IonIcon } from '@ionic/vue'
-import { logoGithub, shareOutline, downloadOutline, cloudUploadOutline, cloudDoneOutline, cloudOfflineOutline, arrowUpOutline, arrowDownOutline, chevronForward, gridOutline } from 'ionicons/icons'
+import { logoGithub, shareOutline, downloadOutline, cloudUploadOutline, cloudDoneOutline, cloudOfflineOutline, arrowUpOutline, arrowDownOutline, chevronForward, gridOutline, lockClosedOutline } from 'ionicons/icons'
 import { ask } from '../../dialog'
 import { importAccount } from '../../account'
 import { state, iso, fmtDate, ago, doneSessions, mergeSessions } from '../../store'
@@ -110,6 +116,24 @@ const backupOld = computed(() => !lastBackup.value || (Date.now() - new Date(las
 const syncText = computed(() => (cloud.lastSync ? agoMin(cloud.lastSync, now.value) : '–'))
 function markBackup() { lastBackup.value = iso(new Date()); try { localStorage.setItem('lastBackup', lastBackup.value) } catch {} }
 
+// password dialog → the password or null (cancel)
+async function askPass(title, message) {
+  const res = await ask({ icon: lockClosedOutline, title, message, input: { type: 'password', value: '' },
+    buttons: [{ text: 'Dalej', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  return res.role === 'ok' ? String(res.value || '') : null
+}
+// everything incl. health data and photos, encrypted with the user's own password (vault.js)
+async function exportLockedAsk() {
+  const p1 = await askPass('Kopia z hasłem', 'Wymyśl hasło (min. 8 znaków). Bez niego nikt nie otworzy pliku – także Ty, gdy je zapomnisz.')
+  if (p1 == null) return
+  if (p1.length < 8) { say('Hasło musi mieć co najmniej 8 znaków'); return }
+  const p2 = await askPass('Powtórz hasło', 'Wpisz to samo hasło jeszcze raz.')
+  if (p2 == null) return
+  if (p1 !== p2) { say('Hasła się różnią – spróbuj jeszcze raz'); return }
+  say('Szyfruję kopię…')
+  const r = await exportLocked(p1)
+  if (r !== 'cancel') { markBackup(); say(r === 'shared' ? 'Kopia z hasłem zapisana' : 'Kopia z hasłem pobrana') }
+}
 // one JSON file with everything (shared with Profil)
 async function exportData() {
   const r = await exportAll()
@@ -123,14 +147,21 @@ function importData(e) {
   const r = new FileReader()
   r.onload = async () => {
     try {
-      const d = JSON.parse(String(r.result))
+      let d = JSON.parse(String(r.result)), photos = 0
+      const V = await import('../../vault')
+      if (V.isVault(d)) {
+        const pass = await askPass('Hasło do kopii', 'Wpisz hasło, którym zabezpieczono ten plik.')
+        if (pass == null) { e.target.value = ''; return }
+        try { d = await V.unlock(d, pass) } catch (err) { say(err?.message === 'password' ? 'Złe hasło albo uszkodzony plik' : 'To nie jest plik kopii z tej aplikacji'); e.target.value = ''; return }
+        if (d.photos) { const { importPhotos, initPhotos, pstate } = await import('../../photos'); if (!pstate.loaded) await initPhotos(); photos = await importPhotos(d.photos, V.blobFrom) }
+      }
       if (!d?.sessions) throw 0
       const n = mergeSessions(d.sessions, d.deleted)
       const w = d.weights ? importWeights(d.weights) : 0
       const mz = d.measures ? importMeasures(d.measures) : 0
       if (d.profile) importAccount(d.profile)
       if (d.plan && await importPlan(d.plan)) setTimeout(() => location.reload(), 1500)
-      say('Wczytano ' + n + ' treningów' + (w ? ' i ' + w + ' pomiarów wagi' : '') + (mz ? ' i ' + mz + ' pomiarów obwodów' : ''))
+      say('Wczytano ' + n + ' treningów' + (w ? ' i ' + w + ' pomiarów wagi' : '') + (mz ? ' i ' + mz + ' pomiarów obwodów' : '') + (photos ? ' i ' + photos + ' zdjęć' : ''))
     } catch { say('To nie jest plik kopii z tej aplikacji') }
     e.target.value = ''
   }

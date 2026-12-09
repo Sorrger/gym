@@ -11,12 +11,24 @@ import { ask } from './dialog'
 
 // one JSON file with everything: workouts, weights, measurements, own plan, account + settings
 // → 'shared' | 'downloaded' | 'cancel'; remembers the day for the "last backup" hint
+const allData = async () => ({ app: 'silownia', v: 2, exported: new Date().toISOString(), sessions: state.sessions, deleted: state.deleted, weights: wstate.entries, measures: measuresData(), plan: await planData(), profile: accountData() })
 export async function exportAll() {
-  const json = JSON.stringify({ app: 'silownia', v: 2, exported: new Date().toISOString(), sessions: state.sessions, deleted: state.deleted, weights: wstate.entries, measures: measuresData(), plan: await planData(), profile: accountData() }, null, 1)
+  const json = JSON.stringify(await allData(), null, 1)
   const name = 'silownia-' + iso(new Date()) + '.json'
   const mark = () => { try { localStorage.setItem('lastBackup', iso(new Date())) } catch {} }
   const r = await saveFile(json, name, 'application/json')
   if (r !== 'cancel') mark()
+  return r
+}
+
+// the same + body photos, locked with the user's password (vault.js) → 'shared' | 'downloaded' | 'cancel'
+export async function exportLocked(pass) {
+  const [{ lock, packPhotos }, ph] = await Promise.all([import('./vault'), import('./photos')])
+  if (!ph.pstate.loaded) await ph.initPhotos()
+  const photos = await packPhotos(JSON.parse(JSON.stringify(ph.pstate.days)), ph.photoBlob)
+  const text = await lock({ ...(await allData()), photos }, pass)
+  const r = await saveFile(text, 'inch-up-kopia-' + iso(new Date()) + '.inchup', 'application/octet-stream')
+  if (r !== 'cancel') { try { localStorage.setItem('lastBackup', iso(new Date())) } catch {} }
   return r
 }
 
