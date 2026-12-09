@@ -6,6 +6,7 @@ import { volumeOf, fmtTon } from './stats'
 import { musclesOf } from './muscles'
 import { sessionRecords } from './views/workout/records'
 import { isWork } from './recordRule'
+import { newWith } from './badges'
 import { t, LOC } from './i18n'
 
 // best working set: "60 kg × 8" (most reps at the top weight), "30 s", "12 powt."; done without values = ✓
@@ -33,7 +34,10 @@ export function workoutData(s, now = Date.now()) {
     name: plan.name, color: COLORS[plan.key] || '', date: s.date,
     dateText: new Date(s.date + 'T12:00').toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' }),
     minutes, sets: c.n, vol: volumeOf(s), records: rows.filter(r => r.pr).length, deload: !!s.deload,
-    ex: rows.map(r => ({ name: r.name + (r.label ? ' · ' + r.label : ''), best: bestText(r), n: r.work.filter(isWork).length || (s.ex?.[r.key] || []).filter(x => x.d).length, pr: r.pr })),
+    // records first: a share picture is where a record lives
+    ex: rows.map(r => ({ name: r.name + (r.label ? ' · ' + r.label : ''), best: bestText(r), n: r.work.filter(isWork).length || (s.ex?.[r.key] || []).filter(x => x.d).length, pr: r.pr }))
+      .sort((a, b) => (b.pr ? 1 : 0) - (a.pr ? 1 : 0)),
+    badges: c.n ? newWith(s.id).map(e => ({ title: e.title, name: e.name })) : [],
     main: [...main], help: [...help]
   }
 }

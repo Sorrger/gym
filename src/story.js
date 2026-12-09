@@ -126,6 +126,12 @@ export function workoutSvg(D, { style = 'dark', accent = '#7346f5' } = {}) {
   out.push(`<text x="80" y="470" font-size="${big}" font-weight="900" fill="${c.text}" letter-spacing="-2">${esc(cut(D.name, 20))}</text>`)
   const sub = D.dateText.charAt(0).toUpperCase() + D.dateText.slice(1)
   out.push(`<text x="84" y="535" font-size="40" font-weight="600" fill="${c.muted}">${esc(sub)}</text>`)
+  // a personal badge reached in this workout: a pill on the right of the date line
+  if (D.badges?.length) {
+    const b = cut(t(D.badges[0].name), 22), w = 90 + b.length * 19
+    out.push(`<rect x="${W - 80 - w}" y="497" width="${w}" height="56" rx="28" fill="${c.flat}"/>`)
+    out.push(`<text x="${W - 80 - w / 2}" y="535" font-size="30" font-weight="800" fill="${style === 'light' ? '#fff' : c.bg[1]}" text-anchor="middle">${esc('★ ' + b)}</text>`)
+  }
 
   // trained muscles: main in the accent, helping faded (340 × 232 units)
   const main = new Set(D.main), help = new Set(D.help)

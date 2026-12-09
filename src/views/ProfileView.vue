@@ -38,6 +38,16 @@
           <ion-icon :icon="chevronForward" class="chev" />
         </button>
 
+        <h3 class="grp-h">Odznaki</h3>
+        <button class="card badges-card press" @click="router.push('/tabs/profile/badges')">
+          <div class="bc-row">
+            <BadgeIco v-for="e in recentB" :key="e.id" :ico="e.ico" :c="e.c" :step="e.lbl" />
+            <BadgeIco v-if="!recentB.length" ico="flag" :on="false" />
+          </div>
+          <div class="grow"><b>{{ badgeTotal }} {{ badgeWord }}</b><span>{{ recentB.length ? 'ostatnia: ' + recentB[0].name : 'pierwsza po kilku treningach' }}</span></div>
+          <ion-icon :icon="chevronForward" class="chev" />
+        </button>
+
         <h3 class="grp-h">Konto</h3>
         <button class="card acc-card press" @click="router.push('/settings/account')">
           <span class="acc-ico"><ion-icon :icon="cloudOutline" /></span>
@@ -63,12 +73,15 @@
 </template>
 
 <script setup>
+import BadgeIco from './BadgeIco.vue'
+import { badges as allBadges, earned as earnedBadges } from '../badges'
 import { useScrolled } from '../useScrolled'
 import { computed } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { chevronForward, settingsOutline, person, ribbonOutline, personOutline, flagOutline, locationOutline, resizeOutline, sparklesOutline, cloudOutline } from 'ionicons/icons'
 import { LOC } from '../i18n'
-import { doneSessions } from '../store'
+import { doneSessions, state } from '../store'
+import { prefs } from '../prefs'
 import { cloud } from '../cloud'
 import { account, initials, LEVELS, FOCUS, SEXES, AVATAR_COLORS, focusNow } from '../account'
 
@@ -86,6 +99,11 @@ const aboutRows = computed(() => [
   { t: 'Cel treningowy', i: flagOutline, v: FOCUS.find(f => f.v === (info.value.focus || focusNow()))?.t },
   { t: 'Wzrost', i: resizeOutline, v: info.value.height ? info.value.height + ' cm' : '' }
 ].filter(r => r.v))
+// badges: the last few earned (Profil shows the collection, Start the next one to chase)
+const earnedB = computed(() => { void state.sessions; void prefs.goalHits; void prefs.challenges; return earnedBadges(allBadges()) })
+const recentB = computed(() => earnedB.value.slice(0, 4))
+const badgeTotal = computed(() => earnedB.value.length)
+const badgeWord = computed(() => { const n = badgeTotal.value; return n === 1 ? 'odznaka' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'odznaki' : 'odznak' })
 </script>
 
 <style scoped>
@@ -128,4 +146,9 @@ const aboutRows = computed(() => [
 .soon { flex: none; font-size: 12px; font-weight: 600; color: var(--app-muted); background: var(--app-field); padding: 4px 9px; border-radius: 999px; }
 .chev { color: var(--app-faint); font-size: 18px; flex: none; }
 .dot-warn { width: 9px; height: 9px; border-radius: 50%; background: var(--app-bad); flex: none; }
+.badges-card { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 0 16px; padding: 14px; border: 0; font: inherit; text-align: left; color: var(--ion-text-color); }
+.bc-row { display: flex; gap: 6px; flex: none; }
+.bc-row > :deep(.bdg) { width: 36px; height: 36px; font-size: 17px; }
+.badges-card .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.badges-card .grow span { font-size: 13px; color: var(--app-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

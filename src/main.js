@@ -8,6 +8,7 @@ import Tabs from './views/Tabs.vue'
 import { load, state, ui } from './store'
 import { initCloud } from './cloud'
 import { initWeights } from './weight'
+import { initBadges } from './badges'
 import { initMeasures } from './measures'
 import { initPhotos } from './photos'
 import { initAccount, account, setPref } from './account'
@@ -73,6 +74,7 @@ const router = createRouter({
       { path: 'history', component: () => import('./views/HistoryView.vue') },
       { path: 'weight', redirect: toBody },
       { path: 'profile', component: () => import('./views/ProfileView.vue') },
+      { path: 'profile/badges', component: () => import('./views/BadgesView.vue') },
       { path: 'settings', redirect: '/settings' },
       { path: 'plans', redirect: '/plans' },
       { path: ':rest(.*)', redirect: '/tabs/home' }
@@ -115,6 +117,7 @@ initPlan().then(load).then(() => initAccount().catch(() => {})).then(() => langR
   watch(() => prefs.look, l => adoptLook(l), { deep: true })
   initCloud()
   initWeights()
+  initBadges()
   initMeasures()
   initPhotos()
   dropStrava()

@@ -55,10 +55,9 @@ if ((await p.locator('.s-plus:visible').getAttribute('aria-label')) !== 'Zakońc
 await p.locator('.s-plus:visible').click(); await p.waitForTimeout(500)
 await p.locator('.dlg-btn:visible', { hasText: 'Zakończ przerwę' }).click(); await p.waitForTimeout(500)
 if (await p.locator('.home-stats em.paused:visible').count()) fail('Seria +: break ended')
-// records tile → Postępy, overview, last 4 weeks
-await home(); const n = await p.locator('.r-tile b').innerText(); await p.locator('.r-tile').click(); await p.waitForTimeout(1400)
-const sub = await p.locator('.sub:visible').first().innerText(); console.log('records tile', n, '→', at(), sub)
-if (at() !== '/tabs/progress' || !/4 tygodnie/.test(sub)) fail('records tile opens Postępy for the last 4 weeks')
+// badge tile → Profil → Odznaki
+await home(); await p.locator('.b-tile').click(); await p.waitForTimeout(1400)
+if (at() !== '/tabs/profile/badges' || !(await p.locator('.lad:visible').count())) fail('badge tile opens the badges page', at())
 // the week lives on Start only
 await p.goto('http://localhost:4173/#/tabs/train'); await p.reload(); await p.waitForTimeout(1400)
 if (await p.locator('.wk-chip:visible, .tab-banner.wk:visible').count()) fail('Trening tab: no second week banner')

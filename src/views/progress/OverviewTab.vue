@@ -45,24 +45,22 @@
       </div>
     </div>
 
-    <!-- newest records -->
+    <!-- best set of the exercises that improved lately (records themselves show in the workout and the share picture) -->
     <template v-if="prs.length">
-      <h3 class="section-title">Ostatnie rekordy</h3>
+      <h3 class="section-title">Najlepsze serie</h3>
       <div class="ios-group prs">
-        <button v-for="r in prs" :key="r.key + r.date" class="row press" @click="router.push('/exercise/' + r.day + '/' + r.i)">
+        <button v-for="r in prs" :key="r.key" class="row press" @click="router.push('/exercise/' + r.day + '/' + r.i)">
           <span class="pr-ico" :style="{ '--c': COLORS[PLAN[r.day].key] }"><Ico name="trophy" /></span>
           <div class="grow">
             <b>{{ r.label || r.name }}</b>
-            <span>{{ r.label ? r.name + ' · ' : '' }}{{ prDate(r.date) }}<template v-if="r.n > 1"> · {{ r.n }} {{ recWord(r.n) }} w tym okresie</template></span>
+            <span>{{ r.label ? r.name + ' · ' : '' }}poprawione {{ prDate(r.date) }}</span>
           </div>
           <div class="pr-val num">
-            <b>{{ fmtVal(r.w, r.unit) }}<template v-if="r.unit === 'kg' && r.r"> × {{ r.r }}</template></b>
-            <small v-if="r.kind === 'r'">więcej powt. · było × {{ r.prev }}</small>
-            <small v-else-if="r.prev != null">{{ r.as ? 'pomoc ' : 'było ' }}{{ fmtVal(r.prev, r.unit) }}</small>
+            <b>{{ fmtVal(r.best.w, r.unit) }}<template v-if="r.unit === 'kg' && r.best.r"> × {{ r.best.r }}</template></b>
           </div>
         </button>
         <button class="row press all-prs" @click="router.push('/tabs/progress/records')">
-          <div class="grow"><b>Wszystkie rekordy</b></div><ion-icon :icon="chevronForward" class="chev" />
+          <div class="grow"><b>Wszystkie ćwiczenia</b></div><ion-icon :icon="chevronForward" class="chev" />
         </button>
       </div>
     </template>
@@ -97,7 +95,6 @@ const reps = computed(() => {
   return [{ kind: 'm', key: m, label: cap(new Date(yy, mm - 1, 1).toLocaleDateString(LOC(), { month: 'long' })), avg: rm.avg, n: rm.workouts },
     { kind: 'y', key: y, label: y, avg: ry.avg, n: ry.workouts }]
 })
-const recWord = n => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'rekordy' : 'rekordów')
 const prDate = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'short' })
 const wk = computed(() => { void state.sessions; return weekly(8) })
 const wkMax = computed(() => Math.max(nPlans.value, ...wk.value.map(w => w.n)))

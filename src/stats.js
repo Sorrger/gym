@@ -180,7 +180,7 @@ function planSummary_(day) {
 // [{ key, name, label, unit, kind, w, r, prev, date, day, i, as, n }] – n = records of that exercise in the period,
 // i = index in entriesOf(day, 'all')
 function recentPRs_(limit = 5, days = null) {
-  return prBoard(days).filter(x => x.n > 0).slice(0, limit).map(x => ({ ...x.last, key: x.key, name: x.name, label: x.label, unit: x.unit, day: x.day, i: x.i, as: x.as, n: x.n }))
+  return prBoard(days).filter(x => x.n > 0).slice(0, limit).map(x => ({ ...x.last, key: x.key, name: x.name, label: x.label, unit: x.unit, day: x.day, i: x.i, as: x.as, n: x.n, best: x.best }))
 }
 // every exercise with at least one record, newest record first: its best set ever (heaviest – assisted: least help –
 // and the most reps at it), the newest record, records in the period (days = null → all) and ever

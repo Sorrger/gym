@@ -67,15 +67,20 @@
             <em v-if="wTrend != null" class="wg-s num" :class="weightTone(wTrend)">{{ wTrend > 0 ? '+' : '' }}{{ fmt(wTrend, 2) }} {{ wu() }}/tydz.</em>
             <em v-else class="wg-s">{{ weighedToday ? 'zapisana dziś' : 'dotknij, żeby wpisać' }}</em>
           </div>
-          <div class="wg wg-small press r-tile" role="button" @click="openRecords" aria-label="Rekordy">
-            <div class="wg-top"><StatIco name="trophy" /><span class="wg-l">Rekordy</span></div>
-            <b class="wg-v num">{{ pr30 }}</b><em class="wg-s num">ostatnie 4 tyg.</em>
+          <!-- the next personal badge to chase (records live in the workout, its summary and the share picture) -->
+          <div class="wg wg-small press b-tile" role="button" @click="router.push('/tabs/profile/badges')" aria-label="Odznaki">
+            <div class="wg-top"><BadgeIco v-if="nextB" :ico="nextB.ico" :c="nextB.c" :on="false" :pct="nextB.next.pct" class="b-ico" /><span class="wg-l">Odznaka</span></div>
+            <template v-if="nextB"><b class="wg-v b-name">{{ nextB.name }}</b><em class="wg-s num">{{ nextLine }}</em></template>
+            <template v-else><b class="wg-v num">{{ badgeCount }}</b><em class="wg-s">zdobytych</em></template>
           </div>
           <div v-if="!prefs.weightOn" class="wg wg-small press" role="button" @click="router.push('/tabs/history')">
             <div class="wg-top"><StatIco name="dumbbell" /><span class="wg-l">Treningi</span></div>
             <b class="wg-v num">{{ monthDone }}</b><em class="wg-s num">w tym miesiącu</em>
           </div>
         </div>
+
+        <!-- this month's challenge: shown on Start until a level is picked (then it lives in Odznaki) -->
+        <ChallengeCard v-if="!chNow.target" class="home-chal" />
 
         <button v-if="last && prefs.lastOn" class="card last press" :style="{ '--c': COLORS[PLAN[last.day].key] }" @click="router.push('/session/' + last.id)">
           <span class="plan-ico">{{ PLAN[last.day].abbr }}</span>
@@ -116,6 +121,9 @@ import { weightTone, deloadWords, prefs } from '../prefs'
 import { report, lastMonth } from '../report'
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
 import StatIco from './StatIco.vue'
+import BadgeIco from './BadgeIco.vue'
+import ChallengeCard from './ChallengeCard.vue'
+import { badges, nextUp, earned, challengeOf } from '../badges'
 import { flameLevel } from '../flame'
 import LogoMark from './LogoMark.vue'
 import BodyMap from './BodyMap.vue'
@@ -132,7 +140,7 @@ import { askWeight } from '../weightQuick'
 import PauseSheet from './PauseSheet.vue'
 import StreakSheet from './StreakSheet.vue'
 import { currentPause, endPause } from '../pause'
-import { weekStreak, weekly, overview, volumeOf, fmtTon } from '../stats'
+import { weekStreak, weekly, volumeOf, fmtTon } from '../stats'
 import { sessionRecords } from './workout/records'
 import { skipDay } from '../schedule'
 import { state, activeSession, suggestion, deloadState, doneSessions, counts, iso, offMarks, remove, dropEmptyManual, ago, fmtShort, timeOf } from '../store'
@@ -224,9 +232,16 @@ async function endPauseAsk() {
 // the last finished workout: a quick look back + a way into its details
 const last = computed(() => { void state.sessions; return doneSessions().find(s => s.finished) || null })
 const lastPRs = computed(() => (last.value ? sessionRecords(last.value, entriesOf(last.value.day, last.value)).filter(r => r.pr).length : 0))
-const pr30 = computed(() => { void state.sessions; return overview(28).prs })
-// records tile → Postępy, overview pill, last 4 weeks (the list of recent records is there)
-function openRecords() { ui.ptab = 'all'; ui.period = 28; router.push('/tabs/progress') }
+// badges: the step nearest to being reached, and how far it is
+const allB = computed(() => { void state.sessions; void prefs.goalHits; void prefs.challenges; return badges() })
+const nextB = computed(() => nextUp(allB.value))
+const chNow = computed(() => { void state.sessions; void prefs.challenges; return challengeOf() })
+const badgeCount = computed(() => earned(allB.value).length)
+const nextLine = computed(() => {
+  const b = nextB.value; if (!b) return ''
+  const n = String(b.next.left).replace('.', ',')
+  return b.unit === '%' ? `jeszcze ${n}%` : b.unit === 't' ? `jeszcze ${n} t` : b.unit === 'tygodnie' ? `jeszcze ${n} tyg.` : `jeszcze ${n}`
+})
 const wNow = computed(() => { const l = weightsU.value; return l.length ? smooth(l).at(-1).avg : null })
 const wTrend = computed(() => paceToday(weightsU.value)?.kg ?? null)
 // weight in one tap from Start: dialog right here (details → the Weight page)
@@ -349,6 +364,9 @@ const bSub = computed(() => {
 .wg-v { display: block; margin-top: 8px; font-size: 26px; font-weight: 700; letter-spacing: -.4px; line-height: 1.05; font-family: var(--num-font); white-space: nowrap; }
 .wg-v small { font-size: 14px; color: var(--app-muted); font-weight: 600; margin-left: 2px; letter-spacing: 0; }
 .wg-v.add { color: var(--accent); font-size: 20px; }
+.wg-v.b-name { font-size: 16px; font-family: inherit; white-space: normal; letter-spacing: -.2px; line-height: 1.15; }
+.b-tile .b-ico { width: 28px; height: 28px; font-size: 15px; box-shadow: none; }
+.home-chal { margin-top: 12px; }
 .wg-s.dn { color: var(--app-ok); }
 .wg-s.frozen { color: #5ac8fa; }
 .wg-s.upw { color: var(--app-bad); }

@@ -18,6 +18,11 @@
         <span class="rv num"><b>{{ recVal(r) }}</b><small>{{ recWas(r) }}</small></span>
       </div>
     </div>
+    <!-- personal badges this workout reached -->
+    <div v-if="newB.length" class="nb-card">
+      <div class="nb-head">{{ newB.length === 1 ? 'Nowa odznaka' : 'Nowe odznaki' }}</div>
+      <div v-for="e in newB" :key="e.id" class="nb-row"><BadgeIco :ico="e.ico" :c="e.c" :step="e.lbl" /><span><b>{{ e.title }}</b><small>{{ e.name }}</small></span></div>
+    </div>
     <div class="done-list">
       <div class="done-row" v-for="r in rows" :key="r.key" :class="{ skip: !r.done }">
         <span class="dn">{{ r.name }}<template v-if="r.label"> · {{ r.label }}</template></span>
@@ -50,6 +55,8 @@ import { entriesOf, fmtVal } from '../../plan'
 import { counts } from '../../store'
 import { sessionRecords, recVal, recWas } from './records'
 import { prefs } from '../../prefs'
+import BadgeIco from '../BadgeIco.vue'
+import { newWith } from '../../badges'
 
 const props = defineProps({ s: { type: Object, required: true }, plan: { type: Object, required: true } })
 const emit = defineEmits(['save', 'back'])
@@ -58,6 +65,8 @@ const niceDate = computed(() => new Date(props.s.date + 'T12:00:00').toLocaleDat
 const rows = computed(() => sessionRecords(props.s, entriesOf(props.s.day, props.s)))
 const prs = computed(() => rows.value.filter(r => r.pr))
 const story = ref(false)
+// badge steps this workout reached (the history with it vs without it)
+const newB = computed(() => (c.value.n ? newWith(props.s.id) : []))
 const exDone = computed(() => new Set(rows.value.filter(r => r.done).map(r => r.ex)).size)
 </script>
 
@@ -85,6 +94,12 @@ const exDone = computed(() => new Set(rows.value.filter(r => r.done).map(r => r.
 .dn { min-width: 0; }
 .dw { flex: none; font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .pr { font-size: 10px; font-weight: 700; letter-spacing: .5px; background: #ffd257; color: #3b2a00; border-radius: 6px; padding: 2px 6px; }
+.nb-card { flex: none; margin: 12px 16px 0; border-radius: var(--r-md); padding: 12px 14px; background: var(--app-card); box-shadow: var(--app-shadow); }
+.nb-head { font-size: 13px; font-weight: 700; color: var(--app-muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 10px; }
+.nb-row { display: flex; align-items: center; gap: 12px; padding: 6px 0 10px; }
+.nb-row span { display: flex; flex-direction: column; }
+.nb-row b { font-size: 15px; }
+.nb-row small { font-size: 13px; color: var(--app-muted); }
 .rec-card { flex: none; margin: 14px 16px 0; border-radius: var(--r-md); padding: 12px 14px 6px; color: #3b2a00;
   background: linear-gradient(135deg, #ffe58a, #ffc93c); box-shadow: 0 8px 24px rgba(0,0,0,.18); animation: pop .5s ease-out .15s both; }
 .rec-head { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 16px; margin-bottom: 4px; }

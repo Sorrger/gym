@@ -1,10 +1,10 @@
 <template>
   <ion-page>
-    <div class="mini-bar" :class="{ on: scrolled }"><button class="mb-back press" @click="goBack" aria-label="Wróć"><ion-icon :icon="chevronBack" /></button><span>Rekordy</span></div>
+    <div class="mini-bar" :class="{ on: scrolled }"><button class="mb-back press" @click="goBack" aria-label="Wróć"><ion-icon :icon="chevronBack" /></button><span>Najlepsze serie</span></div>
     <ion-content :fullscreen="true" :scroll-events="true" @ionScroll="onScroll">
       <header class="big-head sub-page">
         <button class="back press" @click="goBack"><ion-icon :icon="chevronBack" /> Postępy</button>
-        <h1 class="t-large">Rekordy</h1>
+        <h1 class="t-large">Najlepsze serie</h1>
         <p class="sub">{{ rows.length ? 'Najlepsza seria każdego ćwiczenia' : 'Pojawią się, gdy pobijesz swój wynik' }}</p>
       </header>
       <div class="page">

@@ -20,6 +20,15 @@
         <div><span>Treningów</span><b class="num">{{ pts.length }}</b></div>
       </div>
 
+      <!-- the exercise's best set ever (records themselves live in the workout, its summary and the share picture) -->
+      <div v-if="bestSet" class="card best-set">
+        <div class="card-title">Najlepsza seria</div>
+        <div class="bs-row">
+          <div><b class="num">{{ bestSet.main }}</b><span>{{ fmtShort(bestSet.date) }}</span></div>
+          <div v-if="bestSet.e1"><b class="num">{{ bestSet.e1 }}</b><span>szac. maks. na 1 powt.</span></div>
+        </div>
+      </div>
+
       <div class="card chart-card">
         <div class="card-title">{{ UNITS[unit].best }}</div>
         <div v-show="pts.length" class="chart-wrap"><canvas ref="cv"></canvas></div>
@@ -88,6 +97,19 @@ const pts = computed(() => {
   return out
 })
 const rows = computed(() => pts.value.slice().reverse())
+// heaviest working set (assisted: least help) with the most reps at it; kg also the estimated 1-rep max (Epley)
+const bestSet = computed(() => {
+  void state.sessions
+  let b = null, e1 = 0
+  const sh = v => fmtNum(unit.value === 'kg' ? toU(v) : v) + ' ' + UNITS[unit.value].short
+  for (const s of sorted()) for (const x of (s.ex?.[name.value] || [])) {
+    if (!x.d || x.w == null || x.t === 'w') continue
+    if (!b || (as.value ? x.w < b.w : x.w > b.w) || (x.w === b.w && (x.r || 0) > (b.r || 0))) b = { w: x.w, r: x.r, date: s.date }
+    if (unit.value === 'kg' && !as.value && x.r && x.t !== 'd') e1 = Math.max(e1, x.w * (1 + x.r / 30))
+  }
+  if (!b) return null
+  return { main: sh(b.w) + (unit.value === 'kg' && b.r ? ' × ' + b.r : ''), date: b.date, e1: e1 ? sh(Math.round(e1 * 2) / 2) : '' }
+})
 const best = computed(() => (as.value ? Math.min : Math.max)(...pts.value.map(p => p.w)))
 const last = computed(() => pts.value[pts.value.length - 1]?.w)
 // since the first workout, light weeks left out (lighter on purpose); for assisted pull-ups less help = better
@@ -151,4 +173,9 @@ onBeforeUnmount(() => chart?.destroy())
 .r-right b { font-size: 20px; font-weight: 700; }
 .r-right small { color: var(--app-muted); }
 .r-right .pr-tag { margin-right: 4px; }
+.best-set .bs-row { display: flex; gap: 24px; padding: 2px 0 4px; }
+.best-set .bs-row div { display: flex; flex-direction: column; }
+.best-set b { font-size: 24px; font-weight: 800; color: #d99a00; }
+.ion-palette-dark .best-set b { color: #ffc93c; }
+.best-set span { font-size: 12.5px; color: var(--app-muted); }
 </style>
