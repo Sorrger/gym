@@ -169,9 +169,12 @@ export function prefill(g, n, deload, self = null, date = null) {
   // same unit only (kg sets carry reps; a plan edited kg ↔ reps must not prefill 60 kg as 60 reps)
   const fits = arr => (g.unit === 'kg') === arr.some(x => x.r != null)
   // newest workouts with this exercise; a single weaker one or one during a break is skipped (offday.js), like the coach does
+  // a past workout (added later, or an exercise added to it from History) starts from what came BEFORE it, like the coach
+  const at = date || state.sessions[self]?.date || null
   const find = key => {
     const all = []
     for (const o of sorted()) {
+      if (at && o.date > at) continue
       if (o.id === self || o.deload || o.easy || !(o.ex?.[key] || []).some(x => x.w != null) || !fits(o.ex[key])) continue
       all.push({ date: o.date, sets: o.ex[key].filter(x => x.d && x.w != null && x.t !== 'w'), raw: o.ex[key], rng: o.rng?.[key] })
       if (all.length >= 5) break

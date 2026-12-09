@@ -36,21 +36,31 @@ async function findGist() {
   return ''
 }
 
+// one GET of the gist returns ALL its files: coming back to the app, the workouts, weights and measurements each read
+// it – share one download for a few seconds (an upload drops it, so a read after a write is fresh)
+let gistGet = null, gistAt = 0
+function getGist() {
+  if (!gistGet || Date.now() - gistAt > 8000) { gistAt = Date.now(); gistGet = api('/gists/' + cloud.gistId); gistGet.catch(() => { gistGet = null }) }
+  return gistGet
+}
+const gistChanged = () => { gistGet = null }
 // other files in the same gist (weights, plan, profile, measures)
 export async function readGistFile(name) {
   if (!cloud.token || !cloud.gistId) return null
-  const g = await api('/gists/' + cloud.gistId)
+  const g = await getGist()
   const f = g.files?.[name]
   if (!f) return null
   return JSON.parse(f.truncated ? await (await fetch(f.raw_url)).text() : f.content)
 }
 export async function writeGistFile(name, data) {
   if (!cloud.token || !cloud.gistId) throw new Error('Najpierw połącz kopię z GitHub')
+  gistChanged()
   await api('/gists/' + cloud.gistId, { method: 'PATCH', body: JSON.stringify({ files: { [name]: { content: JSON.stringify(data, null, 1) } } }) })
+  gistChanged()
 }
 
 async function readGist() {
-  const g = await api('/gists/' + cloud.gistId)
+  const g = await getGist()
   const f = g.files?.[FILE]
   if (!f) return null
   const text = f.truncated ? await (await fetch(f.raw_url)).text() : f.content
@@ -78,8 +88,10 @@ export async function syncNow({ leaving = false } = {}) {
     // keepalive lets the upload finish when iOS suspends the app, but only for bodies under 64 KB
     const ka = leaving && body.length < 60000 ? { keepalive: true } : {}
     if (cloud.gistId) {
+      gistChanged()
       try { await api('/gists/' + cloud.gistId, { method: 'PATCH', body: JSON.stringify({ files }), ...ka }) }
       catch (e) { if (!/dostępu/.test(e.message)) throw e; cloud.gistId = '' } // gist deleted on GitHub: make a new one
+      finally { gistChanged() }
     }
     if (!cloud.gistId) {
       const g = await api('/gists', { method: 'POST', body: JSON.stringify({ description: 'Gym – kopia treningów (automatyczna)', public: false, files }) })

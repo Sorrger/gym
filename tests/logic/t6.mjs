@@ -391,3 +391,18 @@ globalThis.T6 = { n, fails }
   const d = T.DEFAULT_LOOK, inch = T.THEMES.find(t => t.id === 'inchup')
   const good = d.skin === 'classic' && d.style === 'classic' && d.accent === 'violet' && d.mode === 'system' && inch.style === d.style && inch.accent === d.accent && T.ACCENTS.find(a => a.id === 'violet').light === '#7346f5'
   globalThis.T6.n++; if (!good) { globalThis.T6.fails++; console.log('FAIL theme: one classic default look (= the Inch Up colours)') } else console.log('ok   theme: one classic default look (= the Inch Up colours)') }
+// prefill of a past workout uses only what came before it; a streak longer than 2 years keeps counting
+{ const { store: S, stats: St } = await import('./b.mjs')
+  let k = 0, kn = 0; const okk = (c, m, x) => { k++; if (!c) { kn++; console.log('FAIL', m, x ?? '') } else console.log('ok  ', m) }
+  const keep = { ...S.state.sessions }; for (const id of Object.keys(S.state.sessions)) delete S.state.sessions[id]
+  const G = { key: 'Face pull na wyciągu', name: 'Face pull na wyciągu', unit: 'kg', target: '3 × 12-15', sets: 3 }
+  const add = (id, date, w) => { S.state.sessions[id] = { id, day: 1, date, started: Date.parse(date + 'T18:00'), finished: true, ex: { [G.key]: [{ w, r: 12, d: true }] } } }
+  add('a', '2026-10-01', 20); add('b', '2026-11-01', 30)
+  okk(S.prefill(G, 1, false, null, '2026-10-15')[0].w === 20 && S.prefill(G, 1, false, null, '2026-11-15')[0].w === 30, 'prefill: a past day starts from the workout before it, not a later one')
+  for (const id of Object.keys(S.state.sessions)) delete S.state.sessions[id]
+  const now = new Date()
+  for (let w = 0; w < 130; w++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - w * 7); const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); add('w' + w, iso, 20) }
+  const st = St.weekStreak(1, [])
+  okk(st >= 129, 'streak: 130 weeks in a row is not capped at 104', st)
+  for (const id of Object.keys(S.state.sessions)) delete S.state.sessions[id]; Object.assign(S.state.sessions, keep)
+  globalThis.T6.n += k; globalThis.T6.fails += kn }

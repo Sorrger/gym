@@ -93,7 +93,7 @@ export function saveProfile({ nick, username, info }) {
 export function setInfo(k, v) {
   const info = { ...account.info }
   if (v === '' || v == null) delete info[k]; else info[k] = typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, 40) : v
-  account.info = info; account.updated = Date.now(); save(); syncAccount()
+  account.info = info; account.updated = Date.now(); save(); syncSoon()
 }
 // training goal lives in the profile (info.focus); the weight goal (prefs.goal) follows it
 export const GOAL_OF = { fat: 'cut', muscle: 'bulk', recomp: 'maintain', strength: 'maintain', fit: 'maintain' }
@@ -102,7 +102,10 @@ export function setFocus(v) { setInfo('focus', v); if (v && GOAL_OF[v]) setPref(
 // the profile goal, or one guessed from an older weight goal
 export const focusNow = () => { const f = account.info?.focus; return f && GOAL_OF[f] === prefs.goal ? f : FOCUS_OF[prefs.goal] || f || '' }
 // change one preference (per account; goes to the backup like the nickname)
-export function setPref(k, v) { prefs[k] = v; account.updated = Date.now(); save(); syncAccount() }
+// a slider or several switches in a row = one upload a few seconds later, not one per change (the phone saves at once)
+let syncT = 0
+const syncSoon = () => { clearTimeout(syncT); syncT = setTimeout(syncAccount, 3000) }
+export function setPref(k, v) { prefs[k] = v; account.updated = Date.now(); save(); syncSoon() }
 export const initials = n => (String(n || '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase()
 
 // placeholder for the future: returns a message for the UI until a backend exists

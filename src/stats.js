@@ -286,15 +286,19 @@ export function planMuscleSets() {
 // weeks in a row with at least `need` trainings; the current week adds once it gets there, never breaks the streak
 // pauses (injury, illness, holiday: [{ from, to|null }]) freeze it: a short week that touches a pause is skipped
 function weekStreak_(need = 1, pauses = []) {
-  const w = weekly(104), k = Math.max(1, need || 1), today = iso(new Date())
+  const k = Math.max(1, need || 1), today = iso(new Date())
   const paused = x => (pauses || []).some(p => p.from < x.to && (p.to || today) >= x.from)
-  let n = 0, i = w.length - 1
-  if (w[i].n >= k) n++
-  for (i--; i >= 0; i--) {
+  // 2 years of weeks first; a streak that reaches back that far looks further (it used to stop at 104)
+  for (let len = 104; ; len *= 2) {
+    const w = weekly(len)
+    let n = 0, i = w.length - 1, broke = false
     if (w[i].n >= k) n++
-    else if (!paused(w[i])) break
+    for (i--; i >= 0; i--) {
+      if (w[i].n >= k) n++
+      else if (!paused(w[i])) { broke = true; break }
+    }
+    if (broke || len >= 1664) return n
   }
-  return n
 }
 
 export const prEvents = memo(prEvents_)
