@@ -28,10 +28,10 @@ export const amountText = (l, v) => (l.unit === 't' ? tonsText(v) : l.unit === '
 export const LADDERS = [
   { id: 'workouts', name: 'Regularność', ico: 'dumbbell', c: '#0a84ff', steps: [10, 25, 50, 100, 250, 500, 1000], word: n => `${n} treningów`, unit: 'treningi' },
   { id: 'streak', name: 'Seria', ico: 'flame', c: '#ff6b00', steps: [1, 4, 8, 16, 26, 52, 104], word: n => (FLAMES.find(f => f.from === n)?.name || '') + (FLAMES.find(f => f.from === n) ? ' · ' : '') + `${n} ${n === 1 ? 'tydzień' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'tygodnie' : 'tygodni'} z rzędu`, unit: 'tygodnie' },
-  { id: 'strength', name: 'Siła od startu', ico: 'chart', c: '#34c759', steps: [5, 10, 20, 35, 50], word: n => `+${n}% siły`, unit: '%' },
-  { id: 'lift', name: 'Siła w ćwiczeniu', ico: 'chart', c: '#30b0c7', steps: [10, 25, 50, 100], word: n => `+${n}% w jednym ćwiczeniu`, unit: '%' },
-  { id: 'records', name: 'Rekordzista', ico: 'trophy', c: '#d99a00', steps: [10, 50, 100, 250], word: n => `${n} rekordów`, unit: 'rekordy' },
-  { id: 'tons', name: 'Tony w sumie', ico: 'dumbbell', c: '#af52de', steps: [10, 50, 100, 250, 500, 1000], word: n => `${tonsText(n)} podniesione`, unit: 't' },
+  { id: 'gains', name: 'Siła od startu', ico: 'chart', c: '#34c759', steps: [5, 10, 20, 35, 50], word: n => `+${n}% siły`, unit: '%' },
+  { id: 'lifts', name: 'Siła w ćwiczeniu', ico: 'chart', c: '#30b0c7', steps: [10, 25, 50, 100], word: n => `+${n}% w jednym ćwiczeniu`, unit: '%' },
+  { id: 'prs', name: 'Rekordzista', ico: 'trophy', c: '#d99a00', steps: [10, 25, 50, 100, 250, 500], word: n => `${n} rekordów ciężaru`, unit: 'rekordy' },
+  { id: 'tonnes', name: 'Tony w sumie', ico: 'dumbbell', c: '#af52de', steps: [25, 100, 250, 500, 1000, 2500, 5000], word: n => `${tonsText(n)} podniesione`, unit: 't' },
   { id: 'fullweek', name: 'Pełny tydzień', ico: 'calendar', c: '#5856d6', steps: [1, 5, 12, 26, 52], word: n => `${n} ${n === 1 ? 'pełny tydzień' : 'pełnych tygodni'} planu`, unit: 'tygodnie' },
   { id: 'comeback', name: 'Powrót', ico: 'heart', c: '#ff2d55', steps: [1, 3, 5, 10], word: n => (n === 1 ? 'Pierwszy powrót po przerwie' : `${n} powrotów po przerwie`), unit: 'powroty' },
   { id: 'weight', name: 'Cel wagi', ico: 'scale', c: '#0f9f7a', steps: [1, 2, 3, 5], word: n => (n === 1 ? 'Cel wagi osiągnięty' : `${n} cele wagi`), unit: 'cele' },
@@ -72,12 +72,15 @@ function streakEvents(list, need) {
 const lastIn = (list, mon) => { const to = addDays(mon, 7); let d = mon; for (const s of list) if (s.date >= mon && s.date < to) d = s.date; return d }
 
 // Strength steps must not come from the start-up noise, so for every exercise:
-// • the start = the BEST of its first SETTLE workouts (the first ones are light: learning the movement, a beginner,
-//   someone back at the gym, a new exercise) – it counts only from the workout after them;
+// • the start = the BEST of its first 4 weeks (at least SETTLE workouts): the first ones are light – learning the
+//   movement, a beginner, someone back at the gym, a new exercise, and the coach starting below the real working
+//   weight – it counts only from the workout after that;
 // • a value counts only once it is held: the lower of two workouts in a row (one lucky day or a typo isn't a step);
 // • light weeks, comeback steps and workouts during an injury break of that exercise are left out.
 // A returning lifter can't re-earn steps by getting back to old numbers: steps only rise above the best value so far.
-export const SETTLE = 3
+export const SETTLE = 3, SETTLE_DAYS = 28
+/** how many of the first workouts form the start: all in the first 4 weeks, at least SETTLE */
+const settled = vals => Math.max(SETTLE, vals.filter(x => x.date < addDays(vals[0].date, SETTLE_DAYS)).length)
 function liftSeries(list, g) {
   const vals = []
   for (const s of list) {
@@ -85,12 +88,23 @@ function liftSeries(list, g) {
     const v = strengthVal(g, s.ex?.[g.key])
     if (v != null && v > 0) vals.push({ date: s.date, v })
   }
-  if (vals.length <= SETTLE) return null
-  const base = Math.max(...vals.slice(0, SETTLE).map(x => x.v))
-  return { base, vals: vals.slice(SETTLE).map((x, i, a) => ({ date: x.date, v: Math.min(x.v, i ? a[i - 1].v : base), raw: x.v })) }
+  const k = settled(vals)
+  if (vals.length <= k) return null
+  const base = Math.max(...vals.slice(0, k).map(x => x.v))
+  return { base, vals: vals.slice(k).map((x, i, a) => ({ date: x.date, v: Math.min(x.v, i ? a[i - 1].v : base), raw: x.v })) }
 }
 // strength since start: every workout vs each exercise's settled start, average of the last 4 (like strengthTrend)
 function strengthEvents(list) {
+  // per exercise: how many of its first workouts are the start (see settled)
+  const firstAt = {}, need = {}
+  for (const s of list) {
+    if (s.deload || s.offApp) continue
+    for (const g of entriesOf(s.day, s)) {
+      if (s.ramp?.[g.key] || inPause(s.date, g.key) || !(strengthVal(g, s.ex?.[g.key]) > 0)) continue
+      if (!firstAt[g.key]) firstAt[g.key] = s.date
+      if (s.date < addDays(firstAt[g.key], SETTLE_DAYS)) need[g.key] = (need[g.key] || 0) + 1
+    }
+  }
   const seen = {}, base = {}, prev = {}, per = [], out = []
   for (const s of list) {
     if (s.deload || s.offApp) continue
@@ -99,7 +113,7 @@ function strengthEvents(list) {
       const v = s.ramp?.[g.key] || inPause(s.date, g.key) ? null : strengthVal(g, s.ex?.[g.key])
       if (v == null || !(v > 0)) continue
       const n = seen[g.key] = (seen[g.key] || 0) + 1
-      if (n <= SETTLE) { base[g.key] = Math.max(base[g.key] || 0, v); prev[g.key] = base[g.key]; continue }
+      if (n <= Math.max(SETTLE, need[g.key] || 0)) { base[g.key] = Math.max(base[g.key] || 0, v); prev[g.key] = base[g.key]; continue }
       rel.push(Math.min(v, prev[g.key]) / base[g.key]); prev[g.key] = v
     }
     if (!rel.length) continue
@@ -122,7 +136,7 @@ function liftEvents(list) {
 }
 function recordEvents(list) {
   const all = []
-  for (const g of allGroups(list)) for (const e of recordsOf(g.key, g)) all.push(e.date)
+  for (const g of allGroups(list)) for (const e of recordsOf(g.key, g)) if (e.kind !== 'r') all.push(e.date)
   return all.sort().map((date, i) => ({ date, v: i + 1 }))
 }
 function tonsEvents(list) { let t = 0; return list.map(s => ({ date: s.date, v: Math.round((t += volumeOf(s)) / 100) / 10 })) }
@@ -171,7 +185,7 @@ function weightEvents() { return (prefs.goalHits || []).map((h, i) => ({ date: h
 const rising = ev => { const out = []; let top = -Infinity; for (const e of ev) if (e.v > top) { top = e.v; out.push(e) } return out }
 
 // ---- monthly challenge: the person picks the level, the target comes from their own last months ----
-export const LEVELS = [{ v: 'easy', t: 'Lekkie', d: 'mniej niż zwykle – np. po kontuzji albo w gorący miesiąc' }, { v: 'normal', t: 'Jak zwykle', d: 'trochę więcej niż Twoja średnia' }, { v: 'hard', t: 'Ambitne', d: 'więcej niż w Twoim najlepszym miesiącu' }]
+export const LEVELS = [{ v: 'easy', t: 'Lekkie', d: 'mniej niż zwykle – np. po kontuzji albo w gorący miesiąc' }, { v: 'normal', t: 'Jak zwykle', d: 'tyle, ile średnio robisz w miesiącu' }, { v: 'hard', t: 'Ambitne', d: 'więcej niż w Twoim najlepszym miesiącu' }]
 export const monthKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1)
 const monthCount = (list, m) => list.filter(s => s.date.startsWith(m)).length
 /** targets for the month `m` from the months before it (workouts per month) */
@@ -183,7 +197,7 @@ export function challengeTargets(m = monthKey(), list = sorted().filter(counted)
   const base = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : perWeek * 4
   const best = Math.max(0, ...prev)
   const easy = Math.max(2, Math.round(base * 0.75))
-  const normal = Math.max(easy + 1, Math.ceil(base * 1.05))
+  const normal = Math.max(easy + 1, Math.round(base))
   const hard = Math.max(normal + 1, best + 1, Math.ceil(base * 1.25))
   return { easy, normal, hard, base: Math.round(base * 10) / 10, best }
 }
@@ -222,7 +236,7 @@ export function badges(without = null, { kept = true } = {}) {
   // the lift closest to its next step = the one to chase
   let chase = null
   for (const x of lifts.values()) {
-    const v = x.ev.at(-1).v, nx = LADDER.lift.steps.find(n => n > v)
+    const v = x.ev.at(-1).v, nx = LADDER.lifts.steps.find(n => n > v)
     if (nx != null && (!chase || nx - v < chase.left)) chase = { name: x.g.label || x.g.name, key: x.g.key, left: Math.round((nx - v) * 10) / 10, step: nx, v }
   }
   const liftAll = [...lifts.values()].flatMap(x => x.ev.map(e => ({ ...e, key: x.g.key })))
@@ -231,10 +245,10 @@ export function badges(without = null, { kept = true } = {}) {
   const out = [
     ladderOf(LADDER.workouts, workoutsEvents(list), {}, K),
     ladderOf(LADDER.streak, streakEvents(list, need), {}, K),
-    ladderOf(LADDER.strength, strengthEvents(list), {}, K),
-    ladderOf(LADDER.lift, liftEv, { best: bestLift ? { name: bestLift.g.label || bestLift.g.name, v: bestLift.ev.at(-1).v } : null, chase }, K),
-    ladderOf(LADDER.records, without ? recordEventsWithout(without, list) : recordEvents(list), {}, K),
-    ladderOf(LADDER.tons, tonsEvents(list), {}, K),
+    ladderOf(LADDER.gains, strengthEvents(list), {}, K),
+    ladderOf(LADDER.lifts, liftEv, { best: bestLift ? { name: bestLift.g.label || bestLift.g.name, v: bestLift.ev.at(-1).v } : null, chase }, K),
+    ladderOf(LADDER.prs, without ? recordEventsWithout(without, list) : recordEvents(list), {}, K),
+    ladderOf(LADDER.tonnes, tonsEvents(list), {}, K),
     ladderOf(LADDER.fullweek, fullWeekEvents(list), {}, K),
     ladderOf(LADDER.comeback, comebackEvents(list), {}, K),
     ladderOf(LADDER.weight, weightEvents(), {}, K),
@@ -245,7 +259,7 @@ export function badges(without = null, { kept = true } = {}) {
 // records without one workout: the records of the others, counted again without it
 function recordEventsWithout(id, list) {
   const all = []
-  for (const g of allGroups(list)) for (const e of recordsOf(g.key, g)) if (e.id !== id) all.push(e.date)
+  for (const g of allGroups(list)) for (const e of recordsOf(g.key, g)) if (e.id !== id && e.kind !== 'r') all.push(e.date)
   return all.sort().map((date, i) => ({ date, v: i + 1 }))
 }
 /** every step earned so far, newest first: [{ id, n, name, date, c, ico }] */

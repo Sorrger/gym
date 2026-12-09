@@ -55,7 +55,7 @@ const num = v => String(v).replace('.', ',')
 const short = stepLabel
 function nextText(l) {
   if (!l.next) return 'Wszystkie szczeble zdobyte'
-  if (l.id === 'lift' && l.chase) return `Najbliżej: ${l.chase.name} – jeszcze ${num(l.chase.left)}% do +${l.chase.step}%`
+  if (l.id === 'lifts' && l.chase) return `Najbliżej: ${l.chase.name} – jeszcze ${num(l.chase.left)}% do +${l.chase.step}%`
   if (l.id === 'weight') return prefs.goalKg ? 'Dojdź do wagi docelowej (Postępy → Ciało)' : 'Ustaw wagę docelową w Postępach → Ciało'
   if (l.id === 'challenge') return 'Ukończ wyzwanie miesiąca'
   if (l.id === 'comeback') return 'Po przerwie wróć do swoich ciężarów krok po kroku'
