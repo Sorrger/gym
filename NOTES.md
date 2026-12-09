@@ -673,3 +673,8 @@ what stays on the phone. Privacy policy: legal-basis line added. t10 checks priv
 - e2e `start` suite (pinned clock, fresh user). Research doc for stores / database / notifications / widgets:
   Docs artifact "Inch Up – sklepy, baza danych, powiadomienia i widżety" (Capacitor + Firebase stays; local
   notifications; Live Activity for the rest timer first; Codemagic for iOS builds; Google Play 12 testers × 14 days).
+
+## Start-up screen (Dec 10 2026)
+index.html #boot: icon + "Inch Up" under it (light/dark), shown only while the app loads – no extra waiting
+(Apple: the launch screen should be quick, not a branding pause). The store app will use the same look as its native
+splash (Capacitor splash-screen, Android 12+ shows the icon anyway).

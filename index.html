@@ -18,12 +18,14 @@
 <body>
   <!-- start screen until the app is drawn (a cold start after the phone was locked showed only black) -->
   <style>
-    #boot { position: fixed; inset: 0; z-index: 100001; display: grid; place-items: center; background: #f2f2f7; transition: opacity .3s; }
+    #boot { position: fixed; inset: 0; z-index: 100001; display: grid; place-items: center; align-content: center; gap: 14px; background: #f2f2f7; transition: opacity .3s; }
     #boot img { width: 88px; height: 88px; border-radius: 22px; }
+    #boot b { font: 800 22px/1 -apple-system, system-ui, sans-serif; letter-spacing: -.3px; color: #1c1c1e; }
+    html.boot-dark #boot b { color: #f2f2f7; }
     #boot.gone { opacity: 0; pointer-events: none; }
     html.boot-dark #boot { background: #000; }
   </style>
-  <div id="boot" aria-hidden="true"><img src="icon-192.png" alt=""></div>
+  <div id="boot" aria-hidden="true"><img src="icon-192.png" alt=""><b>Inch Up</b></div>
   <div id="app"></div>
   <div class="sb-scrim" aria-hidden="true"></div>
   <!-- rescue screen if the app does not start (plain script, works even when the app files are broken) -->
