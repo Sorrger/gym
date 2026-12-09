@@ -594,3 +594,21 @@ Already clear: coach tips (each says why), superseria dialog, warm-up card, sett
 - SECURITY.md: spam plan (App Check, Google/Apple only, budget alert, Spark = no bill), owner 2-step sign-in,
   prompt-injection rules for a future AI coach, GDPR checklist for the cloud stage (health data consent art. 9, EU
   region, controller, age 16, deletion, store privacy forms).
+
+## Research: what goes wrong in apps like this (Dec 9 2026) → our status
+- Firestore rules "auth != null" only (any user reads all) / open test-mode rules → ours: owner-only, emulator-tested.
+- Surprise bills: loops writing the same doc, reading whole collections on every open, rules reads are billed;
+  budget alerts only notify. → stay on Spark (no card = no bill), calm() throttle, pull only `srv > lastPull`.
+- Offline sync: last-write-wins loses edits made on two phones at once; partial syncs. → per-record LWW + tombstones,
+  idempotent setDoc per record; accepted risk: the same workout edited on two phones offline → newer edit wins.
+- iPhone WKWebView / Capacitor: "Connection to Indexed Database server lost" (iOS 17+), hybrid apps losing IndexedDB
+  on low storage / iOS updates. → idb-keyval 6.3 reopens; NEW: failed saves retry by themselves (1–16 s, t10);
+  the cloud copy is the real safety net; consider @capacitor-community/sqlite for the store app.
+- signInWithPopup doesn't work inside Capacitor → native plugin (@capacitor-firebase/authentication) – planned.
+- App Store 4.2 "just a website" rejections for WebView apps → the store build needs real native value:
+  Apple Health (workouts, weight), rest-timer notification on the lock screen, haptics, widget / Live Activity.
+- Gym-app reviews: data lost after updates / new app version without history, watch sync gaps, crashes.
+  → never-overwrite rules, schema migrations, rescue screen, export; Health sync later.
+- GDPR fines: consent not specific about which health data (Finland), health consent bundled with marketing (Italy,
+  €1.5M), forced transfer outside the EU (noyb vs Fitbit). → consent screen listing each data type, separate,
+  no marketing, EU region, app fully usable without the cloud.

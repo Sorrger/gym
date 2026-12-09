@@ -1,6 +1,6 @@
 // Data from outside (backup file, CSV, cloud, later the database) can't break or take over the app (sanitize.js):
 // special keys, absurd numbers, wrong types, huge sizes, colours that are really CSS.
-const { sanitizeM: Z, store, prefsM, plan } = await import('./b.mjs')
+const { sanitizeM: Z, store, prefsM, plan, idb } = await import('./b.mjs')
 const { state } = store
 let n = 0, fails = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : '') } else if (process.env.VERBOSE) console.log('ok  ', m) }
@@ -33,5 +33,17 @@ const before = plan.PLAN.length, keep = { ...state.sessions }
 const added = store.mergeSessions({ ...evil, 'bad-day': { date: '2026-12-02', day: 999999999, started: 1764700000000, ex: {} } }, {})
 ok(added === 1 && plan.PLAN.length <= 20 && !({}).hacked, 'merging a poisoned backup adds only the good workout, the plan list stays small', [added, plan.PLAN.length, before])
 for (const k of Object.keys(state.sessions)) if (!(k in keep)) delete state.sessions[k]
+
+// iPhone drops the storage connection now and then: a failed save is retried by itself, not only at the next change
+{ const id = 'retry-1'
+  state.sessions[id] = { id, date: '2026-12-03', day: 0, ex: { A: [{ w: 50, r: 8, d: true }] }, started: 1764800000000, finished: true, updated: 1764800000001 }
+  const warn = console.warn; console.warn = () => {}
+  idb.fail.next = 2
+  await store.saveNow(true)
+  ok(!idb.mem.has('s:' + id), 'retry: the first save failed (simulated)')
+  await new Promise(r => setTimeout(r, 3300)) // retries after 1 s (fails again) and 2 s
+  ok(idb.mem.has('s:' + id), 'retry: the workout is on disk after the automatic retries, with no further change')
+  console.warn = warn
+  delete state.sessions[id]; await store.saveNow(true) }
 
 globalThis.T10 = { n, fails }

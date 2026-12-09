@@ -114,8 +114,14 @@ export function saveNow(full = false) {
   if (put.length) jobs.push(setMany(put))
   if (gone.length) jobs.push(delMany(gone))
   if (del !== savedDeleted) { savedDeleted = del; jobs.push(set('deleted', JSON.parse(del))) }
-  return Promise.all(jobs).catch(e => { console.warn(e); saved.clear(); seen.clear(); savedDeleted = '' }) // failed: write everything next time
+  return Promise.all(jobs).then(() => { saveFails = 0 }).catch(e => {
+    // failed (iPhone sometimes drops the storage connection; idb-keyval reopens it): write everything again soon,
+    // not only at the next change – 1, 2, 4, 8, 16 s
+    console.warn(e); saved.clear(); seen.clear(); savedDeleted = ''
+    if (saveFails < 5) setTimeout(() => saveNow(true), 1000 * 2 ** saveFails++)
+  })
 }
+let saveFails = 0
 // remove a workout and remember that it was deleted (see state.deleted)
 export function forget(id) { delete state.sessions[id]; state.deleted[id] = Date.now() }
 // what can change: deletions, the list of workouts, everything inside open workouts, and `updated` of finished ones
