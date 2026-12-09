@@ -49,6 +49,24 @@ Before the first upload to Firebase:
 5. Store listings: App Store privacy labels (health & fitness, identifiers), Google Play data-safety form.
 6. Not a medical device: the coach gives general training suggestions (already in "Zdrowie i bezpieczeństwo").
 
+## Health data in the cloud – the rules (Dec 9 2026, `src/privacy.js`, tests t10)
+Default: the cloud gets the workouts; health data (weight, measurements, calories, injury/illness breaks, pain
+marks, sex/height/goal, weight badges) stays on the phone; body photos NEVER leave. With consent the health data
+syncs too. Every upload must go through `forCloud(kind, data, healthConsent(prefs))`.
+A valid consent (GDPR art. 9(2)(a) + art. 7 + 8, Washington MHMDA) is:
+1. **Explicit** – its own screen with a switch/button that starts OFF; never a pre-ticked box, never inside the terms.
+2. **Specific + informed** – lists each data type (`HEALTH_LIST_PL/EN`), who (Dawid Polczyk), where (Firebase, EU
+   region), why (only to run the app for the user), no sale/ads/sharing, how to withdraw (`CONSENT_TEXT`).
+3. **Free** – the app works fully without it (no feature locked behind it); not bundled with anything else.
+4. **Provable** – `prefs.healthSync = { v, at, lang }`; the text version `CONSENT_V` identifies what was agreed.
+5. **Withdrawable as easily** – one switch in Settings → Privacy; withdrawal deletes the cloud copy
+   (`toDeleteOnWithdraw`) and keeps `at` as proof.
+6. **16+** – age confirmed at sign-up (consent age in Poland; under 16 → no cloud health data).
+Besides consent, with health data in the cloud: Firebase data processing terms accepted + EU location
+(`europe-central2` Warsaw), a one-page record of processing (art. 30 – the small-company exemption doesn't cover
+health data) and a short risk note (DPIA-style), breach → UODO within 72 h + users (and FTC for US users),
+access only via the owner rules, no admin reading user data.
+
 ## Store submission checklist (legal, Dec 9 2026)
 Public pages (built from src/legal.js, both languages): `privacy.html` (privacy policy URL), `healthdata.html`
 (separate consumer-health-data policy – Washington My Health My Data Act wants its own link in the app AND on the

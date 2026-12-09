@@ -1,6 +1,6 @@
 // Data from outside (backup file, CSV, cloud, later the database) can't break or take over the app (sanitize.js):
 // special keys, absurd numbers, wrong types, huge sizes, colours that are really CSS.
-const { sanitizeM: Z, store, prefsM, plan, idb } = await import('./b.mjs')
+const { sanitizeM: Z, store, prefsM, plan, idb, privacyM: PV } = await import('./b.mjs')
 const { state } = store
 let n = 0, fails = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : '') } else if (process.env.VERBOSE) console.log('ok  ', m) }
@@ -45,5 +45,25 @@ for (const k of Object.keys(state.sessions)) if (!(k in keep)) delete state.sess
   ok(idb.mem.has('s:' + id), 'retry: the workout is on disk after the automatic retries, with no further change')
   console.warn = warn
   delete state.sessions[id]; await store.saveNow(true) }
+
+// the cloud gate: without consent health data never leaves the phone; photos never at all
+{ const P = { goal: 'cut', goalKg: 75, pauses: [{ why: 'injury', area: ['shoulder'] }], kcalLog: [{ kcal: 2000 }], badges: { 'workouts:10': 'd', 'weight:1': 'd' }, units: 'kg' }
+  const prof = { nick: 'D', info: { sex: 'm', height: 180, focus: 'fat', color: '#fff' }, prefs: P }
+  const off = PV.forCloud('profile', prof, false)
+  ok(off.prefs.goalKg === undefined && off.prefs.pauses === undefined && off.prefs.kcalLog === undefined && off.prefs.goal === undefined && off.prefs.units === 'kg', 'no consent: weight goal, breaks, calories stay on the phone, other settings go', off.prefs)
+  ok(off.info.height === undefined && off.info.sex === undefined && off.info.color === '#fff' && off.nick === 'D', 'no consent: height / sex / goal out of the profile, the rest stays')
+  ok(off.prefs.badges['weight:1'] === undefined && off.prefs.badges['workouts:10'], 'no consent: the weight-goal badge stays on the phone')
+  ok(prof.prefs.goalKg === 75 && prof.info.height === 180, 'the phone\'s own data is not changed by the gate')
+  ok(PV.forCloud('weights', { '2026-12-01': { kg: 80 } }, false) === null && PV.forCloud('measures', {}, false) === null, 'no consent: weight and measurements never leave')
+  ok(PV.forCloud('photos', {}, true) === null && PV.forCloud('photos', {}, false) === null, 'photos never leave, even with consent')
+  const w = PV.forCloud('sessions', { id: 'a', ex: {}, pain: { Bench: true } }, false)
+  ok(w.pain === undefined && w.id === 'a', 'no consent: pain marks are cut from workouts, the workout goes')
+  ok(PV.forCloud('weights', { x: 1 }, true)?.x === 1 && PV.forCloud('profile', prof, true).prefs.goalKg === 75, 'with consent: everything except photos')
+  ok(!PV.healthConsent({}) && PV.healthConsent({ healthSync: { v: PV.CONSENT_V, at: 1 } }) && !PV.healthConsent({ healthSync: { v: PV.CONSENT_V, at: 1, off: true } }) && !PV.healthConsent({ healthSync: { v: 0, at: 1 } }), 'consent: only for the current list, withdrawn = none')
+  ok(PV.HEALTH.prefs.every(k => k in prefsM.DEFAULT_PREFS), 'every health setting on the list really exists (the list is not stale)', PV.HEALTH.prefs.filter(k => !(k in prefsM.DEFAULT_PREFS)))
+  ok(prefsM.DEFAULT_PREFS.healthSync === null, 'consent is off by default')
+  ok(PV.HEALTH_LIST_PL.length === PV.HEALTH_LIST_EN.length && PV.CONSENT_TEXT.pl.body.includes('cofniesz') && PV.CONSENT_TEXT.en.body.includes('Withdraw'), 'consent screen: every item listed in both languages, says how to withdraw')
+  const c = PV.giveConsent('pl'); ok(PV.healthConsent({ healthSync: c }) && !PV.healthConsent({ healthSync: PV.withdrawConsent(c) }) && PV.withdrawConsent(c).at === c.at, 'consent record: given → valid, withdrawn → not, the original time is kept as proof')
+  ok(Z.cleanPrefs({ healthSync: c }, prefsM.DEFAULT_PREFS).healthSync?.v === PV.CONSENT_V, 'the consent record survives the sync filter (same answer on every phone)') }
 
 globalThis.T10 = { n, fails }

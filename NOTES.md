@@ -627,3 +627,10 @@ the provider name (UŚUDE art. 5) – asked Dec 9.
   protection. Heart rate removed from the texts (Strava gone – the app stores none) and from the Historia hint.
 - vite.config.js legalPages(): builds docs/privacy.html, healthdata.html, terms.html, health.html, support.html
   (static, no scripts) for the store listings. e2e units.mjs checks them. Store checklist in SECURITY.md.
+
+## Cloud gate for health data (Dec 9 2026)
+privacy.js: HEALTH list (kinds weights/measures/photos, session.pain, prefs goal…pauses, info sex/height/focus,
+weight badges), forCloud() strips without consent, photos never; CONSENT_TEXT pl/en + HEALTH_LIST, CONSENT_V,
+giveConsent / withdrawConsent / healthConsent; prefs.healthSync (default null) syncs with the profile. t10 tests.
+Owner decided (Dec 9): default = workouts in the cloud, health data only on the phone; opt-in switch for the rest.
+Legal requirements for that consent: SECURITY.md "Health data in the cloud".
