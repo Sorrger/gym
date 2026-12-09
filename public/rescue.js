@@ -6,6 +6,11 @@
   'use strict'
   var en = false
   try { en = localStorage.getItem('lang') === 'en' } catch (e) { /* private mode */ }
+  // start screen (#boot in index.html) in the app's own light / dark until the app is drawn
+  try {
+    var mode = (JSON.parse(localStorage.getItem('look') || '{}') || {}).mode || 'system'
+    if (mode === 'dark' || (mode === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('boot-dark')
+  } catch (e) { /* no storage */ }
   var T = en
     ? { title: 'The app did not start', text: 'Your workouts are safe on this phone. Try again first. If that does not help, repair the app – it downloads the app files again, your data stays.',
       again: 'Try again', repair: 'Repair the app', save: 'Save a copy of my data', saving: 'Saving…', saved: 'Copy saved', none: 'No data on this phone', err: 'Details: ' }
@@ -49,7 +54,7 @@
     var box = document.createElement('div')
     box.id = 'rescue'
     box.setAttribute('role', 'alertdialog')
-    box.style.cssText = 'position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;' +
+    box.style.cssText = 'position:fixed;inset:0;z-index:100002;display:flex;align-items:center;justify-content:center;padding:24px;' +
       'font:16px/1.45 -apple-system,system-ui,sans-serif;background:' + (dark ? '#000;color:#fff' : '#f2f2f7;color:#000')
     var card = document.createElement('div')
     card.style.cssText = 'max-width:420px;width:100%'

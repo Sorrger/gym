@@ -30,7 +30,7 @@ import { phaseAt } from '../anim/model'
 import { draw, poseAt, setFigure } from '../anim/rig'
 import { isFemale } from '../account'
 
-const props = defineProps({ scene: { type: Object, required: true }, label: { type: String, default: '' } })
+const props = defineProps({ scene: { type: Object, required: true }, label: { type: String, default: '' }, still: Boolean }) // still = one frame (list thumbnails)
 const box = computed(() => props.scene.box || { x: 0, y: 0, w: 380, h: 250 })
 const vb = computed(() => `${box.value.x} ${box.value.y} ${box.value.w} ${box.value.h}`)
 const k380 = computed(() => box.value.w / 380)
@@ -43,7 +43,7 @@ const parts = ref(frameAt(props.scene.rig ? 0.6 : 0))
 const phase = ref('')
 let raf = 0
 onMounted(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (props.still || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const t0 = performance.now()
   const tick = now => {
     const { k, label } = phaseAt(props.scene.phases, now - t0)

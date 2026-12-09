@@ -848,6 +848,7 @@ export const EN = {
   "Ostatnie 4 tygodnie": "Last 4 weeks",
   "Ostatnie rekordy": "Latest records",
   "Wszystkie rekordy": "All records",
+  "Każdy sprzęt": "Any equipment",
   "3 mies.": "3 mo.",
   "najlepsza seria": "best set",
   "Najlepsza seria każdego ćwiczenia": "The best set of every exercise",

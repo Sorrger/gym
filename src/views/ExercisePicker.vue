@@ -33,6 +33,11 @@
           <button class="gchip press" :class="{ on: !grp }" @click="grp = ''">Wszystkie</button>
           <button v-for="g in GROUPS" :key="g.k" class="gchip press" :class="{ on: grp === g.k }" @click="grp = grp === g.k ? '' : g.k">{{ g.pl }}</button>
         </div>
+        <!-- equipment: only exercises that can be done with it (the option is picked on the next screen too) -->
+        <div class="ep-groups ep-eq">
+          <button class="gchip press" :class="{ on: !eqF }" @click="eqF = ''">Każdy sprzęt</button>
+          <button v-for="k in EQ_KEYS" :key="k" class="gchip press" :class="{ on: eqF === k }" @click="eqF = eqF === k ? '' : k">{{ AXES.eq.v[k][0] }}</button>
+        </div>
         <div class="ep-list">
           <button class="ep-new press" @click="startMake"><ion-icon :icon="add" /> Utwórz własne ćwiczenie</button>
           <template v-if="ownShown.length">
@@ -45,7 +50,8 @@
           <template v-for="sec in shown" :key="sec.k">
             <h4>{{ sec.pl }}</h4>
             <button v-for="b in sec.items" :key="b.id" class="ep-row press" @click="choose(b)">
-              <span><b>{{ b.pl }}</b><small v-if="lang === 'pl' ? b.aka : b.akaEn" class="aka" data-no-tr>{{ lang === 'pl' ? 'potocznie: ' + b.aka : 'also called: ' + b.akaEn }}</small><small>{{ eqText(b) }}</small></span><ion-icon :icon="chevronForward" />
+              <ExThumb :id="b.id" :sel="thumbSel(b)" :mod="scenesMod" />
+              <span class="ep-txt"><b>{{ b.pl }}</b><small v-if="lang === 'pl' ? b.aka : b.akaEn" class="aka" data-no-tr>{{ lang === 'pl' ? 'potocznie: ' + b.aka : 'also called: ' + b.akaEn }}</small><small>{{ eqText(b) }}</small></span><ion-icon :icon="chevronForward" />
             </button>
           </template>
           <p v-if="!shown.length && !ownShown.length" class="ep-empty">Nic nie znaleziono. Utwórz własne ćwiczenie przyciskiem na górze.</p>
@@ -87,13 +93,14 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch } from 'vue'
+import { ref, reactive, computed, watch, shallowRef } from 'vue'
 import { IonModal, IonIcon } from '@ionic/vue'
 import { close, chevronBack, chevronForward, add, trashOutline } from 'ionicons/icons'
 import { BASES, GROUPS, AXES, axesOf, fullSel, compose, catalogEN, byName, howOf } from '../catalog'
 import { MUSCLE_NAMES } from '../muscles'
 import { lang, addPhrases } from '../i18n'
 import BodyMap from './BodyMap.vue'
+import ExThumb from './ExThumb.vue'
 import { ask } from '../dialog'
 
 const props = defineProps({ open: Boolean, color: String, current: { type: String, default: '' },
@@ -102,7 +109,13 @@ const emit = defineEmits(['close', 'pick', 'delOwn'])
 addPhrases(catalogEN())
 
 const UNIT_TEXT = { kg: 'Ciężar (kg)', reps: 'Powtórzenia', s: 'Czas (s)' }
-const q = ref(''), grp = ref('')
+const q = ref(''), grp = ref(''), eqF = ref('')
+// equipment chips: the kinds the catalogue really uses, most common first
+const EQ_KEYS = (() => { const n = {}; for (const b of BASES) for (const k of b.o.eq) n[k] = (n[k] || 0) + 1; return Object.keys(n).sort((a, b) => n[b] - n[a]) })()
+// thumbnails: the animation module loads with the first open
+/** @type {import('vue').ShallowRef<any>} */
+const scenesMod = shallowRef(null)
+const thumbSel = b => (eqF.value && b.o.eq.includes(eqF.value) ? fullSel(b, { eq: eqF.value }) : fullSel(b))
 /** @type {import('vue').Ref<any>} */
 const base = ref(null)
 /** @type {Record<string, string>} */
@@ -110,7 +123,8 @@ const sel = reactive({})
 // opening for an exercise from the catalogue starts on its own options, so it can be tweaked
 watch(() => props.open, o => {
   if (!o) return
-  q.value = ''; grp.value = ''; making.value = false
+  if (!scenesMod.value) import('../anim/scenes').then(m => { scenesMod.value = m }).catch(() => {})
+  q.value = ''; grp.value = ''; eqF.value = ''; making.value = false
   const c = props.current && byName(props.current.trim())
   if (c) { choose(c.base); for (const k of Object.keys(sel)) delete sel[k]; Object.assign(sel, fullSel(c.base, c.sel)) } else base.value = null
 })
@@ -121,7 +135,7 @@ const shown = computed(() => {
   const words = fold(q.value.trim()).split(/\s+/).filter(Boolean)
   const hit = b => words.every(w => fold(b.pl + ' ' + b.en + ' ' + (b.aka || '') + ' ' + (b.akaEn || '') + ' ' + (b.k || '')).includes(w))
   return GROUPS.filter(g => !grp.value || g.k === grp.value)
-    .map(g => ({ ...g, items: BASES.filter(b => b.g === g.k && hit(b)) }))
+    .map(g => ({ ...g, items: BASES.filter(b => b.g === g.k && hit(b) && (!eqF.value || b.o.eq.includes(eqF.value))) }))
     .filter(g => g.items.length)
 })
 /** @type {import('vue').ComputedRef<any[]>} */
@@ -161,7 +175,7 @@ const eqText = b => b.o.eq.map(k => AXES.eq.v[k][0]).join(', ')
 
 function choose(b) {
   for (const k of Object.keys(sel)) delete sel[k]
-  Object.assign(sel, fullSel(b))
+  Object.assign(sel, eqF.value && b.o.eq.includes(eqF.value) ? fullSel(b, { eq: eqF.value }) : fullSel(b))
   base.value = b
 }
 function setOpt(ax, k) { const s = fullSel(base.value, { ...sel, [ax]: k }); for (const x of Object.keys(sel)) delete sel[x]; Object.assign(sel, s) }
@@ -197,6 +211,9 @@ function pick() { const r = res.value; emit('pick', { name: r.name, unit: r.unit
 .ex-sheet .ep-row small { display: block; margin-top: 2px; color: var(--app-muted); font-size: 13px; line-height: 1.3; }
 .ex-sheet .ep-row small.aka { color: var(--ion-text-color); opacity: .6; }
 .ex-sheet .ep-row ion-icon { color: var(--app-muted); flex: none; }
+.ex-sheet .ep-row .ep-txt { flex: 1; min-width: 0; }
+.ex-sheet .ep-eq { padding-top: 0; }
+.ex-sheet .ep-eq .gchip { font-size: 13px; padding: 6px 11px; }
 .ex-sheet .ep-empty { color: var(--app-muted); text-align: center; margin-top: 30px; }
 .ex-sheet .ep-axis { margin: 10px 0 4px; }
 .ex-sheet .ep-axis .lbl { display: block; font-size: 13px; color: var(--app-muted); margin: 0 4px 6px; }

@@ -379,3 +379,10 @@ globalThis.T6 = { n, fails }
   okk(kbM.typesText({ tagName: 'TEXTAREA', dataset: {} }) && kbM.typesText({ tagName: 'INPUT', type: 'search', dataset: {} }), 'keyboard: textarea + search open the keyboard')
   okk(!kbM.typesText({ tagName: 'INPUT', type: 'text', dataset: { numpad: '' } }) && !kbM.typesText({ tagName: 'INPUT', type: 'checkbox', dataset: {} }) && !kbM.typesText(null), 'keyboard: own keypad / checkbox / nothing → no keyboard')
   globalThis.T6.n += k; globalThis.T6.fails += kn }
+// coming back to the app: the top page left invisible by an interrupted transition is shown again, pages under it stay
+{ const { wakeM } = await import('./b.mjs')
+  const el = () => { const c = new Set(['ion-page', 'ion-page-invisible']); return { classList: { remove: k => c.delete(k), has: k => c.has(k) } } }
+  const under = el(), top = el(), parent = { lastElementChild: top }; under.parentElement = parent; top.parentElement = parent
+  const n = wakeM.unhidePages({ querySelectorAll: () => [under, top] })
+  const good = n === 1 && !top.classList.has('ion-page-invisible') && under.classList.has('ion-page-invisible')
+  globalThis.T6.n++; if (!good) { globalThis.T6.fails++; console.log('FAIL wake: only the top hidden page is shown again') } else console.log('ok   wake: only the top hidden page is shown again') }

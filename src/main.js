@@ -33,6 +33,7 @@ import { vNum, installNumpad } from './numpad'
 import { dropStrava } from './legacyCleanup'
 import { installNoSwipe } from './noswipe'
 import { installKeyboard } from './keyboard'
+import { installWake, unhidePages } from './wake'
 import './theme.css'
 
 const toBody = () => { ui.ptab = 'body'; ui.btab = 'weight'; return '/tabs/progress' }
@@ -98,11 +99,7 @@ initUpdater()
 const needsWelcome = () => { try { if (localStorage.getItem('onboarded')) return false } catch { return false }
   return !Object.keys(state.sessions).length && !account.nick }
 // safety net: a page must never stay invisible after navigation (black screen on the phone)
-router.afterEach(() => setTimeout(() => {
-  document.querySelectorAll('ion-router-outlet > .ion-page.ion-page-invisible:not(.ion-page-hidden)').forEach(el => {
-    if (el === el.parentElement.lastElementChild) el.classList.remove('ion-page-invisible')
-  })
-}, 900))
+router.afterEach(() => setTimeout(() => unhidePages(), 900))
 router.beforeEach(to => {
   if (to.path !== '/welcome' && !to.path.startsWith('/legal/') && needsWelcome()) return '/welcome'
   if (to.path === '/welcome' && !needsWelcome()) return '/tabs/home'
@@ -128,6 +125,9 @@ initPlan().then(load).then(() => initAccount().catch(() => {})).then(() => langR
     app.mount('#app')
     installNoSwipe()
     installKeyboard()
+    installWake()
+    document.getElementById('boot')?.classList.add('gone')
+    setTimeout(() => document.getElementById('boot')?.remove(), 400)
     installNumpad()
     window.__appReady = true // public/rescue.js: the app is on screen
     initI18n()
