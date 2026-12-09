@@ -24,7 +24,7 @@ const pl = {
       ['Osoby spoza Polski', 'Te same zasady obowiązują wszędzie. Mieszkańcy UE, EOG, Wielkiej Brytanii i Szwajcarii mają prawa z RODO; mieszkańcy stanów USA z przepisami o prywatności (np. Kalifornia, Waszyngton, Kolorado, Wirginia) – prawa z tych przepisów, w tym do wglądu i usunięcia. Nie sprzedajemy danych ani nie używamy ich do reklam, nikomu ich nie przekazujemy.'],
       ['Dzieci', 'Apka jest dla osób od 16 lat. Nie zbieramy świadomie danych dzieci.'],
       ['Bezpieczeństwo', 'Apka działa tylko przez szyfrowane połączenia, nie wczytuje cudzych skryptów, a dane z plików sprawdza przed wczytaniem. Zdjęcia można zablokować kodem. Gdyby doszło do wycieku danych, które trafiłyby do nas, powiadomimy Cię i właściwe organy zgodnie z prawem.'],
-      ['Zmiany', 'Gdy pojawi się konto w chmurze (logowanie Google/Apple), ta polityka się zmieni, a apka zapyta o osobną zgodę na dane o zdrowiu, zanim cokolwiek wyśle na serwer. O zmianach informujemy w apce; data wersji jest u góry.']
+      ['Zmiany', 'Gdy pojawi się konto w chmurze (logowanie Google/Apple), do chmury trafią tylko treningi, plan i zwykłe ustawienia. Dane o zdrowiu i zdjęcia zawsze zostaną wyłącznie w Twoim telefonie (dlatego nie wpisuj spraw zdrowotnych w notatkach do treningu – notatki są częścią treningu). Przed uruchomieniem kont ta polityka zostanie uzupełniona; o zmianach informujemy w apce, data wersji jest u góry.']
     ]
   },
   healthdata: {
@@ -81,7 +81,7 @@ const en = {
       ['Outside Poland', 'The same rules apply everywhere. Residents of the EU, EEA, UK and Switzerland have their GDPR rights; residents of US states with privacy laws (e.g. California, Washington, Colorado, Virginia) have the rights under those laws, including access and deletion. We don’t sell data, don’t use it for ads and don’t pass it on to anyone.'],
       ['Children', 'The app is for people aged 16 and over. We don’t knowingly collect children’s data.'],
       ['Security', 'The app uses encrypted connections only, loads no third-party scripts and checks data from files before loading it. Photos can be locked with a code. If data that reached us were ever breached, we would notify you and the authorities as the law requires.'],
-      ['Changes', 'When cloud accounts arrive (Google/Apple sign-in), this policy will change and the app will ask for separate consent for health data before sending anything to a server. We announce changes in the app; the version date is at the top.']
+      ['Changes', 'When cloud accounts arrive (Google/Apple sign-in), only workouts, the plan and ordinary settings will go to the cloud. Health data and photos will always stay on your phone only (so don’t write health matters in workout notes – notes are part of the workout). This policy will be updated before accounts start; we announce changes in the app, the version date is at the top.']
     ]
   },
   healthdata: {

@@ -632,5 +632,5 @@ the provider name (UŚUDE art. 5) – asked Dec 9.
 privacy.js: HEALTH list (kinds weights/measures/photos, session.pain, prefs goal…pauses, info sex/height/focus,
 weight badges), forCloud() strips without consent, photos never; CONSENT_TEXT pl/en + HEALTH_LIST, CONSENT_V,
 giveConsent / withdrawConsent / healthConsent; prefs.healthSync (default null) syncs with the profile. t10 tests.
-Owner decided (Dec 9): default = workouts in the cloud, health data only on the phone; opt-in switch for the rest.
+Owner decided later the same day: NO opt-in – health data stays on the phone, always. Consent text/switch removed.
 Legal requirements for that consent: SECURITY.md "Health data in the cloud".
