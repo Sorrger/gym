@@ -41,8 +41,8 @@
         <h3 class="grp-h">Odznaki</h3>
         <button class="card badges-card press" @click="router.push('/tabs/profile/badges')">
           <div class="bc-row">
-            <BadgeIco v-for="e in recentB" :key="e.id" :ico="e.ico" :c="e.c" :step="e.lbl" />
-            <BadgeIco v-if="!recentB.length" ico="flag" :on="false" />
+            <BadgeIco v-for="e in recentB" :key="e.id" :ico="e.ico" :c="e.c" :tier="e.tier" size="sm" />
+            <BadgeIco v-if="!recentB.length" ico="flag" :on="false" size="sm" />
           </div>
           <div class="grow"><b>{{ badgeTotal }} {{ badgeWord }}</b><span>{{ recentB.length ? 'ostatnia: ' + recentB[0].name : 'pierwsza po kilku treningach' }}</span></div>
           <ion-icon :icon="chevronForward" class="chev" />
@@ -148,7 +148,7 @@ const badgeWord = computed(() => { const n = badgeTotal.value; return n === 1 ? 
 .dot-warn { width: 9px; height: 9px; border-radius: 50%; background: var(--app-bad); flex: none; }
 .badges-card { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 0 16px; padding: 14px; border: 0; font: inherit; text-align: left; color: var(--ion-text-color); }
 .bc-row { display: flex; gap: 6px; flex: none; }
-.bc-row > :deep(.bdg) { width: 36px; height: 36px; font-size: 17px; }
+.bc-row { gap: 4px; }
 .badges-card .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .badges-card .grow span { font-size: 13px; color: var(--app-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

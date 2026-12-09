@@ -21,7 +21,7 @@
     <!-- personal badges this workout reached -->
     <div v-if="newB.length" class="nb-card">
       <div class="nb-head">{{ newB.length === 1 ? 'Nowa odznaka' : 'Nowe odznaki' }}</div>
-      <div v-for="e in newB" :key="e.id" class="nb-row"><BadgeIco :ico="e.ico" :c="e.c" :step="e.lbl" /><span><b>{{ e.title }}</b><small>{{ e.name }}</small></span></div>
+      <div v-for="e in newB" :key="e.id" class="nb-row"><BadgeIco :ico="e.ico" :c="e.c" :tier="e.tier" :step="e.lbl" size="lg" fresh /><span><b>{{ e.title }}</b><small>{{ e.name }}</small></span></div>
     </div>
     <div class="done-list">
       <div class="done-row" v-for="r in rows" :key="r.key" :class="{ skip: !r.done }">

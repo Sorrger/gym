@@ -2,7 +2,7 @@
 <template>
   <div class="card chal" :class="{ ok: ch.ok }">
     <div class="ch-top">
-      <BadgeIco ico="flag" c="#ff9500" :on="ch.ok" :pct="ch.target ? Math.min(1, ch.done / ch.target) : 0" />
+      <BadgeIco ico="flag" c="#ff9500" :on="ch.ok" :tier="7" :pct="ch.target ? Math.min(1, ch.done / ch.target) : 0" />
       <div class="grow">
         <b>Wyzwanie: {{ monthName }}</b>
         <span v-if="!ch.target">Wybierz poziom – cel liczę z Twoich ostatnich miesięcy</span>

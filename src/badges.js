@@ -8,7 +8,7 @@ import { watch } from 'vue'
 import { entriesOf, visiblePlans } from './plan'
 import { weights, smooth } from './weight'
 import { setPref } from './account'
-import { sorted, iso } from './store'
+import { sorted, iso, dataRev } from './store'
 import { prefs } from './prefs'
 import { plansGroups, recordsOf, strengthVal, volumeOf } from './stats'
 import { FLAMES } from './flame'
@@ -121,6 +121,17 @@ export function initBadges() {
     const h = goalHit(weights.value, smooth)
     if (h && !(prefs.goalHits || []).some(x => Math.abs(x.kg - h.kg) < 0.05)) setPref('goalHits', [...(prefs.goalHits || []), h])
   }, { immediate: true })
+  // every step earned goes into the account (prefs.badges = { 'ladder:step': date }, synced with the profile → the
+  // database later): a step never disappears, even when old workouts are deleted or the history comes from elsewhere
+  watch(() => [dataRev.value, prefs.goalHits?.length, JSON.stringify(prefs.challenges || {})], () => { keepEarned() }, { immediate: true })
+}
+/** adds steps earned from the history that the account doesn't hold yet; returns how many */
+export function keepEarned() {
+  const have = prefs.badges || {}, add = {}
+  for (const e of earned(badges(null, { kept: false }))) if (!have[e.id]) add[e.id] = e.date
+  if (!Object.keys(add).length) return 0
+  setPref('badges', { ...have, ...add })
+  return Object.keys(add).length
 }
 function weightEvents() { return (prefs.goalHits || []).map((h, i) => ({ date: h.date, v: i + 1 })).sort((a, b) => a.date.localeCompare(b.date)) }
 
@@ -159,15 +170,17 @@ function challengeEvents(list) {
 }
 
 // ---- the whole picture ----
-function ladderOf(l, ev, extra = {}) {
+function ladderOf(l, ev, extra = {}, kept = null) {
   const value = ev.length ? ev.at(-1).v : 0
-  const tiers = l.steps.map(n => ({ n, name: l.word(n), date: ev.find(e => e.v >= n)?.date || null }))
+  // a step earned once stays (also kept with the account: prefs.badges), even if the history changes later
+  const tiers = l.steps.map(n => ({ n, name: l.word(n), date: ev.find(e => e.v >= n)?.date || kept?.[l.id + ':' + n] || null }))
   const got = tiers.filter(t => t.date), next = tiers.find(t => !t.date) || null
   const prevN = got.length ? got.at(-1).n : 0
   return { ...l, value, tiers, got: got.length, next: next ? { ...next, left: Math.max(0, Math.round((next.n - value) * 10) / 10), pct: Math.max(0, Math.min(1, (value - prevN) / (next.n - prevN))) } : null, ...extra }
 }
 /** every ladder with its tiers (date earned or null) and the next step; without = a workout to leave out (what's new) */
-export function badges(without = null) {
+export function badges(without = null, { kept = true } = {}) {
+  const K = kept ? prefs.badges || {} : null
   const list = sorted().filter(s => s.id !== without && counted(s)).reverse()
   const need = prefs.streakWeek || visiblePlans().length || 1
   const lifts = liftEvents(list)
@@ -183,16 +196,16 @@ export function badges(without = null) {
   // per step: the first date ANY exercise reached it
   const liftEv = rising(liftAll.sort((a, b) => a.date.localeCompare(b.date)))
   const out = [
-    ladderOf(LADDER.workouts, workoutsEvents(list)),
-    ladderOf(LADDER.streak, streakEvents(list, need)),
-    ladderOf(LADDER.strength, strengthEvents(list)),
-    ladderOf(LADDER.lift, liftEv, { best: bestLift ? { name: bestLift.g.label || bestLift.g.name, v: bestLift.ev.at(-1).v } : null, chase }),
-    ladderOf(LADDER.records, without ? recordEventsWithout(without) : recordEvents()),
-    ladderOf(LADDER.tons, tonsEvents(list)),
-    ladderOf(LADDER.fullweek, fullWeekEvents(list)),
-    ladderOf(LADDER.comeback, comebackEvents(list)),
-    ladderOf(LADDER.weight, weightEvents()),
-    ladderOf(LADDER.challenge, challengeEvents(list))
+    ladderOf(LADDER.workouts, workoutsEvents(list), {}, K),
+    ladderOf(LADDER.streak, streakEvents(list, need), {}, K),
+    ladderOf(LADDER.strength, strengthEvents(list), {}, K),
+    ladderOf(LADDER.lift, liftEv, { best: bestLift ? { name: bestLift.g.label || bestLift.g.name, v: bestLift.ev.at(-1).v } : null, chase }, K),
+    ladderOf(LADDER.records, without ? recordEventsWithout(without) : recordEvents(), {}, K),
+    ladderOf(LADDER.tons, tonsEvents(list), {}, K),
+    ladderOf(LADDER.fullweek, fullWeekEvents(list), {}, K),
+    ladderOf(LADDER.comeback, comebackEvents(list), {}, K),
+    ladderOf(LADDER.weight, weightEvents(), {}, K),
+    ladderOf(LADDER.challenge, challengeEvents(list), {}, K)
   ]
   return out
 }
@@ -205,12 +218,12 @@ function recordEventsWithout(id) {
 /** every step earned so far, newest first: [{ id, n, name, date, c, ico }] */
 /** a step as a short label on the medal: 10, +25%, 50 t */
 export const stepLabel = (l, n) => (l.unit === '%' ? '+' + n + '%' : l.unit === 't' ? n + ' t' : String(n))
-export const earned = list => list.flatMap(l => l.tiers.filter(t => t.date).map(t => ({ id: l.id + ':' + t.n, ladder: l.id, n: t.n, lbl: stepLabel(l, t.n), name: t.name, date: t.date, c: l.c, ico: l.ico, title: l.name })))
+export const earned = list => list.flatMap(l => l.tiers.map((t, i) => ({ t, i })).filter(x => x.t.date).map(({ t, i }) => ({ id: l.id + ':' + t.n, ladder: l.id, n: t.n, tier: i + 1, lbl: stepLabel(l, t.n), name: t.name, date: t.date, c: l.c, ico: l.ico, title: l.name })))
   .sort((a, b) => b.date.localeCompare(a.date))
 /** steps this workout earned (compared with the history without it) */
 export function newWith(id) {
-  const before = new Set(earned(badges(id)).map(e => e.id))
-  return earned(badges()).filter(e => !before.has(e.id))
+  const before = new Set(earned(badges(id, { kept: false })).map(e => e.id))
+  return earned(badges(null, { kept: false })).filter(e => !before.has(e.id))
 }
 /** the step closest to being reached (for Start): the ladder whose next step is nearest by share */
 export function nextUp(list = badges()) {

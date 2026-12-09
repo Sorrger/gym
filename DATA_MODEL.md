@@ -18,7 +18,7 @@ Today the cloud is the user's own secret GitHub Gist; next it is **Firebase (Fir
 | Workout | `s:<id>` | gym-backup.json `sessions` | `users/{uid}/sessions/{id}` | `updated`; tombstone doc `{ del: true, updated }` |
 | Deleted workouts | `deleted` (id → time) | gym-backup.json `deleted` | same docs as above (`del: true`) | time of delete |
 | Plan + own exercises + ids + renames | `plan` | gym-plan.json | `users/{uid}/meta/plan` | `t` |
-| Profile + preferences (+ `info`: name, level, focus, gym, height, color) | `profile` | gym-profile.json | `users/{uid}` | `updated` |
+| Profile + preferences (+ `info`: name, level, focus, gym, height, color; `prefs.badges` earned badge steps `{ 'ladder:step': date }`, `prefs.goalHits`, `prefs.challenges`) | `profile` | gym-profile.json | `users/{uid}` (badges may move to `users/{uid}/meta/badges` if the profile doc grows) | `updated`; badge steps are only ever added (union on merge) |
 | Body weight (per day) | `weights` | gym-weights.json | `users/{uid}/weights/{YYYY-MM-DD}` | `t`; `del: true` |
 | Measurements (per day) | `measures` | gym-measures.json | `users/{uid}/measures/{YYYY-MM-DD}` | `t`; `del: true` |
 

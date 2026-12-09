@@ -12,14 +12,14 @@
 
         <div class="ios-group lads">
           <button v-for="l in shown" :key="l.id" class="row lad press" :class="'l-' + l.id" @click="open = open === l.id ? '' : l.id">
-            <BadgeIco :ico="l.ico" :c="l.c" :on="l.got > 0" :step="l.got ? short(l, l.tiers[l.got - 1].n) : ''" :pct="l.got ? 0 : l.next?.pct || 0" />
+            <BadgeIco :ico="l.ico" :c="l.c" :on="l.got > 0" :tier="l.got || 1" :pct="l.got ? 0 : l.next?.pct || 0" />
             <div class="grow">
               <b>{{ l.name }}</b>
               <span>{{ l.got ? l.tiers[l.got - 1].name : 'jeszcze nie zdobyta' }}</span>
               <div v-if="l.next" class="bar"><i :style="{ width: Math.round(l.next.pct * 100) + '%', background: l.c }"></i></div>
               <small class="nx">{{ nextText(l) }}</small>
               <div v-if="open === l.id" class="tiers">
-                <span v-for="t in l.tiers" :key="t.n" class="tier" :class="{ on: t.date }"><BadgeIco :ico="l.ico" :c="l.c" :on="!!t.date" :step="short(l, t.n)" /><small>{{ t.date ? fmtShort(t.date) : '–' }}</small></span>
+                <span v-for="(t, ti) in l.tiers" :key="t.n" class="tier" :class="{ on: t.date }"><BadgeIco :ico="l.ico" :c="l.c" :on="!!t.date" :tier="Number(ti) + 1" /><b class="num">{{ short(l, t.n) }}</b><small>{{ t.date ? fmtShort(t.date) : '' }}</small></span>
               </div>
             </div>
           </button>
@@ -73,8 +73,10 @@ function nextText(l) {
 .bar { height: 6px; border-radius: 3px; background: var(--app-field); overflow: hidden; margin-top: 4px; }
 .bar i { display: block; height: 100%; border-radius: 3px; }
 .nx { font-size: 12px; color: var(--app-muted); }
-.tiers { display: flex; flex-wrap: wrap; gap: 14px 12px; margin-top: 12px; }
-.tier { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 52px; }
-.tier small { font-size: 11px; color: var(--app-muted); }
+.tiers { display: flex; flex-wrap: wrap; gap: 14px 10px; margin-top: 14px; }
+span.tier.tier { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; }
+.tier b { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--ion-text-color); }
+.tier:not(.on) b { color: var(--app-muted); font-weight: 600; }
+.tier small { font-size: 11px; color: var(--app-muted); min-height: 13px; }
 .foot { margin: 14px 22px; font-size: 13px; color: var(--app-muted); line-height: 1.4; }
 </style>

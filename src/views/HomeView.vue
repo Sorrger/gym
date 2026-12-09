@@ -69,7 +69,7 @@
           </div>
           <!-- the next personal badge to chase (records live in the workout, its summary and the share picture) -->
           <div class="wg wg-small press b-tile" role="button" @click="router.push('/tabs/profile/badges')" aria-label="Odznaki">
-            <div class="wg-top"><BadgeIco v-if="nextB" :ico="nextB.ico" :c="nextB.c" :on="false" :pct="nextB.next.pct" class="b-ico" /><span class="wg-l">Odznaka</span></div>
+            <div class="wg-top"><BadgeIco v-if="nextB" :ico="nextB.ico" :c="nextB.c" :on="false" :pct="nextB.next.pct" size="sm" /><span class="wg-l">Odznaka</span></div>
             <template v-if="nextB"><b class="wg-v b-name">{{ nextB.name }}</b><em class="wg-s num">{{ nextLine }}</em></template>
             <template v-else><b class="wg-v num">{{ badgeCount }}</b><em class="wg-s">zdobytych</em></template>
           </div>
@@ -365,7 +365,6 @@ const bSub = computed(() => {
 .wg-v small { font-size: 14px; color: var(--app-muted); font-weight: 600; margin-left: 2px; letter-spacing: 0; }
 .wg-v.add { color: var(--accent); font-size: 20px; }
 .wg-v.b-name { font-size: 16px; font-family: inherit; white-space: normal; letter-spacing: -.2px; line-height: 1.15; }
-.b-tile .b-ico { width: 28px; height: 28px; font-size: 15px; box-shadow: none; }
 .home-chal { margin-top: 12px; }
 .wg-s.dn { color: var(--app-ok); }
 .wg-s.frozen { color: #5ac8fa; }

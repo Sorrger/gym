@@ -36,6 +36,14 @@ for (let i = 0; i < 12; i++) add('w' + i, day(mon0, 7 * i), 20 + i)
   add('w9', day(mon0, 63), 29); state.sessions.w10 = later[0]; state.sessions.w11 = later[1]
   ok(!B.earned(b).some(e => e.ladder === 'comeback'), 'no comeback without a break') }
 
+// steps go into the account and stay even if the history loses workouts
+prefs.badges = {}
+{ const n0 = B.keepEarned(), kept = { ...prefs.badges }
+  ok(n0 > 3 && kept['workouts:10'] === day(mon0, 63) && B.keepEarned() === 0, 'earned steps kept in the account once (prefs.badges)', kept)
+  const gone = ['w0', 'w1', 'w2'].map(id => state.sessions[id]); ['w0', 'w1', 'w2'].forEach(id => delete state.sessions[id])
+  ok(L(B.badges(), 'workouts').tiers[0].date === day(mon0, 63) && !L(B.badges(null, { kept: false }), 'workouts').tiers[0].date, 'workouts deleted → "10 workouts" still there from the account')
+  gone.forEach(x => { state.sessions[x.id] = x }); prefs.badges = {} }
+
 // nothing is lost: a weaker workout later doesn't take steps away
 add('weak', day(mon0, 84), 15)
 ok(L(B.badges(), 'lift').tiers.find(x => x.n === 50).date, 'a weaker workout later keeps the strength step')
