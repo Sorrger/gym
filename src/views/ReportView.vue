@@ -47,7 +47,7 @@
           <template v-if="R.ex.length">
             <div class="ios-group exl">
               <button v-for="e in exShown" :key="e.key" class="row press" @click="router.push('/exercise/' + e.day + '/' + e.i)">
-                <div class="grow"><b>{{ e.name }}</b><span class="num">{{ e.unit === 'kg' && !e.as ? 'szac. maks. ' : e.as ? 'pomoc ' : '' }}{{ val(e.from, e.unit) }} → {{ val(e.to, e.unit) }}</span></div>
+                <div class="grow"><b>{{ e.name }}</b><span class="num">{{ e.unit === 'kg' && !e.as ? 'szacowany maks. na 1 powtórzenie: ' : e.as ? 'pomoc ' : '' }}{{ val(e.from, e.unit) }} → {{ val(e.to, e.unit) }}</span></div>
                 <b class="num ex-p" :class="toneOf(e.pct)">{{ pct(e.pct) }}</b>
               </button>
             </div>
@@ -79,7 +79,7 @@
           <h3 class="section-title">Treningi</h3>
           <div class="card plans">
             <span v-for="pl in R.plans" :key="pl.day" class="pchip" :style="{ '--c': COLORS[PLAN[pl.day]?.key] }"><b>{{ pl.name }}</b><i class="num">× {{ pl.n }}</i></span>
-            <p class="p-foot num">{{ R.weeks }} {{ R.weeks === 1 ? 'tydzień' : 'tyg.' }} z treningiem · śr. {{ perWeek }} / tydz.</p>
+            <p class="p-foot num">{{ R.weeks }} {{ R.weeks === 1 ? 'tydzień' : R.weeks % 10 >= 2 && R.weeks % 10 <= 4 && (R.weeks % 100 < 10 || R.weeks % 100 >= 20) ? 'tygodnie' : 'tygodni' }} z treningiem · średnio {{ perWeek }} na tydzień</p>
           </div>
 
           <!-- body -->
@@ -161,7 +161,7 @@ const nums = computed(() => {
   return [
     { t: 'treningi', v: r.workouts, ...diff(r.workouts, pv.workouts) },
     { t: 'serie', v: r.sets, ...diff(r.sets, pv.sets) },
-    { t: 'objętość', v: fmtTon(r.vol), ...diff(r.vol, pv.vol, fmtTon) },
+    { t: 'podniesione', v: fmtTon(r.vol), ...diff(r.vol, pv.vol, fmtTon) },
     { t: 'na siłowni', v: hours(r.mins), ...diff(r.mins, pv.mins, hours) }]
 })
 const perWeek = computed(() => nf.value.format(Math.round(R.value.workouts / Math.max(1, R.value.weeks) * 10) / 10))

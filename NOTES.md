@@ -558,3 +558,13 @@ Known limits (by design): the photo lock is a gate, not encryption – someone w
   treningu" + what the coach does (≥ 240 days: from ~half to 80–90 %), + "Plan zaczynasz od pierwszego treningu" on a
   restart. Pill says "Dziś" instead of "Zaległy" and no "Pomiń" row then. e2e: comeback.mjs part 4.
 - t9 personas: weak phase, every 2 weeks, every 10–13 days.
+
+## Readability pass (Dec 9 2026)
+Screens checked with screenshots (Start, Trening, workout, Postępy tabs, Historia, Profil, Ustawienia, ćwiczenie,
+plan). Abbreviations/jargon replaced: "objętość" → "podniesione" (Historia, Przegląd, raport, share images);
+history rows "12/12 serii" + legend (puchar = rekordy, t = tony łącznie); "szac. maks. na 1 powt." → "szacunkowo na 1
+powtórzenie" / "szacowany maks. na 1 powtórzenie:"; "śr. X / tydz." → "średnio X na tydzień"; report tiles "+3% siły
+· 5 treningów"; "tyg." → full words; warm-up "Robocze" → "Właściwe serie"; "wg" → "według"; "rekompozycja" explained
+on the weight panel; drop set explained in Rodzaje serii; "Zejdź z ciężaru po" shows "2 treningi" (not "2 tr.");
+comeback pace "Normalnie" lists the new long-break ramps and the rhythm rule. EN entries/PATTERNS added for all.
+Already clear: coach tips (each says why), superseria dialog, warm-up card, settings descriptions.

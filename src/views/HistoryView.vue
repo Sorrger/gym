@@ -13,7 +13,7 @@
           <span class="tb-big num">{{ monthList.length }}<small>{{ monthList.length === 1 ? 'trening' : monthList.length >= 2 && monthList.length <= 4 ? 'treningi' : 'treningów' }}</small></span>
           <div class="tb-nums">
             <div><b class="num">{{ monthSets }}</b><span>serie</span></div>
-            <div><b class="num">{{ fmtTon(monthVol) }}</b><span>objętość</span></div>
+            <div><b class="num">{{ fmtTon(monthVol) }}</b><span>podniesione</span></div>
             <div><b class="num">{{ monthTime }}</b><span>na siłowni</span></div>
           </div>
         </div>
@@ -64,7 +64,7 @@
                 </div>
                 <div class="hs num">
                   <span v-if="info[s.id].minutes"><ion-icon :icon="timeOutline" />{{ info[s.id].minutes }} min</span>
-                  <span><ion-icon :icon="layersOutline" />{{ counts(s).n }}/{{ counts(s).t }}</span>
+                  <span><ion-icon :icon="layersOutline" />{{ counts(s).n }}/{{ counts(s).t }} serii</span>
                   <span v-if="info[s.id].vol"><ion-icon :icon="barbellOutline" />{{ fmtVolS(info[s.id].vol) }}</span>
                 </div>
               </div>
@@ -77,7 +77,7 @@
         <div v-else-if="!breaks.length" class="card empty">
           {{ selected ? 'Tego dnia nie było treningu.' : 'W tym miesiącu nie ma jeszcze treningów.' }}
         </div>
-        <p class="hint" v-if="shown.length">Dotknij trening: szczegóły, tętno, edycja. Przesuń w lewo, żeby usunąć.</p>
+        <p class="hint" v-if="shown.length">Puchar = nowe rekordy, „t” = ile ton łącznie podniesiono (ciężar × powtórzenia). Dotknij trening: szczegóły, tętno, edycja. Przesuń w lewo, żeby usunąć.</p>
       </div>
     </ion-content>
     <PauseSheet :open="!!editPause" :edit="editPause" @close="editPause = null" />

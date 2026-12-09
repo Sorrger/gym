@@ -13,7 +13,7 @@ for (let i = 0; i < 2; i++) await row('Zapas do dodania').locator('button[aria-l
 await row('Krok ciężaru').locator('button[aria-label="Więcej"]').click()
 await row('Zejdź o').locator('button[aria-label="Więcej"]').click()
 await p.waitForTimeout(300)
-expect((await p.locator('.row.every .stepper b').allInnerTexts()).join() === '5+,+1,5 kg,2 tr.,15%' && await p.locator('.reset-btn').count(), mode + ': steppers change the rules, reset appears', await p.locator('.row.every .stepper b').allInnerTexts())
+expect((await p.locator('.row.every .stepper b').allInnerTexts()).join() === '5+,+1,5 kg,2 treningi,15%' && await p.locator('.reset-btn').count(), mode + ': steppers change the rules, reset appears', await p.locator('.row.every .stepper b').allInnerTexts())
 await row('Progresja').count()
 await p.locator('h1.t-large:visible', { hasText: 'Zasady progresji' }).waitFor()
 // zapas chips in the workout now go to 5+
@@ -25,6 +25,6 @@ await p.screenshot({ path: `pg2w-${mode}.png` })
 await p.locator('.tb-trash:visible').click(); await p.waitForTimeout(500); await p.locator('.dlg-btn:has-text("Usuń"):visible').first().click(); await p.waitForTimeout(1000)
 await p.goto('http://localhost:4173/#/settings/progress'); await p.reload(); await p.waitForTimeout(1500)
 await p.locator('.reset-btn').click(); await p.waitForTimeout(400); await p.locator('.dlg-btn:has-text("Przywróć")').click(); await p.waitForTimeout(500)
-expect((await p.locator('.row.every .stepper b').allInnerTexts()).join() === '3+,+1,2,5 kg,2 tr.,10%' && !(await p.locator('.reset-btn').count()), mode + ': reset → defaults', await p.locator('.row.every .stepper b').allInnerTexts())
+expect((await p.locator('.row.every .stepper b').allInnerTexts()).join() === '3+,+1,2,5 kg,2 treningi,10%' && !(await p.locator('.reset-btn').count()), mode + ': reset → defaults', await p.locator('.row.every .stepper b').allInnerTexts())
 expect(!errs.filter(e => !/ionPageElement/.test(e)).length, mode + ': no page errors', errs); await ctx.close() }
 await b.close()

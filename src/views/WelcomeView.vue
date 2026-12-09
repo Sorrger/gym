@@ -87,7 +87,7 @@ const FEATS = [
   { v: 'weightOn', t: 'Waga i sylwetka', s: 'waga, kalorie, obwody, zdjęcia' }, { v: 'coach', t: 'Podpowiedzi ciężaru', s: 'kiedy dołożyć' },
   { v: 'restTimer', t: 'Minutnik przerwy', s: 'po każdej serii' }, { v: 'warmup', t: 'Rozgrzewka', s: 'serie przy sztandze' },
   { v: 'deload', t: 'Lżejszy tydzień', s: 'co kilka tygodni' }, { v: 'plates', t: 'Talerze na stronę', s: 'co założyć na gryf' },
-  { v: 'rir', t: 'Zapas powtórzeń', s: 'dokładniejsze rady' }, { v: 'setTypes', t: 'Rodzaje serii', s: 'drop set, do upadku' }]
+  { v: 'rir', t: 'Zapas powtórzeń', s: 'dokładniejsze rady' }, { v: 'setTypes', t: 'Rodzaje serii', s: 'rozgrzewkowa, drop set, do upadku' }]
 const FEATS_ON = ['weightOn', 'coach', 'restTimer', 'warmup', 'deload']
 const LEVELS = [{ v: 1, t: 'Zaczynam', s: 'do pół roku' }, { v: 2, t: 'Trochę już trenuję', s: 'pół roku – 2 lata' }, { v: 3, t: 'Długo', s: 'ponad 2 lata' }]
 const BACK = [{ v: 'none', t: 'Nie, trenuję teraz' }, { v: 'short', t: 'Tak, krótka przerwa', s: 'do 2 miesięcy' }, { v: 'long', t: 'Tak, długa przerwa', s: 'ponad 2 miesiące' }]

@@ -16,7 +16,7 @@
         <div><b>{{ ov.workouts }}</b><small>treningi</small></div>
         <div><b>{{ ov.sets }}</b><small>serie</small></div>
         <div><b>{{ ov.prs }}</b><small>rekordy <Ico name="trophy" /></small></div>
-        <div><b>{{ fmtTon(ov.vol) }}</b><small>objętość</small></div>
+        <div><b>{{ fmtTon(ov.vol) }}</b><small>podniesione</small></div>
       </div>
     </div>
 
@@ -25,7 +25,7 @@
       <button v-for="r in reps" :key="r.kind" class="rep press" @click="router.push('/tabs/progress/report/' + r.kind + '/' + r.key)">
         <span class="rep-ico"><Ico name="chart" /></span>
         <span class="rep-t"><small>{{ r.kind === 'y' ? 'Raport roczny' : 'Raport miesięczny' }}</small><b>{{ r.label }}</b>
-          <em class="num">{{ r.avg != null ? signed(r.avg) + ' · ' : '' }}{{ r.n }} {{ r.n === 1 ? 'trening' : 'tren.' }}</em></span>
+          <em class="num">{{ r.avg != null ? signed(r.avg) + ' siły · ' : '' }}{{ r.n }} {{ r.n === 1 ? 'trening' : r.n % 10 >= 2 && r.n % 10 <= 4 && (r.n % 100 < 10 || r.n % 100 >= 20) ? 'treningi' : 'treningów' }}</em></span>
       </button>
     </div>
 
@@ -34,7 +34,7 @@
     <div class="card weeks">
       <div class="w-head">
         <div><b class="num">{{ wk[wk.length - 1].n }}</b><span> z {{ nPlans }} w tym tygodniu</span></div>
-        <span class="w-avg num">śr. {{ wkAvg }} / tydz.</span>
+        <span class="w-avg num">średnio {{ wkAvg }} na tydzień</span>
       </div>
       <div class="w-bars" aria-hidden="true">
         <div v-for="w in wk" :key="w.from" class="w-col" :class="{ now: w.now, full: w.n >= nPlans }">

@@ -18,7 +18,7 @@ export const TOGGLES = [
   { k: 'restTimer', t: 'Minutnik przerwy', d: 'Odlicza przerwę po odhaczeniu serii', i: timerOutline, c: '#30b0c7' },
   { k: 'warmup', t: 'Rozgrzewka przy sztandze', d: 'Serie rozgrzewkowe przed pierwszą serią', i: flameOutline, c: '#ff3b30' },
   { k: 'plates', t: 'Talerze na stronę', d: 'Co założyć na każdą stronę gryfu', i: discOutline, c: '#8e8e93' },
-  { k: 'setTypes', t: 'Rodzaje serii', d: 'Rozgrzewkowa, drop set, do upadku – dotknij numer serii', i: layersOutline, c: '#5856d6' },
+  { k: 'setTypes', t: 'Rodzaje serii', d: 'Rozgrzewkowa, drop set (od razu lżej, bez przerwy), do upadku – dotknij numer serii', i: layersOutline, c: '#5856d6' },
   { k: 'deload', t: 'Lżejszy tydzień', d: 'Co kilka tygodni apka sama ustawia lżejsze treningi', i: leafOutline, c: '#0a84ff' },
   { k: 'comeback', t: 'Powrót po przerwie', d: 'Po przerwie lub kontuzji kilka lżejszych treningów', i: refreshOutline, c: '#30b0c7' }]
 export const toggle = k => TOGGLES.find(x => x.k === k)
@@ -26,14 +26,14 @@ export const NUMS = [
   { k: 'rirUp', t: 'Zapas do dodania ciężaru', d: 'W każdej serii zostaje tyle powtórzeń → od razu więcej kg', min: 1, max: 5, step: 1, fmt: v => v + '+' },
   { k: 'repsGain', t: 'Powtórzeń więcej co trening', d: 'Ile dokładać na serię, aż dojdziesz do góry zakresu', min: 1, max: 3, step: 1, fmt: v => '+' + v },
   { k: 'stepKg', t: 'Krok ciężaru', d: 'Ile kg dodać (hantle i maszyny z własnym krokiem mają swój)', opts: [1, 1.25, 2, 2.5, 5], fmt: v => (isLb() ? num(Math.round(stepU(v) * LB * 100) / 100) + ' lb' : num(v) + ' kg') },
-  { k: 'failN', t: 'Zejdź z ciężaru po', d: 'Tylu treningach z rzędu poniżej zakresu', min: 1, max: 3, step: 1, fmt: v => v + ' tr.' },
+  { k: 'failN', t: 'Zejdź z ciężaru po', d: 'Tylu treningach z rzędu poniżej zakresu', min: 1, max: 3, step: 1, fmt: v => v + (v === 1 ? ' trening' : ' treningi') },
   { k: 'dropPct', t: 'Zejdź o', d: 'O ile lżej, gdy utkniesz albo seria była za ciężka', min: 5, max: 20, step: 5, fmt: v => v + '%' }]
 export const DELOAD_NUMS = [
   { k: 'deloadEvery', t: 'Co ile tygodni', d: 'Wcześniej, gdy wyniki stoją', min: 4, max: 12, step: 1, fmt: v => v + ' tyg.' },
   { k: 'deloadPct', t: 'O ile lżej', d: 'Ciężary w lżejszym tygodniu', min: 5, max: 30, step: 5, fmt: v => v + '%' }]
 export const COMEBACK_PACE = [
   { v: 'slow', t: 'Ostrożnie', s: 'O jeden trening dłużej, od lżejszego', d: 'Zaczyna ok. 10% lżej i dochodzi o jeden trening dłużej. Dobre po kontuzji albo gdy wolisz bez ryzyka.' },
-  { v: 'normal', t: 'Normalnie', s: 'Jak w badaniach', d: 'Przerwa 2–4 tyg.: 90% → 100%. Do 8 tyg.: 80% w 3 treningi. Dłużej: 70% w 4. Kontuzja lekka 80%, średnia 60%, poważna 50%.' },
+  { v: 'normal', t: 'Normalnie', s: 'Jak w badaniach', d: 'Przerwa 2–4 tygodnie: 90% → 100%. Do 8 tygodni: od 80% przez 3 treningi. Do 4 miesięcy: od 70% przez 4. Do 8 miesięcy: od 60% przez 5. Dłużej: od 50–55% przez 6 i kończy na 80–90% (część siły uciekła). Krótszy niż zwykle odstęp między treningami nie jest przerwą. Kontuzja lekka 80%, średnia 60%, poważna 50%.' },
   { v: 'fast', t: 'Szybko', s: 'Krócej i od cięższego', d: 'Zaczyna ok. 10% ciężej i o jeden trening krócej. Krótka przerwa (2–4 tyg.) w ogóle bez lżejszych treningów.' }]
 export const COMEBACK_GAP = { k: 'comebackGap', t: 'Przerwa od', d: 'Tyle dni bez żadnego treningu', min: 7, max: 42, step: 7, fmt: v => v + ' dni' }
 export const REST = { k: 'restSec', t: 'Czas przerwy', d: 'W trakcie zmienisz o −15 / +15 s', min: 30, max: 300, step: 15, fmt: v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') }

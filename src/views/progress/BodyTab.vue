@@ -69,7 +69,7 @@
         <p>{{ radar.text }}</p>
       </div>
     </div>
-    <p class="section-foot">Przerywana linia = rozkład z Twojego planu (nogi mniej – celowo). 100% = trenujesz dokładnie wg planu.</p>
+    <p class="section-foot">Przerywana linia = rozkład z Twojego planu (nogi mniej – celowo). 100% = trenujesz dokładnie według planu.</p>
     </template>
   </div>
 </template>

@@ -25,7 +25,7 @@
         <div class="card-title">Najlepsza seria</div>
         <div class="bs-row">
           <div><b class="num">{{ bestSet.main }}</b><span>{{ fmtShort(bestSet.date) }}</span></div>
-          <div v-if="bestSet.e1"><b class="num">{{ bestSet.e1 }}</b><span>szac. maks. na 1 powt.</span></div>
+          <div v-if="bestSet.e1"><b class="num">{{ bestSet.e1 }}</b><span>szacunkowo na 1 powtórzenie</span></div>
         </div>
       </div>
 

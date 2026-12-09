@@ -6,7 +6,7 @@
       <b>{{ wi === 0 ? 'Gryf ' + fmtNum(w.w) : fmtNum(w.w) }} {{ wu() }} × {{ w.r }}</b>
       <span>{{ w.plates.length ? 'na stronę: ' + w.plates.map(fmtNum).join(' + ') : 'pusty gryf' }}</span>
     </div>
-    <div class="warm-row work num"><b>Robocze {{ fmtNum(info.W) }} {{ wu() }}</b><span>{{ info.plates.length ? 'na stronę: ' + info.plates.map(fmtNum).join(' + ') : '' }}</span></div>
+    <div class="warm-row work num"><b>Właściwe serie {{ fmtNum(info.W) }} {{ wu() }}</b><span>{{ info.plates.length ? 'na stronę: ' + info.plates.map(fmtNum).join(' + ') : '' }}</span></div>
     <p>Spokojnie, bez zmęczenia, ok. 1 min przerwy między seriami.</p>
   </div>
 </template>

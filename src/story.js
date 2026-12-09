@@ -77,7 +77,7 @@ export function storySvg(R, { title = '', style = 'dark', accent = '#7346f5' } =
   out.push('</g>')
 
   // numbers
-  const nums = [[R.workouts, t(R.workouts === 1 ? 'trening' : 'treningi')], [R.sets, t('serie')], [fmtTon(R.vol), t('objętość')], [R.records.length, t('rekordy')]]
+  const nums = [[R.workouts, t(R.workouts === 1 ? 'trening' : 'treningi')], [R.sets, t('serie')], [fmtTon(R.vol), t('podniesione')], [R.records.length, t('rekordy')]]
   const ny = 1530, cw = (W - 160) / 4
   out.push(`<rect x="60" y="${ny - 70}" width="${W - 120}" height="170" rx="44" fill="${c.card}"/>`)
   nums.forEach(([v, l], i) => {
@@ -150,7 +150,7 @@ export function workoutSvg(D, { style = 'dark', accent = '#7346f5' } = {}) {
   out.push('</g>')
 
   // numbers
-  const nums = [[D.minutes ? D.minutes + ' min' : '–', t('czas')], [D.sets, t('serie')], [D.vol ? fmtTon(D.vol) : '–', t('objętość')], [D.records, t('rekordy')]]
+  const nums = [[D.minutes ? D.minutes + ' min' : '–', t('czas')], [D.sets, t('serie')], [D.vol ? fmtTon(D.vol) : '–', t('podniesione')], [D.records, t('rekordy')]]
   const ny = 1240, cw = (W - 160) / 4
   out.push(`<rect x="60" y="${ny - 70}" width="${W - 120}" height="170" rx="44" fill="${c.card}"/>`)
   nums.forEach(([v, l], i) => {
