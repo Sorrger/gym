@@ -74,14 +74,13 @@
 
 <script setup>
 import BadgeIco from './BadgeIco.vue'
-import { badges as allBadges, earned as earnedBadges } from '../badges'
+import { useBadges, earned as earnedBadges } from '../badges'
 import { useScrolled } from '../useScrolled'
 import { computed } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { chevronForward, settingsOutline, person, ribbonOutline, personOutline, flagOutline, locationOutline, resizeOutline, sparklesOutline, cloudOutline } from 'ionicons/icons'
 import { LOC } from '../i18n'
-import { doneSessions, state } from '../store'
-import { prefs } from '../prefs'
+import { doneSessions } from '../store'
 import { cloud } from '../cloud'
 import { account, initials, LEVELS, FOCUS, SEXES, AVATAR_COLORS, focusNow } from '../account'
 
@@ -100,7 +99,8 @@ const aboutRows = computed(() => [
   { t: 'Wzrost', i: resizeOutline, v: info.value.height ? info.value.height + ' cm' : '' }
 ].filter(r => r.v))
 // badges: the last few earned (Profil shows the collection, Start the next one to chase)
-const earnedB = computed(() => { void state.sessions; void prefs.goalHits; void prefs.challenges; return earnedBadges(allBadges()) })
+const allB = useBadges()
+const earnedB = computed(() => earnedBadges(allB.value))
 const recentB = computed(() => earnedB.value.slice(0, 4))
 const badgeTotal = computed(() => earnedB.value.length)
 const badgeWord = computed(() => { const n = badgeTotal.value; return n === 1 ? 'odznaka' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'odznaki' : 'odznak' })

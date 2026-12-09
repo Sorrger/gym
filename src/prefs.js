@@ -60,6 +60,7 @@ export const DEFAULT_PREFS = {
   quietCoach: true, // set once the quiet 'set' coach mode exists; older saved 'auto' moves to it once
   numpadOn: true,   // own number keypad for numeric fields instead of the phone keyboard
   badges: {},       // personal badge steps earned { 'ladder:step': date } (badges.js) – never removed
+  goalSet: null,    // { kg, date } when the weight goal was set (badges count a goal only after it was set)
   goalHits: [],     // weight goals reached [{ kg, date }] (badges.js) – kept when the goal changes
   challenges: {},   // monthly challenges picked { 'YYYY-MM': { lvl, target } } (badges.js)
   setTypes: false   // mark sets as warm-up / drop set / to failure (tap the set number); warm-ups don't count

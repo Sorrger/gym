@@ -40,11 +40,30 @@ export async function syncAccount() {
     let up = !r?.uid
     if (r?.uid) {
       if (r.uid !== account.uid) { account.uid = r.uid; account.created = Math.min(r.created || Infinity, account.created || Infinity) }
-      if ((r.updated || 0) > (account.updated || 0)) { account.nick = r.nick || ''; account.username = r.username || ''; account.info = cleanInfo(r.info); setPrefsLocal(r.prefs); account.updated = r.updated } else if ((account.updated || 0) > (r.updated || 0)) up = true
+      // badges, weight goals reached and challenges only ever grow: union of both copies, whichever profile is newer
+      const mine = { badges: prefs.badges, goalHits: prefs.goalHits, challenges: prefs.challenges }
+      const grown = mergeGrowing(mine, r.prefs || {})
+      if ((r.updated || 0) > (account.updated || 0)) { account.nick = r.nick || ''; account.username = r.username || ''; account.info = cleanInfo(r.info); setPrefsLocal({ ...(r.prefs || {}), ...grown.out }); account.updated = r.updated; if (grown.localHadMore) { account.updated = Date.now(); up = true } } else {
+        Object.assign(prefs, grown.out)
+        if ((account.updated || 0) > (r.updated || 0) || grown.remoteHadMore) { if (grown.remoteHadMore) account.updated = Date.now(); up = true }
+      }
       save()
     }
     if (up) await writeFile(FILE, accountData())
   } catch {}
+}
+
+/** union of the parts of prefs that only grow (badge steps, weight goals reached, monthly challenges) */
+export function mergeGrowing(a = {}, b = {}) {
+  const badges = { ...(b.badges || {}) }
+  for (const [k, d] of Object.entries(a.badges || {})) if (!badges[k] || d < badges[k]) badges[k] = d
+  const hits = [...(b.goalHits || [])]
+  for (const h of a.goalHits || []) if (!hits.some(x => Math.abs(x.kg - h.kg) < 0.05)) hits.push(h)
+  hits.sort((x, y) => x.date.localeCompare(y.date))
+  const challenges = { ...(a.challenges || {}), ...(b.challenges || {}) }
+  const n = o => Object.keys(o.badges || {}).length + (o.goalHits || []).length + Object.keys(o.challenges || {}).length
+  const total = Object.keys(badges).length + hits.length + Object.keys(challenges).length
+  return { out: { badges, goalHits: hits, challenges }, localHadMore: total > n(b), remoteHadMore: total > n(a) }
 }
 
 export async function initAccount() {

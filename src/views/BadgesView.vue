@@ -36,9 +36,9 @@ import { computed, ref } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { chevronBack } from 'ionicons/icons'
 import { useScrolled } from '../useScrolled'
-import { state, fmtShort } from '../store'
+import { fmtShort } from '../store'
 import { prefs } from '../prefs'
-import { badges, earned, stepLabel } from '../badges'
+import { useBadges, earned, stepLabel, amountText } from '../badges'
 import BadgeIco from './BadgeIco.vue'
 import ChallengeCard from './ChallengeCard.vue'
 
@@ -46,7 +46,7 @@ const router = useIonRouter()
 const goBack = () => (router.canGoBack() ? router.back() : router.navigate('/tabs/profile', 'back', 'replace'))
 const { scrolled, onScroll } = useScrolled()
 const open = ref('')
-const all = computed(() => { void state.sessions; void prefs.goalHits; void prefs.challenges; void prefs.pauses; return badges() })
+const all = useBadges()
 // the weight goal only when weight is on or a goal was ever reached
 const shown = computed(() => all.value.filter(l => l.id !== 'weight' || prefs.weightOn !== false || l.got))
 const total = computed(() => earned(all.value).length)
@@ -59,8 +59,9 @@ function nextText(l) {
   if (l.id === 'weight') return prefs.goalKg ? 'Dojdź do wagi docelowej (Postępy → Ciało)' : 'Ustaw wagę docelową w Postępach → Ciało'
   if (l.id === 'challenge') return 'Ukończ wyzwanie miesiąca'
   if (l.id === 'comeback') return 'Po przerwie wróć do swoich ciężarów krok po kroku'
-  const u = { treningi: 'treningów', tygodnie: 'tyg.', '%': '%', rekordy: 'rekordów', t: 't', powroty: 'powrotów', cele: '', wyzwania: '' }[l.unit] || ''
-  return `Następny: ${l.next.name} – jeszcze ${num(l.next.left)}${u === '%' ? '' : ' '}${u}`
+  if (l.unit === '%' || l.unit === 't') return `Następny: ${l.next.name} – jeszcze ${amountText(l, l.next.left)}`
+  const u = { treningi: 'treningów', tygodnie: 'tyg.', rekordy: 'rekordów', powroty: 'powrotów', cele: '', wyzwania: '' }[l.unit] || ''
+  return `Następny: ${l.next.name} – jeszcze ${num(l.next.left)} ${u}`.trim()
 }
 </script>
 

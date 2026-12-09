@@ -123,7 +123,7 @@ const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
 import StatIco from './StatIco.vue'
 import BadgeIco from './BadgeIco.vue'
 import ChallengeCard from './ChallengeCard.vue'
-import { badges, nextUp, earned, challengeOf } from '../badges'
+import { useBadges, nextUp, earned, challengeOf, amountText } from '../badges'
 import { flameLevel } from '../flame'
 import LogoMark from './LogoMark.vue'
 import BodyMap from './BodyMap.vue'
@@ -233,14 +233,14 @@ async function endPauseAsk() {
 const last = computed(() => { void state.sessions; return doneSessions().find(s => s.finished) || null })
 const lastPRs = computed(() => (last.value ? sessionRecords(last.value, entriesOf(last.value.day, last.value)).filter(r => r.pr).length : 0))
 // badges: the step nearest to being reached, and how far it is
-const allB = computed(() => { void state.sessions; void prefs.goalHits; void prefs.challenges; return badges() })
+const allB = useBadges()
 const nextB = computed(() => nextUp(allB.value))
 const chNow = computed(() => { void state.sessions; void prefs.challenges; return challengeOf() })
 const badgeCount = computed(() => earned(allB.value).length)
 const nextLine = computed(() => {
   const b = nextB.value; if (!b) return ''
   const n = String(b.next.left).replace('.', ',')
-  return b.unit === '%' ? `jeszcze ${n}%` : b.unit === 't' ? `jeszcze ${n} t` : b.unit === 'tygodnie' ? `jeszcze ${n} tyg.` : `jeszcze ${n}`
+  return b.unit === '%' || b.unit === 't' ? `jeszcze ${amountText(b, b.next.left)}` : b.unit === 'tygodnie' ? `jeszcze ${n} tyg.` : `jeszcze ${n}`
 })
 const wNow = computed(() => { const l = weightsU.value; return l.length ? smooth(l).at(-1).avg : null })
 const wTrend = computed(() => paceToday(weightsU.value)?.kg ?? null)
