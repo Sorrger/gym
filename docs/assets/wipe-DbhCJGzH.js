@@ -1,0 +1,1 @@
+import{S as e,an as t,ln as n}from"./store-BM02xXUv.js";async function r(){e.loadError=!0,await t().catch(()=>{}),await n();try{localStorage.clear()}catch{}try{sessionStorage.clear()}catch{}}export{r as wipeAll};
