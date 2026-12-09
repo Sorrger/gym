@@ -15,7 +15,7 @@
   <meta name="format-detection" content="telephone=no">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" href="icon-192.png">
-  <script type="module" crossorigin src="./assets/index-CTcpbTrm.js"></script>
+  <script type="module" crossorigin src="./assets/index-C8fEv9Sf.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/vue.runtime.esm-bundler-CjXnwNIX.js">
   <link rel="modulepreload" crossorigin href="./assets/p-DZnVmCdW-B62oNKN4.js">
   <link rel="modulepreload" crossorigin href="./assets/p-ZjP4CjeZ-DJ1DGIsW.js">
@@ -34,9 +34,12 @@
   <link rel="modulepreload" crossorigin href="./assets/muscles-B94zF9BN.js">
   <link rel="modulepreload" crossorigin href="./assets/store-DV909pI6.js">
   <link rel="modulepreload" crossorigin href="./assets/weight-CHkuwz-d.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-BFTzdkJC.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-C9cJQItZ.css">
 <link rel="manifest" href="./manifest.webmanifest"></head>
 <body>
+  <!-- start screen until the app is drawn (a cold start after the phone was locked showed only black) -->
+  <style>#boot{z-index:100001;background:#f2f2f7;place-items:center;transition:opacity .3s;display:grid;position:fixed;inset:0}#boot img{border-radius:22px;width:88px;height:88px}#boot.gone{opacity:0;pointer-events:none}html.boot-dark #boot{background:#000}</style>
+  <div id="boot" aria-hidden="true"><img src="icon-192.png" alt=""></div>
   <div id="app"></div>
   <div class="sb-scrim" aria-hidden="true"></div>
   <!-- rescue screen if the app does not start (plain script, works even when the app files are broken) -->
