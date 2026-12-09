@@ -3,20 +3,20 @@
     <ion-tabs>
       <ion-router-outlet />
       <ion-tab-bar slot="bottom">
-        <ion-tab-button tab="home" href="/tabs/home">
+        <ion-tab-button tab="home" href="/tabs/home" @click="again('home')">
           <span class="t-pill"><ion-icon :icon="is('home') ? home : homeOutline" /></span><ion-label>Start</ion-label>
         </ion-tab-button>
-        <ion-tab-button tab="progress" href="/tabs/progress">
+        <ion-tab-button tab="progress" href="/tabs/progress" @click="again('progress')">
           <span class="t-pill"><ion-icon :icon="is('progress') ? statsChart : statsChartOutline" /></span><ion-label>Postępy</ion-label>
         </ion-tab-button>
         <!-- middle: all trainings (start one, edit the plan) -->
-        <ion-tab-button tab="train" href="/tabs/train" class="center">
+        <ion-tab-button tab="train" href="/tabs/train" @click="again('train')" class="center">
           <span class="c-ico"><ion-icon :icon="barbell" /></span><ion-label>Trening</ion-label>
         </ion-tab-button>
-        <ion-tab-button tab="history" href="/tabs/history">
+        <ion-tab-button tab="history" href="/tabs/history" @click="again('history')">
           <span class="t-pill"><ion-icon :icon="is('history') ? calendar : calendarOutline" /></span><ion-label>Historia</ion-label>
         </ion-tab-button>
-        <ion-tab-button tab="profile" href="/tabs/profile">
+        <ion-tab-button tab="profile" href="/tabs/profile" @click="again('profile')">
           <span class="t-pill"><ion-icon :icon="is('profile') ? personCircle : personCircleOutline" /></span><ion-label>Profil</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
@@ -29,6 +29,13 @@ import { barbell, home, homeOutline, statsChart, statsChartOutline, calendar, ca
 import { useRoute } from 'vue-router'
 const route = useRoute()
 const is = t => route.path.includes('/' + t)
+// each tab keeps its own scroll (iOS convention, like App Store / Instagram); tapping the tab you are already on
+// takes it back to the top
+function again(t) {
+  if (route.path !== '/tabs/' + t) return
+  const c = /** @type {any} */ ([...document.querySelectorAll('ion-tabs .ion-page:not(.ion-page-hidden) ion-content')].pop())
+  c?.scrollToTop?.(300)
+}
 </script>
 <style scoped>
 /* floating capsule tab bar: frosted, rounded, lifted off the bottom edge; the page scrolls under it */

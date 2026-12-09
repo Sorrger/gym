@@ -1,7 +1,7 @@
 <template>
   <ion-page>
     <div class="mini-bar" :class="{ on: scrolled }" aria-hidden="true"><span>Postępy</span></div>
-    <ion-content :fullscreen="true" :scroll-events="true" @ionScroll="onScroll">
+    <ion-content ref="content" :fullscreen="true" :scroll-events="true" @ionScroll="onScroll">
       <header class="big-head">
         <h1 class="t-large">Postępy</h1>
         <button v-if="tab !== 'plans'" class="sub per press" @click="pickPeriod">{{ periodLabel }}<ion-icon :icon="chevronDown" /></button>
@@ -9,7 +9,7 @@
       </header>
       <div class="page">
         <nav class="ptabs" role="tablist">
-          <button v-for="t in TABS" :key="t.v" role="tab" class="press" :class="{ on: tab === t.v }" @click="ui.ptab = t.v">{{ t.t }}</button>
+          <button v-for="t in TABS" :key="t.v" role="tab" class="press" :class="{ on: tab === t.v }" @click="pick(t.v)">{{ t.t }}</button>
         </nav>
 
         <OverviewTab v-if="tab === 'all'" :period="ui.period" />
@@ -22,7 +22,7 @@
 
 <script setup>
 // Postępy: three tabs (Przegląd / Treningi / Ciało) and the period switch; each tab is a component in ./progress
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { IonPage, IonContent, IonIcon } from '@ionic/vue'
 import { chevronDown } from 'ionicons/icons'
 import { ask } from '../dialog'
@@ -35,6 +35,13 @@ import BodyTab from './progress/BodyTab.vue'
 const TABS = [{ v: 'all', t: 'Przegląd' }, { v: 'plans', t: 'Treningi' }, { v: 'body', t: 'Ciało' }]
 const tab = computed(() => ui.ptab || 'all')
 const { scrolled, onScroll } = useScrolled()
+// another tab starts at its top (a scroll left from the long one landed in the middle of the next one)
+const content = ref(null)
+function pick(v) {
+  if (tab.value === v) { content.value?.$el?.scrollToTop?.(300); return }
+  ui.ptab = v
+  content.value?.$el?.scrollToTop?.(0)
+}
 // the period is one tap on the subtitle (was a second row of switches under the tabs)
 const PERIODS = [[28, 'Ostatnie 4 tygodnie'], [91, 'Ostatnie 3 miesiące'], [null, 'Od początku']]
 async function pickPeriod() {

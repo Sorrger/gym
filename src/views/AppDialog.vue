@@ -52,6 +52,8 @@ watch(() => dialog.open, async v => { if (v && o.value?.input) { await nextTick(
 </script>
 
 <style>
+/* phone keyboard up: the dialog fits above it, scrolls inside if needed */
+body.kb-open .dlg-wrap .dlg { max-height: calc(100dvh - var(--kb-h, 0px) - env(safe-area-inset-top) - 24px); overflow-y: auto; }
 /* keypad up: the dialog drops its big icon so it fits above the keys on small phones */
 body.np-open .dlg-wrap .dlg-ico { display: none; }
 body.np-open .dlg-wrap .dlg > * { flex-shrink: 0; }
@@ -61,7 +63,7 @@ body.np-open .dlg-wrap .dlg { max-height: calc(100dvh - var(--np-h, 0px) - env(s
 
 <style scoped>
 .dlg-wrap { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: flex-end; justify-content: center;
-  padding: 0 10px calc(10px + max(env(safe-area-inset-bottom), var(--np-h, 0px))); transition: padding-bottom .22s cubic-bezier(.3, .7, .2, 1); background: rgba(0, 0, 0, .38);
+  padding: 0 10px calc(10px + max(env(safe-area-inset-bottom), var(--np-h, 0px), var(--kb-h, 0px))); transition: padding-bottom .22s cubic-bezier(.3, .7, .2, 1); background: rgba(0, 0, 0, .38);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .dlg { width: 100%; max-width: 440px; background: var(--app-card); color: var(--ion-text-color); border-radius: 28px;
   padding: 26px 18px 14px; display: flex; flex-direction: column; align-items: center; text-align: center;

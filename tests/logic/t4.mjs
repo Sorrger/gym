@@ -52,6 +52,12 @@ s.ex['Moje testowe ćwiczenie'].forEach(x => { x.d = false })
 store.setSuperset(s, nPlan, 0)
 ok(store.removeExtra(s, nPlan) && !s.extra && !s.ex['Moje testowe ćwiczenie'] && !s.ss, 'extra: removed with its sets and superset')
 ok(store.addExtra(s, { name: 'Wieszanie', unit: 's', range: [20, 40] }) && plan.entriesOf(1, s).find(g => g.name === 'Wieszanie').unit === 's', 'extra: seconds exercise')
+// added later from History to a finished workout: the end time stays, `updated` moves (sync)
+{ const old = { id: 'past1', day: 1, date: '2026-11-02', started: Date.parse('2026-11-02T18:00'), updated: Date.parse('2026-11-02T19:10'), finished: true, ex: {} }
+  state.sessions.past1 = old
+  ok(store.addExtra(old, { name: 'Moje testowe ćwiczenie', unit: 'kg', range: [10, 12] }) && old.ended === Date.parse('2026-11-02T19:10') && old.updated > old.ended && store.minutesOf(old) === 70, 'extra: added to a finished workout keeps its 70 min', old)
+  ok(store.removeExtra(old, plan.PLAN[1].ex.length) && store.minutesOf(old) === 70, 'extra: removed again, still 70 min')
+  delete state.sessions.past1 }
 
 // supersets
 const t = store.startSession(2)

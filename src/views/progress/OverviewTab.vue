@@ -53,13 +53,16 @@
           <span class="pr-ico" :style="{ '--c': COLORS[PLAN[r.day].key] }"><Ico name="trophy" /></span>
           <div class="grow">
             <b>{{ r.label || r.name }}</b>
-            <span>{{ r.label ? r.name + ' · ' : '' }}{{ prDate(r.date) }}</span>
+            <span>{{ r.label ? r.name + ' · ' : '' }}{{ prDate(r.date) }}<template v-if="r.n > 1"> · {{ r.n }} {{ recWord(r.n) }} w tym okresie</template></span>
           </div>
           <div class="pr-val num">
             <b>{{ fmtVal(r.w, r.unit) }}<template v-if="r.unit === 'kg' && r.r"> × {{ r.r }}</template></b>
             <small v-if="r.kind === 'r'">więcej powt. · było × {{ r.prev }}</small>
             <small v-else-if="r.prev != null">{{ r.as ? 'pomoc ' : 'było ' }}{{ fmtVal(r.prev, r.unit) }}</small>
           </div>
+        </button>
+        <button class="row press all-prs" @click="router.push('/tabs/progress/records')">
+          <div class="grow"><b>Wszystkie rekordy</b></div><ion-icon :icon="chevronForward" class="chev" />
         </button>
       </div>
     </template>
@@ -70,7 +73,7 @@
 // Postępy → Przegląd: strength since start + trend, workouts per week, newest records
 import { computed } from 'vue'
 import { useIonRouter, IonIcon } from '@ionic/vue'
-import { trendingUp } from 'ionicons/icons'
+import { trendingUp, chevronForward } from 'ionicons/icons'
 import Ico from '../Ico.vue'
 import { LOC } from '../../i18n'
 import { PLAN, COLORS, fmtVal } from '../../plan'
@@ -94,6 +97,7 @@ const reps = computed(() => {
   return [{ kind: 'm', key: m, label: cap(new Date(yy, mm - 1, 1).toLocaleDateString(LOC(), { month: 'long' })), avg: rm.avg, n: rm.workouts },
     { kind: 'y', key: y, label: y, avg: ry.avg, n: ry.workouts }]
 })
+const recWord = n => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'rekordy' : 'rekordów')
 const prDate = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'short' })
 const wk = computed(() => { void state.sessions; return weekly(8) })
 const wkMax = computed(() => Math.max(nPlans.value, ...wk.value.map(w => w.n)))
@@ -155,5 +159,7 @@ const trend = computed(() => {
 .pr-val { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
 .pr-val b { font-size: 16px; font-weight: 800; white-space: nowrap; color: #d99a00; }
 .ion-palette-dark .pr-val b { color: #ffc93c; }
+.all-prs b { color: var(--accent); font-weight: 600; }
+.all-prs .chev { color: var(--app-muted); }
 .pr-val small { font-size: 11.5px; color: var(--app-muted); white-space: nowrap; }
 </style>

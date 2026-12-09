@@ -15,7 +15,9 @@ const addOne = async q => {
 }
 // 1) start from the Trening tab: empty workout, the exercise list opens by itself
 await p.goto('http://localhost:4173/#/tabs/train'); await p.reload(); await p.waitForTimeout(1500)
-await p.locator('.free:visible').click(); await p.waitForTimeout(1800)
+await p.locator('.free:visible').click(); await p.waitForTimeout(800)
+if (/#\/workout\//.test(p.url())) fail('a tap shows the description window first, not the workout')
+await p.locator('button:visible', { hasText: 'Zacznij trening' }).click(); await p.waitForTimeout(1800)
 if (!/#\/workout\//.test(p.url())) fail('free workout opened')
 if (!(await p.locator('.ep-search:visible').count())) fail('exercise list opens by itself')
 await addOne('face pull')

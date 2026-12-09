@@ -175,13 +175,29 @@ function planSummary_(day) {
     bars: vols.map(v => Math.max(6, Math.round(v / hi * 100))) }
 }
 
-// newest records (all plans): [{ key, name, label, unit, w, r, prev, date, day, i }] – i = index in entriesOf(day, 'all')
+// newest records (all plans), ONE row per exercise (its newest record) – double progression makes a reps record
+// almost every workout, so a plain list of events was the same few exercises over and over.
+// [{ key, name, label, unit, kind, w, r, prev, date, day, i, as, n }] – n = records of that exercise in the period,
+// i = index in entriesOf(day, 'all')
 function recentPRs_(limit = 5, days = null) {
+  return prBoard(days).filter(x => x.n > 0).slice(0, limit).map(x => ({ ...x.last, key: x.key, name: x.name, label: x.label, unit: x.unit, day: x.day, i: x.i, as: x.as, n: x.n }))
+}
+// every exercise with at least one record, newest record first: its best set ever (heaviest – assisted: least help –
+// and the most reps at it), the newest record, records in the period (days = null → all) and ever
+function prBoard_(days = null) {
   const cut = days ? daysAgoIso(days) : '', out = []
-  for (const { g, d, i } of plansGroups(null)) for (const e of recordsOf(g.key, g)) {
-    if (e.date >= cut) out.push({ key: g.key, name: g.name, label: g.label, unit: g.unit, kind: e.kind, w: e.w, r: e.r, prev: e.prev, date: e.date, day: d, i, as: isAssisted(g) })
+  for (const { g, d, i } of plansGroups(null)) {
+    const recs = recordsOf(g.key, g)
+    if (!recs.length) continue
+    const as = isAssisted(g), last = recs[recs.length - 1]
+    let best = null
+    for (const s of sorted()) for (const x of (s.ex?.[g.key] || []).filter(isWork)) {
+      if (!best || (as ? x.w < best.w : x.w > best.w) || (x.w === best.w && (x.r || 0) > (best.r || 0))) best = { w: x.w, r: x.r ?? null, date: s.date }
+    }
+    out.push({ key: g.key, name: g.name, label: g.label, unit: g.unit, as, day: d, i, best,
+      last: { kind: last.kind, w: last.w, r: last.r, prev: last.prev, date: last.date }, n: recs.filter(e => e.date >= cut).length, total: recs.length })
   }
-  return out.sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit)
+  return out.sort((a, b) => b.last.date.localeCompare(a.last.date))
 }
 // workouts per week (Mon–Sun), oldest first, last n weeks incl. this one; marks "done without the app" count too
 function weekly_(n = 8) {
@@ -286,6 +302,7 @@ export const prCount = memo(prCount_)
 export const strength = memo(strength_)
 export const planSummary = memo(planSummary_)
 export const recentPRs = memo(recentPRs_)
+export const prBoard = memo(prBoard_)
 export const weekly = memo(weekly_)
 export const strengthTrend = memo(strengthTrend_)
 /** "Siła od startu" in Postępy: every exercise once, first workout vs the better of the last 2 */

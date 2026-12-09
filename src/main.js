@@ -32,6 +32,7 @@ import '@ionic/vue/css/palettes/dark.class.css'
 import { vNum, installNumpad } from './numpad'
 import { dropStrava } from './legacyCleanup'
 import { installNoSwipe } from './noswipe'
+import { installKeyboard } from './keyboard'
 import './theme.css'
 
 const toBody = () => { ui.ptab = 'body'; ui.btab = 'weight'; return '/tabs/progress' }
@@ -65,6 +66,7 @@ const router = createRouter({
       { path: 'progress/weight', redirect: toBody },
       { path: 'progress/measures', component: () => import('./views/MeasuresView.vue') },
       { path: 'progress/photos', component: () => import('./views/PhotosView.vue') },
+      { path: 'progress/records', component: () => import('./views/RecordsView.vue') },
       { path: 'progress/report', component: () => import('./views/ReportView.vue') },
       { path: 'progress/report/:kind/:key', component: () => import('./views/ReportView.vue') },
       { path: 'history', component: () => import('./views/HistoryView.vue') },
@@ -125,6 +127,7 @@ initPlan().then(load).then(() => initAccount().catch(() => {})).then(() => langR
     app.config.errorHandler = (e, _vm, info) => { console.error(e); logError((e && /** @type {any} */ (e).message || e) + ' [' + info + ']') }
     app.mount('#app')
     installNoSwipe()
+    installKeyboard()
     installNumpad()
     window.__appReady = true // public/rescue.js: the app is on screen
     initI18n()

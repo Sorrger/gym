@@ -20,8 +20,11 @@ const roundTo = (v, st) => Math.round(v / st) * st
 // 8 → 10 kg is +25 %); then more reps first, up to MAX_REPS (growth works up to ~30 reps near failure)
 export const MAX_REPS = 30
 const repsAt = (W, r, w) => Math.floor(30 * (W * (1 + r / 30) / w - 1) + 1e-9) // Epley: reps a set at w would give
-// one rep under the bottom right after a jump is normal (8, 7, 6), so lo − 1 is still fine
-export const jumpOk = (W, w, r, lo) => prefs.bigJump === false || w <= W || repsAt(W, r, w) >= lo - 1
+// one rep under the bottom right after a jump is normal (8, 7, 6), so lo − 1 is still fine.
+// A normal step (up to SMALL_JUMP, e.g. 23 → 25,5 kg on a cable, 20 → 22,5 kg on a bar) is never "big": Epley is
+// too strict for those, and the reps would go above the range (face pull 12-15 → 16, 16, 16)
+export const SMALL_JUMP = 0.125
+export const jumpOk = (W, w, r, lo) => prefs.bigJump === false || w <= W || w <= W * (1 + SMALL_JUMP) + 1e-9 || repsAt(W, r, w) >= lo - 1
 const needAt = (W, w, lo) => Math.ceil(30 * (w * (1 + (lo - 1) / 30) / W - 1) - 1e-9) // reps at W that make the jump fine
 const gain = q => (q == null ? prefs.repsGain : q >= prefs.rirUp ? prefs.repsGain + 1 : q >= 1 ? prefs.repsGain : 0)
 const qTxt = sets => (sets.some(x => x.q != null) ? ` (zapas ${sets.map(x => (x.q == null ? '?' : rirLabel(x.q))).join(', ')})` : '')

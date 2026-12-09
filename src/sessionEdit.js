@@ -1,7 +1,7 @@
 // Changing one workout: swap a busy machine, cancel the light week, exercises added on the spot, notes, supersets
 import { MUSCLES } from './muscles'
 import { PLAN, exOf, entriesOf, groupsOf } from './plan'
-import { sorted, prefill, deloadSets, markRamp } from './store'
+import { sorted, prefill, deloadSets, markRamp, fillEnded } from './store'
 
 // swap a plan exercise for its alternative in this workout (machine busy). Untouched sets of the old one are dropped,
 // the new one starts from its own history (deload rules too).
@@ -49,6 +49,7 @@ export function addExtra(s, { name, unit, range, main = [], help = [] }) {
   extraMuscles(s)
   for (const g of groupsOf(ex, s)) if (!s.ex[g.key]) s.ex[g.key] = prefill(g, s.deload ? deloadSets(g.sets || 1) : g.sets || 1, !!s.deload, s.id)
   markRamp(s)
+  fillEnded(s) // a finished workout (added to from History) keeps its own end time; `updated` is only the sync clock
   s.updated = Date.now()
   return true
 }
@@ -64,6 +65,7 @@ export function removeExtra(s, i) {
   s.ss = (s.ss || []).filter(p => !p.includes(i)).map(p => p.map(j => (j > i ? j - 1 : j)))
   if (!s.ss.length) delete s.ss
   if ((s.cur || 0) >= i) s.cur = Math.max(0, (s.cur || 0) - 1)
+  fillEnded(s)
   s.updated = Date.now()
   return true
 }

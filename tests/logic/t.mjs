@@ -244,7 +244,11 @@ reset()
 S(dAgo(20), 1, { [P + 'Negatywy']: done([3, 3, 3]) }); S(dAgo(18), 3, { [P + 'Negatywy']: done([4, 4, 4]) })
 ok(stats.prEvents() === 1, 'shared exercise (Pull+Upper) record counted once', stats.prEvents())
 const rp = stats.recentPRs(5); ok(rp.length === 1 && rp[0].w === 4 && rp[0].prev === 3, 'recentPRs: 4 (was 3)', rp)
-ok(stats.weekly(8).length === 8 && stats.weekly(8).reduce((a, w) => a + w.n, 0) === 2, 'weekly counts 2 workouts')
+S(dAgo(16), 1, { [P + 'Negatywy']: done([5, 5, 5]) }); S(dAgo(14), 1, { [P + 'Negatywy']: done([6, 6, 6]) })
+{ const r2 = stats.recentPRs(5), b = stats.prBoard(null)
+  ok(r2.length === 1 && r2[0].w === 6 && r2[0].n === 3, 'recentPRs: one row per exercise (newest, 3 records), not the same exercise 3 times', r2)
+  ok(b.length === 1 && b[0].best.w === 6 && b[0].total === 3 && stats.prBoard(15)[0].n === 1, 'prBoard: best set, records ever / in a period', b) }
+ok(stats.weekly(8).length === 8 && stats.weekly(8).reduce((a, w) => a + w.n, 0) === 4, 'weekly counts 4 workouts')
 reset(); ok(stats.strengthTrend().length === 0 && stats.recentPRs().length === 0, 'empty: no trend, no records')
 globalThis.T1 = { n, fails }
 // ---------- swap a busy machine ----------

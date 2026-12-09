@@ -123,6 +123,14 @@ pf.bigJump = true
 H2(dbs(24, [14, 14, 14, 14]))
 { const s3 = coach.suggest(DBg, { id: 'now', date: '2026-12-02', started: Date.parse('2026-12-02T18:00'), day: 0, ex: {} })
   ok(s3.kind === 'up' && s3.sets[0].w === 28, 'coach: enough reps at 24 → now the jump to 28', JSON.stringify(s3)) }
+// a normal step is never a big jump: face pull 12-15, 23 kg × 15, 15, 15 → 25,5 kg × 12, not 23 × 16 (above the range)
+{ pf.gearOn = false
+  const FP = { key: 'Face pull na wyciągu', name: 'Face pull na wyciągu', unit: 'kg', target: '3 × 12-15', sets: 3 }
+  clear(); const s = { id: 'fp', date: '2026-12-01', day: 0, finished: true, ex: { [FP.key]: dbs(23, [15, 15, 15]) } }; s.started = Date.parse('2026-12-01T18:00'); state.sessions.fp = s
+  const sf = coach.suggest(FP, { id: 'now', date: '2026-12-08', started: Date.parse('2026-12-08T18:00'), day: 0, ex: {} })
+  ok(sf.kind === 'up' && sf.sets[0].w === 25.5 && sf.sets.every(x => x.r === 12), 'coach: 12-15 at the top → +2,5 kg × 12, never 16 reps', JSON.stringify(sf))
+  ok(coach.jumpOk(20, 22.5, 8, 6) && !coach.jumpOk(8, 10, 10, 8), 'coach: 20 → 22,5 is a normal step, 8 → 10 kg dumbbells is a big jump')
+  pf.gearOn = true }
 ok(store.deloadKg(28, DB) === 24, 'light week: lands on an existing dumbbell')
 for (const k of Object.keys(keepP)) pf[k] = keepP[k]
 
@@ -352,3 +360,10 @@ clear()
 }
 
 globalThis.T6 = { n, fails }
+// phone keyboard: height from the visible viewport, which fields open it
+{ const { kbM } = await import('./b.mjs')
+  let k = 0, kn = 0; const okk = (c, m) => { k++; if (!c) { kn++; console.log('FAIL', m) } else console.log('ok  ', m) }
+  okk(kbM.kbHeight(844, 508) === 336 && kbM.kbHeight(844, 844) === 0 && kbM.kbHeight(844, 800) === 0, 'keyboard: height, none when the view is (almost) full')
+  okk(kbM.typesText({ tagName: 'TEXTAREA', dataset: {} }) && kbM.typesText({ tagName: 'INPUT', type: 'search', dataset: {} }), 'keyboard: textarea + search open the keyboard')
+  okk(!kbM.typesText({ tagName: 'INPUT', type: 'text', dataset: { numpad: '' } }) && !kbM.typesText({ tagName: 'INPUT', type: 'checkbox', dataset: {} }) && !kbM.typesText(null), 'keyboard: own keypad / checkbox / nothing → no keyboard')
+  globalThis.T6.n += k; globalThis.T6.fails += kn }

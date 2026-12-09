@@ -58,14 +58,20 @@ export async function startFree(router) {
   const a = activeSession()
   if (a && a.day === FREE) { router.push('/workout/' + a.id); return }
   const last = sorted().find(o => o.day === FREE && hasData(o) && o.extra?.length)
+  // always a window first (what this workout is, then start) – a tap never starts it straight away
+  const about = 'Bez planu: dodajesz ćwiczenia na bieżąco, a ciężary i podpowiedzi biorą się z historii każdego ćwiczenia.'
   let copy = false
-  if (last && !a) {
+  if (last) {
     const names = last.extra.map(e => e[0])
     const { role } = await ask({ icon: barbell, color: COLORS.free, title: 'Trening własny',
-      message: `Ostatnio: ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` i jeszcze ${names.length - 4}` : ''}.`,
+      message: `${about} Ostatnio: ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` i jeszcze ${names.length - 4}` : ''}.`,
       buttons: [{ text: 'Te same ćwiczenia co ostatnio', role: 'copy', kind: 'primary' }, { text: 'Pusty – dodam na bieżąco', role: 'empty', kind: 'soft' }, { text: 'Anuluj', role: 'cancel' }] })
     if (role !== 'copy' && role !== 'empty') return
     copy = role === 'copy'
+  } else {
+    const { role } = await ask({ icon: barbell, color: COLORS.free, title: 'Trening własny', message: about,
+      buttons: [{ text: 'Zacznij trening', role: 'go', kind: 'primary' }, { text: 'Anuluj', role: 'cancel' }] })
+    if (role !== 'go') return
   }
   await startPlan(FREE, router, s => {
     if (!copy) return

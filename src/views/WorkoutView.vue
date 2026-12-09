@@ -12,7 +12,7 @@
             @click="go(i)" :aria-label="'Ćwiczenie ' + (i + 1)">
             <ion-icon v-if="isComplete(i)" :icon="checkmark" /><span v-else>{{ i + 1 }}</span>
           </button>
-          <button v-if="!s.finished || s.manual" class="dot add press" @click="openAdd" aria-label="Dodaj ćwiczenie"><ion-icon :icon="add" /></button>
+          <button class="dot add press" @click="openAdd" aria-label="Dodaj ćwiczenie"><ion-icon :icon="add" /></button>
         </div>
       </ion-toolbar>
     </ion-header>
@@ -41,7 +41,7 @@
                 <div class="ex-sub">
                   <span class="target">{{ exTarget }}</span>
                   <span v-if="exTag" class="tag">{{ exTag }}</span>
-                  <span v-if="isExtra" class="tag">Dodane dziś</span>
+                  <span v-if="isExtra" class="tag">{{ s.finished ? 'Dodane' : 'Dodane dziś' }}</span>
                   <button v-if="s.deload" class="tag dl press" @click="deloadInfo">Tydzień lżejszy</button>
                 </div>
                 <div class="chips">
@@ -407,9 +407,9 @@ ion-title .wt-name { display: block; line-height: 1.15; }
 .dot.ssr::after { left: -6px; right: 30%; }
 .dot.xtra { border: 1.5px dashed color-mix(in srgb, var(--c) 45%, transparent); }
 .dot.add { flex: none; width: 34px; background: none; color: var(--c); font-size: 20px; border: 1.5px dashed color-mix(in srgb, var(--c) 45%, transparent); }
-.chips { display: flex; flex-wrap: nowrap; gap: 0 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 0 4px; }
-.chips::-webkit-scrollbar { display: none; }
-.chips > * { flex: none; white-space: nowrap; }
+/* exercise buttons wrap into more rows (a sideways-scrolling row hid the ones at the end) */
+.chips { display: flex; flex-wrap: wrap; gap: 0 2px; margin: 0 -4px; }
+.chips > * { flex: none; max-width: calc(100% - 8px); text-align: left; }
 .xchip.on { background: var(--c); color: #fff; }
 .xchip.muted { color: var(--app-muted); background: var(--app-field); }
 .note { display: flex; align-items: flex-start; gap: 6px; margin: 8px 4px 0; padding: 6px 11px; max-width: 100%; border: 0; border-radius: 12px; font: inherit; font-size: 13.5px; line-height: 1.3; text-align: left;
