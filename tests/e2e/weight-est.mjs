@@ -44,6 +44,23 @@ if (!(saved?.kcalLog?.[0]?.kcal === 2500 && saved.paceGoal === 0.3)) console.log
   await p.locator('button.goal').click(); await p.waitForTimeout(400)
   await p.locator('.dlg button', { hasText: /^\s*(Redukcja|Fat loss|Cut)/ }).first().click(); await p.locator('.dlg-btn', { hasText: /Zapisz|Save/ }).click(); await p.waitForTimeout(500)
 }
+// full-screen chart: opens from the card, range chips move the shown dates, ‹ goes back, numbers for what is on screen
+{
+  await p.locator('.c-more').click(); await p.waitForTimeout(900)
+  const nav = async () => (await p.locator('.wb-nav span').textContent()).trim()
+  const all = await nav()
+  if (!(await p.locator('.wb-chart canvas').isVisible()) || !all.includes('–')) console.log('FAIL full-screen chart opens', all)
+  await p.locator('.wb-seg button', { hasText: /2 tyg|2 wk/ }).click(); await p.waitForTimeout(500)
+  const two = await nav(); await p.locator('.wb-nav button').first().click(); await p.waitForTimeout(500)
+  const back = await nav()
+  if (two === all || back === two) console.log('FAIL range chip / back button change the shown dates', all, two, back)
+  const sum = (await p.locator('.wb-sum').innerText()).replace(/\s+/g, ' ')
+  if (!/(Zmiana|Change)/.test(sum) || !/(Pomiarów|Weigh-ins) \d+/.test(sum)) console.log('FAIL numbers for the view', sum)
+  await p.locator('.wb-tog button', { hasText: /Prognoza|Forecast/ }).click(); await p.waitForTimeout(300)
+  if (await p.locator('.wb-tog button.on', { hasText: /Prognoza|Forecast/ }).count()) console.log('FAIL layer switch')
+  await p.locator('.wb-x').click(); await p.waitForTimeout(700)
+  if (await p.locator('.wbig-sheet .wb-chart:visible').count()) console.log('FAIL full-screen chart closes')
+}
 // cheat day on any day: a date picked in the field (10 days ago) replaces the chips and is saved
 {
   const d10 = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10)

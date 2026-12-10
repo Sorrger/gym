@@ -152,6 +152,16 @@ export const kcalPerDay = kgWeek => Math.round(kgWeek * 7700 / 7 / 10) * 10
 // intake on a day = the newest step that started on or before it
 export const intakeOn = (log, date) => [...(log || [])].filter(e => e.from <= date).sort((a, b) => a.from.localeCompare(b.from)).at(-1)?.kcal ?? null
 const r50 = v => Math.round(v / 50) * 50
+// 12+ weeks of losing (a line through the last LONG_CUT_DAYS, ≥ 0,2 %/week down): a 1–2 week break at maintenance can
+// ease hunger and fatigue without fat coming back (Peos 2021 ICECAP diet break; no body-composition gain, Siedler 2023)
+export function longCut(list) {
+  if (list.length < 8) return false
+  const end = day(list[list.length - 1].date)
+  if (end - day(list[0].date) < LONG_CUT_DAYS * 864e5) return false
+  const pts = list.filter(q => day(q.date) >= end - LONG_CUT_DAYS * 864e5).map(q => ({ x: (day(q.date) - end) / 864e5, y: q.kg }))
+  const f = fitLine(pts)
+  return !!f && -pts[0].x >= LONG_CUT_DAYS - 14 && f.b * 7 / f.a * 100 <= -0.2
+}
 // least-squares line through weigh-ins { x: day, y: kg } → slope b (kg/day), its standard error, a = kg at x = 0
 export function fitLine(pts) {
   const n = pts.length, mx = pts.reduce((q, p) => q + p.x, 0) / n, my = pts.reduce((q, p) => q + p.y, 0) / n
@@ -161,7 +171,7 @@ export function fitLine(pts) {
   const se = Math.sqrt(pts.reduce((q, p) => q + (p.y - (a + b * p.x)) ** 2, 0) / Math.max(1, n - 2) / sxx)
   return { a, b, se }
 }
-export const KCAL_DAYS = 56
+export const KCAL_DAYS = 56, EARLY_DAYS = 7, LONG_CUT_DAYS = 84
 // list in kg. Burn (TDEE) = average intake − what the weight change stores/releases, over the LONGEST stretch with a
 // known intake (up to KCAL_DAYS): more days = water swings, skipped days and cheat days matter less. The weight change
 // there = a straight line through every real (not water) weigh-in, so gaps don't decide it. Needs a current pace
@@ -170,12 +180,24 @@ export const KCAL_DAYS = 56
 export const SURPLUS = [100, 200, 300]
 // bulk = burn + a small kcal surplus (Helms 2023: a ~5 % surplus built as much muscle as ~15 %, the bigger one added fat);
 // cut = a pace in % of body weight a week (Garthe 2011: 0,7 % kept more lean mass than 1,4 %)
-export function energy(list, log, goal = 'cut', paceGoal = null, now = Date.now(), surplus = 100) {
+// opts.female → the lowest advice is 1200 kcal instead of 1500 (common clinical floor without medical supervision)
+export function energy(list, log, goal = 'cut', paceGoal = null, now = Date.now(), surplus = 100, opts = {}) {
   list = dry(list)
   const p = paceToday(list, now)
   if (!p) return { need: 'weight' }
   const end = day(list[list.length - 1].date), first = [...(log || [])].map(e => e.from).sort()[0]
-  const start = Math.max(end - KCAL_DAYS * 864e5, first ? day(first) : end), days = []
+  let start = Math.max(end - KCAL_DAYS * 864e5, first ? day(first) : end)
+  // the first days of a new diet drop mostly glycogen + water (far less than 7700 kcal a kg, Heymsfield 2012, Hall):
+  // when the stretch starts at the first logged intake and its first week sits clearly (> 0,4 kg) above the line
+  // through the rest, that week is left out (needs 3+ weeks after it). No visible early drop → nothing is left out.
+  let early = false
+  if (first && start === day(first) && end - start - EARLY_DAYS * 864e5 >= 21 * 864e5) {
+    const cut = start + EARLY_DAYS * 864e5, X = q => (day(q.date) - end) / 864e5
+    const head = list.filter(q => day(q.date) >= start - 36e5 && day(q.date) < cut - 36e5), rest = list.filter(q => day(q.date) >= cut - 36e5)
+    const f = head.length >= 2 && rest.length >= 4 ? fitLine(rest.map(q => ({ x: X(q), y: q.kg }))) : null
+    if (f && head.reduce((a, q) => a + q.kg - (f.a + f.b * X(q)), 0) / head.length > 0.4) { early = true; start = cut }
+  }
+  const days = []
   for (let t = start; t <= end + 36e5; t += 864e5) days.push(iso(new Date(t)))
   const known = days.map(d => intakeOn(log, d)).filter(v => v != null)
   const current = intakeOn(log, iso(new Date(now)))
@@ -188,11 +210,12 @@ export function energy(list, log, goal = 'cut', paceGoal = null, now = Date.now(
   const add = goal === 'bulk' ? (surplus || 100) : goal === 'maintain' ? 0 : -p.level * (paceGoal ?? 0.5) / 100 * 7700 / 7
   const targetKg = add * 7 / 7700, pct = targetKg / p.level * 100
   let suggest = goal === 'bulk' ? Math.round((tdee + add) / 10) * 10 : r50(tdee + add), floored = false
-  const floor = Math.max(1500, tdee - 1000) // never more than ~1000 kcal under the burn, never below 1500
+  const floor = Math.max(opts.female ? 1200 : 1500, tdee - 1000) // never more than ~1000 kcal under the burn
   if (suggest < floor) { suggest = r50(floor); floored = true }
   return { avgIn: r50(avgIn), tdee: r50(tdee), range, rough: range > 200, suggest, current, diff: current == null ? null : suggest - current,
     pct, targetKg, known: known.length, kgWeek, n: pts.length, floored, pace: p,
-    cheats: (prefs.cheatDays || []).filter(c => day(c) >= start - 36e5 && day(c) <= end + 36e5).length }
+    cheats: (prefs.cheatDays || []).filter(c => day(c) >= start - 36e5 && day(c) <= end + 36e5).length, early: !!early,
+    longCut: goal === 'cut' && longCut(list) }
 }
 
 // protein a day for someone who trains: ~1,6 g/kg is where extra protein stops adding muscle on average, up to ~2,2

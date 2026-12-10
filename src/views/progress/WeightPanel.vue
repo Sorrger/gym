@@ -28,6 +28,7 @@
         <div class="card chart-card">
           <div class="card-title">Waga <span class="leg"><i class="dot"></i>pomiar <i class="ln"></i>średnia 7 dni<template v-if="P"> <i class="ln dash"></i>prognoza</template></span></div>
           <div v-show="shown.length" class="chart-wrap"><canvas ref="cv"></canvas></div>
+          <button v-if="shown.length" class="c-more press" @click="bigOpen = true"><ion-icon :icon="expandOutline" /> Powiększ i analizuj</button>
           <p v-if="P && shown.length" class="c-note">Przerywana linia = tempo z ostatnich 4 tyg. przedłużone o 4 tygodnie, pas = realny zakres.</p>
           <div v-if="!shown.length" class="empty">Brak pomiarów{{ list.length ? ' w tym okresie' : '' }}.<br>Dodaj pierwszy przyciskiem poniżej.</div>
         </div>
@@ -70,11 +71,13 @@
                 <div v-if="prefs.goal === 'bulk'" class="seg3"><button v-for="o in SURPLUS" :key="o" class="press" :class="{ on: (prefs.surplus || 100) === o }" @click="setPref('surplus', o)">+{{ o }} kcal</button></div>
                 <div v-else class="seg3"><button v-for="o in paceOpts" :key="o" class="press" :class="{ on: paceNow === o }" @click="setPref('paceGoal', o)">{{ fmtKg(o) }} %</button></div>
               </div>
+              <p v-if="prefs.goal === 'bulk'" class="k-note k-hint">Trenujesz ponad rok? +100 wystarczy – większa nadwyżka to głównie tłuszcz. Początkujący budują mięśnie szybciej i mogą wziąć +200–300.</p>
               <div class="k-advice" :class="{ same: Math.abs(E.diff ?? 0) < 100 }">
                 <b class="num">Jedz ok. {{ E.suggest }} kcal dziennie</b>
                 <p>{{ adviceText }}</p>
               </div>
               <p class="k-note">Zmień o tyle, trzymaj 2–3 tygodnie i zajrzyj znowu – liczba sama się poprawi, gdy waga zareaguje.<template v-if="E.floored"> Mniej nie radzę – za duży deficyt zabiera mięśnie i siłę.</template></p>
+              <p v-if="E.longCut" class="k-note">Redukcja trwa już ponad 12 tygodni. Możesz zrobić 1–2 tygodnie przerwy: jedz ok. {{ E.tdee }} kcal (tyle, ile spalasz). Mniej głodu i zmęczenia, a tłuszcz nie wraca – potem wróć do redukcji.</p>
               <p v-if="E.rough" class="k-note k-warn">Pomiary mocno skaczą albo jest ich mało, więc to tylko przybliżenie. Waż się częściej (najlepiej codziennie rano) – liczba będzie pewniejsza.</p>
               <p v-if="E.cheats" class="k-note">Cheat day w tym okresie: {{ E.cheats }}. Jeśli w te dni było dużo więcej jedzenia niż zwykle, Twoje spalanie jest trochę wyższe niż pokazane.</p>
               <p v-if="E.tdee - E.suggest > 500" class="k-note k-warn">Deficyt ponad 500 kcal dziennie: mięśnie raczej nie urosną (da się je utrzymać), a siła może stać – na redukcji to normalne. Trzymaj ciężary i jedz dużo białka.</p>
@@ -140,6 +143,7 @@
         </template>
         <p class="note">Waga skacze z dnia na dzień o 1–2 kg (woda, sól, jedzenie). Patrz na <b>średnią 7 dni</b> i tempo, nie na pojedynczy pomiar.
           <template v-if="cloud.token"> Pomiary idą też do kopii na GitHubie.</template></p>
+    <WeightChartSheet :open="bigOpen" :list="list" :P="P" :steps="steps" :goal="prefs.goalKg ? r1(toU(prefs.goalKg)) : null" @close="bigOpen = false" />
   </div>
 </template>
 
@@ -147,11 +151,12 @@
 import { LOC, t } from '../../i18n'
 import Ico from '../Ico.vue'
 import { prefs } from '../../prefs'
-import { setPref, FOCUS, GOAL_OF, focusNow, setFocus } from '../../account'
+import { setPref, FOCUS, GOAL_OF, focusNow, setFocus, isFemale } from '../../account'
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { IonIcon } from '@ionic/vue'
-import { Chart, LineController, LineElement, PointElement, LinearScale, Filler, Tooltip } from 'chart.js'
-import { add as add_, clipboardOutline, scale, flag, chevronForward, pizzaOutline } from 'ionicons/icons'
+import { weightChart, dnum } from './weightChart'
+import WeightChartSheet from './WeightChartSheet.vue'
+import { add as add_, clipboardOutline, scale, flag, chevronForward, pizzaOutline, expandOutline } from 'ionicons/icons'
 import { iso, fmtKg, fmtDate, fmtShort, ago } from '../../store'
 import { cloud } from '../../cloud'
 import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, daysSince, kcalPerDay, energy, WATER_DAYS, protein, SURPLUS } from '../../weight'
@@ -159,10 +164,7 @@ import { wu, toU, fromU } from '../../units'
 import { askWeight, parseKg } from '../../weightQuick'
 import { ask } from '../../dialog'
 
-Chart.register(LineController, LineElement, PointElement, LinearScale, Filler, Tooltip)
 const props = defineProps({ period: { type: Number, default: null } }) // days shown in the chart + details (Postępy period), null = all
-const dnum = s => Math.round(new Date(s + 'T12:00').getTime() / 864e5) // x axis = real days, so gaps show as gaps
-const dstr = n => fmtShort(iso(new Date(n * 864e5))) // n is a day number from dnum; read back in local time it is that same date
 
 const list = computed(() => smooth(weights.value))
 const last = computed(() => list.value[list.value.length - 1])
@@ -176,7 +178,7 @@ const total = computed(() => {
 const P = computed(() => paceToday(weights.value))
 const since = computed(() => daysSince(weights.value))
 // calories (always worked out in kg)
-const E = computed(() => energy(weightsKg.value, prefs.kcalLog, prefs.goal, prefs.paceGoal, Date.now(), prefs.surplus))
+const E = computed(() => energy(weightsKg.value, prefs.kcalLog, prefs.goal, prefs.paceGoal, Date.now(), prefs.surplus, { female: isFemale() }))
 const paceOpts = [0.3, 0.5, 0.7]
 const paceNow = computed(() => prefs.paceGoal ?? 0.5)
 const kcalSince = computed(() => { const e = [...prefs.kcalLog].sort((a, b) => a.from.localeCompare(b.from)).at(-1); return e ? 'od ' + fmtDate(e.from) : '' })
@@ -338,61 +340,14 @@ async function paste() {
 
 const cv = ref(null)
 const histOpen = ref(false)
+const bigOpen = ref(false)
 let chart = null
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim()
+// intake steps as vertical lines (full screen, "Kalorie" switch)
+const steps = computed(() => [...(prefs.kcalLog || [])].sort((a, b) => a.from.localeCompare(b.from)).map(e => ({ x: dnum(e.from), kcal: e.kcal })))
 function draw() {
   if (!cv.value || !shown.value.length) return
-  const c = css('--accent') || '#7346f5', muted = css('--app-muted') || '#8a8a8e', line = css('--app-line') || 'rgba(0,0,0,.1)'
-  const g = cv.value.getContext('2d').createLinearGradient(0, 0, 0, 250)
-  g.addColorStop(0, c + '40'); g.addColorStop(1, c + '00')
-  const pts = shown.value, byX = new Map(pts.map((p, k) => [dnum(p.date), { p, prev: k ? pts[k - 1] : null }]))
-  // the 7-day average breaks where there were 8+ days without weighing (no invented line over the gap)
-  const avg = []
-  pts.forEach((p, k) => { if (k && dnum(p.date) - dnum(pts[k - 1].date) > 7) avg.push({ x: dnum(p.date) - 1, y: null }); avg.push({ x: dnum(p.date), y: p.held ? null : +p.avg.toFixed(2) }) })
-  const pr = P.value, x0 = dnum(list.value.at(-1).date), x1 = pts.length ? dnum(pts[0].date) : x0
-  const ahead = pr ? 28 : 0, proj = []
-  if (pr) for (let d = Math.max(Math.ceil(pr.from), x1 - x0); d <= ahead + pr.ago; d += 1) proj.push({ x: x0 + d, y: pr.level0 + pr.kg / 7 * d, lo: pr.level0 + (d > 0 ? pr.lo : pr.kg) / 7 * d, hi: pr.level0 + (d > 0 ? pr.hi : pr.kg) / 7 * d })
-  const ys = [...pts.map(p => p.kg), ...proj.flatMap(q => [q.lo, q.hi])], lo = Math.min(...ys), hi = Math.max(...ys)
-  const step = hi - lo < 3 ? 0.5 : hi - lo < 8 ? 1 : hi - lo < 20 ? 2 : 5
-  const xmin = x1 - (pts.length === 1 ? 3 : 0), xmax = x0 + (ahead ? ahead + pr.ago : pts.length === 1 ? 3 : 0), span = xmax - xmin
-  const every = span <= 40 ? 7 : span <= 120 ? 14 : 28
   chart?.destroy()
-  chart = new Chart(cv.value, {
-    type: 'line',
-    data: {
-      datasets: [
-        { label: 'band-lo', data: proj.map(q => ({ x: q.x, y: q.hi })), borderWidth: 0, pointRadius: 0, pointHitRadius: 0, fill: false },
-        { label: 'band', data: proj.map(q => ({ x: q.x, y: q.lo })), borderWidth: 0, pointRadius: 0, pointHitRadius: 0, backgroundColor: c + '22', fill: '-1' },
-        { label: 'Prognoza', data: proj.map(q => ({ x: q.x, y: q.y })), borderColor: c, borderDash: [5, 5], borderWidth: 2, pointRadius: 0, pointHitRadius: 0, fill: false },
-        { label: 'Średnia 7 dni', data: avg, borderColor: c, backgroundColor: g, fill: true, tension: .3, borderWidth: 3, pointRadius: 0, pointHitRadius: 0, spanGaps: false },
-        { label: 'Pomiar', data: pts.map(p => ({ x: dnum(p.date), y: p.kg })), showLine: false, pointRadius: pts.map((p, k) => (k === pts.length - 1 ? 5 : 3.5)),
-          pointBackgroundColor: pts.map(p => (p.water ? 'rgba(0,0,0,0)' : muted)), pointBorderColor: muted, pointBorderWidth: pts.map(p => (p.water ? 1.5 : 0)), pointHoverRadius: 6, pointHitRadius: 12 }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false, animation: { duration: 450 }, layout: { padding: { right: 10, top: 6 } },
-      interaction: { mode: 'nearest', axis: 'x', intersect: false },
-      plugins: { legend: { display: false }, tooltip: { displayColors: false, filter: x => x.dataset.label === 'Pomiar' || x.dataset.label === 'Prognoza', yAlign: 'bottom',
-        callbacks: {
-          title: x => { const n = x[0].parsed.x; return dstr(n) + ' · ' + new Date(n * 864e5).toLocaleDateString(LOC(), { weekday: 'short' }) },
-          label: x => {
-            const n = x.parsed.x, q = byX.get(n), U = ' ' + wu()
-            if (x.dataset.label === 'Prognoza') return n > x0 ? [t('Prognoza') + ': ' + fmtKg(x.parsed.y.toFixed(1)) + U, t('Zakres') + ': ' + fmtKg(proj.find(r => r.x === n).lo.toFixed(1)) + '–' + fmtKg(proj.find(r => r.x === n).hi.toFixed(1)) + U] : []
-            if (!q) return []
-            const out = [t('Pomiar') + ': ' + fmtKg(q.p.kg.toFixed(1)) + U, t('Średnia 7 dni') + ': ' + fmtKg(q.p.avg.toFixed(1)) + U]
-            if (q.prev) out.push(t('Od poprzedniego') + ': ' + sign(q.p.kg - q.prev.kg) + U)
-            return out
-          }
-        } } },
-      scales: {
-        x: { type: 'linear', min: xmin, max: xmax, grid: { color: line, drawTicks: false }, border: { display: false },
-          afterBuildTicks: ax => { const t = [], mon = n => n - ((new Date(n * 864e5).getDay() + 6) % 7); for (let n = mon(Math.ceil(xmin)); n <= xmax; n += every) if (n >= xmin) t.push({ value: n }); ax.ticks = t },
-          ticks: { color: muted, maxRotation: 0, autoSkip: true, padding: 6, callback: v => dstr(v) } },
-        y: { min: Math.floor((lo - step * 0.2) / step) * step, max: Math.ceil((hi + step * 0.2) / step) * step, grid: { color: line }, border: { display: false },
-          ticks: { color: muted, stepSize: step, callback: v => (Math.abs(+v / step - Math.round(+v / step)) < 1e-6 ? fmtKg(v) : '') } }
-      }
-    }
-  })
+  chart = weightChart(cv.value, { pts: shown.value, all: list.value, P: P.value, goal: prefs.goalKg ? r1(toU(prefs.goalKg)) : null })
 }
 watch(shown, () => nextTick(draw))
 onMounted(() => nextTick(draw))
@@ -425,7 +380,8 @@ onBeforeUnmount(() => chart?.destroy())
 .leg { font-size: 12px; font-weight: 500; color: var(--app-muted); display: flex; align-items: center; gap: 5px; }
 .leg .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--app-muted); }
 .leg .ln { width: 14px; height: 3px; border-radius: 2px; background: var(--accent); margin-left: 6px; }
-.chart-wrap { position: relative; height: 250px; }
+.chart-wrap { position: relative; height: 290px; }
+.c-more { margin: 10px 0 0; width: 100%; padding: 10px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .kcal .k-intro { margin: 0 0 12px; font-size: 14px; color: var(--app-muted); line-height: 1.4; }
 .soft-btn { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
 .kcal .k-row { width: 100%; background: none; border: 0; font: inherit; color: inherit; text-align: left; }
@@ -435,6 +391,7 @@ onBeforeUnmount(() => chart?.destroy())
 .kcal .k-advice b { font-size: 18px; color: var(--accent); }
 .kcal .k-advice.same b { color: var(--app-ok); }
 .kcal .k-advice p { margin: 3px 0 0; font-size: 14px; line-height: 1.35; }
+.kcal .k-hint { margin: 8px 0 2px !important; }
 :is(.kcal, .prot) .k-note { margin: 10px 0 0; font-size: 12.5px; color: var(--app-muted); line-height: 1.4; }
 :is(.kcal, .prot) .e-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 0.5px solid var(--app-line); }
 .kcal .card-title + .e-row { border-top: 0; }
