@@ -1,6 +1,7 @@
 // Story picture of a report (1080 × 1920, the Instagram story size): one self-contained SVG with fixed colours,
 // turned into a PNG on a canvas so it can go to the share sheet (Instagram → Relacja, Zapisz obraz…).
 // Instagram covers the top ~250 px and the bottom ~300 px with its own buttons, so nothing important sits there.
+import { pl } from './plural'
 import { shapesFor } from './views/bodyShapes'
 import { isFemale } from './account'
 import { callouts, FRONT_X, BACK_X, TOP } from './views/reportFigure'
@@ -77,7 +78,7 @@ export function storySvg(R, { title = '', style = 'dark', accent = '#7346f5' } =
   out.push('</g>')
 
   // numbers
-  const nums = [[R.workouts, t(R.workouts === 1 ? 'trening' : 'treningi')], [R.sets, t('serie')], [fmtTon(R.vol), t('podniesione')], [R.records.length, t('rekordy')]]
+  const nums = [[R.workouts, t(pl(R.workouts, 'trening', 'treningi', 'treningów'))], [R.sets, t(pl(R.sets, 'seria', 'serie', 'serii'))], [fmtTon(R.vol), t('podniesione')], [R.records.length, t(pl(R.records.length, 'rekord', 'rekordy', 'rekordów'))]]
   const ny = 1530, cw = (W - 160) / 4
   out.push(`<rect x="60" y="${ny - 70}" width="${W - 120}" height="170" rx="44" fill="${c.card}"/>`)
   nums.forEach(([v, l], i) => {
@@ -189,7 +190,7 @@ function shell(style, accent, eyebrow) {
 }
 const planColor = d => { const k = PLAN[d]?.key, v = COLORS[k]; return /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#8e8e93' }
 const monthName = (y, m, /** @type {any} */ f = 'long') => new Date(y, m - 1, 1).toLocaleDateString(LOC(), { month: f })
-const plural = (n, one, few, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many)
+const plural = pl
 
 // legend under calendars: plan colour + name + count (2 per row)
 function legend(out, c, plans, y) {
@@ -215,7 +216,7 @@ function countSlide(R, title, o) {
   out.push(`<text x="84" y="800" font-size="56" font-weight="800" fill="${c.text}">${esc(t(plural(R.workouts, 'trening', 'treningi', 'treningów')))}</text>`)
   const lines = []
   const h = Math.round(R.mins / 60)
-  if (R.mins) lines.push(h >= 2 ? 'ok. ' + h + ' ' + plural(h, 'godzina', 'godziny', 'godzin') + ' na siłowni' : R.mins + ' minut na siłowni')
+  if (R.mins) lines.push(h >= 2 ? 'ok. ' + h + ' ' + plural(h, 'godzina', 'godziny', 'godzin') + ' na siłowni' : R.mins + ' ' + plural(R.mins, 'minuta', 'minuty', 'minut') + ' na siłowni')
   // weeks of the period so far (a running year/month counts only the weeks until today)
   const end = Math.min(Date.now(), new Date(R.p.to + 'T12:00').getTime()), start = new Date(R.p.from + 'T12:00').getTime()
   const allWeeks = Math.max(R.weeks, Math.min(R.p.kind === 'y' ? 53 : 6, Math.ceil((end - start + 864e5) / (7 * 864e5))))

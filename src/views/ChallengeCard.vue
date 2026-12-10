@@ -7,7 +7,7 @@
         <b>Wyzwanie: {{ monthName }}</b>
         <span v-if="!ch.target">{{ t.fresh ? 'Wybierz poziom – cel liczę z Twojego planu na resztę miesiąca' : 'Wybierz poziom – cel liczę z Twoich ostatnich miesięcy' }}</span>
         <span v-else-if="ch.ok">Zrobione! {{ ch.done }} z {{ ch.target }} treningów</span>
-        <span v-else class="num">{{ ch.done }} z {{ ch.target }} {{ word(ch.target) }} · zostało {{ daysLeft }} {{ daysLeft === 1 ? 'dzień' : 'dni' }}</span>
+        <span v-else class="num">{{ ch.done }} z {{ ch.target }} {{ ch.target === 1 ? 'treningu' : 'treningów' }} · zostało {{ daysLeft }} {{ daysLeft === 1 ? 'dzień' : 'dni' }}</span>
       </div>
     </div>
     <div v-if="ch.target" class="bar"><i :style="{ width: Math.min(100, Math.round(ch.done / ch.target * 100)) + '%' }"></i></div>

@@ -4,7 +4,7 @@
       <ion-toolbar>
         <div class="sh-bar" :style="{ '--c': color }">
           <button class="rb press" @click="goBack" aria-label="Wróć"><ion-icon :icon="chevronBack" /></button>
-          <div class="sh-title"><b>Plan treningu</b><span v-if="plan">{{ plan.ex.length }} ćwiczeń · {{ time.own ? 'zwykle do' : 'ok.' }} {{ time.min }} min</span></div>
+          <div class="sh-title"><b>Plan treningu</b><span v-if="plan">{{ cnt(plan.ex.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') }} · {{ time.own ? 'zwykle do' : 'ok.' }} {{ time.min }} min</span></div>
           <div class="sh-right">
             <button v-if="plan" class="rb press" @click="router.push('/plan/' + day + '/edit')" aria-label="Edytuj plan"><ion-icon :icon="createOutline" /></button>
             <button v-if="plan" class="rb tint press" @click="router.push('/progress/' + day)" aria-label="Postępy planu"><ion-icon :icon="statsChart" /></button>
@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+import { cnt } from '../plural'
 import { fmtW, fmtWU } from '../units'
 import { deloadWords, prefs } from '../prefs'
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
@@ -86,7 +87,7 @@ function lastOf(g) {
   const s = sorted().find(o => (o.ex?.[g.key] || []).some(x => x.d))
   if (!s) return ''
   const done = s.ex[g.key].filter(x => x.d)
-  if (done.every(x => x.w == null)) return done.length + ' serie'
+  if (done.every(x => x.w == null)) return cnt(done.length, 'seria', 'serie', 'serii')
   if (g.unit !== 'kg') return done.map(x => fmtNum(x.w)).join(' · ') + ' ' + UNITS[g.unit].short
   const ws = new Set(done.map(x => x.w))
   return ws.size === 1 ? `${fmtWU(done[0].w)} × ${done.map(x => x.r ?? '–').join(', ')}` : done.map(x => `${fmtW(x.w)}×${x.r ?? '–'}`).join(' · ')

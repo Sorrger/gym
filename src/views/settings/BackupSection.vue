@@ -89,6 +89,7 @@
 </template>
 
 <script setup>
+import { cnt } from '../../plural'
 import { LIMITS } from '../../sanitize'
 import { saveFile } from '../../files'
 import { exportAll, exportLocked, askWipe as askWipe2 } from '../../dataTools'
@@ -161,7 +162,7 @@ function importData(e) {
       const mz = d.measures ? importMeasures(d.measures) : 0
       if (d.profile) importAccount(d.profile)
       if (d.plan && await importPlan(d.plan)) setTimeout(() => location.reload(), 1500)
-      say('Wczytano ' + n + ' treningów' + (w ? ' i ' + w + ' pomiarów wagi' : '') + (mz ? ' i ' + mz + ' pomiarów obwodów' : '') + (photos ? ' i ' + photos + ' zdjęć' : ''))
+      say('Wczytano ' + cnt(n, 'trening', 'treningi', 'treningów') + (w ? ' i ' + cnt(w, 'pomiar', 'pomiary', 'pomiarów') + ' wagi' : '') + (mz ? ' i ' + cnt(mz, 'pomiar', 'pomiary', 'pomiarów') + ' obwodów' : '') + (photos ? ' i ' + cnt(photos, 'zdjęcie', 'zdjęcia', 'zdjęć') : ''))
     } catch { say('To nie jest plik kopii z tej aplikacji') }
     e.target.value = ''
   }
@@ -184,10 +185,10 @@ function importCSV(e) {
       const { kind, sessions } = fromCSV(String(r.result), enIndex())
       if (!kind) throw 0
       const total = Object.keys(sessions).length
-      const { role } = await ask({ icon: downloadOutline, title: 'Wczytać ' + total + ' treningów?',
+      const { role } = await ask({ icon: downloadOutline, title: 'Wczytać ' + cnt(total, 'trening', 'treningi', 'treningów') + '?',
         message: 'Treningi zostaną dopisane do historii. Te, które już masz, nie zmienią się.',
         buttons: [{ text: 'Wczytaj', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel' }] })
-      if (role === 'ok') say('Wczytano ' + mergeSessions(sessions) + ' treningów')
+      if (role === 'ok') say('Wczytano ' + cnt(mergeSessions(sessions), 'trening', 'treningi', 'treningów'))
     } catch { say('Nie rozpoznano pliku CSV') }
     e.target.value = ''
   }
@@ -205,11 +206,11 @@ async function askToken() {
   if (role !== 'ok' || !tok) return
   const r = await connect(tok)
   say(!r.ok ? r.error
-    : (r.restored ? `Połączono · przywrócono ${r.restored} treningów` : 'Połączono') + (r.sent ? ' · kopia wysłana' : ' · wyślę, gdy będzie internet'))
+    : (r.restored ? `Połączono · przywrócono ${cnt(r.restored, 'trening', 'treningi', 'treningów')}` : 'Połączono') + (r.sent ? ' · kopia wysłana' : ' · wyślę, gdy będzie internet'))
 }
 async function pushNow() { say((await syncNow()) ? 'Kopia wysłana' : (cloud.error || 'Brak internetu')) }
 async function pullNow() {
-  try { const n = await restoreNow(); say(n ? `Przywrócono ${n} treningów` : 'Wszystko już jest w telefonie') }
+  try { const n = await restoreNow(); say(n ? `Przywrócono ${cnt(n, 'trening', 'treningi', 'treningów')}` : 'Wszystko już jest w telefonie') }
   catch (e) { say(e.message || 'Brak internetu') }
 }
 async function askDisconnect() {

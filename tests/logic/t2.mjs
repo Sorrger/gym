@@ -1,5 +1,5 @@
 // Second set: records, weight log, stats helpers, backup merge, auto-close, settings steppers, time texts, English.
-const { store, plan, stats, prefsM, weight, records, rules, now, i18n, en, catalog, muscles, scenes, rig } = await import('./b.mjs')
+const { plural, store, plan, stats, prefsM, weight, records, rules, now, i18n, en, catalog, muscles, scenes, rig } = await import('./b.mjs')
 prefsM.prefs.goalCoach = false // goal-aware coaching has its own tests (t7)
 const { state } = store
 const { prefs, DEFAULT_PREFS } = prefsM
@@ -236,6 +236,14 @@ ok(Object.entries(en.EN).every(([, v]) => !PL.test(v) || /[Jj]ęzyk/.test(v)), '
 ok(en.PATTERNS.every(([src]) => { try { new RegExp(src); return true } catch { return false } }), 'every pattern is a valid regex')
 ok(plan.PLAN.flatMap(p => p.ex.map(e => e[0])).filter(x => x !== plan.PULLUP).every(x => !PL.test(E(x))), 'every exercise of the basic plan has an English name',
   plan.PLAN.flatMap(p => p.ex.map(e => e[0])).filter(x => PL.test(E(x))))
+// language check Dec 10 2026: every Polish number form has English, English says "1 week", not "1 weeks"
+ok(['1 ćwiczenie', '4 ćwiczenia', '6 ćwiczeń', '2 serie', '1 seria', '22 rekordy', '3 pomiary', '1 dzień', '14 dni', '4 tygodnie', '2 zdjęcia', '22 minuty'].every(x => !PLx.test(E(x)) && E(x) !== x), 'every Polish count form translated', ['1 ćwiczenie', '4 ćwiczenia', '2 serie', '22 rekordy', '3 pomiary', '14 dni', '2 zdjęcia'].map(E))
+ok(E('Wczytano 3 treningi i 2 pomiary wagi i 1 zdjęcie') === 'Loaded 3 workouts, 2 weigh-ins and 1 photo' && E('Przywrócono 1 trening') === 'Restored 1 workout' && E('Wczytać 22 treningi?') === 'Import 22 workouts?', 'backup messages in every form, English singular', [E('Wczytano 3 treningi i 2 pomiary wagi i 1 zdjęcie'), E('Przywrócono 1 trening')])
+ok(E('1 tydzień z rzędu') === '1 week in a row' && E('+1 powt.') === '+1 rep' && E('11 serii') === '11 sets', 'English singular after 1 only', [E('1 tydzień z rzędu'), E('+1 powt.')])
+ok(E('Zostało 1 powtórzenie do upadku') === '1 rep left before failure' && E('4 tygodnie ciężkich treningów') === '4 weeks of hard training', 'aria + deload reason in every form', [E('Zostało 1 powtórzenie do upadku'), E('4 tygodnie ciężkich treningów')])
+{ const { pl, cnt } = plural
+  ok(cnt(1, 'seria', 'serie', 'serii') === '1 seria' && cnt(3, 'seria', 'serie', 'serii') === '3 serie' && cnt(12, 'seria', 'serie', 'serii') === '12 serii' && cnt(22, 'seria', 'serie', 'serii') === '22 serie'
+    && cnt(114, 'seria', 'serie', 'serii') === '114 serii' && pl(2.5, 'seria', 'serie', 'serii') === 'serii' && cnt(0, 'trening', 'treningi', 'treningów') === '0 treningów', 'Polish plural rule: 1 / 2–4 (not 12–14) / rest; fractions → many') }
 i18n.setLang('pl', false)
 ok(i18n.tr('Postępy') === 'Postępy', 'Polish: text untouched')
 

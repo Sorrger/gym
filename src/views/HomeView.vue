@@ -64,7 +64,7 @@
             <div class="wg-top"><StatIco name="flame" :streak="streak" :paused="!!pauseNow" big /><span class="wg-l">Seria</span>
               <button class="w-plus s-plus" :class="{ snow: !!pauseNow }" :aria-label="pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja'" @click.stop="pauseNow ? endPauseAsk() : askPause()"><ion-icon v-if="pauseNow" :icon="snowOutline" /><template v-else>+</template></button></div>
             <b class="wg-n num">{{ streak }}</b>
-            <span class="wg-u">{{ streak === 1 ? 'tydzień z rzędu' : streak % 10 >= 2 && streak % 10 <= 4 && (streak % 100 < 10 || streak % 100 >= 20) ? 'tygodnie z rzędu' : 'tygodni z rzędu' }}</span>
+            <span class="wg-u">{{ pl(streak, 'tydzień', 'tygodnie', 'tygodni') }} z rzędu</span>
             <em v-if="pauseNow" class="wg-s num paused">{{ pauseText }}</em>
             <template v-else><em class="wg-s num s-week" :class="{ dn: weekCount >= streakNeed, frozen: weekFrozen }">{{ weekCount >= streakNeed ? 'ten tydzień zaliczony ✓' : weekFrozen ? 'ten tydzień: przerwa ❄' : 'ten tydzień: ' + weekCount + ' z ' + streakNeed }}</em></template>
           </div>
@@ -94,7 +94,7 @@
           <div class="grow">
             <span class="l-head">Ostatni trening · {{ ago(last.date) }}</span>
             <b>{{ PLAN[last.day].name }}</b>
-            <span class="l-nums num">{{ counts(last).n }} serii · {{ fmtTon(volumeOf(last)) }}<template v-if="lastPRs"> · <StatIco name="trophy" bare /> {{ lastPRs }} {{ lastPRs === 1 ? 'rekord' : lastPRs <= 4 ? 'rekordy' : 'rekordów' }}</template></span>
+            <span class="l-nums num">{{ cnt(counts(last).n, 'seria', 'serie', 'serii') }} · {{ fmtTon(volumeOf(last)) }}<template v-if="lastPRs"> · <StatIco name="trophy" bare /> {{ cnt(lastPRs, 'rekord', 'rekordy', 'rekordów') }}</template></span>
           </div>
           <ion-icon :icon="chevronForward" class="chev" />
         </button>
@@ -132,6 +132,7 @@
 </template>
 
 <script setup>
+import { pl, cnt } from '../plural'
 import { LOC, t } from '../i18n'
 import { weightTone, deloadWords, prefs } from '../prefs'
 import { report, lastMonth, weekSummary } from '../report'
@@ -204,7 +205,7 @@ const repCard = computed(() => {
 })
 // last week's summary (Monday, Tuesday), hidden with × until next week
 const wkSeen = ref((() => { try { return localStorage.getItem('wkSeen') || '' } catch { return '' } })())
-const plural = (n, a, b, c) => (n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c)
+const plural = pl
 const wk = computed(() => {
   void state.sessions; void nowTick.value
   const W = weekSummary(new Date())
@@ -341,7 +342,7 @@ const bSub = computed(() => {
   const sets = p.ex.flatMap(e => groupsOf(e)).reduce((a, g) => a + (g.sets || 0), 0)
   const tm = timeOf(d, sets)
   const mus = dayFocus(d).map(m => (MUSCLE_NAMES[m] || '').toLowerCase()).filter(Boolean)
-  return p.ex.length + ' ćwiczeń · ' + (tm.own ? 'zwykle do ' : 'ok. ') + tm.min + ' min' + (mus.length ? ' · ' + mus.join(', ') : '')
+  return cnt(p.ex.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') + ' · ' + (tm.own ? 'zwykle do ' : 'ok. ') + tm.min + ' min' + (mus.length ? ' · ' + mus.join(', ') : '')
 })
 </script>
 

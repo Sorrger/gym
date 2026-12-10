@@ -53,7 +53,7 @@
 
     <h3 class="section-title">Balans ciała</h3>
     <div class="card radar-card">
-      <svg class="radar" viewBox="0 0 320 290" role="img" :aria-label="'Balans: ' + radar.axes.map(a => a.name + ' ' + fmtSets(a.v)).join(', ')">
+      <svg class="radar" viewBox="0 0 320 290" role="img" :aria-label="t('Balans') + ': ' + radar.axes.map(a => t(a.name) + ' ' + fmtSets(a.v)).join(', ')">
         <path v-for="r in [0.25, 0.5, 0.75, 1]" :key="r" :d="radar.ring(r)" class="grid" />
         <line v-for="(a, i) in radar.axes" :key="'l' + i" :x1="CX" :y1="CY" :x2="a.ex" :y2="a.ey" class="spoke" />
         <path :d="radar.shape" class="shape" />
@@ -61,7 +61,7 @@
         <circle v-for="(a, i) in radar.axes" :key="'p' + i" :cx="a.px" :cy="a.py" r="5" class="pt" :class="a.level" />
         <g v-for="(a, i) in radar.axes" :key="'t' + i">
           <text :x="a.lx" :y="a.ly" :text-anchor="a.anchor" class="ax-name">{{ a.name }}</text>
-          <text :x="a.lx" :y="a.ly + 15" :text-anchor="a.anchor" class="ax-val" :class="a.level">{{ fmtSets(a.v) }} serii</text>
+          <text :x="a.lx" :y="a.ly + 15" :text-anchor="a.anchor" class="ax-val" :class="a.level">{{ fmtSets(a.v) }} {{ pl(Math.round(a.v * 2) / 2, 'seria', 'serie', 'serii') }}</text>
         </g>
       </svg>
       <div class="verdict">
@@ -75,6 +75,8 @@
 </template>
 
 <script setup>
+import { t } from '../../i18n'
+import { pl } from '../../plural'
 // Postępy → Ciało: body weight card, sets per week per muscle, balance radar vs the plan
 import { computed, reactive, ref, watchEffect } from 'vue'
 import { photoDays, photoUrl, POSES } from '../../photos'
@@ -157,7 +159,7 @@ const radar = computed(() => {
   const strong = axes.slice().sort((a, b) => b.v - a.v)[0]
   let text
   if (!max) text = 'Jeszcze brak treningów – wykres pojawi się po pierwszym.'
-  else if (done.value < nPlans.value) text = `${props.period ? gw('W tym okresie zrobiłeś', 'W tym okresie zrobiłaś') : gw('Zrobiłeś', 'Zrobiłaś')} ${done.value} z ${nPlans.value} treningów planu (${plans.value.map(p => p.name).join(', ')}). Wykres wyrówna się, gdy zrobisz każdy choć raz – dopiero wtedy widać prawdziwy balans.`
+  else if (done.value < nPlans.value) text = `${props.period ? gw('W tym okresie zrobiłeś', 'W tym okresie zrobiłaś') : gw('Zrobiłeś', 'Zrobiłaś')} ${done.value} z ${nPlans.value} ${nPlans.value === 1 ? 'treningu' : 'treningów'} planu (${plans.value.map(p => p.name).join(', ')}). Wykres wyrówna się, gdy zrobisz każdy choć raz – dopiero wtedy widać prawdziwy balans.`
   else if (!weak.length) text = `Trenujesz zgodnie z planem. Najwięcej pracy: ${strong.name.toLowerCase()} – tak jak chcesz. Nogi mniej, bo tak jest zaplanowane.`
   else text = `Mniej niż zakłada plan: ${weak.map(a => a.name + ' ' + Math.round(a.fit * 100) + '%').join(', ')}. Pewnie pomijasz tam serie albo ćwiczenia.`
   return { axes, shape, planShape, ring, balance, text, early: done.value < nPlans.value }

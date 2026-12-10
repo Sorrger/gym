@@ -115,7 +115,7 @@
                     <div v-if="x.d && g.unit !== 's' && prefs.rir" class="rir">
                       <span>Zapas</span>
                       <button v-for="q in rirTop() + 1" :key="q" class="rir-b num press" :class="{ on: x.q === q - 1 || (q - 1 === rirTop() && x.q > q - 1) }"
-                        @click="setRir(g, si, q - 1)" :aria-label="'Zostało ' + (q - 1) + (q - 1 === rirTop() ? ' lub więcej' : '') + ' powtórzeń do upadku'">{{ rirLabel(q - 1) }}</button>
+                        @click="setRir(g, si, q - 1)" :aria-label="'Zostało ' + (q - 1) + (q - 1 === rirTop() ? ' lub więcej powtórzeń' : ' ' + pl(q - 1, 'powtórzenie', 'powtórzenia', 'powtórzeń')) + ' do upadku'">{{ rirLabel(q - 1) }}</button>
                     </div>
                     <!-- advice for the sets still to do, right under the set that was clearly too heavy / too light -->
                         <div v-if="liveOf(g) && si === lastDone(g)" class="live-tip" :class="liveOf(g).kind">
@@ -181,6 +181,7 @@
 </template>
 
 <script setup>
+import { pl } from '../plural'
 import { businessOutline, bandageOutline } from 'ionicons/icons'
 import { comeback } from '../comeback'
 import { gymsList, activeGym, switchGym } from '../gear'

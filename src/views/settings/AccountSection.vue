@@ -66,6 +66,7 @@
 </template>
 
 <script setup>
+import { cnt } from '../../plural'
 import { computed } from 'vue'
 import { IonIcon, useIonRouter } from '@ionic/vue'
 import { chevronForward, mailOutline, keyOutline, phonePortraitOutline, serverOutline, downloadOutline, trashOutline, cloudDoneOutline, cloudOfflineOutline, cloudUploadOutline } from 'ionicons/icons'
@@ -81,8 +82,7 @@ const emit = defineEmits(['msg'])
 const router = useIonRouter()
 const shortId = computed(() => (account.uid || '').replace(/-/g, '').slice(0, 8).toUpperCase())
 const created = computed(() => (account.created ? new Date(account.created).toLocaleDateString(LOC(), { day: 'numeric', month: 'numeric', year: 'numeric' }) : '–'))
-// Polish plural: 1 trening, 2-4 treningi, 5+ treningów
-const plural = (n, one, few, many) => n + ' ' + (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many)
+const plural = cnt
 const dataTxt = computed(() => [plural(doneSessions().length, 'trening', 'treningi', 'treningów'), plural(weights.value.length, 'pomiar wagi', 'pomiary wagi', 'pomiarów wagi'), plural(measures.value.length, 'pomiar obwodów', 'pomiary obwodów', 'pomiarów obwodów')].join(' · '))
 const backup = computed(() => {
   if (!cloud.token) return { t: 'Tylko w telefonie – włącz kopię', i: cloudUploadOutline, c: '#ff9500' }

@@ -84,7 +84,7 @@
         <!-- where the pace leads (estimates) -->
         <div v-if="P" class="card est">
           <div class="card-title">Prognoza</div>
-          <p class="e-how">Tempo {{ signK(P.kg) }} {{ wu() }}/tydz. (realnie {{ signK(P.lo) }} do {{ signK(P.hi) }}) – {{ P.how === 'kcal' ? 'linia przez ' + P.n + ' pomiarów od ' + fmtShort(P.since) + ', od kiedy jesz tyle samo' : P.how === 'avg' ? 'średnia z ostatnich 2 tyg. vs 2 tyg. wcześniej' : 'linia przez ' + P.n + ' pomiarów z ostatnich 4 tyg.' }}.</p>
+          <p class="e-how">Tempo {{ signK(P.kg) }} {{ wu() }}/tydz. (realnie {{ signK(P.lo) }} do {{ signK(P.hi) }}) – {{ P.how === 'kcal' ? 'linia przez ' + cnt(P.n, 'pomiar', 'pomiary', 'pomiarów') + ' od ' + fmtShort(P.since) + ', od kiedy jesz tyle samo' : P.how === 'avg' ? 'średnia z ostatnich 2 tyg. vs 2 tyg. wcześniej' : 'linia przez ' + cnt(P.n, 'pomiar', 'pomiary', 'pomiarów') + ' z ostatnich 4 tyg.' }}.</p>
           <div class="e-row" v-for="w in [4, 12]" :key="w"><span>Za {{ w }} {{ w < 5 ? 'tygodnie' : 'tygodni' }}<small>{{ fmtDate(iso(new Date(Date.now() + w * 7 * 864e5))) }}</small></span>
             <b class="num">ok. {{ fmtKg(r1(P.level + P.kg * w)) }} {{ wu() }}<i>{{ fmtKg(r1(P.level + P.lo * w)) }}–{{ fmtKg(r1(P.level + P.hi * w)) }}</i></b></div>
           <div v-if="!E.tdee" class="e-row"><span>{{ kcal < 0 ? 'Deficyt' : 'Nadwyżka' }} kalorii<small>szacunek: 1 kg tłuszczu ≈ 7700 kcal</small></span><b class="num">ok. {{ Math.abs(kcal) }} kcal/dzień</b></div>
@@ -92,7 +92,7 @@
 
         <!-- history: everything per day/week, folded so the page stays short -->
         <button v-if="list.length" class="card hist-t press" :class="{ open: histOpen }" @click="histOpen = !histOpen">
-          <span><b>Historia pomiarów</b><small class="num">{{ list.length }} {{ list.length === 1 ? 'pomiar' : 'pomiarów' }}</small></span>
+          <span><b>Historia pomiarów</b><small class="num">{{ cnt(list.length, 'pomiar', 'pomiary', 'pomiarów') }}</small></span>
           <ion-icon :icon="chevronForward" class="chev" />
         </button>
         <template v-if="histOpen || !list.length">
@@ -135,6 +135,7 @@
 </template>
 
 <script setup>
+import { cnt } from '../../plural'
 import { LOC, t } from '../../i18n'
 import Ico from '../Ico.vue'
 import { prefs } from '../../prefs'

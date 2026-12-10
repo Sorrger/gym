@@ -1,4 +1,5 @@
 // Training cycle read from the history: the automatic light week (deload) and the pull-up learning stage
+import { cnt } from './plural'
 import { computed } from 'vue'
 import { prefs, cutting } from './prefs'
 import { entriesOf, rangeOf, setStageFn, stageOfSession, stageGoalMet, isAssisted } from './plan'
@@ -34,7 +35,7 @@ export function deloadState(today = iso(new Date())) {
   const st = weeks >= MIN && !cutting() ? stalled(block) : null
   const due = today >= skip && (weeks >= EVERY || !!st?.many)
   return { active: false, due, weeks: Math.floor(weeks), left: Math.max(0, Math.ceil(EVERY - weeks)),
-    reason: due ? (weeks >= EVERY ? `${Math.floor(weeks)} tygodni ciężkich treningów` : `w ${st.n} z ${st.t} ćwiczeń wyniki stoją`) : '' }
+    reason: due ? (weeks >= EVERY ? `${cnt(Math.floor(weeks), 'tydzień', 'tygodnie', 'tygodni')} ciężkich treningów` : `w ${st.n} z ${st.t} ćwiczeń wyniki stoją`) : '' }
 }
 // exercises with no new best in their last 2 workouts since `from` (needs 3+ workouts of that exercise)
 function stalled(from) {

@@ -17,8 +17,7 @@ import { inPause } from './offday'
 
 const counted = s => s.offApp || Object.values(s.ex || {}).some(a => a.some(x => x.d))
 const pad = n => String(n).padStart(2, '0')
-// Polish plural: 1 / 2–4 (not 12–14) / the rest
-const pl = (n, one, few, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many)
+import { pl } from './plural'
 const mondayOf = date => { const d = new Date(date + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d) }
 const addDays = (date, n) => { const d = new Date(date + 'T12:00'); d.setDate(d.getDate() + n); return iso(d) }
 

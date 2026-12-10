@@ -17,6 +17,7 @@
 </template>
 
 <script setup>
+import { t } from '../i18n'
 import { computed } from 'vue'
 import { shapesFor } from './bodyShapes'
 import { isFemale } from '../account'
@@ -38,7 +39,7 @@ function fillOf(m) {
 }
 
 const calls = computed(() => callouts(props.muscles, isFemale()).map(c => ({ ...c, v: fmtPct(c.val), cls: c.tone })))
-const aria = computed(() => calls.value.map(c => c.t + ' ' + c.v).join(', '))
+const aria = computed(() => calls.value.map(c => t(c.t) + ' ' + c.v).join(', '))
 </script>
 
 <style scoped>

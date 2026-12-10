@@ -53,6 +53,8 @@ export function tr(s) {
     }
     if (out === undefined) out = core
     out = fixNum(out.replace(/%U/g, wu()))
+    // English plurals come from shared patterns: "1 weeks" → "1 week" (also +1 / −1)
+    if (lang === 'en') out = out.replace(/(^|[^\d.,])([+−-]?1) (weeks|days|workouts|badges|reps|sets|records|exercises|months|minutes|hours|weigh-ins|photos|goals|comebacks|challenges|times|tonnes)\b/g, (_, a, n, w) => a + n + ' ' + w.slice(0, -1))
     cache.set(core, out)
   }
   return m[1] + out + m[3]

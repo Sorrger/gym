@@ -31,6 +31,7 @@
 </template>
 
 <script setup>
+import { pl } from '../plural'
 // Profil → Odznaki: every ladder, the step reached, the next one with a bar; tap = all steps with dates
 import { computed, ref } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
@@ -60,7 +61,8 @@ function nextText(l) {
   if (l.id === 'challenge') return 'Ukończ wyzwanie miesiąca'
   if (l.id === 'comeback') return 'Po przerwie wróć do swoich ciężarów krok po kroku'
   if (l.unit === '%' || l.unit === 't') return `Następny: ${l.next.name} – jeszcze ${amountText(l, l.next.left)}`
-  const u = { treningi: 'treningów', tygodnie: 'tyg.', rekordy: 'rekordów', powroty: 'powrotów', cele: '', wyzwania: '' }[l.unit] || ''
+  const f = { treningi: ['trening', 'treningi', 'treningów'], rekordy: ['rekord', 'rekordy', 'rekordów'], powroty: ['powrót', 'powroty', 'powrotów'] }[l.unit]
+  const u = f ? pl(l.next.left, ...f) : l.unit === 'tygodnie' ? 'tyg.' : ''
   return `Następny: ${l.next.name} – jeszcze ${num(l.next.left)} ${u}`.trim()
 }
 </script>
