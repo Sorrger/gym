@@ -26,6 +26,6 @@ defineProps({ info: { type: Object, required: true } }) // { W, sets: [{ w, r, p
 .warm-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: 14.5px; border-top: 0.5px solid var(--app-line); }
 .warm-h + .warm-row { border-top: 0; margin-top: 4px; }
 .warm-row span { color: var(--app-muted); font-size: 13px; }
-.warm-row.work b { color: var(--c); }
+.warm-row.work b { color: var(--c-ink, var(--c)); }
 .warm p { margin: 4px 0 0; font-size: 12px; color: var(--app-muted); }
 </style>

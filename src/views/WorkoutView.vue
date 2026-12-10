@@ -385,28 +385,28 @@ async function gymAsk() {
 .free-empty { display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 10px; padding: 48px 28px; height: 100%; }
 .free-empty h2 { margin: 6px 0 0; font-size: 22px; font-weight: 750; }
 .free-empty p { margin: 0; color: var(--ion-color-medium); font-size: 15px; line-height: 1.4; max-width: 320px; }
-.fe-ico { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; font-size: 34px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.fe-ico { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; font-size: 34px; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 14%, transparent); }
 .fe-btn { margin-top: 10px; border: 0; border-radius: 14px; padding: 14px 22px; font-size: 16px; font-weight: 700; color: #fff; background: var(--c); display: inline-flex; align-items: center; gap: 6px; }
 
 ion-title .wt-name { display: block; line-height: 1.15; }
-.wt-time { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--c); font-variant-numeric: tabular-nums; }
+.wt-time { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--c-ink, var(--c)); font-variant-numeric: tabular-nums; }
 .wt-time ion-icon { font-size: 13px; }
 .tb-trash { --color: var(--app-muted); }
-.tb-finish { height: 32px; margin: 0 8px 0 2px; padding: 0 14px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c);
+.tb-finish { height: 32px; margin: 0 8px 0 2px; padding: 0 14px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c-ink, var(--c));
   font-size: 15px; font-weight: 600; }
 .tb-finish:active { opacity: .7; }
 .dots-bar { --padding-start: 12px; --padding-end: 12px; --padding-bottom: 10px; --min-height: 40px; }
 .dots { display: flex; gap: 6px; justify-content: center; }
 .dot { flex: 1; max-width: 52px; height: 30px; border-radius: 10px; border: 0; background: var(--app-field); color: var(--app-muted);
   font-weight: 600; font-size: 14px; display: grid; place-items: center; transition: background .2s, color .2s; }
-.dot.done { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); font-size: 17px; }
+.dot.done { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c-ink, var(--c)); font-size: 17px; }
 .dot.on { background: var(--c); color: #fff; }
 .dot.ssl, .dot.ssr { position: relative; }
 .dot.ssl::after, .dot.ssr::after { content: ''; position: absolute; bottom: -5px; height: 3px; border-radius: 2px; background: var(--c); }
 .dot.ssl::after { left: 30%; right: -6px; }
 .dot.ssr::after { left: -6px; right: 30%; }
 .dot.xtra { border: 1.5px dashed color-mix(in srgb, var(--c) 45%, transparent); }
-.dot.add { flex: none; width: 34px; background: none; color: var(--c); font-size: 20px; border: 1.5px dashed color-mix(in srgb, var(--c) 45%, transparent); }
+.dot.add { flex: none; width: 34px; background: none; color: var(--c-ink, var(--c)); font-size: 20px; border: 1.5px dashed color-mix(in srgb, var(--c) 45%, transparent); }
 /* exercise buttons wrap into more rows (a sideways-scrolling row hid the ones at the end) */
 .chips { display: flex; flex-wrap: wrap; gap: 0 2px; margin: 0 -4px; }
 .chips > * { flex: none; max-width: calc(100% - 8px); text-align: left; }
@@ -421,7 +421,7 @@ ion-title .wt-name { display: block; line-height: 1.15; }
 
 .swipe { height: 100%; overflow: hidden; }
 .ex { height: 100%; display: flex; flex-direction: column; padding: 16px 16px 8px; }
-.edit-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--c);
+.edit-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--c-ink, var(--c));
   background: color-mix(in srgb, var(--c) 14%, transparent); border-radius: 999px; padding: 4px 10px; }
 .saved { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--app-faint); }
 .saved ion-icon { font-size: 14px; }
@@ -436,14 +436,14 @@ h1 { margin: 6px 4px 4px; font-size: 28px; font-weight: 700; line-height: 1.15; 
 .ex-body { flex: none; height: 112px; position: relative; border: 0; padding: 0; background: none; font: inherit; }
 .how-q { position: absolute; top: -2px; right: -6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; color: #fff; background: var(--c, var(--accent)); box-shadow: 0 0 0 2px var(--app-bg); }
 .swap, .xchip { display: inline-flex; align-items: center; gap: 6px; margin: 8px 4px 0; padding: 6px 11px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600;
-  color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 12%, transparent); }
 .swap ion-icon, .xchip ion-icon { font-size: 15px; }
 .ex-sub { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 4px; }
-.target { color: var(--c); font-weight: 600; font-size: 17px; }
+.target { color: var(--c-ink, var(--c)); font-weight: 600; font-size: 17px; }
 .tag { font-size: 12px; font-weight: 600; color: var(--app-muted); background: var(--app-field); border-radius: 6px; padding: 2px 7px; }
 .last { display: flex; gap: 6px; align-items: center; color: var(--app-muted); font-size: 13px; padding: 0 4px; }
 .tip-chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin: 6px 4px 0; padding: 5px 11px; border: 0; border-radius: 999px;
-  font: inherit; font-size: 13px; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); }
+  font: inherit; font-size: 13px; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 13%, transparent); }
 .tip-chip b { font-weight: 700; }
 .tip-chip ion-icon { font-size: 15px; }
 .tip-chip.down { color: var(--app-bad); background: color-mix(in srgb, var(--app-bad) 12%, transparent); }
@@ -466,7 +466,7 @@ h1 { margin: 6px 4px 4px; font-size: 28px; font-weight: 700; line-height: 1.15; 
 .group { display: flex; flex-direction: column; }
 .g-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px 6px; }
 .g-head b { font-size: 17px; font-weight: 600; }
-.g-target { color: var(--c); font-weight: 600; font-size: 15px; }
+.g-target { color: var(--c-ink, var(--c)); font-weight: 600; font-size: 15px; }
 .prev { margin: 0 0 10px; border-radius: 16px; background: var(--app-card); border: 1px solid var(--app-card-border, transparent); overflow: hidden; }
 .prev-first { display: flex; gap: 8px; align-items: center; padding: 11px 14px; font-size: 13.5px; color: var(--app-muted); }
 .prev-first ion-icon { flex: none; font-size: 16px; }
@@ -503,9 +503,9 @@ h1 { margin: 6px 4px 4px; font-size: 28px; font-weight: 700; line-height: 1.15; 
 .reps-val:active { background: var(--app-field); }
 .reps-val b { font-size: 18px; font-weight: 600; color: var(--ion-text-color); }
 .reps-val small { font-size: 13px; }
-.set.d .reps-val b { color: var(--c); }
+.set.d .reps-val b { color: var(--c-ink, var(--c)); }
 .timer-btn { margin-top: 10px; height: 46px; border: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px;
-  background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c); font-size: 16px; font-weight: 600; }
+  background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c-ink, var(--c)); font-size: 16px; font-weight: 600; }
 .timer-btn ion-icon { font-size: 20px; }
 .timer-btn:active { opacity: .7; }
 
@@ -523,14 +523,14 @@ h1 { margin: 6px 4px 4px; font-size: 28px; font-weight: 700; line-height: 1.15; 
   display: grid; place-items: center; transition: background .15s, border-color .15s, transform .15s; justify-self: end; padding: 0; }
 .check:active { transform: scale(.9); }
 .set.d .check { background: var(--c); border-color: var(--c); color: #fff; }
-.set.d .weight b { color: var(--c); }
+.set.d .weight b { color: var(--c-ink, var(--c)); }
 .rir { grid-column: 2 / 4; display: flex; align-items: center; gap: 6px; margin-top: -2px; }
 .rir span { font-size: 12.5px; color: var(--app-muted); font-weight: 600; margin-right: 2px; }
 .rir-b { flex: 1; max-width: 56px; height: 30px; border-radius: 9px; border: 0; font: inherit; font-size: 14px; font-weight: 700;
   background: color-mix(in srgb, var(--c) 10%, var(--app-card)); color: var(--ion-text-color); }
 .rir-b.on { background: var(--c); color: #fff; }
 .ex-foot { display: flex; gap: 18px; align-items: center; padding: 10px 6px 0; flex: none; }
-.link { border: 0; background: none; color: var(--c); font-size: 15px; font-weight: 600; padding: 4px 0; display: inline-flex; align-items: center; gap: 3px; }
+.link { border: 0; background: none; color: var(--c-ink, var(--c)); font-size: 15px; font-weight: 600; padding: 4px 0; display: inline-flex; align-items: center; gap: 3px; }
 .link.muted { color: var(--app-muted); }
 .step-note { margin-left: auto; font-size: 13px; color: var(--app-faint); }
 
@@ -540,7 +540,7 @@ ion-footer { background: color-mix(in srgb, var(--app-bg) 80%, transparent); bac
 .nav-btn { height: 52px; border: 0; border-radius: 16px; background: var(--c); color: #fff; font-size: 17px; font-weight: 600;
   display: flex; align-items: center; justify-content: center; gap: 4px; transition: transform .12s, opacity .12s; }
 .nav-btn:active { transform: scale(.97); opacity: .85; }
-.nav-btn.ghost { background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c); font-size: 22px; }
+.nav-btn.ghost { background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c-ink, var(--c)); font-size: 22px; }
 .nav-btn:disabled { opacity: .35; }
 
 @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }

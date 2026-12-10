@@ -17,7 +17,7 @@ expect(await p.locator('.def-look.on:visible').count() === 1 && /^#7346f5$/i.tes
 await p.locator('.seg3 button', { hasText: 'Ciemny' }).click(); await p.locator('.sw button[aria-label="Zielony"]').click(); await p.waitForTimeout(300)
 await p.goto('http://localhost:4173/#/tabs/train'); await p.waitForTimeout(1200)
 await p.goto('http://localhost:4173/#/settings/look'); await p.waitForTimeout(800)
-await p.locator('.seg3 button', { hasText: 'Jak telefon' }).click(); await p.locator('.sw button[aria-label="Fiolet"]').click(); await p.waitForTimeout(300)
+await p.locator('.seg3:not(.txt-size) button', { hasText: 'Jak telefon' }).click(); await p.locator('.sw button[aria-label="Fiolet"]').click(); await p.waitForTimeout(300)
 console.log('back to system', await st())
 // weight subpage back
 await p.goto('http://localhost:4173/#/tabs/progress'); await p.reload(); await p.waitForTimeout(1500); await p.locator('.ptabs button:visible', { hasText: 'Ciało' }).click(); await p.waitForTimeout(300); console.log('weight panel in Ciało', await p.locator('.wpanel:visible').count())
@@ -35,7 +35,7 @@ for (const t of ['history', 'profile']) { await p.goto('http://localhost:4173/#/
 await p.goto('http://localhost:4173/#/tabs/train'); await p.waitForTimeout(800)
 if (await p.locator('.wk-chip:visible').count()) console.log('FAIL the week lives on Start only')
 await p.goto('http://localhost:4173/#/settings/look'); await p.waitForTimeout(800)
-await p.locator('.st', { hasText: 'Klasyczny' }).click(); await p.locator('.seg3 button', { hasText: 'Jak telefon' }).click()
+await p.locator('.st', { hasText: 'Klasyczny' }).click(); await p.locator('.seg3:not(.txt-size) button', { hasText: 'Jak telefon' }).click()
 // skins: the design language on top of the colours; the accent stays
 { const acc0 = await p.evaluate(() => JSON.parse(localStorage.getItem('look') || '{}').accent)
   expect(await p.locator('.skn').count() === 8, 'Wygląd: 8 skins to pick', await p.locator('.skn').count())
@@ -50,6 +50,6 @@ await p.locator('.st', { hasText: 'Klasyczny' }).click(); await p.locator('.seg3
   await p.evaluate(() => localStorage.removeItem('look'))
   await p.reload(); await p.waitForTimeout(1500)
   expect(await p.evaluate(() => document.documentElement.dataset.skin) === 'neon' && await p.locator('.skn.on', { hasText: 'Neon' }).count() === 1, 'skin kept after reload')
-  await p.locator('.skn', { hasText: 'Klasyczny' }).click(); await p.locator('.seg3 button', { hasText: 'Jak telefon' }).click(); await p.waitForTimeout(400)
+  await p.locator('.skn', { hasText: 'Klasyczny' }).click(); await p.locator('.seg3:not(.txt-size) button', { hasText: 'Jak telefon' }).click(); await p.waitForTimeout(400)
   expect(await p.evaluate(() => document.documentElement.dataset.skin) === 'classic', 'back to Klasyczny') }
 console.log('errors', errs); await b.close()

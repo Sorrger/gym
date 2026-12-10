@@ -193,7 +193,7 @@ const fmtShortDay = computed(() => s.value ? new Date(s.value.date + 'T12:00').t
 .hero-txt { flex: 1; min-width: 0; }
 .hero h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.4px; }
 .hero p { margin: 2px 0 0; color: var(--app-muted); font-size: 14px; }
-.hero .live { color: var(--c); font-weight: 600; }
+.hero .live { color: var(--c-ink, var(--c)); font-weight: 600; }
 .hero .dl { color: #0a84ff; font-weight: 600; }
 .hero-map { width: 74px; flex: none; }
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 14px; padding: 14px 4px; }
@@ -234,7 +234,7 @@ const fmtShortDay = computed(() => s.value ? new Date(s.value.date + 'T12:00').t
 .rb { width: 38px; height: 38px; border-radius: 50%; border: 0; display: grid; place-items: center; padding: 0;
   background: var(--app-card); color: var(--ion-text-color); box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: 20px; }
 .rb ion-icon { font-size: 21px; }
-.rb.tint { background: color-mix(in srgb, var(--c) 18%, var(--app-card)); color: var(--c); }
+.rb.tint { background: color-mix(in srgb, var(--c) 18%, var(--app-card)); color: var(--c-ink, var(--c)); }
 .rb.danger { background: color-mix(in srgb, var(--app-bad) 14%, var(--app-card)); color: var(--app-bad); }
 .empty { color: var(--app-muted); text-align: center; padding: 28px; }
 .pad-b { padding-bottom: 28px; }

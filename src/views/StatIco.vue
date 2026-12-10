@@ -73,7 +73,7 @@ watch(() => [props.name, lvl.value], () => { vb.value = '0 0 24 24'; fit() })
 i.st-ico { font-style: normal; }
 .st-ico { --tile: color-mix(in srgb, var(--c) 15%, var(--app-card)); --core: #ffd60a;
   width: 24px; height: 24px; border-radius: 7px; display: inline-grid; place-items: center; flex: none;
-  color: var(--c); background: var(--tile); vertical-align: -7px; }
+  color: var(--c-ink, var(--c)); background: var(--tile); vertical-align: -7px; }
 .st-ico svg { width: 16px; height: 16px; display: block; overflow: visible; }
 .st-ico.big { width: 28px; height: 28px; border-radius: 9px; vertical-align: -8px; }
 .st-ico.big svg { width: 19px; height: 19px; }

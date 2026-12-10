@@ -112,7 +112,7 @@ const exDone = computed(() => new Set(rows.value.filter(r => r.done).map(r => r.
 .rv small { font-size: 12px; opacity: .7; }
 .back-btn { height: 44px; border: 0; background: none; color: rgba(255,255,255,.9); font-size: 17px; }
 .done-foot { flex: none; margin-top: auto; padding: 14px 16px calc(12px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 4px; }
-.save-btn { height: 54px; border: 0; border-radius: 16px; background: #fff; color: var(--c); box-shadow: 0 8px 24px rgba(0,0,0,.18);
+.save-btn { height: 54px; border: 0; border-radius: 16px; background: #fff; color: var(--c-ink, var(--c)); box-shadow: 0 8px 24px rgba(0,0,0,.18);
   font-size: 17px; font-weight: 600; }
 .save-btn:active { transform: scale(.98); }
 @media (prefers-reduced-motion: reduce) { .done-badge, .rec-card { animation: none; } }

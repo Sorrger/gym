@@ -229,7 +229,7 @@ function pick() { const r = res.value; emit('pick', { name: r.name, unit: r.unit
 .ex-sheet .ep-foot { padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: .5px solid var(--app-line, rgba(0,0,0,.08)); background: var(--app-bg); }
 .ex-sheet .ep-sum { margin: 0 2px 8px; font-size: 13px; color: var(--app-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ex-sheet .ep-new { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 4px 0 6px; padding: 11px; border: 0; border-radius: 12px;
-  font-size: 15px; font-weight: 600; color: var(--c); background: color-mix(in srgb, var(--c) 13%, var(--app-card)); }
+  font-size: 15px; font-weight: 600; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 13%, var(--app-card)); }
 .ex-sheet .ep-row.own { padding: 0; }
 .ex-sheet .own-pick { flex: 1; min-width: 0; border: 0; background: none; color: inherit; text-align: left; padding: 11px 14px; }
 .ex-sheet .own-del { flex: none; width: 44px; align-self: stretch; border: 0; background: none; color: var(--app-bad); font-size: 18px; }
@@ -237,7 +237,7 @@ function pick() { const r = res.value; emit('pick', { name: r.name, unit: r.unit
 .ex-sheet .mk-in { display: block; width: 100%; margin: 6px 0 0; }
 .ex-sheet .mk-rng { display: flex; align-items: center; gap: 8px; width: 160px; height: 40px; padding: 0 10px; border-radius: 12px; background: var(--app-field); }
 .ex-sheet .mk-rng input { width: 50px; border: 0; background: none; text-align: center; font: inherit; font-size: 17px; font-weight: 700; color: var(--ion-text-color); outline: none; }
-.ex-sheet .ochip.half { background: color-mix(in srgb, var(--c) 25%, transparent); color: var(--c); }
+.ex-sheet .ochip.half { background: color-mix(in srgb, var(--c) 25%, transparent); color: var(--c-ink, var(--c)); }
 .ex-sheet .mk-err { color: var(--app-bad); font-size: 14px; margin: 10px 4px; }
 .ex-sheet .ep-pick { width: 100%; height: 50px; border: 0; border-radius: 14px; background: var(--c); color: #fff; font-size: 16px; font-weight: 600; }
 </style>

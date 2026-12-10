@@ -81,8 +81,8 @@ const levels = computed(() => {
 .streak-sheet .sk-head b { font-size: 19px; }
 .streak-sheet .sk-x { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--app-field); color: var(--app-muted); font-size: 18px; display: grid; place-items: center; }
 .streak-sheet .sk-hero { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 18px; background: color-mix(in srgb, var(--c) 16%, var(--app-card)); }
-.streak-sheet .sk-big { font-size: 58px; color: var(--c); }
-.streak-sheet .sk-hero b { display: block; font-size: 40px; font-weight: 800; line-height: 1; color: var(--c); }
+.streak-sheet .sk-big { font-size: 58px; color: var(--c-ink, var(--c)); }
+.streak-sheet .sk-hero b { display: block; font-size: 40px; font-weight: 800; line-height: 1; color: var(--c-ink, var(--c)); }
 .streak-sheet .sk-hero span { display: block; font-size: 15px; font-weight: 600; margin-top: 2px; }
 .streak-sheet .sk-hero em { display: block; font-style: normal; font-size: 13px; color: var(--app-muted); margin-top: 2px; }
 .streak-sheet .sk-sec { font-size: 13px; font-weight: 600; color: var(--app-muted); margin-top: 6px; }
@@ -97,9 +97,9 @@ const levels = computed(() => {
 .streak-sheet .sk-levels::-webkit-scrollbar { display: none; }
 .streak-sheet .sk-lv { flex: none; width: 112px; scroll-snap-align: start; padding: 14px 10px 12px; border-radius: 18px; background: color-mix(in srgb, var(--c) 14%, var(--app-card)); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
 .streak-sheet .sk-lv.now { box-shadow: inset 0 0 0 2px var(--c); }
-.streak-sheet .sk-lv-ico { position: relative; font-size: 46px; color: var(--c); height: 56px; display: grid; place-items: center; margin-bottom: 4px; }
+.streak-sheet .sk-lv-ico { position: relative; font-size: 46px; color: var(--c-ink, var(--c)); height: 56px; display: grid; place-items: center; margin-bottom: 4px; }
 .streak-sheet .sk-lv b { font-size: 14px; font-weight: 700; }
-.streak-sheet .sk-lv span { font-size: 12.5px; font-weight: 600; color: var(--c); }
+.streak-sheet .sk-lv span { font-size: 12.5px; font-weight: 600; color: var(--c-ink, var(--c)); }
 .streak-sheet .sk-lv small { font-size: 11px; color: var(--app-muted); }
 /* not reached yet: a grey shadow of the flame with a lock */
 .streak-sheet .sk-lv.locked { background: var(--app-card); }

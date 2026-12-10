@@ -58,6 +58,7 @@ export const DEFAULT_PREFS = {
   kcalLog: [],      // what the user eats a day, as steps: [{ from: 'YYYY-MM-DD', kcal }] – each holds until the next one
   paceGoal: null,   // wanted pace in % of body weight a week (size only); null = 0,5 on a cut, 0,25 on a bulk
   quietCoach: true, // set once the quiet 'set' coach mode exists; older saved 'auto' moves to it once
+  textSize: 'auto',  // interface size: 'auto' (follow the phone's text size) | 'normal' | 'large' | 'xl' (a11y.js)
   numpadOn: true,   // own number keypad for numeric fields instead of the phone keyboard
   badges: {},       // personal badge steps earned { 'ladder:step': date } (badges.js) – never removed
   goalSet: null,    // { kg, date } when the weight goal was set (badges count a goal only after it was set)

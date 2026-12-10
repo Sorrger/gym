@@ -59,7 +59,8 @@
 
         <!-- widgets: streak (tall, flame colour, last 8 weeks), body weight, records -->
         <div class="widgets home-stats">
-          <div class="wg wg-streak press s-tile" :class="{ paused: !!pauseNow }" :style="{ '--c': flameCol }" role="button" @click="streakOpen = true" aria-label="Seria: poziomy ognia i ile treningów w tygodniu">
+          <div class="wg wg-streak press s-tile" :class="{ paused: !!pauseNow }" :style="{ '--c': flameCol }" @click="streakOpen = true">
+            <button class="sr-only" @click.stop="streakOpen = true">Seria: poziomy ognia i ile treningów w tygodniu</button>
             <div class="wg-top"><StatIco name="flame" :streak="streak" :paused="!!pauseNow" big /><span class="wg-l">Seria</span>
               <button class="w-plus s-plus" :class="{ snow: !!pauseNow }" :aria-label="pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja'" @click.stop="pauseNow ? endPauseAsk() : askPause()"><ion-icon v-if="pauseNow" :icon="snowOutline" /><template v-else>+</template></button></div>
             <b class="wg-n num">{{ streak }}</b>
@@ -390,7 +391,7 @@ const bSub = computed(() => {
   background: var(--app-field); color: var(--ion-text-color); }
 .day.future .dot { background: none; color: var(--app-faint); }
 .day.today .dot { color: var(--accent); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--accent); }
-.dot.has { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); font-size: 18px; font-weight: 800; }
+.dot.has { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c-ink, var(--c)); font-size: 18px; font-weight: 800; }
 .day.today .dot.has { box-shadow: inset 0 0 0 1.5px var(--c); }
 /* break day (injury / illness / trip): frozen – striped with a snowflake, like a break week in the streak bars */
 .day.rest .dot { color: var(--ion-color-primary, #0a84ff); font-size: 17px;
@@ -418,8 +419,8 @@ const bSub = computed(() => {
 .wg-s.upw { color: var(--app-bad); }
 .wg-streak { grid-row: span 2; background: color-mix(in srgb, var(--c) 13%, var(--app-card)); }
 .ion-palette-dark .wg-streak { background: color-mix(in srgb, var(--c) 20%, var(--app-card)); }
-.wg-streak .wg-l { color: var(--c); }
-.wg-n { display: block; margin-top: auto; padding-top: 10px; font-size: 54px; font-weight: 800; letter-spacing: -2px; line-height: .95; color: var(--c); font-family: var(--num-font); }
+.wg-streak .wg-l { color: var(--c-ink, var(--c)); }
+.wg-n { display: block; margin-top: auto; padding-top: 10px; font-size: 54px; font-weight: 800; letter-spacing: -2px; line-height: .95; color: var(--c-ink, var(--c)); font-family: var(--num-font); }
 .wg-u { font-size: 13px; font-weight: 600; color: var(--ion-text-color); margin-top: 2px; }
 .wg-streak .wg-s.paused { color: #0a84ff; font-weight: 600; white-space: normal; line-height: 1.25; }
 .b-pill.paused { color: #0a84ff; background: color-mix(in srgb, #0a84ff 14%, transparent); }
@@ -436,7 +437,7 @@ const bSub = computed(() => {
 .plan-body { height: 78px; margin: -4px -4px 0 0; pointer-events: none; }
 .plan b { font-size: 17px; font-weight: 600; letter-spacing: -.2px; line-height: 1.2; }
 .meta { font-size: 13px; color: var(--app-muted); }
-.next-pill { background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 8px; }
+.next-pill { background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c-ink, var(--c)); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 8px; }
 
 .foot { margin-top: 16px; }
 .skip-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: calc(100% - 32px); margin: -6px 16px 14px; padding: 10px 14px; border: 0; border-radius: 14px; font-size: 14px; color: var(--ion-color-medium); background: var(--app-card); text-align: left; }
@@ -449,15 +450,15 @@ const bSub = computed(() => {
 .ion-palette-dark .banner { background: color-mix(in srgb, var(--c) 22%, var(--app-card)); }
 .b-top { display: flex; align-items: center; gap: 8px; }
 .logo { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--c); color: #fff; padding: 5px; box-sizing: border-box; flex: none; }
-.b-name { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
-.b-date { font-size: 14px; color: var(--app-muted); margin-left: 2px; }
-.b-pill { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); padding: 4px 10px; border-radius: 999px; }
+.b-name { font-size: 17px; font-weight: 700; letter-spacing: -.3px; white-space: nowrap; }
+.b-date { font-size: 14px; color: var(--app-muted); margin-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.b-pill { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 16%, transparent); padding: 4px 10px; border-radius: 999px; }
 .b-mid { display: flex; align-items: flex-end; gap: 10px; margin: 14px 0 0; }
 .b-text { flex: 1; min-width: 0; }
-.b-plan { margin: 0; font-size: 44px; font-weight: 800; letter-spacing: -1.2px; line-height: 1; color: var(--c); font-family: var(--num-font); overflow-wrap: anywhere; }
+.b-plan { margin: 0; font-size: 44px; font-weight: 800; letter-spacing: -1.2px; line-height: 1; color: var(--c-ink, var(--c)); font-family: var(--num-font); overflow-wrap: anywhere; }
 .b-sub { margin: 6px 0 0; font-size: 14px; color: var(--app-muted); font-family: inherit; }
 .b-map { height: 92px; width: 96px; flex: none; pointer-events: none; }
-.b-cta { display: inline-flex; align-items: center; gap: 2px; margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--c); }
+.b-cta { display: inline-flex; align-items: center; gap: 2px; margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--c-ink, var(--c)); }
 .rep-card { display: flex; align-items: center; gap: 12px; background: color-mix(in srgb, var(--accent) 14%, var(--app-card)); }
 .rep-card .rc-ico { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; font-size: 20px; color: var(--on-accent, #fff); background: var(--accent); }
 .rep-card .grow { display: flex; flex-direction: column; min-width: 0; }

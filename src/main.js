@@ -34,6 +34,7 @@ import { vNum, installNumpad } from './numpad'
 import { dropStrava } from './legacyCleanup'
 import { installNoSwipe } from './noswipe'
 import { installKeyboard } from './keyboard'
+import { installA11y, applyTextScale } from './a11y'
 import { installWake, unhidePages } from './wake'
 import './theme.css'
 
@@ -128,6 +129,7 @@ initPlan().then(load).then(() => initAccount().catch(() => {})).then(() => langR
     app.mount('#app')
     installNoSwipe()
     installKeyboard()
+    installA11y(); applyTextScale(prefs.textSize)
     installWake()
     document.getElementById('boot')?.classList.add('gone')
     setTimeout(() => document.getElementById('boot')?.remove(), 400)

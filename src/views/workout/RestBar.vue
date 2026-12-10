@@ -18,7 +18,7 @@ defineProps({ rest: { type: Object, required: true } }) // from useRest()
 .rest-bar { position: absolute; z-index: 80; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); display: flex; align-items: center; gap: 8px;
   padding: 9px 10px 9px 12px; border-radius: 18px; background: var(--app-card); box-shadow: 0 10px 30px rgba(0,0,0,.22); }
 .rest-bar.end { background: #34c759; color: #fff; }
-.rest-ico { font-size: 24px; color: var(--c); display: grid; }
+.rest-ico { font-size: 24px; color: var(--c-ink, var(--c)); display: grid; }
 .rest-bar.end .rest-ico { color: #fff; }
 .rest-t { flex: 1; display: flex; flex-direction: column; line-height: 1.1; }
 .rest-t small { font-size: 12px; color: var(--app-muted); font-weight: 600; }

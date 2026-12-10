@@ -1,6 +1,6 @@
 // Data from outside (backup file, CSV, cloud, later the database) can't break or take over the app (sanitize.js):
 // special keys, absurd numbers, wrong types, huge sizes, colours that are really CSS.
-const { sanitizeM: Z, store, prefsM, plan, idb, privacyM: PV, errorsM: ER, vaultM: VL, photosM: PH, accountM: AC, schedM: SC, badgesM: BG, reportM: RP } = await import('./b.mjs')
+const { sanitizeM: Z, store, prefsM, plan, idb, privacyM: PV, errorsM: ER, vaultM: VL, photosM: PH, accountM: AC, schedM: SC, badgesM: BG, reportM: RP, a11yM: AY } = await import('./b.mjs')
 const { state } = store
 let n = 0, fails = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : '') } else if (process.env.VERBOSE) console.log('ok  ', m) }
@@ -120,5 +120,9 @@ for (const k of Object.keys(state.sessions)) if (!(k in keep)) delete state.sess
   for (const k of ['w-b', 'w-c']) delete state.sessions[k]
   ok(RP.weekSummary(mon) === null, 'week summary: nothing when last week had no workouts')
   for (const k of Object.keys(state.sessions)) delete state.sessions[k]; Object.assign(state.sessions, keepS) }
+
+// text size: follows the phone (capped), or the user's choice; never smaller than normal
+ok(AY.textScale('auto', 1.4) === 1.3 && AY.textScale('auto', 0.8) === 1 && AY.textScale('auto', 1.18) === 1.18, 'text size "like the phone": 1–1.3 × the phone setting')
+ok(AY.textScale('normal', 1.3) === 1 && AY.textScale('large') === 1.12 && AY.textScale('xl') === 1.24, 'text size choices: normal / larger / largest')
 
 globalThis.T10 = { n, fails }

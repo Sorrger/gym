@@ -109,7 +109,7 @@ const go = () => startPlan(day.value, router)
 .sh-right { display: flex; justify-content: flex-end; gap: 10px; }
 .rb { width: 38px; height: 38px; border-radius: 50%; border: 0; display: grid; place-items: center; padding: 0; background: var(--app-card); color: var(--ion-text-color); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .rb ion-icon { font-size: 21px; }
-.rb.tint { background: color-mix(in srgb, var(--c) 18%, var(--app-card)); color: var(--c); }
+.rb.tint { background: color-mix(in srgb, var(--c) 18%, var(--app-card)); color: var(--c-ink, var(--c)); }
 .hero { display: flex; align-items: center; gap: 14px; background: color-mix(in srgb, var(--c) 14%, var(--app-card)); }
 .plan-ico.big { width: 52px; height: 52px; font-size: 18px; border-radius: 15px; flex: none; }
 .hero-txt { flex: 1; min-width: 0; }
@@ -117,21 +117,21 @@ const go = () => startPlan(day.value, router)
 .hero p { margin: 2px 0 0; color: var(--app-muted); font-size: 14px; }
 .hero-map { width: 74px; flex: none; }
 .tip { display: flex; gap: 8px; align-items: flex-start; margin: 0 20px 12px; color: var(--app-muted); font-size: 14px; line-height: 1.35; }
-.tip ion-icon { color: var(--c); font-size: 19px; flex: none; margin-top: 1px; }
+.tip ion-icon { color: var(--c-ink, var(--c)); font-size: 19px; flex: none; margin-top: 1px; }
 .exs { padding-top: 4px; padding-bottom: 4px; }
 .ex { display: flex; gap: 12px; padding: 12px 0; }
 .ex + .ex { border-top: 0.5px solid var(--app-line); }
 .n { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 13px; font-weight: 700;
-  background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); margin-top: 1px; }
+  background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c-ink, var(--c)); margin-top: 1px; }
 .ex-body { min-width: 0; flex: 1; }
 .ex-body b { font-size: 15.5px; font-weight: 600; line-height: 1.3; display: block; }
 .g { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 4px; }
-.tgt { font-size: 14px; font-weight: 600; color: var(--c); }
+.tgt { font-size: 14px; font-weight: 600; color: var(--c-ink, var(--c)); }
 .last { font-size: 13.5px; color: var(--app-muted); }
 .last.none { color: var(--app-faint, var(--app-muted)); }
 .spacer { height: 100px; }
 .how { flex: none; align-self: center; width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0; font: inherit; font-size: 15px; font-weight: 800;
-  color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); }
+  color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 13%, transparent); }
 .pnote { display: block; margin: 2px 0; font-size: 12.5px; color: var(--app-muted); white-space: pre-line; }
 .pnote::before { content: '✎ '; color: #c99a00; }
 .empty { color: var(--app-muted); text-align: center; padding: 28px; }
@@ -141,7 +141,7 @@ const go = () => startPlan(day.value, router)
   display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 22px color-mix(in srgb, var(--c) 35%, transparent); }
 .go ion-icon { font-size: 22px; }
 .alt { display: block; font-size: 12.5px; color: var(--app-muted); margin: 1px 0 2px; }
-.stage { display: block; font-size: 13px; color: var(--c); font-weight: 600; margin: 1px 0 2px; }
+.stage { display: block; font-size: 13px; color: var(--c-ink, var(--c)); font-weight: 600; margin: 1px 0 2px; }
 .stage small { display: block; font-size: 12px; font-weight: 400; color: var(--app-muted); margin-top: 1px; }
 .dl-box { display: flex; gap: 12px; align-items: flex-start; margin: 0 16px 14px; padding: 12px 14px; border-radius: 16px; color: #0a84ff; background: color-mix(in srgb, #0a84ff 9%, var(--app-card)); }
 .dl-box ion-icon { font-size: 20px; padding: 7px; border-radius: 10px; flex: none; background: color-mix(in srgb, #0a84ff 16%, transparent); }

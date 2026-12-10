@@ -306,12 +306,12 @@ function cancel() { if (router.canGoBack()) router.back(); else router.navigate(
 .fields input, .fields textarea, .name { display: block; width: 100%; margin-top: 4px; border: 0; border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 16px; color: var(--ion-text-color); background: var(--app-field); outline: none; resize: none; }
 .ex { padding: 12px; }
 .ex-top { display: flex; align-items: center; gap: 8px; }
-.n { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); }
+.n { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 15%, transparent); }
 .name { margin-top: 10px; font-weight: 600; }
 .en-name { margin: 4px 2px 0; font-size: 13px; color: var(--app-muted); }
 .cat.small { margin-top: 6px; padding: 5px 10px; font-size: 13px; }
 .cat { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; border: 0; border-radius: 999px; padding: 7px 12px; font-size: 14px; font-weight: 600;
-  color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 12%, transparent); }
 .fixed { flex: 1; min-width: 0; font-size: 16px; }
 .ord { display: flex; gap: 4px; flex: none; margin-left: auto; }
 .ib { width: 34px; height: 34px; border: 0; border-radius: 10px; display: grid; place-items: center; background: var(--app-field); color: var(--ion-text-color); font-size: 17px; padding: 0; }
@@ -321,22 +321,22 @@ function cancel() { if (router.canGoBack()) router.back(); else router.navigate(
 .row3 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .stp small { display: block; font-size: 12px; color: var(--app-muted); margin-bottom: 4px; }
 .st, .rng { display: flex; align-items: center; justify-content: space-between; height: 40px; border-radius: 10px; background: var(--app-field); padding: 0 4px; }
-.st button { width: 34px; height: 32px; border: 0; border-radius: 8px; font-size: 20px; background: var(--app-card); color: var(--c); }
+.st button { width: 34px; height: 32px; border: 0; border-radius: 8px; font-size: 20px; background: var(--app-card); color: var(--c-ink, var(--c)); }
 .st b { font-size: 17px; }
 .rng input { width: 44%; border: 0; background: none; text-align: center; font: inherit; font-size: 17px; font-weight: 700; color: var(--ion-text-color); outline: none; }
 .rng span { color: var(--app-muted); }
 .seg { display: flex; gap: 4px; margin-top: 10px; padding: 3px; border-radius: 10px; background: var(--app-field); }
 .seg button { flex: 1; border: 0; border-radius: 8px; padding: 7px 2px; font: inherit; font-size: 13px; font-weight: 600; background: none; color: var(--ion-text-color); }
-.seg button.on { background: var(--app-card); color: var(--c); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.seg button.on { background: var(--app-card); color: var(--c-ink, var(--c)); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .mus { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 10px; padding: 4px 2px; border: 0; background: none; font: inherit; font-size: 13.5px; color: var(--app-muted); text-align: left; }
 .mus b { color: var(--ion-text-color); font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .chip { border: 0; border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 13px; background: var(--app-field); color: var(--ion-text-color); }
 .chip.m { background: var(--c); color: #fff; }
-.chip.h { background: color-mix(in srgb, var(--c) 25%, transparent); color: var(--c); }
+.chip.h { background: color-mix(in srgb, var(--c) 25%, transparent); color: var(--c-ink, var(--c)); }
 .legend { width: 100%; margin: 4px 2px 0; font-size: 12px; color: var(--app-muted); }
 .legend i { font-style: normal; font-weight: 600; }
-.legend .m, .legend .h { color: var(--c); }
+.legend .m, .legend .h { color: var(--c-ink, var(--c)); }
 .lbl { display: block; font-size: 13px; color: var(--app-muted); margin: 2px 0 6px; }
 .wds { display: flex; gap: 4px; }
 .wd { flex: 1 1 0; min-width: 0; min-height: 46px; border: 0; border-radius: 10px; padding: 4px 1px; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -351,9 +351,9 @@ function cancel() { if (router.canGoBack()) router.back(); else router.navigate(
 .alt-chip button { border: 0; background: none; font-size: 17px; line-height: 1; color: var(--app-muted); padding: 0 4px; }
 .alt-add { display: flex; gap: 6px; margin-top: 6px; }
 .alt-add input { flex: 1; min-width: 0; border: 0; border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 15px; color: var(--ion-text-color); background: var(--app-field); outline: none; }
-.alt-add button { border: 0; border-radius: 10px; padding: 0 14px; font: inherit; font-weight: 600; color: var(--c); background: color-mix(in srgb, var(--c) 13%, var(--app-card)); }
+.alt-add button { border: 0; border-radius: 10px; padding: 0 14px; font: inherit; font-weight: 600; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 13%, var(--app-card)); }
 .alt-add button:disabled { opacity: .4; }
-.add, .reset { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 32px); margin: 4px 16px 10px; padding: 13px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 600; color: var(--c); background: color-mix(in srgb, var(--c) 13%, var(--app-card)); }
+.add, .reset { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 32px); margin: 4px 16px 10px; padding: 13px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 600; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 13%, var(--app-card)); }
 .reset { color: var(--app-bad); background: none; font-size: 14.5px; }
 .cols { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
 .col { width: 32px; height: 32px; border-radius: 50%; border: 0; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); transition: transform .15s; }

@@ -689,3 +689,10 @@ splash (Capacitor splash-screen, Android 12+ shows the icon anyway).
 - Start "Twój tydzień" card on Monday + Tuesday (report.js `periodOf('w', monday)`, `mondayOf`, `weekSummary`):
   workouts, records, sets, tonnes, biggest strength gain (or ± workouts vs the week before); × hides until next
   week (localStorage `wkSeen`). Each bit its own text node for the EN swap. Tests: t10 + e2e start.mjs.
+
+## Accessibility (Dec 10 2026)
+- `src/a11y.js`: decorative icons (ion-icon without a label inside a labelled control) get `aria-hidden` via a MutationObserver; text size = `prefs.textSize` ('auto' follows the phone's text size via a probe of `-apple-system-body`, else normal/large/xl = zoom 1 / 1.12 / 1.24 on <html>). Setting: Wygląd → "Wielkość tekstu".
+- Contrast: `--app-muted` alpha .76, `--app-ok` #1d8a4a; plan-coloured text uses `var(--c-ink, var(--c))` – in light mode `--c-ink` = the plan colour mixed 60% with black (theme.css). New coloured text: use `--c-ink`, not `--c`.
+- Centre tab has aria-label "Trening"; streak tile has an sr-only button (`.sr-only` in theme.css).
+- e2e `a11y`: axe-core (devDependency, injected with bypassCSP) on 9 screens – no unnamed buttons/links/images, no nested controls, valid aria; contrast allowed ≤3 nodes outside the allow-list (faint future days, plan-filled buttons). Plus text size scaling persists.
+- Left on purpose: user-scalable=no (iOS ignores it), Ionic's own scroll region focus.

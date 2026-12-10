@@ -74,9 +74,15 @@
       </div>
 
       <span class="lbl">Zaokrąglenie</span>
-      <div class="seg3 last">
+      <div class="seg3">
         <button v-for="r in RADII" :key="r.v" class="press" :class="{ on: look.radius === r.v }" @click="setLook('radius', r.v)">{{ r.t }}</button>
       </div>
+
+      <span class="lbl">Wielkość tekstu</span>
+      <div class="seg3 last txt-size">
+        <button v-for="z in TEXT_SIZES" :key="z.v" class="press" :class="{ on: (prefs.textSize || 'auto') === z.v }" @click="setTextSize(z.v)">{{ z.t }}</button>
+      </div>
+      <p class="ts-foot">„Jak telefon” bierze rozmiar z ustawień iPhone'a (Ekran i jasność → Wielkość tekstu).</p>
     </div>
 
     <p class="section-foot">Wygląd zapisuje się na Twoim koncie – wraca na nowym telefonie i z kopii.</p>
@@ -85,6 +91,9 @@
 
 <script setup>
 import { computed } from 'vue'
+import { prefs } from '../../prefs'
+import { setPref } from '../../account'
+import { applyTextScale } from '../../a11y'
 import { IonIcon } from '@ionic/vue'
 import { checkmarkCircle, sparklesOutline } from 'ionicons/icons'
 import { look, setLook, setLooks, ACCENTS, STYLES, THEMES, SKINS, CARDS, RADII, surfaces, accentFor, styleOf, cardsOf, isDark, applyTheme, applySkin, themeOn, resetLook, lookIsDefault, DEFAULT_LOOK } from '../../theme'
@@ -115,6 +124,8 @@ function pickOwn(v, fast) {
   if (fast) { look.custom = v; if (look.accent !== 'custom') look.accent = 'custom'; setLook('custom', v, true) }
   else setLooks({ accent: 'custom', custom: v })
 }
+const TEXT_SIZES = [{ v: 'auto', t: 'Jak telefon' }, { v: 'normal', t: 'Normalny' }, { v: 'large', t: 'Większy' }, { v: 'xl', t: 'Największy' }]
+function setTextSize(v) { setPref('textSize', v); applyTextScale(v) }
 </script>
 
 <style scoped>
@@ -216,4 +227,7 @@ function pickOwn(v, fast) {
 .tint-l em { font-style: normal; font-variant-numeric: tabular-nums; }
 .tint { width: 100%; margin: 2px 0 16px; accent-color: var(--accent); }
 .seg3.last { margin-bottom: 0; }
+.txt-size { grid-template-columns: repeat(4, 1fr); }
+.txt-size button { font-size: 13px; }
+.ts-foot { margin: 8px 2px 0; font-size: 12px; color: var(--app-muted); }
 </style>

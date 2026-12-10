@@ -20,9 +20,9 @@
   --app-field: rgba(118, 118, 128, .12); /* tertiarySystemFill */
   --app-line: rgba(60, 60, 67, .16);     /* separator */
   --app-label: #000000;
-  --app-muted: rgba(60, 60, 67, .6);     /* secondaryLabel */
+  --app-muted: rgba(60, 60, 67, .76);    /* secondaryLabel, darker for 4.5:1 contrast (WCAG AA) on grouped backgrounds */
   --app-faint: rgba(60, 60, 67, .3);     /* tertiaryLabel */
-  --app-ok: #28b463;
+  --app-ok: #1d8a4a;      /* darker than #28b463 for 4.5:1 text contrast on white */
   --app-bad: #ff3b30;
   --app-gold: #ffb800;
   --app-shadow: none; /* iOS grouped style: surfaces separate by tone, not shadows */
@@ -135,7 +135,7 @@ button.row:active, .row.tap:active { background: var(--app-field); }
 
 /* plan badge */
 .plan-ico { --s: 40px; width: var(--s); height: var(--s); border-radius: calc(var(--s) * .28); display: grid; place-items: center; flex: none;
-  color: var(--c); font-weight: 800; font-size: calc(var(--s) * .38); letter-spacing: -.3px; font-family: var(--num-font);
+  color: var(--c-ink, var(--c)); font-weight: 800; font-size: calc(var(--s) * .38); letter-spacing: -.3px; font-family: var(--num-font);
   background: color-mix(in srgb, var(--c) 15%, var(--app-card)); }
 
 /* buttons */
@@ -289,3 +289,10 @@ html.wake body { opacity: .999; }
 
 /* keyboard up: room under the last field so it can scroll above the keys (keyboard.js reveal) */
 body.kb-open ion-content { --padding-bottom: calc(var(--kb-h, 0px) + 24px) !important; }
+
+/* text only for screen readers (VoiceOver) */
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* text in a plan / brand colour on a light tint: the bright colour is too pale to read (WCAG 4.5:1), so text uses a
+   darker ink of it in light mode; backgrounds, dots and bars keep the bright colour. Dark mode keeps var(--c). */
+html:not(.ion-palette-dark) [style*="--c"] { --c-ink: color-mix(in srgb, var(--c) 60%, #000); }

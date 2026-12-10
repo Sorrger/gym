@@ -91,12 +91,12 @@ const doneWeek = computed(() => {
 
 <style scoped>
 .free { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 12px 16px 0; padding: 14px; border: 0; border-radius: var(--r-lg, 18px); text-align: left; color: inherit; background: var(--app-card); border: 1px solid var(--app-card-border, transparent); }
-.free .plan-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.free .plan-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 14%, transparent); }
 .free .grow { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .free .grow span { font-size: 13px; color: var(--ion-color-medium); }
 .free .chev { color: var(--ion-color-medium); }
 
-.done-pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; font-size: 11.5px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); padding: 3px 8px; border-radius: 999px; }
+.done-pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; font-size: 11.5px; font-weight: 700; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 16%, transparent); padding: 3px 8px; border-radius: 999px; }
 .wk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .wk-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 999px; color: var(--app-muted); background: color-mix(in srgb, var(--ion-text-color) 7%, transparent); }
 .wk-chip.done { color: var(--p); background: color-mix(in srgb, var(--p) 18%, transparent); }
@@ -104,7 +104,7 @@ const doneWeek = computed(() => {
 .cont { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 0 16px 14px; padding: 12px 14px; border: 0; border-radius: var(--r-lg); text-align: left; font: inherit; color: var(--ion-text-color); background: color-mix(in srgb, var(--c) 14%, var(--app-card)); }
 .cont b { display: block; font-size: 16px; }
 .cont span { font-size: 13px; color: var(--app-muted); }
-.cont ion-icon { color: var(--c); font-size: 20px; }
+.cont ion-icon { color: var(--c-ink, var(--c)); font-size: 20px; }
 .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 16px; }
 .plan { position: relative; text-align: left; color: var(--ion-text-color); border-radius: var(--r-lg); padding: 14px; display: flex; flex-direction: column; min-height: 168px; background: var(--app-card); box-shadow: var(--app-shadow); }
 .plan.next { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 55%, transparent); }
@@ -114,8 +114,8 @@ const doneWeek = computed(() => {
 .plan-body { height: 78px; margin: -4px -4px 0 0; pointer-events: none; }
 .plan b { font-size: 17px; font-weight: 600; letter-spacing: -.2px; line-height: 1.2; padding-right: 30px; }
 .meta { font-size: 13px; color: var(--app-muted); padding-right: 30px; }
-.next-pill { background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 8px; }
-.edit { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0; font-size: 17px; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); }
+.next-pill { background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c-ink, var(--c)); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 8px; }
+.edit { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0; font-size: 17px; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 13%, transparent); }
 .ri { font-size: 22px; color: var(--accent); flex: none; }
 .ri.bad, b.bad { color: var(--app-bad); }
 .row .grow b { display: block; font-size: 16px; font-weight: 600; }

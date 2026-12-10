@@ -170,7 +170,7 @@ async function ask(s) {
 .day:active { transform: scale(.9); }
 .day.future { color: var(--app-faint); }
 .day.today { color: var(--accent); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--accent); }
-.day.has { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); font-weight: 800; box-shadow: none; }
+.day.has { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c-ink, var(--c)); font-weight: 800; box-shadow: none; }
 .day.sel { box-shadow: 0 0 0 2px var(--app-card), 0 0 0 4px var(--c, var(--accent)); }
 .day.rest { color: #0a84ff; background: repeating-linear-gradient(135deg, color-mix(in srgb, #0a84ff 20%, transparent) 0 5px, color-mix(in srgb, #0a84ff 7%, transparent) 5px 10px); }
 .day .snow { position: absolute; bottom: 1px; font-size: 10px; }
@@ -195,7 +195,7 @@ async function ask(s) {
 .hist-list .hrow { --padding-start: 12px; --inner-padding-end: 12px; --min-height: 70px; }
 .hist-list ion-item-sliding:not(:last-child) .hb { border-bottom: 0.5px solid var(--app-line); }
 .hd { width: 46px; height: 50px; border-radius: 13px; margin: 10px 12px 10px 0; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c); }
+  background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c-ink, var(--c)); }
 .hd b { font-size: 20px; font-weight: 800; line-height: 1; font-family: var(--num-font); }
 .hd span { font-size: 11px; font-weight: 700; text-transform: uppercase; margin-top: 3px; letter-spacing: .3px; }
 .hb { flex: 1; min-width: 0; padding: 13px 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }

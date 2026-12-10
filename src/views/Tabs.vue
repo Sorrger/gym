@@ -10,7 +10,7 @@
           <span class="t-pill"><ion-icon :icon="is('progress') ? statsChart : statsChartOutline" /></span><ion-label>Postępy</ion-label>
         </ion-tab-button>
         <!-- middle: all trainings (start one, edit the plan) -->
-        <ion-tab-button tab="train" href="/tabs/train" @click="again('train')" class="center">
+        <ion-tab-button tab="train" href="/tabs/train" @click="again('train')" class="center" aria-label="Trening">
           <span class="c-ico"><ion-icon :icon="barbell" /></span><ion-label>Trening</ion-label>
         </ion-tab-button>
         <ion-tab-button tab="history" href="/tabs/history" @click="again('history')">
