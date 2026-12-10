@@ -4,7 +4,8 @@ import { PLAN, COLORS, entriesOf, fmtVal, unitOfKey } from './plan'
 import { counts, minutesOf } from './store'
 import { volumeOf, fmtTon } from './stats'
 import { musclesOf } from './muscles'
-import { sessionRecords } from './views/workout/records'
+import { sessionRecords, recVal, recWas } from './views/workout/records'
+import { kindOf } from './origin'
 import { isWork } from './recordRule'
 import { newWith } from './badges'
 import { t, LOC } from './i18n'
@@ -37,6 +38,9 @@ export function workoutData(s, now = Date.now()) {
     // records first: a share picture is where a record lives
     ex: rows.map(r => ({ name: r.name + (r.label ? ' · ' + r.label : ''), best: bestText(r), n: r.work.filter(isWork).length || (s.ex?.[r.key] || []).filter(x => x.d).length, pr: r.pr }))
       .sort((a, b) => (b.pr ? 1 : 0) - (a.pr ? 1 : 0)),
+    // only workouts logged live in the app can be shared (origin.js); records with what they beat
+    live: kindOf(s) === 'live',
+    recs: rows.filter(r => r.pr).map(r => ({ name: r.name + (r.label ? ' · ' + r.label : ''), now: recVal(r), was: recWas(r) })),
     badges: c.n ? newWith(s.id).map(e => ({ title: e.title, name: e.name })) : [],
     main: [...main], help: [...help]
   }

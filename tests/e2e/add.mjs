@@ -35,4 +35,7 @@ expect(await p.locator('.ht .late:visible', { hasText: 'Dopisany' }).count(), 't
 // mark only
 await p.goto('http://localhost:4173/#/tabs/train'); await p.waitForTimeout(1200); await p.locator('.row:visible', { hasText: 'Dodaj zrobiony trening' }).click(); await p.waitForTimeout(600); await p.locator('.dlg-chip:has-text("Pull")').click(); await p.locator('.dlg-btn:has-text("Bez serii")').click(); await p.waitForTimeout(800)
 expect((await n()).includes('2026-11-17:1O:0'), 'mark without sets → off-app mark on Pull’s day', await n())
-expect(!errs.filter(e => !/ionPageElement/.test(e)).length, 'no page errors', errs); await b.close()
+expect(!errs.filter(e => !/ionPageElement/.test(e)).length, 'no page errors', errs); await p.goto('http://localhost:4173/#/tabs/history'); await p.waitForTimeout(1500)
+await p.locator('.ht .late:visible').first().click(); await p.waitForTimeout(1200)
+expect(!(await p.locator('.sh-share:visible, .btn.share:visible').count()) && await p.locator('.share-msg:visible', { hasText: 'na żywo' }).count(), 'a workout typed in later cannot be shared')
+await b.close()

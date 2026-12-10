@@ -786,3 +786,8 @@ only legacyCleanup.js remains, it never asks for anything).
 - User: rear delts +30% after 2 workouts (first try too light, then +10 kg). `stats.CALIB = 2`: the first 2 workouts of
   an exercise only find the working weight – gainsOf base = their best, % starts after them; plan strength index counts
   them as 100. t6 updated + "too-light first try" case.
+- Share only live workouts (user's wish): story/text share buttons only when origin is 'live' (SessionView top bar +
+  bottom, summary screen); others show "Udostępniać można tylko treningi zapisane na żywo w apce.". Pictures of live
+  workouts carry a "zapisany na żywo" mark.
+- Workout story = slides (story.js workoutSlides): "Trening" (summary), "Wszystkie ćwiczenia" (body figure sized to the free space + every exercise, sets ×
+  best set; past 12 two columns, up to 26), "Rekordy" (new value + what it beat). Swipe + pick like the report slides.

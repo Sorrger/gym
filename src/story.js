@@ -127,6 +127,7 @@ export function workoutSvg(D, { style = 'dark', accent = '#7346f5' } = {}) {
   out.push(`<text x="80" y="470" font-size="${big}" font-weight="900" fill="${c.text}" letter-spacing="-2">${esc(cut(D.name, 20))}</text>`)
   const sub = D.dateText.charAt(0).toUpperCase() + D.dateText.slice(1)
   out.push(`<text x="84" y="535" font-size="40" font-weight="600" fill="${c.muted}">${esc(sub)}</text>`)
+  if (D.live) out.push(liveMark(c))
   // a personal badge reached in this workout: a pill on the right of the date line
   if (D.badges?.length) {
     const b = cut(t(D.badges[0].name), 22), w = 90 + b.length * 19
@@ -135,20 +136,7 @@ export function workoutSvg(D, { style = 'dark', accent = '#7346f5' } = {}) {
   }
 
   // trained muscles: main in the accent, helping faded (340 × 232 units)
-  const main = new Set(D.main), help = new Set(D.help)
-  out.push(`<g transform="translate(115 575) scale(2.5)">`)
-  const { BASE, VIEWS } = shapesFor(isFemale())
-  VIEWS.forEach((v, vi) => {
-    out.push(`<g transform="translate(${vi ? BACK_X : FRONT_X} ${TOP})">`)
-    for (const d of BASE) out.push(`<path d="${d}" fill="${c.base}"/>`)
-    for (const r of v.regions) {
-      const on = main.has(r.m), hp = help.has(r.m)
-      out.push(`<path d="${r.d}" fill="${on || hp ? c.hi : c.mus}" fill-opacity="${on ? 1 : hp ? 0.42 : 1}"/>`)
-    }
-    for (const d of v.hair || []) out.push(`<path d="${d}" fill="${c.text}" fill-opacity=".35"/>`)
-    out.push(`<text x="50" y="222" font-size="9" font-weight="700" fill="${c.muted}" text-anchor="middle">${esc(t(v.name))}</text></g>`)
-  })
-  out.push('</g>')
+  bodyFig(out, c, D, 575, 2.5)
 
   // numbers
   const nums = [[D.minutes ? D.minutes + ' min' : '–', t('czas')], [D.sets, t('serie')], [D.vol ? fmtTon(D.vol) : '–', t('podniesione')], [D.records, t('rekordy')]]
@@ -171,6 +159,90 @@ export function workoutSvg(D, { style = 'dark', accent = '#7346f5' } = {}) {
   if (more > 0) out.push(`<text x="80" y="${y + 20 + max * 50}" font-size="30" font-weight="600" fill="${c.muted}">${esc(t('i jeszcze') + ' ' + more)}</text>`)
   out.push('</svg>')
   return out.join('')
+}
+
+// trained muscles (front + back, 340 × 232 units): main in the accent, helping faded; centred, top at y
+function bodyFig(out, c, D, y, k) {
+  const main = new Set(D.main), help = new Set(D.help)
+  out.push(`<g transform="translate(${(W - 340 * k) / 2} ${y}) scale(${k})">`)
+  const { BASE, VIEWS } = shapesFor(isFemale())
+  VIEWS.forEach((v, vi) => {
+    out.push(`<g transform="translate(${vi ? BACK_X : FRONT_X} ${TOP})">`)
+    for (const d of BASE) out.push(`<path d="${d}" fill="${c.base}"/>`)
+    for (const r of v.regions) {
+      const on = main.has(r.m), hp = help.has(r.m)
+      out.push(`<path d="${r.d}" fill="${on || hp ? c.hi : c.mus}" fill-opacity="${on ? 1 : hp ? 0.42 : 1}"/>`)
+    }
+    for (const d of v.hair || []) out.push(`<path d="${d}" fill="${c.text}" fill-opacity=".35"/>`)
+    out.push(`<text x="50" y="222" font-size="9" font-weight="700" fill="${c.muted}" text-anchor="middle">${esc(t(v.name))}</text></g>`)
+  })
+  out.push('</g>')
+}
+// "logged live" mark under the eyebrow: only live workouts can be shared, the picture says so
+const liveMark = c => `<circle cx="${W - 80 - t('zapisany na żywo').length * 15.5 - 22}" cy="${371}" r="9" fill="${c.flat}"/><text x="${W - 80}" y="381" font-size="28" font-weight="700" fill="${c.muted}" text-anchor="end">${esc(t('zapisany na żywo'))}</text>`
+// title + date of a workout slide (list / records)
+function workoutHead(D, style, accent, eyebrow) {
+  const [out, c] = shell(style, accent, eyebrow)
+  out.push(`<text x="80" y="470" font-size="${D.name.length > 14 ? 92 : 110}" font-weight="900" fill="${c.text}" letter-spacing="-2">${esc(cut(D.name, 20))}</text>`)
+  const sub = D.dateText.charAt(0).toUpperCase() + D.dateText.slice(1)
+  out.push(`<text x="84" y="535" font-size="40" font-weight="600" fill="${c.muted}">${esc(sub)}</text>`)
+  if (D.live) out.push(liveMark(c))
+  return [out, c]
+}
+/** every exercise of a workout with the body figure: the more exercises, the smaller the figure; past 12 the list
+ *  goes into two columns (name over the best set), up to 26 exercises, the rest as "i jeszcze n" */
+export function workoutListSvg(D, { style = 'dark', accent = '#7346f5' } = {}) {
+  const [out, c] = workoutHead(D, style, accent, 'WSZYSTKIE ĆWICZENIA')
+  const n = D.ex.length, two = n > 12
+  const list = D.ex.slice(0, two ? 26 : 12), more = n - list.length, bottom = 1660 - (more ? 46 : 0)
+  // the figure takes what the list leaves (rows ~70 px), between 1× and 2×
+  const want = (two ? Math.ceil(list.length / 2) : list.length) * 70 + 40
+  const k = Math.max(1, Math.min(2, (bottom - want - 570) / 240))
+  bodyFig(out, c, D, 570, k)
+  const top = 570 + 240 * k + 40
+  const txt = e => (e.n ? e.n + ' × ' : '') + e.best
+  if (!two) {
+    const rh = Math.min(84, (bottom - top - 20) / Math.max(1, list.length)), fs = Math.max(24, Math.min(38, rh * 0.5))
+    out.push(`<rect x="60" y="${top - 18}" width="${W - 120}" height="${rh * list.length + 26}" rx="40" fill="${c.card}"/>`)
+    list.forEach((e, i) => {
+      const y = top + rh * (i + 0.6), right = txt(e)
+      out.push(`<text x="100" y="${y}" font-size="${fs}" font-weight="600" fill="${c.text}">${esc(cut(e.name, Math.floor((W - 230 - right.length * fs * 0.6) / (fs * 0.53))))}</text>`)
+      out.push(`<text x="${W - 100}" y="${y}" font-size="${fs * 1.04}" font-weight="800" fill="${e.pr ? c.flat : c.text}" text-anchor="end">${esc((e.pr ? '★ ' : '') + right)}</text>`)
+    })
+  } else {
+    const rows = Math.ceil(list.length / 2), rh = Math.min(84, (bottom - top - 20) / rows), fs = Math.max(19, Math.min(28, rh * 0.36))
+    const cw = (W - 120) / 2
+    out.push(`<rect x="60" y="${top - 18}" width="${W - 120}" height="${rh * rows + 26}" rx="40" fill="${c.card}"/>`)
+    list.forEach((e, i) => {
+      const col = i < rows ? 0 : 1, row = col ? i - rows : i, x = 60 + col * cw + 36, y = top + rh * row
+      out.push(`<text x="${x}" y="${y + fs * 1.05}" font-size="${fs}" font-weight="600" fill="${c.muted}">${esc(cut(e.name, Math.floor((cw - 60) / (fs * 0.53))))}</text>`)
+      out.push(`<text x="${x}" y="${y + fs * 2.3}" font-size="${fs * 1.12}" font-weight="800" fill="${e.pr ? c.flat : c.text}">${esc((e.pr ? '★ ' : '') + txt(e))}</text>`)
+    })
+  }
+  if (more > 0) out.push(`<text x="100" y="${bottom + 30}" font-size="30" font-weight="600" fill="${c.muted}">${esc(t('i jeszcze') + ' ' + more)}</text>`)
+  out.push('</svg>')
+  return out.join('')
+}
+/** the records of a workout: new value big, what it beat under it */
+export function workoutRecordsSvg(D, { style = 'dark', accent = '#7346f5' } = {}) {
+  const [out, c] = workoutHead(D, style, accent, 'REKORDY')
+  const list = D.recs.slice(0, 10), top = 640, rh = Math.min(150, 980 / Math.max(1, list.length)), fs = Math.min(48, rh * 0.36)
+  list.forEach((r, i) => {
+    const y = top + rh * i
+    out.push(`<rect x="60" y="${y}" width="${W - 120}" height="${rh - 16}" rx="${Math.min(36, rh / 3)}" fill="${c.card}"/>`)
+    out.push(`<text x="100" y="${y + (rh - 16) / 2 + fs * 0.35}" font-size="${fs * 0.78}" font-weight="700" fill="${c.text}">${esc(cut(r.name, Math.floor((W - 240 - (r.now.length + 2) * fs * 0.6) / (fs * 0.78 * 0.53))))}</text>`)
+    out.push(`<text x="${W - 100}" y="${y + (rh - 16) / 2 + (r.was ? 0 : fs * 0.35)}" font-size="${fs}" font-weight="900" fill="${c.flat}" text-anchor="end">${esc('★ ' + r.now)}</text>`)
+    if (r.was) out.push(`<text x="${W - 100}" y="${y + (rh - 16) / 2 + fs * 0.95}" font-size="${fs * 0.6}" font-weight="600" fill="${c.muted}" text-anchor="end">${esc(t(r.was))}</text>`)
+  })
+  out.push('</svg>')
+  return out.join('')
+}
+/** the slides of one workout: summary, every exercise, records (when any) */
+export function workoutSlides(D, o = {}) {
+  const out = [{ k: 'w', t: 'Trening', svg: workoutSvg(D, o) }]
+  if (D.ex.length > 1) out.push({ k: 'all', t: 'Wszystkie ćwiczenia', svg: workoutListSvg(D, o) })
+  if (D.recs?.length) out.push({ k: 'rec', t: 'Rekordy', svg: workoutRecordsSvg(D, o) })
+  return out
 }
 
 // ---- Wrapped-style slides of a report: the user swipes through them and shares the one(s) they like

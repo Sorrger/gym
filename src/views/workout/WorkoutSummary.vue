@@ -33,7 +33,7 @@
       </div>
     </div>
     <EasyRow v-if="c.n" :s="s" class="sum-easy" />
-    <button v-if="c.n" class="share-btn press" @click="story = true"><ion-icon :icon="imageOutline" /> Obrazek na story</button>
+    <button v-if="c.n && kindOf(s) === 'live'" class="share-btn press" @click="story = true"><ion-icon :icon="imageOutline" /> Obrazek na story</button>
     <StorySheet :open="story" :workout="story ? workoutData(s) : null" @close="story = false" />
     <div class="done-foot">
       <button class="save-btn" @click="emit('save')">{{ c.n ? 'Zapisz trening' : 'Wyjdź bez zapisu' }}</button>
@@ -57,6 +57,7 @@ import { sessionRecords, recVal, recWas } from './records'
 import { prefs } from '../../prefs'
 import BadgeIco from '../BadgeIco.vue'
 import { newWith } from '../../badges'
+import { kindOf } from '../../origin'
 
 const props = defineProps({ s: { type: Object, required: true }, plan: { type: Object, required: true } })
 const emit = defineEmits(['save', 'back'])

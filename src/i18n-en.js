@@ -5,6 +5,9 @@
 const pl = (n, one, many) => (+n === 1 ? one : many)
 
 export const EN = {
+  "Udostępniać można tylko treningi zapisane na żywo w apce.": "Only workouts logged live in the app can be shared.",
+  "zapisany na żywo": "logged live",
+  "WSZYSTKIE ĆWICZENIA": "ALL EXERCISES",
   "Dopisany": "Added later",
   "Udostępnij trening": "Share workout",
   "Zapisany na żywo w apce": "Logged live in the app",

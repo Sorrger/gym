@@ -35,7 +35,7 @@ import { shareFiles } from '../files'
 import { ref, computed, watch, onUnmounted } from 'vue'
 import { IonModal, IonIcon } from '@ionic/vue'
 import { close, shareOutline, downloadOutline, checkmark } from 'ionicons/icons'
-import { storySlides, workoutSvg, toPng, STORY_STYLES } from '../story'
+import { storySlides, workoutSlides, toPng, STORY_STYLES } from '../story'
 import { prefs } from '../prefs'
 import { t } from '../i18n'
 
@@ -45,7 +45,7 @@ const style = ref((() => { try { return localStorage.getItem('storyStyle') || 'd
 const pics = ref([]), cur = ref(0), err = ref(''), strip = ref(null)
 const canShare = (() => { try { return !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] }) } catch { return false } })()
 const accent = () => { const a = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); return /^#[0-9a-f]{6}$/i.test(a) ? a : '#7346f5' }
-const fileName = (x = pics.value[cur.value]) => 'inch-up-' + (props.workout ? 'trening-' + props.workout.date : (props.report?.p.key || 'raport') + '-' + (x?.k || '')) + '.png'
+const fileName = (x = pics.value[cur.value]) => 'inch-up-' + (props.workout ? 'trening-' + props.workout.date + (x?.k && x.k !== 'w' ? '-' + x.k : '') : (props.report?.p.key || 'raport') + '-' + (x?.k || '')) + '.png'
 
 // the picture is made as soon as the sheet opens, so the share button works inside the tap (iPhone needs that)
 let n = 0
@@ -55,7 +55,7 @@ async function make() {
   err.value = ''
   try {
     const list = props.workout
-      ? [{ k: 'w', t: 'Trening', svg: workoutSvg(props.workout, { style: style.value, accent: /^#[0-9a-f]{6}$/i.test(props.workout.color) ? props.workout.color : accent() }) }]
+      ? workoutSlides(props.workout, { style: style.value, accent: /^#[0-9a-f]{6}$/i.test(props.workout.color) ? props.workout.color : accent() })
       : storySlides(props.report, { title: props.title, style: style.value, accent: accent(), body: prefs.weightOn || prefs.measuresOn })
     free()
     pics.value = list.map(x => ({ k: x.k, t: x.t, url: '', blob: null, on: !!pics.value.find(o => o.k === x.k)?.on }))

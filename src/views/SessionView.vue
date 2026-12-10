@@ -9,7 +9,7 @@
             <span v-if="s" class="num">{{ fmtShortDay }}</span>
           </div>
           <div class="sh-right" v-if="s">
-            <button v-if="s.finished && c.n" class="rb tint press sh-share" @click="story = true" aria-label="Udostępnij trening"><ion-icon :icon="shareOutline" /></button>
+            <button v-if="s.finished && c.n && org.kind === 'live'" class="rb tint press sh-share" @click="story = true" aria-label="Udostępnij trening"><ion-icon :icon="shareOutline" /></button>
             <button class="rb tint press" @click="edit" aria-label="Edytuj trening"><ion-icon :icon="createOutline" /></button>
             <button class="rb danger press" @click="del" aria-label="Usuń trening"><ion-icon :icon="trashOutline" /></button>
           </div>
@@ -58,7 +58,8 @@
           </div>
         </div>
 
-        <template v-if="s.finished && c.n">
+        <p v-if="s.finished && c.n && org.kind !== 'live'" class="share-msg">Udostępniać można tylko treningi zapisane na żywo w apce.</p>
+        <template v-if="s.finished && c.n && org.kind === 'live'">
           <button class="btn block share press" @click="story = true"><ion-icon :icon="imageOutline" /> Obrazek na story</button>
           <button class="btn block plain txt-share press" @click="shareWorkoutText"><ion-icon :icon="shareOutline" /> Udostępnij jako tekst</button>
           <p v-if="msg" class="share-msg">{{ msg }}</p>

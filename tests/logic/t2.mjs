@@ -453,4 +453,20 @@ ok(i18n.tr('Postępy') === 'Postępy', 'Polish: text untouched')
   const c = cleanSession('s1', { date: '2026-12-10', how: 'hack', made: 'x', ex: { A: [{ w: 10, d: true, at: 'y' }, { w: 10, d: true, at: 5 }] } })
   ok(!c.how && !c.made && !c.ex.A[0].at && c.ex.A[1].at === 5, 'origin: a backup file cannot inject a wrong kind or times', c)
 }
+
+// workout story slides: summary + every exercise + records; live mark only on live workouts
+{
+  const { storyM: St } = await import('./b.mjs')
+  const D = { name: 'Nogi', dateText: 'czwartek, 10 grudnia', date: '2026-12-10', minutes: 60, sets: 20, vol: 9000, records: 2, main: ['quads'], help: [], live: true,
+    ex: Array.from({ length: 11 }, (_, i) => ({ name: 'Ćwiczenie ' + i + ' & <x>', best: '50 kg × 8', n: 3, pr: i < 2 })),
+    recs: [{ name: 'Przysiad', now: '55 kg × 8', was: 'było 52,5 kg' }, { name: 'RDL', now: '55 kg × 8', was: '' }] }
+  const sl = St.workoutSlides(D, { style: 'dark' })
+  ok(sl.map(x => x.k).join() === 'w,all,rec', 'workout story: summary, all exercises, records', sl.map(x => x.k))
+  ok(sl.every(x => x.svg.startsWith('<svg') && x.svg.endsWith('</svg>') && !x.svg.includes('<x>') && !/NaN|undefined/.test(x.svg)), 'workout story: valid, escaped SVGs')
+  ok((sl[1].svg.match(/Ćwiczenie \d+/g) || []).length === 11 && /<path/.test(sl[1].svg), 'workout story: every exercise + the body figure on the list slide')
+  const big = St.workoutListSvg({ ...D, ex: Array.from({ length: 30 }, (_, i) => ({ name: 'Ćwiczenie ' + i, best: '50 kg × 8', n: 3 })) })
+  ok((big.match(/Ćwiczenie \d+/g) || []).length === 26 && big.includes('i jeszcze 4') && !/NaN/.test(big), 'workout story: 30 exercises → two columns of 26 + "i jeszcze 4"')
+  ok(sl[0].svg.includes('zapisany na żywo') && !St.workoutSvg({ ...D, live: false }).includes('zapisany na żywo'), 'workout story: live mark only for live workouts')
+  ok(St.workoutSlides({ ...D, ex: D.ex.slice(0, 1), recs: [] }).length === 1, 'workout story: one exercise, no records = one slide')
+}
 globalThis.T2 = { n, fails }
