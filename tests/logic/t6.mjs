@@ -20,6 +20,7 @@ ok(lastMonth(new Date(2026, 0, 5)) === '2025-12', 'last month across the year')
 
 // strength: last workout before the month vs the best of the last 2 in the month
 clear()
+W('2026-09-09', 55, [8, 8, 8]); W('2026-09-16', 57.5, [8, 8, 8]) // the first 2 = finding the weight (stats.CALIB)
 W('2026-10-28', 60, [8, 8, 8])
 W('2026-11-04', 62.5, [8, 7, 6]); W('2026-11-18', 62.5, [8, 8, 8]); W('2026-11-25', 65, [6, 6, 6])
 let r = report('m', '2026-11')
@@ -35,8 +36,13 @@ ok(r.mins === 180, 'time at the gym', r.mins)
 // no workout before the month → first one in the month is the base; one workout only → no strength
 clear(); W('2026-11-04', 60, [8, 8, 8]); r = report('m', '2026-11')
 ok(!r.ex.length && r.avg == null, 'strength: a single workout gives no change')
+W('2026-11-11', 60, [8, 8, 8]); r = report('m', '2026-11')
+ok(!r.ex.length, 'strength: the first 2 workouts of an exercise only find the weight – no % yet')
 W('2026-11-20', 62.5, [8, 8, 8]); r = report('m', '2026-11')
-ok(r.ex[0]?.pct > 0, 'strength: first vs last inside the month')
+ok(r.ex[0]?.pct > 0, 'strength: after the first 2, vs their best')
+// a new exercise started far too light (40 → 50 → 52,5 kg): not +31 %, only vs the best of the first two
+clear(); W('2026-11-02', 40, [10, 10, 10]); W('2026-11-09', 50, [10, 10, 10]); W('2026-11-16', 52.5, [10, 10, 10]); r = report('m', '2026-11')
+ok(r.ex[0] && r.ex[0].pct === 5, 'strength: too-light first try is not counted as progress', r.ex[0]?.pct)
 
 // light weeks + warm-ups never count
 clear(); W('2026-10-28', 60, [8, 8, 8]); W('2026-11-10', 50, [5, 5], { deload: true }); r = report('m', '2026-11')
@@ -55,8 +61,8 @@ const { stats } = await import('./b.mjs')
 const hang = plan.entriesOf(1, 'all').find(g => g.unit === 's'), neg = plan.entriesOf(1, 'all').find(g => g.unit === 'reps')
 clear()
 const P = (date, key, vals) => { const s = { id: 'p' + (++id), date, day: 1, finished: true, ex: { [key]: vals.map(w => ({ w, d: true })) } }; s.started = Date.parse(date + 'T18:00'); state.sessions[s.id] = s }
-P('2026-11-01', neg.key, [8, 8]); P('2026-11-08', neg.key, [10, 9])
-P('2026-11-01', hang.key, [20]); P('2026-11-08', hang.key, [30])
+P('2026-10-25', neg.key, [7, 7]); P('2026-11-01', neg.key, [8, 8]); P('2026-11-08', neg.key, [10, 9])
+P('2026-10-25', hang.key, [15]); P('2026-11-01', hang.key, [20]); P('2026-11-08', hang.key, [30])
 let G = stats.gainsOf([{ g: neg, d: 1, i: 0 }, { g: hang, d: 1, i: 1 }])
 const gn = G.find(e => e.key === neg.key), gh = G.find(e => e.key === hang.key)
 ok(Math.abs(gn.pct - 5.3) < 0.1 && gn.from === 8 && gn.to === 10, 'gains: reps 8 → 10 = +5,3 % (Epley step), raw values kept', JSON.stringify(gn))
@@ -70,7 +76,7 @@ stats.setBodyKg(() => null)
 // drop sets and warm-ups never lift the strength number
 ok(stats.strengthVal({ unit: 'kg', target: '3 × 6-8', name: 'x' }, [{ w: 60, r: 8, d: true }, { w: 100, r: 1, d: true, t: 'w' }, { w: 40, r: 20, d: true, t: 'd' }]) === 60 * (1 + 8 / 30), 'strength value: warm-ups and drop sets ignored')
 // Postępy headline = the plan pages = the reports: one rule
-clear(); W('2026-10-01', 60, [8, 8, 8]); W('2026-11-20', 65, [8, 8, 8])
+clear(); W('2026-09-20', 60, [8, 8, 8]); W('2026-10-01', 60, [8, 8, 8]); W('2026-11-20', 65, [8, 8, 8])
 const gain = stats.strengthGain(), pg = stats.strength(0).gain, rp = report('y', '2026').avg
 ok(gain === pg && gain === rp, 'one rule: Postępy hero = plan page = yearly report', gain + ' ' + pg + ' ' + rp)
 

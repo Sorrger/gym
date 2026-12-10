@@ -40,7 +40,7 @@
               <b class="num" :class="toneOf(R.avg)">{{ pct(R.avg) }}</b>
               <span>średnio na ćwiczenie<br><small class="num">w górę {{ R.up }} · w dół {{ R.down }} · z {{ R.ex.length }}</small></span>
             </div>
-            <p v-else class="muted">Siła pojawi się, gdy zrobisz ćwiczenie co najmniej 2 razy (także w okresie przed).</p>
+            <p v-else class="muted">Siła pojawi się, gdy zrobisz ćwiczenie co najmniej 3 razy (pierwsze 2 to dobieranie ciężaru; liczą się też te sprzed okresu).</p>
             <ReportBody v-if="R.ex.length" :muscles="R.muscles" />
             <p v-if="R.ex.length" class="legend"><i class="lg up"></i>mocniej <i class="lg flat"></i>bez zmian <i class="lg down"></i>słabiej · porównanie z {{ kind === 'y' ? 'początkiem roku' : 'początkiem miesiąca' }}</p>
           </div>

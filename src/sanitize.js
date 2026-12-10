@@ -39,6 +39,7 @@ function cleanSet(x) {
   if (o.q != null && num(o.q, 0, 10) === undefined) delete o.q
   if (o.t != null && !['w', 'd', 'f'].includes(o.t)) delete o.t
   if (o.d != null) o.d = !!o.d
+  if (o.at != null && num(o.at, 0, 1e14) === undefined) delete o.at
   return o
 }
 /** one workout from outside → a safe copy, or null when it isn't a workout */
@@ -51,7 +52,8 @@ export function cleanSession(id, b) {
   }
   o.date = b.date
   if (o.day != null && !(Number.isInteger(o.day) && o.day >= -1 && o.day < LIMITS.days)) return null
-  for (const k of ['started', 'updated', 'ended', 'v']) if (o[k] != null && num(o[k], 0, 1e14) === undefined) delete o[k]
+  if (o.how != null && !['live', 'later', 'import', 'offapp'].includes(o.how)) delete o.how
+  for (const k of ['started', 'updated', 'ended', 'made', 'v']) if (o[k] != null && num(o[k], 0, 1e14) === undefined) delete o[k]
   const ex = {}
   if (b.ex != null && !isObj(b.ex)) return null
   for (const [k, sets] of Object.entries(b.ex || {}).slice(0, LIMITS.exPerSession)) {

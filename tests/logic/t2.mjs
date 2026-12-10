@@ -433,4 +433,24 @@ ok(i18n.tr('Postępy') === 'Postępy', 'Polish: text untouched')
   M.delTest(t.id); M.delTest('x1')
   ok(!M.tests.value.length, 'max test: deleted tests are gone (tombstones)')
 }
+
+// workout origin: live (tick times) vs typed in later vs import; edits after the end are visible
+{
+  const O = (await import('./b.mjs')).originM
+  ok(O.kindOf({}) === 'live' && O.kindOf({ manual: true }) === 'later' && O.kindOf({ imported: 'strong' }) === 'import' && O.kindOf({ offApp: true }) === 'offapp' && O.kindOf({ how: 'later' }) === 'later', 'origin: old workouts get their kind from the old flags')
+  const s = { how: 'live', finished: false, ex: { A: [{ d: true }, { d: false }] } }
+  O.stampTick(s, s.ex.A[0], 1000); s.ex.A[1].d = true; O.stampTick(s, s.ex.A[1], 5000)
+  const o = O.originOf(s)
+  ok(o.ticks && o.ticks.n === 2 && o.ticks.first === 1000 && o.ticks.last === 5000, 'origin: live ticks keep their time', o)
+  const late = { how: 'later', finished: true, ex: { A: [{ d: true }] } }
+  O.stampTick(late, late.ex.A[0], 9000)
+  ok(!late.ex.A[0].at, 'origin: ticks in a workout typed in later get no time')
+  const fin = { how: 'live', finished: true, ex: { A: [{ d: true }] } }; O.stampTick(fin, fin.ex.A[0], 9000)
+  ok(!fin.ex.A[0].at, 'origin: ticks while editing a finished workout get no time')
+  s.ex.A[1].d = false; O.stampTick(s, s.ex.A[1]); ok(!s.ex.A[1].at, 'origin: unticking removes the time')
+  ok(O.originOf({ finished: true, ended: 1e6, updated: 1e6 + 60e3 }).edited === null && O.originOf({ finished: true, ended: 1e6, updated: 1e6 + 3600e3 }).edited === 1e6 + 3600e3, 'origin: change an hour after the end = edited, on the summary screen = not')
+  const { cleanSession } = (await import('./b.mjs')).sanitizeM
+  const c = cleanSession('s1', { date: '2026-12-10', how: 'hack', made: 'x', ex: { A: [{ w: 10, d: true, at: 'y' }, { w: 10, d: true, at: 5 }] } })
+  ok(!c.how && !c.made && !c.ex.A[0].at && c.ex.A[1].at === 5, 'origin: a backup file cannot inject a wrong kind or times', c)
+}
 globalThis.T2 = { n, fails }

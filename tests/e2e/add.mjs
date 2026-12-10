@@ -30,6 +30,8 @@ await tick.click(); await p.waitForTimeout(800)
 await p.locator('.tb-finish:visible').click(); await p.waitForTimeout(1200)
 { const after = await n(); const wk = await p.goto('http://localhost:4173/#/tabs/home').then(() => p.reload()).then(() => p.waitForTimeout(1300)).then(() => p.locator('.t-foot:visible').first().textContent())
   expect(after.includes('2026-11-20:0M:1'), 'one ticked set → the past workout is kept (20.11, 1 set)', after); expect(/1 trening/.test(wk), 'it counts in this week', wk) }
+await p.goto('http://localhost:4173/#/tabs/history'); await p.waitForTimeout(1500)
+expect(await p.locator('.ht .late:visible', { hasText: 'Dopisany' }).count(), 'typed-in-later workout tagged in history')
 // mark only
 await p.goto('http://localhost:4173/#/tabs/train'); await p.waitForTimeout(1200); await p.locator('.row:visible', { hasText: 'Dodaj zrobiony trening' }).click(); await p.waitForTimeout(600); await p.locator('.dlg-chip:has-text("Pull")').click(); await p.locator('.dlg-btn:has-text("Bez serii")').click(); await p.waitForTimeout(800)
 expect((await n()).includes('2026-11-17:1O:0'), 'mark without sets → off-app mark on Pull’s day', await n())

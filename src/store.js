@@ -240,7 +240,7 @@ export function startSession(day) {
   const now = Date.now()
   const dl = deloadState()
   const deload = dl.active || dl.due
-  const s = { id: newId(now), v: V.session, date: iso(new Date()), day, plan: PLAN[day]?.key, ex: {}, started: now, finished: false, updated: now }
+  const s = { id: newId(now), v: V.session, date: iso(new Date()), day, plan: PLAN[day]?.key, ex: {}, started: now, finished: false, updated: now, made: now, how: 'live' }
   if (deload) s.deload = true
   // always the planned number of sets (half of it in a light week); extra sets can still be added
   entriesOf(day).forEach(g => { const n = g.sets || 1; s.ex[g.key] = prefill(g, deload ? deloadSets(n) : n, deload) })

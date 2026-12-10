@@ -5,6 +5,11 @@
 const pl = (n, one, many) => (+n === 1 ? one : many)
 
 export const EN = {
+  "Dopisany": "Added later",
+  "Udostępnij trening": "Share workout",
+  "Zapisany na żywo w apce": "Logged live in the app",
+  "Dopisany po treningu": "Added after the workout",
+  "Zaimportowany z pliku": "Imported from a file",
   "Test maksów": "Max test",
   "test w toku – dokończ": "test in progress – finish it",
   "sprawdź max na 1 powtórzenie – rozgrzewka i próby rozpisane": "find your 1-rep max – warm-up and attempts planned",
@@ -303,7 +308,7 @@ export const EN = {
   "Serie rozgrzewkowe przed pierwszą serią": "Warm-up sets before the first working set",
   "Serie zapisane jako CSV": "Sets saved as CSV",
   "Siła": "Strength",
-  "Siła pojawi się, gdy zrobisz ćwiczenie co najmniej 2 razy (także w okresie przed).": "Strength shows once you have done an exercise at least twice (the period before counts too).",
+  "Siła pojawi się, gdy zrobisz ćwiczenie co najmniej 3 razy (pierwsze 2 to dobieranie ciężaru; liczą się też te sprzed okresu).": "Strength shows once you have done an exercise at least 3 times (the first 2 find the weight; the period before counts too).",
   "Siłownia": "Gym",
   "siły średnio na ćwiczenie": "strength, average per exercise",
   "Skopiowano – wklej, gdzie chcesz": "Copied – paste it anywhere",
@@ -1823,6 +1828,10 @@ export const EN = {
 }
 
 export const PATTERNS = [
+  ["^Zapisany na żywo w apce · serie (\\d+:\\d\\d)–(\\d+:\\d\\d)$", "Logged live in the app · sets $1–$2"],
+  ["^Dopisany po treningu · (.+)$", "Added after the workout · $1"],
+  ["^Zaimportowany z pliku · (.+)$", "Imported from a file · $1"],
+  ["^Zmieniany po treningu · (.+)$", "Changed after the workout · $1"],
   ["^W toku · (.+)$", "In progress · $1"],
   ["^z testu (\\d\\d\\.\\d\\d)$", "from the test on $1"],
   ["^z ([\\d,]+ (?:kg|lb)) × (\\d+) \\((\\d+) w zapasie\\), (\\d\\d\\.\\d\\d)( – .+)?$", (a, r, q, d, x) => 'from ' + a + ' × ' + r + ' (' + q + ' in reserve), ' + d + (x ? (x.includes('dawno') ? ' – long ago, less certain estimate' : ' – estimated from many reps, less accurate') : '')],

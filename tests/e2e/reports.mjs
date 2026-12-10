@@ -6,13 +6,16 @@ const b = await launch()
 const ctx = await b.newContext({ ...devices['iPhone 15'] }); await ctx.addInitScript(() => localStorage.setItem('onboarded', '1'))
 const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message))
 const fail = m => console.log('FAIL ' + m)
-const S = seed()
+const S0 = seed()
+// two earlier rounds of the same workouts: the first 2 of each exercise only find the weight (stats.CALIB)
+const S = { ...S0 }
+for (const back of [50, 43]) for (const s of Object.values(S0)) { const d = new Date(Date.parse(s.date + 'T12:00') - back * 864e5).toISOString().slice(0, 10); S['c' + back + s.id] = { ...s, id: 'c' + back + s.id, date: d, started: s.started - back * 864e5, updated: s.updated - back * 864e5 } }
 await load(p, S)
 // weigh-ins + circumferences spread over the seeded weeks
 // days back from the end of the month the report opens on (last month in the first week of a month)
 // the report opens on the month of the first seeded workout: weigh-ins + circumferences all end inside that month
 // (anchor = its last day, or today when it is this month), whatever day of the month the tests run on
-const month = Object.values(S).map(s => s.date).sort()[0].slice(0, 7)
+const month = Object.values(S0).map(s => s.date).sort()[0].slice(0, 7)
 const [my, mm] = month.split('-').map(Number), now = new Date(), end = new Date(my, mm, 0, 12)
 const anchor = end < now ? end : now
 const iso = n => new Date(anchor.getTime() - n * 864e5).toISOString().slice(0, 10)

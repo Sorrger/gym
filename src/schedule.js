@@ -76,7 +76,7 @@ export function markDoneOff(day, date = null, now = new Date()) {
     date = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - back))
   }
   const id = 'off' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
-  state.sessions[id] = { id, date, day, plan: PLAN[day]?.key, ex: {}, started: 0, finished: true, updated: Date.now(), offApp: true }
+  state.sessions[id] = { id, date, day, plan: PLAN[day]?.key, ex: {}, started: 0, finished: true, updated: Date.now(), offApp: true, made: Date.now(), how: 'offapp' }
   saveNow()
   return state.sessions[id]
 }
@@ -84,7 +84,7 @@ export function markDoneOff(day, date = null, now = new Date()) {
 // Opens in edit mode; the user ticks what was done. Left without any ticked set → removed (dropEmptyManual).
 export function addPastSession(day, date) {
   const now = Date.now(), started = new Date(date + 'T18:00:00').getTime()
-  const s = { id: newId(now), v: V.session, date, day, plan: PLAN[day]?.key, ex: {}, started, finished: true, updated: now, manual: true }
+  const s = { id: newId(now), v: V.session, date, day, plan: PLAN[day]?.key, ex: {}, started, finished: true, updated: now, manual: true, made: now, how: 'later' }
   entriesOf(day).forEach(g => { s.ex[g.key] = prefill(g, g.sets || 1, false, s.id, date) })
   markRamp(s)
   state.sessions[s.id] = s

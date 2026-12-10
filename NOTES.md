@@ -774,3 +774,15 @@ User (6 records + many exercises, iPhone 16): "Zapisz trening" was pushed below 
 scroll – had to kill the app. `.done-screen` now scrolls as a whole, the foot (Zapisz / Wróć) is sticky at the bottom.
 e2e_on checks the save button is on screen at 375×560. Also removed 19 dead Strava strings from i18n-en (UI already gone;
 only legacyCleanup.js remains, it never asks for anything).
+
+## Workout origin, share old workouts, calibration of strength % (Dec 10 2026)
+- User: mark which workouts were logged live and which typed in later ("żeby nie mogli obejść… pozwać za starą kontuzję").
+  `src/origin.js`: sessions get `made` + `how` ('live' | 'later' | 'import' | 'offapp'; old ones derived from
+  manual/imported/offApp); every tick during a live workout stores `at` (not when editing a finished one or a later
+  one). Workout page shows "Zapisany na żywo w apce · serie 18:02–18:57" / "Dopisany po treningu · date" / import, and
+  "Zmieniany po treningu · date" when updated > ended + 10 min. History tag "Dopisany"/"Import". sanitize drops bad
+  how/made/at. It is a record on the user's phone, not tamper-proof evidence (backup JSON is editable).
+- Share an old workout: share button in the workout page's top bar (story picture; text share stays at the bottom).
+- User: rear delts +30% after 2 workouts (first try too light, then +10 kg). `stats.CALIB = 2`: the first 2 workouts of
+  an exercise only find the working weight – gainsOf base = their best, % starts after them; plan strength index counts
+  them as 100. t6 updated + "too-light first try" case.

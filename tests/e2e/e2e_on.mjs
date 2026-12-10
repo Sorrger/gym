@@ -45,6 +45,8 @@ await p.locator('.save-btn').click(); await p.waitForTimeout(1200); expect(/\/ta
 await p.goto('http://localhost:4173/#/tabs/history'); await p.reload(); await p.waitForTimeout(1500)
 await p.locator('.hist-list ion-item').first().click(); await p.waitForTimeout(1200)
 expect((await p.locator('.set').allInnerTexts()).filter(t => t.includes('zapas')).length === 3, 'workout summary shows the reserve of each set')
+{ const o = await p.locator('.hero .org:visible').first().innerText(); expect(/Zapisany na żywo w apce · serie \d+:\d\d–\d+:\d\d/.test(o), 'live workout: origin line with tick times', o) }
+expect(await p.locator('.sh-share:visible').count(), 'old workout can be shared from the top bar')
 // ---- workout 2: suggestion uses RIR
 await startPush()
 

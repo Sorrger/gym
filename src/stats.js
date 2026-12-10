@@ -125,18 +125,22 @@ export function strengthVal(g, arr) {
 /** % change per exercise between a base and the end of a period (same rule everywhere: Postępy, plan pages, reports):
  *  base = the last workout before `from` (none → the first one inside); now = the better of the last 2 inside.
  *  groups = [{ g, d, i }], from/to = 'YYYY-MM-DD' ('' / null = open). Light weeks and warm-ups never count. */
+export const CALIB = 2
 export function gainsOf(groups, from = '', to = '9999') {
   const all = sorted().filter(s => ticked(s) && !s.deload && !s.easy && !s.offApp).reverse(), out = []
   for (const { g, d, i } of groups) {
     const pts = []
     // light on purpose (comeback ramp) or trained around an injury / during a break: not a strength measure
     for (const s of all) { const v = s.ramp?.[g.key] || inPause(s.date, g.key) ? null : strengthVal(g, s.ex?.[g.key]); if (v != null && v > 0) pts.push({ date: s.date, v, raw: bestValue(g, s.ex?.[g.key]) }) }
-    const inside = pts.filter(x => x.date >= (from || '') && x.date <= to)
+    // the first CALIB workouts of an exercise are finding the working weight, not getting stronger: the base is the
+    // best of them and the % starts after them (else a too-light first try reads as +30% in two workouts)
+    if (pts.length <= CALIB) continue
+    const calib = pts.slice(0, CALIB).reduce((a, b) => (b.v > a.v ? b : a)), after = pts.slice(CALIB)
+    const inside = after.filter(x => x.date >= (from || '') && x.date <= to)
     if (!inside.length) continue
-    const before = from ? pts.filter(x => x.date < from).at(-1) : null
-    const base = before || (inside.length > 1 ? inside[0] : null)
-    if (!base) continue
-    const tail = (before ? inside : inside.slice(1)).slice(-2), best = tail.reduce((a, b) => (b.v > a.v ? b : a))
+    const prev = from ? after.filter(x => x.date < from).at(-1) : null
+    const base = prev || calib
+    const tail = inside.slice(-2), best = tail.reduce((a, b) => (b.v > a.v ? b : a))
     out.push({ key: g.key, g, d, i, from: base.raw, to: best.raw, pct: Math.round((best.v / base.v - 1) * 1000) / 10 })
   }
   return out.sort((a, b) => b.pct - a.pct)
@@ -148,16 +152,18 @@ function strength_(day) {
   const groups = entriesOf(day, 'all')
   // deload weeks are lighter on purpose: they don't count for the strength index
   const list = sorted().filter(s => s.day === day && ticked(s) && !s.deload && !s.easy).reverse() // oldest first
-  const first = {}, last = {}, prev = {}
+  const first = {}, last = {}, prev = {}, seen = {}
   const index = []
   for (const s of list) {
     const rel = []
     for (const g of groups) {
       const v = s.ramp?.[g.key] || inPause(s.date, g.key) ? null : strengthVal(g, s.ex?.[g.key])
       if (v == null) continue
-      if (first[g.key] == null) first[g.key] = v
+      // first CALIB workouts = finding the weight: the start is their best, they count as 100
+      seen[g.key] = (seen[g.key] || 0) + 1
+      if (seen[g.key] <= CALIB) first[g.key] = Math.max(first[g.key] ?? 0, v)
       prev[g.key] = last[g.key]; last[g.key] = v
-      rel.push(first[g.key] > 0 ? v / first[g.key] : 1)
+      rel.push(seen[g.key] <= CALIB ? 1 : first[g.key] > 0 ? v / first[g.key] : 1)
     }
     if (rel.length) index.push(rel.reduce((a, b) => a + b, 0) / rel.length * 100)
   }

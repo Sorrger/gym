@@ -61,6 +61,8 @@
                   <span v-if="!s.finished" class="live">W toku</span>
                   <span v-else-if="info[s.id].records" class="pr num"><Ico name="trophy" /> {{ info[s.id].records }}</span>
                   <span v-if="s.deload" class="dl">Lżej</span>
+                  <span v-if="kindOf(s) === 'later'" class="late">Dopisany</span>
+                  <span v-else-if="kindOf(s) === 'import'" class="late">Import</span>
                 </div>
                 <div class="hs num">
                   <span v-if="info[s.id].minutes"><ion-icon :icon="timeOutline" />{{ info[s.id].minutes }} min</span>
@@ -85,6 +87,7 @@
 </template>
 
 <script setup>
+import { kindOf } from '../origin'
 import { LOC } from '../i18n'
 import { prefs } from '../prefs'
 import { pauseOn, pausesIn, pauseLabel, pauseDates } from '../pause'
@@ -201,11 +204,13 @@ async function ask(s) {
 .hb { flex: 1; min-width: 0; padding: 13px 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
 .ht { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .ht > b { font-size: 17px; font-weight: 650; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.ht .live, .ht .pr, .ht .dl { flex: none; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; display: inline-flex; align-items: center; gap: 3px; }
+.ht .live, .ht .pr, .ht .dl, .ht .late { flex: none; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; display: inline-flex; align-items: center; gap: 3px; }
 .ht .live { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
 .ht .pr { background: color-mix(in srgb, #f5a524 18%, transparent); color: #c98200; }
 .ht .pr :deep(svg) { width: 12px; height: 12px; }
 .ht .dl { background: color-mix(in srgb, #0a84ff 15%, transparent); color: #0a84ff; }
+.ht .late { background: color-mix(in srgb, #ff9500 16%, transparent); color: #c77700; }
+.ion-palette-dark .ht .late { color: #ffb340; }
 .ion-palette-dark .ht .pr { color: #ffc247; }
 .hs { display: flex; gap: 11px; margin-top: 5px; font-size: 13px; color: var(--app-muted); white-space: nowrap; overflow: hidden; }
 .hs span { display: inline-flex; align-items: center; gap: 4px; flex: none; }

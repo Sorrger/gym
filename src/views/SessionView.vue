@@ -9,6 +9,7 @@
             <span v-if="s" class="num">{{ fmtShortDay }}</span>
           </div>
           <div class="sh-right" v-if="s">
+            <button v-if="s.finished && c.n" class="rb tint press sh-share" @click="story = true" aria-label="Udostępnij trening"><ion-icon :icon="shareOutline" /></button>
             <button class="rb tint press" @click="edit" aria-label="Edytuj trening"><ion-icon :icon="createOutline" /></button>
             <button class="rb danger press" @click="del" aria-label="Usuń trening"><ion-icon :icon="trashOutline" /></button>
           </div>
@@ -25,6 +26,8 @@
             <p class="num">{{ dayName }}, {{ fmtDate(s.date) }}<template v-if="timeRange"> · {{ timeRange }}</template></p>
             <p v-if="!s.finished" class="live">w toku</p>
             <p v-if="s.deload" class="dl">Tydzień lżejszy (deload)</p>
+            <p class="org" :class="org.kind"><ion-icon :icon="org.kind === 'live' ? radioButtonOnOutline : timeOutline" />{{ orgTxt }}</p>
+            <p v-if="org.edited" class="org edited"><ion-icon :icon="createOutline" />Zmieniany po treningu · {{ dt(org.edited) }}</p>
           </div>
           <BodyMap class="hero-map" :main="muscles.main" :help="muscles.help" />
         </div>
@@ -78,11 +81,12 @@ import Ico from './Ico.vue'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
-import { createOutline, trashOutline, chevronBack, chevronForward, imageOutline, shareOutline } from 'ionicons/icons'
+import { createOutline, trashOutline, chevronBack, chevronForward, imageOutline, shareOutline, radioButtonOnOutline, timeOutline } from 'ionicons/icons'
 import StorySheet from './StorySheet.vue'
 import { workoutData, workoutText } from '../workoutShare'
+import { originOf } from '../origin'
 import { ask } from '../dialog'
-import { state, counts, fmtDate, sorted, remove, endOf, minutesOf, setEnded } from '../store'
+import { state, counts, fmtDate, sorted, remove, endOf, minutesOf, setEnded, iso } from '../store'
 import { PLAN, COLORS, UNITS, isAssisted, entriesOf, fmtNum, unitOfKey } from '../plan'
 import { musclesOf } from '../muscles'
 import { volumeOf, fmtTon, plansGroups } from '../stats'
@@ -152,6 +156,16 @@ const setText = (x, unit) => (TYPE_TXT[x.t] || '') + (x.w == null ? '✓' : unit
 
 // sharing: story picture + text
 const story = ref(false), msg = ref('')
+// how this workout got into the app (origin.js): live with tick times, typed in later, imported
+const org = computed(() => originOf(s.value))
+const hhmm = t => { const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') }
+const dt = t => { const d = new Date(t); return fmtDate(iso(d)) + ', ' + hhmm(t) }
+const orgTxt = computed(() => {
+  const o = org.value
+  if (o.kind === 'later') return 'Dopisany po treningu' + (o.made ? ' · ' + dt(o.made) : '')
+  if (o.kind === 'import') return 'Zaimportowany z pliku' + (o.made ? ' · ' + dt(o.made) : '')
+  return 'Zapisany na żywo w apce' + (o.ticks ? ' · serie ' + hhmm(o.ticks.first) + '–' + hhmm(o.ticks.last) : '')
+})
 const wd = computed(() => (s.value ? workoutData(s.value) : null))
 async function shareWorkoutText() {
   const text = workoutText(wd.value)
@@ -195,6 +209,11 @@ const fmtShortDay = computed(() => s.value ? new Date(s.value.date + 'T12:00').t
 .hero p { margin: 2px 0 0; color: var(--app-muted); font-size: 14px; }
 .hero .live { color: var(--c-ink, var(--c)); font-weight: 600; }
 .hero .dl { color: #0a84ff; font-weight: 600; }
+.hero .org { display: flex; align-items: center; gap: 4px; font-size: 12.5px; }
+.hero .org ion-icon { flex: none; font-size: 14px; }
+.hero .org.live ion-icon { color: var(--app-ok); }
+.hero .org.later, .hero .org.edited { color: #c77700; }
+.ion-palette-dark .hero .org.later, .ion-palette-dark .hero .org.edited { color: #ffb340; }
 .hero-map { width: 74px; flex: none; }
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 14px; padding: 14px 4px; }
 .grid > div, .grid > .tm { padding: 0 8px; min-width: 0; }
