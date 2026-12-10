@@ -228,7 +228,7 @@ const w = ref(0), feelFor = ref(false)
 watch(() => [li.value, lift.value?.att.length, nxt.value.w], () => { w.value = nxt.value.w; feelFor.value = false }, { immediate: true })
 
 const WHY = {
-  open: 'Pierwsza próba: ciężar, który zrobił(a)byś 2–3 razy. Ma wejść pewnie.',
+  open: 'Pierwsza próba: ciężar, który zrobił(a)byś 2–3 razy. Powinna wejść bez problemu – jeśli nie, weź mniej albo zakończ.',
   easy: 'Poszło lekko – większy skok.', mid: 'Poszło średnio – mniejszy skok.',
   hard: 'Było na granicy – to prawdopodobnie Twój max. Możesz zakończyć albo spróbować minimalnie więcej.',
   back: 'Nie wyszło – spróbuj trochę lżej.', split: 'Nie wyszło – spróbuj ciężaru pomiędzy ostatnią zaliczoną a tą.',

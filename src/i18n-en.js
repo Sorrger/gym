@@ -56,7 +56,7 @@ export const EN = {
   "Wyniki tego testu znikną z historii.": "This test's results will be removed from the history.",
   "Odrzucić ten test?": "Discard this test?",
   "Próby z tego testu nie zostaną zapisane.": "The attempts from this test won't be saved.",
-  "Pierwsza próba: ciężar, który zrobił(a)byś 2–3 razy. Ma wejść pewnie.": "First attempt: a weight you could do 2–3 times. It should go up for sure.",
+  "Pierwsza próba: ciężar, który zrobił(a)byś 2–3 razy. Powinna wejść bez problemu – jeśli nie, weź mniej albo zakończ.": "First attempt: a weight you could do 2–3 times. It should go up without trouble – if not, go lighter or stop.",
   "Poszło lekko – większy skok.": "That went easily – a bigger jump.",
   "Poszło średnio – mniejszy skok.": "That was medium – a smaller jump.",
   "Było na granicy – to prawdopodobnie Twój max. Możesz zakończyć albo spróbować minimalnie więcej.": "That was at the limit – it's probably your max. You can finish or try a tiny bit more.",

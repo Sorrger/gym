@@ -763,3 +763,8 @@ Regulamin parts Akceptacja, Ryzyko treningu (inherent risks named), Na własne r
 postanowień; `src/terms.js` stores the accepted version (`localStorage.termsOk` = { v: LEGAL_DATE, at }) – welcome screen
 accepts, existing users get a one-time "Zmiany w regulaminie" dialog (skipped in automated browsers unless `e2eTerms`);
 max test notice requires 18+. e2e `terms.mjs`. Before a store/business launch: lawyer review + OC insurance.
+- Forum round (Dec 10 2026, IndieHackers, Expo forum, Polish gym-terms articles, app terms of Jefit/LiftPath/Runtastic):
+  everyone uses "at your own risk", but it mainly deters claims; negligence (e.g. a bug suggesting a crazy weight) is
+  not covered – so the technical guards matter (big-jump rule, max-test sim caps). Copy must not promise results
+  (max-test opener text softened: no "ma wejść pewnie"). Click-to-accept is the strongest form (done). For a business:
+  company (sp. z o.o.) + OC insurance.
