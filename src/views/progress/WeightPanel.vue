@@ -1,71 +1,66 @@
 <!-- body weight: numbers, goal, pace + estimates, calories, target, chart, weeks, log (inside Postępy → Ciało) -->
 <template>
   <div class="wpanel">
-    <p class="w-sub">{{ list.length ? 'Ostatni pomiar ' + ago(last.date) : 'Zapisuj wagę rano, na czczo' }}</p>
-
         <div v-if="cheatNow" class="card cheat">
           <span class="c-ico"><ion-icon :icon="pizzaOutline" /></span>
           <div><b>Po cheat day</b><p>{{ cheatNow }}</p></div>
           <button class="c-x press" @click="unCheat" aria-label="Usuń cheat day">Usuń</button>
         </div>
-        <div class="card stats4 num">
-          <div><small>{{ last?.water ? 'Teraz · woda' : 'Teraz' }}</small><b>{{ last ? fmtKg(last.kg) : '–' }}<i v-if="last"> {{ wu() }}</i></b></div>
-          <div><small>Śr. 7 dni</small><b>{{ avg7 == null ? '–' : fmtKg(avg7.toFixed(1)) }}</b></div>
-          <div><small>Od startu</small><b :class="tone(total)">{{ list.length > 1 ? sign(total) : '–' }}</b></div>
-          <div><small>Na tydzień</small><b :class="wk == null ? '' : tone(wk)">{{ wk == null ? '–' : sign(wk) }}</b></div>
+        <!-- summary: verdict + trend weight + pace, one card -->
+        <div class="card hero" :class="verdict ? ['verdict', verdict.cls] : ''">
+          <div v-if="verdict" class="h-v"><span class="v-ico"><Ico :name="verdict.ico" /></span><div><b>{{ verdict.title }}</b><p>{{ verdict.text }}</p></div></div>
+          <div class="h-now num">
+            <div><small>{{ P ? 'Waga według trendu' : 'Ostatni pomiar' }}</small><b>{{ list.length ? fmtKg(r1(P ? P.level : last.kg)) : '–' }}<i v-if="list.length"> {{ wu() }}</i></b></div>
+            <p v-if="list.length">{{ P ? 'Ostatni pomiar ' + fmtKg(last.kg) + ' ' + wu() + ' · ' + ago(last.date) + (last.water ? ' (woda)' : '') : ago(last.date) }}</p>
+            <p v-else>Zapisuj wagę rano, na czczo</p>
+          </div>
+          <div class="stats4">
+            <div><small>Na tydzień</small><b :class="wk == null ? '' : tone(wk)">{{ wk == null ? '–' : signK(wk) }}<i v-if="wk != null"> {{ wu() }}</i></b></div>
+            <div><small>% wagi / tydz.</small><b :class="wk == null ? '' : tone(wk)">{{ P ? signPct(P.pct) : '–' }}</b></div>
+            <div><small>Od startu</small><b :class="tone(total)">{{ list.length > 1 ? sign(total) : '–' }}<i v-if="list.length > 1"> {{ wu() }}</i></b></div>
+          </div>
         </div>
-
-
-
-
-
-        
-
-
-
-
-
         <div class="card chart-card">
-          <div class="card-title">Waga <span class="leg"><i class="dot"></i>pomiar <i class="ln"></i>średnia 7 dni<template v-if="P"> <i class="ln dash"></i>prognoza</template></span></div>
+          <div class="card-title">Wykres <span class="leg"><i class="dot"></i>pomiar <i class="ln"></i>średnia 7 dni<template v-if="P"> <i class="ln dash"></i>prognoza</template></span></div>
           <div v-show="shown.length" class="chart-wrap"><canvas ref="cv"></canvas></div>
+          <p v-if="P && shown.length" class="c-note">Przerywana linia = obecne tempo przedłużone o 4 tygodnie, pas = realny zakres.</p>
           <button v-if="shown.length" class="c-more press" @click="bigOpen = true"><ion-icon :icon="expandOutline" /> Powiększ i analizuj</button>
-          <p v-if="P && shown.length" class="c-note">Przerywana linia = tempo z ostatnich 4 tyg. przedłużone o 4 tygodnie, pas = realny zakres.</p>
           <div v-if="!shown.length" class="empty">Brak pomiarów{{ list.length ? ' w tym okresie' : '' }}.<br>Dodaj pierwszy przyciskiem poniżej.</div>
         </div>
-        <div class="btns">
+        <div class="btns row2">
           <button class="btn block primary-btn press" @click="add"><ion-icon :icon="add_" /> Dodaj dzisiejszą wagę</button>
-          <button class="btn block plain press" @click="markCheat"><ion-icon :icon="pizzaOutline" /> Był cheat day</button>
+          <button class="btn block plain press" @click="markCheat"><ion-icon :icon="pizzaOutline" /> Cheat day</button>
         </div>
-        <div v-if="verdict" class="card verdict" :class="verdict.cls">
-          <span class="v-ico"><Ico :name="verdict.ico" /></span>
-          <div><b>{{ verdict.title }}</b><p>{{ verdict.text }}</p></div>
+        <!-- goal type + target weight in one card -->
+        <div class="card goalcard">
+          <button class="goal press" @click="pickGoal">
+            <span>Twój cel</span>
+            <b>{{ goalName }}</b>
+            <small>{{ goalHint }}</small>
+            <ion-icon :icon="chevronForward" class="chev" />
+          </button>
+          <button v-if="list.length" class="target press" @click="setTarget">
+            <template v-if="prefs.goalKg">
+              <div class="t-top"><b>Cel {{ fmtKg(r1(toU(prefs.goalKg))) }} {{ wu() }}</b><span class="num">{{ target.left > 0.05 ? 'zostało ' + fmtKg(r1(target.left)) + ' ' + wu() : 'cel osiągnięty!' }}</span></div>
+              <div class="bar"><i :style="{ width: target.pct + '%' }"></i></div>
+              <small>{{ target.eta }}</small>
+            </template>
+            <template v-else><div class="t-top t-empty"><b>Ustaw cel wagi</b><span>np. 80 kg – pokażę postęp i kiedy go osiągniesz</span></div></template>
+          </button>
         </div>
-        <button class="goal press" @click="pickGoal">
-          <span>Twój cel</span>
-          <b>{{ goalName }}</b>
-          <small>{{ goalHint }}</small>
-          <ion-icon :icon="chevronForward" class="chev" />
-        </button>
-        <!-- target weight: progress + when, at the current pace -->
-        <button v-if="list.length" class="card target press" @click="setTarget">
-          <template v-if="prefs.goalKg">
-            <div class="t-top"><b>Cel {{ fmtKg(r1(toU(prefs.goalKg))) }} {{ wu() }}</b><span class="num">{{ target.left > 0.05 ? 'zostało ' + fmtKg(r1(target.left)) + ' ' + wu() : 'cel osiągnięty!' }}</span></div>
-            <div class="bar"><i :style="{ width: target.pct + '%' }"></i></div>
-            <small>{{ target.eta }}</small>
-          </template>
-          <template v-else><div class="t-top t-empty"><b>Ustaw cel wagi</b><span>np. 80 kg – pokażę postęp i kiedy go osiągniesz</span></div></template>
-        </button>
-        <!-- calories: a steady daily intake (counted elsewhere) + the weight trend → burn → how much to eat -->
+        <!-- calories: a steady daily intake (counted elsewhere) + the weight trend → burn → how much to eat; protein at the end -->
         <div v-if="list.length && prefs.kcalOn" class="card kcal">
-          <div class="card-title">Kalorie</div>
+          <div class="card-title">Kalorie i białko</div>
           <template v-if="!prefs.kcalLog.length">
             <p class="k-intro">Wpisz, ile średnio jesz kcal dziennie (liczysz w innej apce). Gdy jesz podobnie przez ok. 2 tygodnie, policzę Twoje spalanie i powiem, ile jeść, żeby iść w dobrym tempie.</p>
             <button class="btn block soft-btn press" @click="setKcal">Wpisz kalorie</button>
           </template>
           <template v-else>
-            <button class="e-row press k-row" @click="setKcal"><span>Jesz średnio<small>{{ kcalSince }}</small></span><b class="num">{{ E.current ?? '–' }} kcal<i>zmień</i></b></button>
+            <div class="k-two num">
+              <button class="press" @click="setKcal"><small>Jesz średnio</small><b>{{ E.current ?? '–' }}<i> kcal</i></b><em>{{ kcalSince }} · zmień</em></button>
+              <div><small>Spalasz</small><b>{{ E.tdee ? 'ok. ' + E.tdee : '–' }}<i v-if="E.tdee"> kcal</i></b><em>{{ E.tdee ? (E.range ? '± ' + E.range + ' · ' : '') + 'z ' + E.known + ' dni' : 'liczę…' }}</em></div>
+            </div>
             <template v-if="E.tdee">
-              <div class="e-row"><span>Twoje spalanie<small>z kalorii i {{ E.n }} pomiarów wagi, {{ E.known }} dni</small></span><b class="num">ok. {{ E.tdee }} kcal<i v-if="E.range" class="k-pm">± {{ E.range }}</i></b></div>
               <div v-if="prefs.goal !== 'maintain'" class="k-pace">
                 <small>{{ prefs.goal === 'bulk' ? 'Nadwyżka dziennie' : 'Tempo, które chcesz' }}</small>
                 <div v-if="prefs.goal === 'bulk'" class="seg3"><button v-for="o in SURPLUS" :key="o" class="press" :class="{ on: (prefs.surplus || 100) === o }" @click="setPref('surplus', o)">+{{ o }} kcal</button></div>
@@ -75,32 +70,24 @@
               <div class="k-advice" :class="{ same: Math.abs(E.diff ?? 0) < 100 }">
                 <b class="num">Jedz ok. {{ E.suggest }} kcal dziennie</b>
                 <p>{{ adviceText }}</p>
+                <small>Trzymaj 2–3 tygodnie i zajrzyj znowu – liczba sama się poprawi.<template v-if="E.floored"> Mniej nie radzę – za duży deficyt zabiera mięśnie i siłę.</template></small>
               </div>
-              <p class="k-note">Zmień o tyle, trzymaj 2–3 tygodnie i zajrzyj znowu – liczba sama się poprawi, gdy waga zareaguje.<template v-if="E.floored"> Mniej nie radzę – za duży deficyt zabiera mięśnie i siłę.</template></p>
               <p v-if="E.longCut" class="k-note">Redukcja trwa już ponad 12 tygodni. Możesz zrobić 1–2 tygodnie przerwy: jedz ok. {{ E.tdee }} kcal (tyle, ile spalasz). Mniej głodu i zmęczenia, a tłuszcz nie wraca – potem wróć do redukcji.</p>
               <p v-if="E.rough" class="k-note k-warn">Pomiary mocno skaczą albo jest ich mało, więc to tylko przybliżenie. Waż się częściej (najlepiej codziennie rano) – liczba będzie pewniejsza.</p>
-              <p v-if="E.cheats" class="k-note">Cheat day w tym okresie: {{ E.cheats }}. Jeśli w te dni było dużo więcej jedzenia niż zwykle, Twoje spalanie jest trochę wyższe niż pokazane.</p>
+              <p v-if="E.cheats" class="k-note">Cheat day w tym okresie: {{ E.cheats }} – spalanie jest pewnie trochę wyższe (tego jedzenia nie ma w kaloriach).</p>
               <p v-if="E.tdee - E.suggest > 500" class="k-note k-warn">Deficyt ponad 500 kcal dziennie: mięśnie raczej nie urosną (da się je utrzymać), a siła może stać – na redukcji to normalne. Trzymaj ciężary i jedz dużo białka.</p>
             </template>
             <p v-else class="k-note">{{ E.need === 'kcal' ? 'Zbieram dane: ' + E.known + ' z 14 dni z kaloriami w ostatnich tygodniach.' : 'Spalanie policzę, gdy będzie tempo wagi (4 pomiary z co najmniej tygodnia).' }}</p>
           </template>
+          <div v-if="prot" class="e-row prot"><span>Białko dziennie<small>{{ prot.perKg.map(fmtKg).join('–') }} g na kg · {{ prot.base }} kg{{ focusNow() === 'fat' && prefs.goalKg && prefs.goalKg < lastKg ? ' (waga docelowa)' : '' }}</small></span><b class="num">{{ prot.lo }}–{{ prot.hi }} g</b></div>
         </div>
-        <!-- protein for the goal (shown with or without calories) -->
-        <div v-if="list.length && prefs.kcalOn && prot" class="card prot">
-          <div class="e-row"><span>Białko dziennie<small>{{ prot.perKg.map(fmtKg).join('–') }} g na kg · {{ prot.base }} kg{{ focusNow() === 'fat' && prefs.goalKg && prefs.goalKg < lastKg ? ' (waga docelowa)' : '' }}</small></span><b class="num">{{ prot.lo }}–{{ prot.hi }} g</b></div>
-          <p class="k-note">{{ focusNow() === 'fat' || focusNow() === 'recomp' ? 'Przy deficycie i rekompozycji więcej białka lepiej chroni mięśnie.' : 'Powyżej ok. 1,6 g/kg kolejne białko przeciętnie już nie dodaje mięśni.' }}</p>
-        </div>
-        <!-- pace in detail + where it leads (estimates) -->
+        <!-- where the pace leads (estimates) -->
         <div v-if="P" class="card est">
-          <div class="card-title">Tempo i prognoza</div>
-          <div class="e-row"><span>Tempo<small>{{ P.how === 'avg' ? 'średnia z ostatnich 2 tyg. vs średnia z 2 tyg. wcześniej' : 'linia przez pomiary z ostatnich 4 tyg.' }}</small></span>
-            <b class="num" :class="tone(P.kg)">{{ signK(P.kg) }} {{ wu() }}/tydz.</b></div>
-          <div class="e-row"><span>Realnie między<small>przy takim rozrzucie pomiarów</small></span><b class="num">{{ signK(P.lo) }} i {{ signK(P.hi) }}</b></div>
-          <div class="e-row"><span>% wagi na tydzień<small>z {{ P.n }} pomiarów w {{ P.span }} dni</small></span><b class="num" :class="tone(P.kg)">{{ signPct(P.pct) }}</b></div>
-          <div class="e-row"><span>Dziś według trendu<small>bez dziennych skoków wody</small></span><b class="num">{{ fmtKg(r1(P.level)) }} {{ wu() }}</b></div>
+          <div class="card-title">Prognoza</div>
+          <p class="e-how">Tempo {{ signK(P.kg) }} {{ wu() }}/tydz. (realnie {{ signK(P.lo) }} do {{ signK(P.hi) }}) – {{ P.how === 'kcal' ? 'linia przez ' + P.n + ' pomiarów od ' + fmtShort(P.since) + ', od kiedy jesz tyle samo' : P.how === 'avg' ? 'średnia z ostatnich 2 tyg. vs 2 tyg. wcześniej' : 'linia przez ' + P.n + ' pomiarów z ostatnich 4 tyg.' }}.</p>
           <div class="e-row" v-for="w in [4, 12]" :key="w"><span>Za {{ w }} {{ w < 5 ? 'tygodnie' : 'tygodni' }}<small>{{ fmtDate(iso(new Date(Date.now() + w * 7 * 864e5))) }}</small></span>
             <b class="num">ok. {{ fmtKg(r1(P.level + P.kg * w)) }} {{ wu() }}<i>{{ fmtKg(r1(P.level + P.lo * w)) }}–{{ fmtKg(r1(P.level + P.hi * w)) }}</i></b></div>
-          <div class="e-row"><span>{{ kcal < 0 ? 'Deficyt' : 'Nadwyżka' }} kalorii<small>szacunek: 1 kg tłuszczu ≈ 7700 kcal</small></span><b class="num">ok. {{ Math.abs(kcal) }} kcal/dzień</b></div>
+          <div v-if="!E.tdee" class="e-row"><span>{{ kcal < 0 ? 'Deficyt' : 'Nadwyżka' }} kalorii<small>szacunek: 1 kg tłuszczu ≈ 7700 kcal</small></span><b class="num">ok. {{ Math.abs(kcal) }} kcal/dzień</b></div>
         </div>
 
         <!-- history: everything per day/week, folded so the page stays short -->
@@ -181,7 +168,7 @@ const since = computed(() => daysSince(weights.value))
 const E = computed(() => energy(weightsKg.value, prefs.kcalLog, prefs.goal, prefs.paceGoal, Date.now(), prefs.surplus, { female: isFemale() }))
 const paceOpts = [0.3, 0.5, 0.7]
 const paceNow = computed(() => prefs.paceGoal ?? 0.5)
-const kcalSince = computed(() => { const e = [...prefs.kcalLog].sort((a, b) => a.from.localeCompare(b.from)).at(-1); return e ? 'od ' + fmtDate(e.from) : '' })
+const kcalSince = computed(() => { const e = [...prefs.kcalLog].sort((a, b) => a.from.localeCompare(b.from)).at(-1); return e ? 'od ' + fmtShort(e.from) : '' })
 const lastKg = computed(() => weightsKg.value.at(-1)?.kg || 0)
 const prot = computed(() => protein(paceToday(weightsKg.value)?.level || lastKg.value, focusNow(), prefs.goalKg))
 const adviceText = computed(() => {
@@ -241,7 +228,7 @@ const weeksList = computed(() => {
 })
 // target weight progress + ETA at the current pace
 const target = computed(() => {
-  const g = toU(prefs.goalKg), now = avg7.value ?? last.value?.kg
+  const g = toU(prefs.goalKg), now = P.value?.level ?? avg7.value ?? last.value?.kg
   if (!g || now == null) return { left: 0, pct: 0, eta: '' }
   const start = list.value[0].kg, left = Math.abs(now - g)
   const pct = Math.max(0, Math.min(100, Math.round(start === g ? 100 : (start - now) / (start - g) * 100)))
@@ -362,35 +349,49 @@ onBeforeUnmount(() => chart?.destroy())
 <style scoped>
 .k-warn { color: var(--app-bad); }
 .w-sub { margin: -2px 20px 10px; color: var(--app-muted); font-size: 14px; }
-.stats4 { display: grid; grid-template-columns: repeat(4, 1fr); padding: 14px 4px; }
+.hero { padding: 14px 16px 12px; }
+.hero .h-v { display: flex; gap: 10px; align-items: flex-start; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 0.5px solid var(--app-line); }
+.hero .h-v .v-ico { font-size: 22px; }
+.hero .h-v b { font-size: 16px; }
+.hero .h-v p { margin: 2px 0 0; color: var(--app-muted); font-size: 13.5px; line-height: 1.35; }
+.hero .h-now small { display: block; font-size: 13px; color: var(--app-muted); }
+.hero .h-now b { display: block; font-size: 38px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin-top: 1px; }
+.hero .h-now b i { font-style: normal; font-size: 18px; font-weight: 600; color: var(--app-muted); letter-spacing: 0; }
+.hero .h-now p { margin: 2px 0 0; font-size: 13px; color: var(--app-muted); }
+.stats4 { display: grid; grid-template-columns: repeat(3, 1fr); margin: 12px -8px 0; }
 .stats4 > div { padding: 0 8px; min-width: 0; }
 .stats4 > div + div { border-left: 0.5px solid var(--app-line); }
 .stats4 small { display: block; font-size: 12px; color: var(--app-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stats4 b { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.3px; margin-top: 2px; white-space: nowrap; }
+.stats4 b { display: block; font-size: 18px; font-weight: 700; letter-spacing: -.3px; margin-top: 2px; white-space: nowrap; }
 .stats4 b i { font-style: normal; font-size: 13px; color: var(--app-muted); font-weight: 600; }
 .ok { color: var(--app-ok); }
 .bad { color: var(--app-bad); }
-.verdict { display: flex; gap: 12px; align-items: flex-start; }
-.verdict.good b { color: var(--app-ok); }
-.verdict.warn b { color: #ff9500; }
+.verdict .h-v { color: inherit; }
+.verdict.good .h-v b { color: var(--app-ok); }
+.verdict.warn .h-v b { color: #ff9500; }
 .v-ico { font-size: 24px; line-height: 1.2; }
-.verdict b { font-size: 16px; }
-.verdict p { margin: 2px 0 0; color: var(--app-muted); font-size: 14px; line-height: 1.35; }
 .card-title { font-size: 15px; font-weight: 600; margin-bottom: 10px; letter-spacing: -.2px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .leg { font-size: 12px; font-weight: 500; color: var(--app-muted); display: flex; align-items: center; gap: 5px; }
 .leg .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--app-muted); }
 .leg .ln { width: 14px; height: 3px; border-radius: 2px; background: var(--accent); margin-left: 6px; }
 .chart-wrap { position: relative; height: 290px; }
-.c-more { margin: 10px 0 0; width: 100%; padding: 10px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.c-more { margin: 8px 0 0; width: 100%; padding: 10px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .kcal .k-intro { margin: 0 0 12px; font-size: 14px; color: var(--app-muted); line-height: 1.4; }
 .soft-btn { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
-.kcal .k-row { width: 100%; background: none; border: 0; font: inherit; color: inherit; text-align: left; }
-.kcal .k-pace { padding: 10px 0; border-top: 0.5px solid var(--app-line); display: flex; align-items: center; gap: 10px; }
+.kcal .k-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kcal .k-two > * { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 10px 12px; border-radius: 12px; background: var(--app-field); border: 0; font: inherit; color: inherit; text-align: left; min-width: 0; }
+.kcal .k-two small { font-size: 12.5px; color: var(--app-muted); }
+.kcal .k-two b { font-size: 21px; font-weight: 700; letter-spacing: -.3px; white-space: nowrap; }
+.kcal .k-two b i { font-style: normal; font-size: 13px; color: var(--app-muted); font-weight: 600; }
+.kcal .k-two em { font-style: normal; font-size: 11.5px; color: var(--app-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.kcal .k-two button em { color: var(--accent); }
+.kcal .k-pace { padding: 12px 0 4px; display: flex; align-items: center; gap: 10px; }
 .kcal .k-pace small { font-size: 13px; color: var(--app-muted); flex: none; }
 .kcal .k-advice { margin-top: 6px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .kcal .k-advice b { font-size: 18px; color: var(--accent); }
 .kcal .k-advice.same b { color: var(--app-ok); }
 .kcal .k-advice p { margin: 3px 0 0; font-size: 14px; line-height: 1.35; }
+.kcal .k-advice small { display: block; margin-top: 6px; font-size: 12px; color: var(--app-muted); line-height: 1.35; }
 .kcal .k-hint { margin: 8px 0 2px !important; }
 :is(.kcal, .prot) .k-note { margin: 10px 0 0; font-size: 12.5px; color: var(--app-muted); line-height: 1.4; }
 :is(.kcal, .prot) .e-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 0.5px solid var(--app-line); }
@@ -400,11 +401,14 @@ onBeforeUnmount(() => chart?.destroy())
 :is(.kcal, .prot) .e-row b { font-size: 16px; font-weight: 700; display: flex; flex-direction: column; align-items: flex-end; }
 :is(.kcal, .prot) .e-row b i { font-style: normal; font-size: 12px; font-weight: 500; color: var(--accent); }
 .kcal .e-row b i.k-pm { color: var(--app-muted); }
-.prot .e-row { border-top: 0; padding-top: 2px; }
+.kcal .e-row.prot { margin-top: 12px; padding-top: 11px; }
+.kcal .e-row.prot b i { color: var(--app-muted); }
+.kcal .e-row.prot b { white-space: nowrap; flex: none; }
 .leg .ln.dash { background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px); }
 .c-note { margin: 8px 2px 0; font-size: 12px; color: var(--app-muted); line-height: 1.35; }
 .est .e-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 0.5px solid var(--app-line); }
-.est .card-title + .e-row { border-top: 0; }
+.est .card-title + .e-row, .est .e-how + .e-row { border-top: 0; }
+.est .e-how { margin: -4px 0 4px; font-size: 13px; color: var(--app-muted); line-height: 1.4; }
 .est .e-row span { font-size: 14.5px; display: flex; flex-direction: column; min-width: 0; }
 .est .e-row small { font-size: 12px; color: var(--app-muted); margin-top: 1px; line-height: 1.3; }
 .est .e-row b { font-size: 16px; font-weight: 700; text-align: right; flex: none; display: flex; flex-direction: column; align-items: flex-end; }
@@ -412,6 +416,10 @@ onBeforeUnmount(() => chart?.destroy())
 .est .e-row b.ok { color: var(--app-ok); } .est .e-row b.bad { color: var(--app-bad); }
 .empty { color: var(--app-muted); text-align: center; padding: 28px 8px; line-height: 1.4; }
 .btns { display: flex; flex-direction: column; gap: 10px; margin: 0 16px 16px; }
+.btns.row2 { flex-direction: row; margin-bottom: 12px; }
+.btns.row2 .primary-btn { flex: 1.8; }
+.btns.row2 .btn { white-space: nowrap; font-size: 15px; padding-left: 10px; padding-right: 10px; gap: 6px; }
+.btns.row2 .plain { flex: 1; }
 .primary-btn { background: var(--accent); color: #fff; }
 .btns ion-icon { font-size: 20px; }
 .row { width: 100%; background: none; color: inherit; font: inherit; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -440,7 +448,8 @@ onBeforeUnmount(() => chart?.destroy())
 .hist-t small { font-size: 13px; color: var(--app-muted); }
 .hist-t .chev { color: var(--app-muted); font-size: 18px; transition: transform .2s; }
 .hist-t.open .chev { transform: rotate(90deg); }
-.goal { display: flex; align-items: center; gap: 8px; width: calc(100% - 32px); margin: 0 16px 10px; padding: 11px 14px; border: var(--app-card-border, 0); border-radius: var(--r-md, 12px); background: var(--app-card); color: inherit; font: inherit; text-align: left; }
+.goalcard { padding: 0; overflow: hidden; }
+.goal { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 15px; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 .goal > span { font-size: 14px; color: var(--app-muted); flex: none; }
 .goal > b { font-size: 15px; }
 .goal > small { flex: 1; text-align: right; font-size: 13px; color: var(--app-muted); }
@@ -448,7 +457,7 @@ onBeforeUnmount(() => chart?.destroy())
 .seg3 { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; border-radius: 10px; background: var(--app-field); }
 .seg3 button { border: 0; padding: 7px 4px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ion-text-color); background: transparent; }
 .seg3 button.on { background: var(--app-card); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-.target { display: block; width: calc(100% - 32px); margin: 0 16px 10px; padding: 13px 15px; border: 0; text-align: left; font: inherit; color: inherit; }
+.target { display: block; width: 100%; padding: 12px 15px 14px; border: 0; border-top: 0.5px solid var(--app-line); background: none; text-align: left; font: inherit; color: inherit; }
 .t-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .t-top b { font-size: 16px; font-weight: 700; white-space: nowrap; }
 .t-top.t-empty { flex-direction: column; align-items: flex-start; gap: 2px; }

@@ -64,7 +64,7 @@ if (!(saved?.kcalLog?.[0]?.kcal === 2500 && saved.paceGoal === 0.3)) console.log
 // cheat day on any day: a date picked in the field (10 days ago) replaces the chips and is saved
 {
   const d10 = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10)
-  await p.locator('button', { hasText: /Był cheat day|I had a cheat day/ }).click(); await p.waitForTimeout(500)
+  await p.locator('button', { hasText: /Cheat day/ }).click(); await p.waitForTimeout(500)
   await p.locator('.dlg-date input').fill(d10); await p.locator('.dlg-date input').dispatchEvent('change')
   if (!(await p.locator('.dlg-date.on').count())) console.log('FAIL picked day shown on the field'); await p.waitForTimeout(200)
   if (await p.locator('.dlg-chip.on').count()) console.log('FAIL a picked date should unselect the day chips')

@@ -29,10 +29,10 @@ expect(!(await p.locator('.rir:visible').count()), 'reserve off: no chips')
 await p.locator('.tb-trash:visible').click(); await p.waitForTimeout(500); await p.locator('.dlg-btn.danger:visible, .dlg-btn:has-text("Usuń"):visible').first().click(); await p.waitForTimeout(1200)
 // weight goal
 await p.goto('http://localhost:4173/#/weight'); await p.reload(); await p.waitForTimeout(1500)
-const cutV = await p.locator('.card.verdict b').textContent(); expect(cutV === 'Idealne tempo', 'cut goal: slow loss is the ideal pace', cutV)
+const cutV = await p.locator('.card.verdict .h-v b').textContent(); expect(cutV === 'Idealne tempo', 'cut goal: slow loss is the ideal pace', cutV)
 const pickGoal = async t => { await p.locator('.wpanel:visible button.goal').click(); await p.waitForTimeout(400); await p.locator('.dlg-chip:visible', { hasText: t }).first().click(); await p.locator('.dlg-btn:visible', { hasText: 'Zapisz' }).click(); await p.waitForTimeout(500) }
 expect(/Redukcja/.test(await p.locator('.wpanel:visible button.goal').innerText()), 'goal row shows the profile goal')
-await pickGoal('Masa'); { const v = await p.locator('.card.verdict b').textContent(); expect(v && v !== cutV, 'bulk goal: losing weight is not "ideal" any more', v) }
+await pickGoal('Masa'); { const v = await p.locator('.card.verdict .h-v b').textContent(); expect(v && v !== cutV, 'bulk goal: losing weight is not "ideal" any more', v) }
 
 await pickGoal('Forma'); { const f = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(q.result.info?.focus) } })); expect(f === 'fit', 'goal picked on the weight screen is saved in the profile', f) }
 expect(/"coach":"off"/.test(await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(JSON.stringify(q.result.prefs)) } }))), 'settings stored with the account')

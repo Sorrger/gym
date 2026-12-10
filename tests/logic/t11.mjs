@@ -11,7 +11,7 @@ const SAMPLES = ['', '7', '12.03', '2,5', 'kg', 'Push', 'odznak', 'W tym roku', 
 const fills = s => { let out = [s]; while (out[0].includes('\u0001')) out = out.flatMap(x => SAMPLES.map(v => x.replace('\u0001', v))); return out }
 const done = s => { const o = i18n.tr(s); return o !== s && !/[ąćęłńóśźż]/i.test(o) }
 // the same in English, or Polish on purpose (the language picker shows both names)
-const SAME = new Set(['Inch Up', 'min', 'Plan', 'GitHub', 'Minimum', 'Push', 'Język · Language'])
+const SAME = new Set(['Inch Up', 'min', 'Plan', 'GitHub', 'Minimum', 'Push', 'Język · Language', 'Cheat day', 'kcal'])
 const all = scan(fileURLToPath(new URL('../..', import.meta.url)))
 ok(all.size > 500, 'i18n scan finds the UI texts', all.size)
 for (const [s, f] of all) if (!SAME.has(s)) ok(fills(s).some(done), 'English for: ' + s.replaceAll('\u0001', '{}').slice(0, 80), f)
