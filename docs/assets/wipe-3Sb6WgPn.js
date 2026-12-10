@@ -1,1 +1,0 @@
-import{Bn as e,aa as t,na as n}from"./index-gYDO7NWL.js";async function r(){e.loadError=!0,await n().catch(()=>{}),await t();try{localStorage.clear()}catch{}try{sessionStorage.clear()}catch{}}export{r as wipeAll};
