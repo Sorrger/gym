@@ -5,18 +5,20 @@
 // Everything is computed from the history (also backwards, like Apple's awards) – nothing is stored except
 // the weight goals reached (a goal can change later) and the monthly challenges picked.
 import { watch, shallowRef } from 'vue'
-import { entriesOf, visiblePlans, unitOfKey } from './plan'
+import { entriesOf, visiblePlans } from './plan'
 import { weights, smooth } from './weight'
 import { setPref } from './account'
 import { sorted, iso, dataRev } from './store'
 import { prefs } from './prefs'
-import { plansGroups, recordsOf, strengthVal, volumeOf } from './stats'
+import { historyGroups, recordsOf, strengthVal, volumeOf } from './stats'
 import { FLAMES } from './flame'
 import { isLb } from './units'
 import { inPause } from './offday'
 
 const counted = s => s.offApp || Object.values(s.ex || {}).some(a => a.some(x => x.d))
 const pad = n => String(n).padStart(2, '0')
+// Polish plural: 1 / 2–4 (not 12–14) / the rest
+const pl = (n, one, few, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many)
 const mondayOf = date => { const d = new Date(date + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d) }
 const addDays = (date, n) => { const d = new Date(date + 'T12:00'); d.setDate(d.getDate() + n); return iso(d) }
 
@@ -32,23 +34,16 @@ export const LADDERS = [
   { id: 'lifts', name: 'Siła w ćwiczeniu', ico: 'chart', c: '#30b0c7', steps: [10, 25, 50, 100], word: n => `+${n}% w jednym ćwiczeniu`, unit: '%' },
   { id: 'prs', name: 'Rekordzista', ico: 'trophy', c: '#d99a00', steps: [10, 25, 50, 100, 250, 500], word: n => `${n} rekordów ciężaru`, unit: 'rekordy' },
   { id: 'tonnes', name: 'Tony w sumie', ico: 'dumbbell', c: '#af52de', steps: [25, 100, 250, 500, 1000, 2500, 5000], word: n => `${tonsText(n)} podniesione`, unit: 't' },
-  { id: 'fullweek', name: 'Pełny tydzień', ico: 'calendar', c: '#5856d6', steps: [1, 5, 12, 26, 52], word: n => `${n} ${n === 1 ? 'pełny tydzień' : 'pełnych tygodni'} planu`, unit: 'tygodnie' },
-  { id: 'comeback', name: 'Powrót', ico: 'heart', c: '#ff2d55', steps: [1, 3, 5, 10], word: n => (n === 1 ? 'Pierwszy powrót po przerwie' : `${n} powrotów po przerwie`), unit: 'powroty' },
-  { id: 'weight', name: 'Cel wagi', ico: 'scale', c: '#0f9f7a', steps: [1, 2, 3, 5], word: n => (n === 1 ? 'Cel wagi osiągnięty' : `${n} cele wagi`), unit: 'cele' },
-  { id: 'challenge', name: 'Wyzwania miesiąca', ico: 'flag', c: '#ff9500', steps: [1, 3, 6, 12, 24], word: n => (n === 1 ? 'Pierwsze wyzwanie' : `${n} wyzwań miesiąca`), unit: 'wyzwania' }
+  { id: 'fullweek', name: 'Pełny tydzień', ico: 'calendar', c: '#5856d6', steps: [1, 5, 12, 26, 52], word: n => `${n} ${pl(n, 'pełny tydzień', 'pełne tygodnie', 'pełnych tygodni')} planu`, unit: 'tygodnie' },
+  { id: 'comeback', name: 'Powrót', ico: 'heart', c: '#ff2d55', steps: [1, 3, 5, 10], word: n => (n === 1 ? 'Pierwszy powrót po przerwie' : `${n} ${pl(n, 'powrót', 'powroty', 'powrotów')} po przerwie`), unit: 'powroty' },
+  { id: 'weight', name: 'Cel wagi', ico: 'scale', c: '#0f9f7a', steps: [1, 2, 3, 5], word: n => (n === 1 ? 'Cel wagi osiągnięty' : `${n} ${pl(n, 'cel', 'cele', 'celów')} wagi`), unit: 'cele' },
+  { id: 'challenge', name: 'Wyzwania miesiąca', ico: 'flag', c: '#ff9500', steps: [1, 3, 6, 12, 24], word: n => (n === 1 ? 'Pierwsze wyzwanie' : `${n} ${pl(n, 'wyzwanie', 'wyzwania', 'wyzwań')} miesiąca`), unit: 'wyzwania' }
 ]
 export const LADDER = Object.fromEntries(LADDERS.map(l => [l.id, l]))
 
 // every exercise ever logged: the plan's (and extras) + keys from old workouts that left the plan (a plan change must
 // not take records or strength steps away)
-function allGroups(list) {
-  const out = plansGroups(null).map(x => x.g), seen = new Set(out.map(g => g.key))
-  for (const s of list) for (const [k, arr] of Object.entries(s.ex || {})) {
-    if (seen.has(k) || !arr.some(x => x.d && x.w != null)) continue
-    seen.add(k); out.push({ key: k, name: k.split(' · ')[0], label: k.split(' · ')[1] || null, unit: unitOfKey(k, arr), target: null })
-  }
-  return out
-}
+const allGroups = () => historyGroups().map(x => x.g)
 
 // ---- the history as dated events: [{ date, v }] = the value reached on that date (rising) ----
 function workoutsEvents(list) { return list.map((s, i) => ({ date: s.date, v: i + 1 })) }
@@ -126,7 +121,7 @@ function strengthEvents(list) {
 // one exercise vs its own settled start (see above); per exercise
 function liftEvents(list) {
   const byKey = new Map()
-  for (const g of allGroups(list)) {
+  for (const g of allGroups()) {
     const sr = liftSeries(list, g)
     if (!sr) continue
     const ev = sr.vals.map(x => ({ date: x.date, v: Math.round((x.v / sr.base - 1) * 1000) / 10 }))
@@ -136,7 +131,7 @@ function liftEvents(list) {
 }
 function recordEvents(list) {
   const all = []
-  for (const g of allGroups(list)) for (const e of recordsOf(g.key, g)) if (e.kind !== 'r') all.push(e.date)
+  for (const g of allGroups()) for (const e of recordsOf(g.key, g)) if (e.kind !== 'r') all.push(e.date)
   return all.sort().map((date, i) => ({ date, v: i + 1 }))
 }
 function tonsEvents(list) { let t = 0; return list.map(s => ({ date: s.date, v: Math.round((t += volumeOf(s)) / 100) / 10 })) }
@@ -208,6 +203,11 @@ export function challengeTargets(m = monthKey(), list = sorted().filter(counted)
   const easy = Math.max(2, Math.round(base * 0.75))
   const normal = Math.max(easy + 1, Math.round(base))
   const hard = Math.max(normal + 1, best + 1, Math.ceil(base * 1.25))
+  // this month: never more than what's done + one workout a day until its end (picked on the 30th, 13 is impossible)
+  if (m === monthKey()) {
+    const now = new Date(), cap = monthCount(list, m) + new Date(y, mo, 0).getDate() - now.getDate() + 1
+    return { easy: Math.min(easy, cap), normal: Math.min(normal, cap), hard: Math.min(hard, cap), base: Math.round(base * 10) / 10, best, fresh: !recent.length }
+  }
   return { easy, normal, hard, base: Math.round(base * 10) / 10, best, fresh: !recent.length }
 }
 /** the challenge of month `m` (picked or not) and how far it is */
@@ -268,7 +268,7 @@ export function badges(without = null, { kept = true } = {}) {
 // records without one workout: the records of the others, counted again without it
 function recordEventsWithout(id, list) {
   const all = []
-  for (const g of allGroups(list)) for (const e of recordsOf(g.key, g)) if (e.id !== id && e.kind !== 'r') all.push(e.date)
+  for (const g of allGroups()) for (const e of recordsOf(g.key, g)) if (e.id !== id && e.kind !== 'r') all.push(e.date)
   return all.sort().map((date, i) => ({ date, v: i + 1 }))
 }
 /** every step earned so far, newest first: [{ id, n, name, date, c, ico }] */

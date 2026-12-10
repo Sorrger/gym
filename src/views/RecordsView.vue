@@ -13,8 +13,8 @@
         </div>
         <p v-if="!shown.length" class="empty">{{ rows.length ? 'Brak nowych rekordów w tym okresie.' : 'Rekord = cięższy ciężar niż kiedykolwiek albo więcej powtórzeń na ciężarze, który już był. Pierwszy raz się nie liczy.' }}</p>
         <div v-else class="ios-group recs">
-          <button v-for="r in shown" :key="r.key" class="row press" @click="router.push('/exercise/' + r.day + '/' + r.i)">
-            <span class="r-ico" :style="{ '--c': COLORS[PLAN[r.day].key] }"><Ico name="trophy" /></span>
+          <button v-for="r in shown" :key="r.key" class="row press" @click="r.day != null && router.push('/exercise/' + r.day + '/' + r.i)">
+            <span class="r-ico" :style="{ '--c': COLORS[PLAN[r.day]?.key] || 'var(--app-muted)' }"><Ico name="trophy" /></span>
             <div class="grow">
               <b>{{ r.label || r.name }}</b>
               <span>{{ r.label ? r.name + ' · ' : '' }}ostatni {{ prDate(r.last.date) }} · {{ r.last.kind === 'r' ? 'powtórzenia' : r.as ? 'mniej pomocy' : 'ciężar' }}</span>

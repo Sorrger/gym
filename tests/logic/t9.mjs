@@ -238,6 +238,24 @@ for (const [who, every] of [['every 2 weeks', 14], ['every 10–13 days', 11.5]]
 
 // 8) the bodyweight / seconds / assisted exercises and every unit stay sane in all of the above (checked inside)
 
+// ---- bug hunt Dec 10 2026: plural words, a challenge that can still be done, exercises removed from the plan ----
+{
+  const L = B.LADDER
+  ok(L.weight.word(5) === '5 celów wagi' && L.weight.word(2) === '2 cele wagi' && L.comeback.word(3) === '3 powroty po przerwie' && L.comeback.word(5) === '5 powrotów po przerwie'
+    && L.challenge.word(3) === '3 wyzwania miesiąca' && L.challenge.word(24) === '24 wyzwania miesiąca' && L.challenge.word(12) === '12 wyzwań miesiąca' && L.fullweek.word(52) === '52 pełne tygodnie planu' && L.fullweek.word(5) === '5 pełnych tygodni planu', 'badge steps: Polish plurals')
+  clear()
+  const now = new Date(), left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1
+  const t = B.challengeTargets(B.monthKey())
+  ok(t.easy <= left && t.normal <= left && t.hard <= left, 'challenge of this month never above one workout a day until its end', { t, left })
+  // an exercise done months ago and later removed from the plan keeps its records in the report and the records board
+  const mk = (id, date, w) => { state.sessions[id] = { id, date, day: 0, ex: { 'Stare ćwiczenie X': [{ w, r: 8, d: true }, { w, r: 8, d: true }] }, started: new Date(date + 'T18:00').getTime(), finished: true, updated: 1 } }
+  mk('r1', '2026-03-02', 40); mk('r2', '2026-03-09', 45); mk('r3', '2026-03-16', 50)
+  const { reportM } = await import('./b.mjs')
+  const R = reportM.report('m', '2026-03')
+  ok(R.records.some(r => r.name === 'Stare ćwiczenie X') && R.ex.some(e => e.key === 'Stare ćwiczenie X' && e.day == null), 'report keeps an exercise no longer in the plan', R.records.map(r => r.name))
+  ok(stats.prBoard().some(x => x.key === 'Stare ćwiczenie X'), 'records board keeps an exercise no longer in the plan')
+  clear()
+}
 for (const k of Object.keys(DEFAULT_PREFS)) prefs[k] = JSON.parse(JSON.stringify(DEFAULT_PREFS[k]))
 for (const k of Object.keys(keepPrefs)) prefs[k] = keepPrefs[k]
 plan.applyPlan(null); clear(); Object.assign(state.sessions, savedS)

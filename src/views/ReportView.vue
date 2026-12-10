@@ -46,7 +46,7 @@
           </div>
           <template v-if="R.ex.length">
             <div class="ios-group exl">
-              <button v-for="e in exShown" :key="e.key" class="row press" @click="router.push('/exercise/' + e.day + '/' + e.i)">
+              <button v-for="e in exShown" :key="e.key" class="row press" @click="e.day != null && router.push('/exercise/' + e.day + '/' + e.i)">
                 <div class="grow"><b>{{ e.name }}</b><span class="num">{{ e.unit === 'kg' && !e.as ? 'szacowany maks. na 1 powtórzenie: ' : e.as ? 'pomoc ' : '' }}{{ val(e.from, e.unit) }} → {{ val(e.to, e.unit) }}</span></div>
                 <b class="num ex-p" :class="toneOf(e.pct)">{{ pct(e.pct) }}</b>
               </button>

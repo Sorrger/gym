@@ -49,8 +49,8 @@
     <template v-if="prs.length">
       <h3 class="section-title">Najlepsze serie</h3>
       <div class="ios-group prs">
-        <button v-for="r in prs" :key="r.key" class="row press" @click="router.push('/exercise/' + r.day + '/' + r.i)">
-          <span class="pr-ico" :style="{ '--c': COLORS[PLAN[r.day].key] }"><Ico name="trophy" /></span>
+        <button v-for="r in prs" :key="r.key" class="row press" @click="r.day != null && router.push('/exercise/' + r.day + '/' + r.i)">
+          <span class="pr-ico" :style="{ '--c': COLORS[PLAN[r.day]?.key] || 'var(--app-muted)' }"><Ico name="trophy" /></span>
           <div class="grow">
             <b>{{ r.label || r.name }}</b>
             <span>{{ r.label ? r.name + ' · ' : '' }}poprawione {{ prDate(r.date) }}</span>

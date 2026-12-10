@@ -1,6 +1,6 @@
 import { fmtVol } from './units'
 // Numbers for the Progress tab (overview + per plan)
-import { PLAN, FREE, isAssisted, entriesOf, rangeOf } from './plan'
+import { PLAN, FREE, isAssisted, entriesOf, rangeOf, unitOfKey } from './plan'
 import { sorted, dataRev, iso } from './store'
 import { musclesOf } from './muscles'
 import { weights } from './weight'
@@ -63,6 +63,17 @@ export function plansGroups(day) {
   if (day == null) extraGroups().forEach((g, i) => { if (!seen.has(g.key)) { seen.add(g.key); out.push({ g, d: FREE, i }) } })
   return out
 }
+/** plansGroups(null) + every exercise ever logged that is no longer in any plan (d/i = null): past reports, records and
+ *  badges must not lose an exercise because the plan changed later */
+function historyGroups_() {
+  const out = plansGroups(null), seen = new Set(out.map(x => x.g.key))
+  for (const s of sorted()) for (const [k, arr] of Object.entries(s.ex || {})) {
+    if (seen.has(k) || !arr.some(x => x.d && x.w != null)) continue
+    seen.add(k); out.push({ g: { key: k, name: k.split(' · ')[0], label: k.split(' · ')[1] || null, unit: unitOfKey(k, arr), target: null }, d: null, i: null })
+  }
+  return out
+}
+export const historyGroups = memo(() => historyGroups_())
 /** exercises added during workouts (session.extra) that are not in any training of the plan, oldest first – stable
  *  indices for /exercise/-1/:i */
 export function extraGroups() {
@@ -186,7 +197,7 @@ function recentPRs_(limit = 5, days = null) {
 // and the most reps at it), the newest record, records in the period (days = null → all) and ever
 function prBoard_(days = null) {
   const cut = days ? daysAgoIso(days) : '', out = []
-  for (const { g, d, i } of plansGroups(null)) {
+  for (const { g, d, i } of historyGroups()) {
     const recs = recordsOf(g.key, g)
     if (!recs.length) continue
     const as = isAssisted(g), last = recs[recs.length - 1]

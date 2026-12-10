@@ -290,8 +290,10 @@ const nextLine = computed(() => {
   const n = String(b.next.left).replace('.', ',')
   return b.unit === '%' || b.unit === 't' ? `jeszcze ${amountText(b, b.next.left)}` : b.unit === 'tygodnie' ? `jeszcze ${n} tyg.` : `jeszcze ${n}`
 })
-const wNow = computed(() => { const l = weightsU.value; return l.length ? smooth(l).at(-1).avg : null })
-const wTrend = computed(() => paceToday(weightsU.value)?.kg ?? null)
+// the same numbers as the Waga page: weight by trend (when there is a pace), else the 7-day average
+const wPace = computed(() => paceToday(weightsU.value))
+const wNow = computed(() => { const l = weightsU.value; return !l.length ? null : wPace.value ? wPace.value.level : smooth(l).at(-1).avg })
+const wTrend = computed(() => wPace.value?.kg ?? null)
 // weight in one tap from Start: dialog right here (details → the Weight page)
 const weighedToday = computed(() => weights.value.some(p => p.date === iso(new Date())))
 async function quickWeight() {

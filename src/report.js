@@ -4,8 +4,8 @@
 import { PLAN, isAssisted } from './plan'
 import { sorted, hasData, iso, minutesOf } from './store'
 import { musclesOf, MUSCLE_NAMES } from './muscles'
-import { plansGroups, gainsOf, avgPct, volumeOf, setsOf, recordsOf } from './stats'
-import { weights } from './weight'
+import { historyGroups, gainsOf, avgPct, volumeOf, setsOf, recordsOf } from './stats'
+import { weights, smooth } from './weight'
 import { measures, PART } from './measures'
 import { pad } from './dates'
 
@@ -58,7 +58,7 @@ function totals(p) {
 
 // strength change of every exercise done in the period (the shared rule in stats.js gainsOf)
 function strengthOf(p) {
-  return gainsOf(plansGroups(null), p.from, p.to).map(e => ({ key: e.key, name: e.g.label ? e.g.name + ' · ' + e.g.label : e.g.name, unit: e.g.unit,
+  return gainsOf(historyGroups(), p.from, p.to).map(e => ({ key: e.key, name: e.g.label ? e.g.name + ' · ' + e.g.label : e.g.name, unit: e.g.unit,
     as: isAssisted(e.g), from: e.from, to: e.to, pct: e.pct, day: e.d, i: e.i, main: musclesOf(e.g.name).main }))
 }
 
@@ -71,13 +71,14 @@ function byMuscle(ex) {
 
 function recordsIn(p) {
   const out = []
-  for (const { g } of plansGroups(null)) for (const e of recordsOf(g.key, g)) if (e.date >= p.from && e.date <= p.to) out.push({ ...e, name: g.label ? g.name + ' · ' + g.label : g.name, unit: g.unit, as: isAssisted(g) })
+  for (const { g } of historyGroups()) for (const e of recordsOf(g.key, g)) if (e.date >= p.from && e.date <= p.to) out.push({ ...e, name: g.label ? g.name + ' · ' + g.label : g.name, unit: g.unit, as: isAssisted(g) })
   return out.sort((a, b) => b.date.localeCompare(a.date))
 }
 
-// body weight: average of the first vs the last (up to) 3 weigh-ins in the period
+// body weight: average of the first vs the last (up to) 3 weigh-ins in the period (water after a cheat day left out,
+// like on the Waga page)
 function weightIn(p) {
-  const l = weights.value.filter(x => x.date >= p.from && x.date <= p.to)
+  const l = smooth(weights.value).filter(x => !x.water && x.date >= p.from && x.date <= p.to)
   if (l.length < 2) return null
   const k = Math.min(3, Math.floor(l.length / 2)), avg = a => a.reduce((x, y) => x + y.kg, 0) / a.length
   const a = avg(l.slice(0, k)), b = avg(l.slice(-k))
