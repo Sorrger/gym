@@ -1,0 +1,1 @@
+import{Oi as e,Ti as t,fn as n}from"./index-wmVPU1f9.js";async function r(){n.loadError=!0,await t().catch(()=>{}),await e();try{localStorage.clear()}catch{}try{sessionStorage.clear()}catch{}}export{r as wipeAll};

@@ -1,0 +1,1 @@
+import{Bo as e,Dr as t,fn as n,nc as r,vt as i}from"./index-wmVPU1f9.js";var a=()=>r(()=>(n.sessions,t.map((e,t)=>({...e,i:t,s:i(t)})).filter(e=>!e.hidden))),o=t=>t==null?`–`:(t>0?`+`:t<0?`−`:`±`)+new Intl.NumberFormat(e(),{maximumFractionDigits:+(Math.abs(t)<10)}).format(Math.abs(t))+`%`;export{a as n,o as t};

@@ -1,1 +1,0 @@
-import{Ci as e,Ei as t,un as n}from"./index-D8EqV_VS.js";async function r(){n.loadError=!0,await e().catch(()=>{}),await t();try{localStorage.clear()}catch{}try{sessionStorage.clear()}catch{}}export{r as wipeAll};
