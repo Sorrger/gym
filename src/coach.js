@@ -206,7 +206,7 @@ function suggestFrom(g, session, hist, range) {
     const p = cutting() ? paceToday(weights.value) : null
  // on a bulk that doesn't gain: the weight stalls for want of food more often than of training
     const pb = bulking() ? paceToday(weights.value) : null
-    const bulkTxt = pb && pb.pct < 0.1 ? ` Na masie waga nie rośnie (${String(Math.round(pb.pct * 100) / 100).replace('.', ',')}% tygodniowo) – siła łatwiej ruszy przy ok. 200–300 kcal więcej dziennie.` : ''
+    const bulkTxt = pb && pb.pct < 0.05 ? ` Na masie waga nie rośnie (${String(Math.round(pb.pct * 100) / 100).replace('.', ',')}% tygodniowo) – siła łatwiej ruszy przy ok. 100–200 kcal więcej dziennie.` : ''
     const cut = bulkTxt + (cutting() ? ` Na redukcji siła często stoi – dlatego trzymam ciężar dłużej i schodzę tylko o ${dropNow()}%.` + (p && p.pct < -1 ? ` Waga spada szybciej niż 1% tygodniowo (${String(Math.round(p.pct * 10) / 10).replace('.', ',')}%) – przy takim deficycie siła spada najbardziej, rozważ trochę więcej jedzenia.` : '') : '')
     return { kind: 'down', title: 'Lżej, żeby ruszyć dalej', short: `${fmtWU(w)} × ${lo}`,
       text: `${failNow() === 1 ? 'Trening' : failNow() + ' treningi z rzędu'} poniżej ${lo} powtórzeń na ${fmtWU(W)}. Zejdź na ${fmtWU(w)}, zrób ${lo}-${hi} czysto i buduj od nowa.` + cut,

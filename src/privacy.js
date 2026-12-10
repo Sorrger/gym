@@ -9,7 +9,7 @@
 export const HEALTH = {
   kinds: ['weights', 'measures', 'photos'], // whole record types: never uploaded
   session: ['pain'], // fields inside a workout (pain marked on an exercise)
-  prefs: ['goal', 'goalKg', 'goalSet', 'goalHits', 'paceGoal', 'cheatDays', 'kcalLog', 'pauses'], // weight goal, eating, breaks (injury / illness)
+  prefs: ['goal', 'goalKg', 'goalSet', 'goalHits', 'paceGoal', 'surplus', 'cheatDays', 'kcalLog', 'pauses'], // weight goal, eating, breaks (injury / illness)
   info: ['sex', 'height', 'focus'], // profile details that say something about health
   badges: ['weight:'] // badge steps that reveal a reached weight goal
 }

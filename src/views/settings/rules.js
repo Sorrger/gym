@@ -40,7 +40,7 @@ export const REST = { k: 'restSec', t: 'Czas przerwy', d: 'W trakcie zmienisz o 
 export const GOALS = [
   { v: 'cut', t: 'Redukcja', d: 'Powoli w dół: 0,2–0,7 % wagi na tydzień, mięśnie zostają.' },
   { v: 'maintain', t: 'Utrzymanie', d: 'Waga stabilna: zmiana do ±0,25 % na tydzień.' },
-  { v: 'bulk', t: 'Masa', d: 'Powoli w górę: 0,1–0,5 % wagi na tydzień, mało tłuszczu.' }]
+  { v: 'bulk', t: 'Masa', d: 'Powoli w górę: mała nadwyżka, ok. 100–300 kcal dziennie (do ok. 0,35 % wagi na tydzień), mało tłuszczu.' }]
 // preferences that "Przywróć domyślne zasady treningu" resets (look, language, weight goal stay)
 export const RULES = ['rirUp', 'repsGain', 'stepKg', 'failN', 'dropPct', 'deloadEvery', 'deloadPct', 'deloadHalf', 'coach', 'live', 'rir', 'warmup', 'plates', 'autoNext', 'deload', 'restTimer', 'restSec', 'setTypes', 'bigJump', 'goalCoach', 'comeback', 'comebackPace', 'comebackAuto', 'comebackGap']
 export const rulesDefault = () => RULES.every(k => prefs[k] === DEFAULT_PREFS[k])

@@ -178,6 +178,12 @@ ok(accountM.gw('zrobiłeś', 'zrobiłaś') === 'zrobiłeś', 'word forms: defaul
   const sm = weight.smooth(spike)
   ok(sm.at(-1).water && Math.abs(sm.at(-1).avg - sm[24].avg) < 0.6 && !sm[24].water, 'cheat day: 7-day average skips water days', sm.slice(-4).map(p => p.avg.toFixed(2)))
   ok(weight.waterFrom(L[24].date) === null && weight.waterFrom(L[27].date) === cheat && weight.waterFrom(store.iso(new Date(Date.UTC(2026, 10, 29, 12)))) === null, 'cheat day: window = the 3 days after')
+  { // a week with only water weigh-ins keeps the last real average (no jump up from cheat-day water)
+    const W = [['2026-11-24', 106.3], ['2026-11-26', 105.3], ['2026-11-28', 105.4], ['2026-12-02', 106.3], ['2026-12-07', 104.8], ['2026-12-09', 104.6]].map(([date, kg]) => ({ date, kg }))
+    prefsM.prefs.cheatDays = ['2026-12-01', '2026-12-04']
+    const s = weight.smooth(W)
+    ok(s[4].held && Math.abs(s[4].avg - s[3].avg) < 1e-9 && !s[5].held && s[5].avg === 104.6, 'only water in the 7 days → last real average kept, chart skips it', s.map(p => [p.avg.toFixed(2), p.held]))
+  }
   prefsM.prefs.cheatDays = []
 }
 

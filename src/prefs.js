@@ -56,7 +56,8 @@ export const DEFAULT_PREFS = {
   skips: [],        // trainings skipped on purpose: [{ day, date }] – count as done for that week's suggestion
   pauses: [],       // training breaks (injury, illness, holiday): [{ from, to, why }] – weeks inside don't break the streak
   kcalLog: [],      // what the user eats a day, as steps: [{ from: 'YYYY-MM-DD', kcal }] – each holds until the next one
-  paceGoal: null,   // wanted pace in % of body weight a week (size only); null = 0,5 on a cut, 0,25 on a bulk
+  paceGoal: null,   // wanted cut pace in % of body weight a week (size only); null = 0,5
+  surplus: 100,     // bulk: kcal a day above the burn (100/200/300) – a small surplus builds as much muscle, with less fat
   quietCoach: true, // set once the quiet 'set' coach mode exists; older saved 'auto' moves to it once
   textSize: 'auto',  // interface size: 'auto' (follow the phone's text size) | 'normal' | 'large' | 'xl' (a11y.js)
   numpadOn: true,   // own number keypad for numeric fields instead of the phone keyboard

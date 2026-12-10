@@ -26,11 +26,24 @@ const k1 = (await p.locator('.kcal').innerText()).replace(/\s+/g, ' ')
 console.log('kcal:', k1)
 const burn = +(k1.match(/(?:ok\.|about) (\d{4}) kcal/) || [])[1], eat = +(k1.match(/(?:Jedz ok\.|Eat about) (\d{4})/) || [])[1]
 if (!(burn > 2700 && burn < 3000) || !(eat > 2150 && eat < 2400) || !/(mniej niż teraz|less than now)/.test(k1)) console.log('FAIL calories: burn / advice', burn, eat)
-await p.locator('.kcal .seg3 button', { hasText: '0,3' }).first().click(); await p.waitForTimeout(400)
+await p.locator('.kcal .seg3 button', { hasText: /0[,.]3/ }).first().click(); await p.waitForTimeout(400)
 const eat2 = +((await p.locator('.kcal').innerText()).replace(/\s+/g, ' ').match(/(?:Jedz ok\.|Eat about) (\d{4})/) || [])[1]
 if (!(eat2 > eat)) console.log('FAIL slower pace should allow more food', eat, eat2)
 const saved = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const q = r.result.transaction('keyval').objectStore('keyval').get('profile'); q.onsuccess = () => res(q.result?.prefs) } }))
 if (!(saved?.kcalLog?.[0]?.kcal === 2500 && saved.paceGoal === 0.3)) console.log('FAIL calories not saved with the account', saved)
+// bulk: a small kcal surplus (+100 / +200 / +300) instead of a % pace; advice = burn + surplus, gain shown per month
+{
+  await p.locator('button.goal').click(); await p.waitForTimeout(400)
+  await p.locator('.dlg button', { hasText: /^\s*(Masa|Muscle|Bulk)/ }).first().click(); await p.locator('.dlg-btn', { hasText: /Zapisz|Save/ }).click(); await p.waitForTimeout(700)
+  const kb = (await p.locator('.kcal').innerText()).replace(/\s+/g, ' ')
+  const bb = +(kb.match(/(?:ok\.|about) (\d{4}) kcal/) || [])[1], be = +(kb.match(/(?:Jedz ok\.|Eat about) (\d{4})/) || [])[1]
+  if (!/\+100 kcal/.test(kb) || !/(na miesiąc|a month)/.test(kb) || Math.abs(be - bb - 100) > 60) console.log('FAIL bulk: +100 kcal surplus advice', bb, be, kb)
+  await p.locator('.kcal .seg3 button', { hasText: '+300' }).click(); await p.waitForTimeout(400)
+  const be3 = +((await p.locator('.kcal').innerText()).replace(/\s+/g, ' ').match(/(?:Jedz ok\.|Eat about) (\d{4})/) || [])[1]
+  if (!(Math.abs(be3 - be - 200) <= 20)) console.log('FAIL bulk: +300 adds 200 more', be, be3)
+  await p.locator('button.goal').click(); await p.waitForTimeout(400)
+  await p.locator('.dlg button', { hasText: /^\s*(Redukcja|Fat loss|Cut)/ }).first().click(); await p.locator('.dlg-btn', { hasText: /Zapisz|Save/ }).click(); await p.waitForTimeout(500)
+}
 // cheat day on any day: a date picked in the field (10 days ago) replaces the chips and is saved
 {
   const d10 = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10)

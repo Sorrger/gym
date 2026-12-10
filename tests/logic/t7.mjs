@@ -326,7 +326,7 @@ prefs.units = 'kg'
   const S = (id, k, reps) => { state.sessions[id] = { id, date: d(k), started: Date.now() - k * 864e5, day: 0, finished: true, ex: { [bench.key]: reps.map(r => ({ w: 70, r, d: true })) } } }
   S('a', 6, [5, 5, 4]); S('b', 3, [5, 5, 4])
   let sg = coach.suggest(bench, { id: 'n', date: d(0), started: Date.now(), day: 0, ex: {} })
-  ok(sg.kind === 'down' && /Na masie waga nie rośnie/.test(sg.text), 'bulk + weight not going up + stuck → eat ~200–300 kcal more', sg.text)
+  ok(sg.kind === 'down' && /Na masie waga nie rośnie/.test(sg.text), 'bulk + weight not going up + stuck → eat ~100–200 kcal more', sg.text)
   for (const k of Object.keys(ws)) delete ws[k]
   for (let k = 27, kg = 90; k >= 0; k -= 3, kg -= 0.4) ws[d(k)] = { kg, t: 1 } // ~1,3 % a week down
   prefs.goal = 'cut'; S('c', 1, [5, 5, 4])

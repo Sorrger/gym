@@ -157,6 +157,29 @@ ok(weight.trend(L.slice(0, 3)) === null, 'trend needs 4 weigh-ins over a week')
   ok(weight.energy(base, log, 'cut', 2, now).floored, 'never more than ~1000 kcal under the burn')
   ok(weight.intakeOn([{ from: '2026-11-01', kcal: 2400 }, { from: '2026-11-10', kcal: 2200 }], '2026-11-09') === 2400, 'intake = the step in force that day')
 }
+{ // gaps + two odd last days: the burn comes from the whole stretch with a known intake, not from the last 2 weigh-ins
+  const D = (d, kg) => ({ date: iso(new Date(Date.UTC(2026, 9, d, 12))), kg }) // day 1 = Oct 1, days past 31 roll into Nov/Dec
+  const line = d => 108 - (500 * 7 / 7700) / 7 * d // eating 2700 with a 3200 burn → −0,45 kg/week
+  const noise = [0.6, -0.4, 0.2, -0.6, 0.5, -0.1, 0.3, -0.5, 0.1]
+  const days = [1, 3, 5, 6, 7, 8, 9, 23, 24, 25, 26, 27, 28, 29, 30, 31, 43, 44]
+  const list = days.map((d, k) => D(d, +(line(d) + (k >= days.length - 2 ? -0.6 : noise[k % noise.length])).toFixed(1)))
+  const now = new Date(Date.UTC(2026, 10, 13, 14)).getTime(), log = [{ from: '2026-10-01', kcal: 2700 }]
+  const e = weight.energy(list, log, 'cut', 0.3, now)
+  ok(Math.abs(e.tdee - 3200) <= 150 && !e.rough && e.n === days.length, 'gaps + 2 low last days: burn still ≈ 3200 from all weigh-ins', e)
+  const p = weight.pace(list)
+  ok(p.how === 'line', 'pace: a half with only 2 weigh-ins → line through all points, not half-averages', p)
+  const short = weight.energy(list, [{ from: '2026-10-25', kcal: 2700 }], 'cut', 0.3, now)
+  ok(short.known >= 14 && short.n < e.n, 'intake known for a shorter time → only that stretch counts', short)
+  const sparse = [D(1, 100), D(4, 101.8), D(8, 98.4), D(15, 100.9), D(18, 98)]
+  const r = weight.energy(sparse, log, 'cut', 0.5, new Date(Date.UTC(2026, 9, 18, 14)).getTime())
+  ok(r.tdee && r.rough && r.range > 200, 'few, jumpy weigh-ins → marked as rough', r)
+  ok(weight.fitLine([{ x: 0, y: 1 }, { x: 1, y: 3 }, { x: 2, y: 5 }]).b === 2, 'line fit slope')
+  const bulk = weight.energy(list, log, 'bulk', null, now), b2 = weight.energy(list, log, 'bulk', null, now, 300)
+  ok(Math.abs(bulk.suggest - bulk.tdee - 100) <= 30 && Math.abs(b2.suggest - b2.tdee - 300) <= 30, 'bulk: burn + the chosen small surplus (default 100 kcal)', [bulk.tdee, bulk.suggest, b2.suggest])
+  ok(Math.abs(bulk.targetKg * 30 / 7 - 0.39) < 0.02, 'bulk: +100 kcal ≈ +0,4 kg a month', bulk.targetKg)
+  const cut5 = weight.energy(list, log, 'cut', 0.5, now)
+  ok(Math.abs(cut5.tdee - cut5.suggest - cut5.pace.level * 0.005 * 1100) <= 30, 'cut: deficit = chosen % of body weight a week', cut5)
+}
 weight.wstate.entries = { '2026-11-01': { kg: '100', t: 5 } }
 ok(weight.weights.value[0].kg === 100 && typeof weight.smooth(weight.weights.value)[0].avg === 'number', 'a weight stored as text is read as a number')
 weight.wstate.entries = { '2026-11-01': { kg: 100, t: 5 } }

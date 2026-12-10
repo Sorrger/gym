@@ -64,16 +64,19 @@
           <template v-else>
             <button class="e-row press k-row" @click="setKcal"><span>Jesz średnio<small>{{ kcalSince }}</small></span><b class="num">{{ E.current ?? '–' }} kcal<i>zmień</i></b></button>
             <template v-if="E.tdee">
-              <div class="e-row"><span>Twoje spalanie<small>szacunek z wagi i kalorii, {{ E.known }} dni</small></span><b class="num">ok. {{ E.tdee }} kcal</b></div>
+              <div class="e-row"><span>Twoje spalanie<small>z kalorii i {{ E.n }} pomiarów wagi, {{ E.known }} dni</small></span><b class="num">ok. {{ E.tdee }} kcal<i v-if="E.range" class="k-pm">± {{ E.range }}</i></b></div>
               <div v-if="prefs.goal !== 'maintain'" class="k-pace">
-                <small>Tempo, które chcesz</small>
-                <div class="seg3"><button v-for="o in paceOpts" :key="o" class="press" :class="{ on: paceNow === o }" @click="setPref('paceGoal', o)">{{ fmtKg(o) }} %</button></div>
+                <small>{{ prefs.goal === 'bulk' ? 'Nadwyżka dziennie' : 'Tempo, które chcesz' }}</small>
+                <div v-if="prefs.goal === 'bulk'" class="seg3"><button v-for="o in SURPLUS" :key="o" class="press" :class="{ on: (prefs.surplus || 100) === o }" @click="setPref('surplus', o)">+{{ o }} kcal</button></div>
+                <div v-else class="seg3"><button v-for="o in paceOpts" :key="o" class="press" :class="{ on: paceNow === o }" @click="setPref('paceGoal', o)">{{ fmtKg(o) }} %</button></div>
               </div>
               <div class="k-advice" :class="{ same: Math.abs(E.diff ?? 0) < 100 }">
                 <b class="num">Jedz ok. {{ E.suggest }} kcal dziennie</b>
                 <p>{{ adviceText }}</p>
               </div>
               <p class="k-note">Zmień o tyle, trzymaj 2–3 tygodnie i zajrzyj znowu – liczba sama się poprawi, gdy waga zareaguje.<template v-if="E.floored"> Mniej nie radzę – za duży deficyt zabiera mięśnie i siłę.</template></p>
+              <p v-if="E.rough" class="k-note k-warn">Pomiary mocno skaczą albo jest ich mało, więc to tylko przybliżenie. Waż się częściej (najlepiej codziennie rano) – liczba będzie pewniejsza.</p>
+              <p v-if="E.cheats" class="k-note">Cheat day w tym okresie: {{ E.cheats }}. Jeśli w te dni było dużo więcej jedzenia niż zwykle, Twoje spalanie jest trochę wyższe niż pokazane.</p>
               <p v-if="E.tdee - E.suggest > 500" class="k-note k-warn">Deficyt ponad 500 kcal dziennie: mięśnie raczej nie urosną (da się je utrzymać), a siła może stać – na redukcji to normalne. Trzymaj ciężary i jedz dużo białka.</p>
             </template>
             <p v-else class="k-note">{{ E.need === 'kcal' ? 'Zbieram dane: ' + E.known + ' z 14 dni z kaloriami w ostatnich tygodniach.' : 'Spalanie policzę, gdy będzie tempo wagi (4 pomiary z co najmniej tygodnia).' }}</p>
@@ -151,7 +154,7 @@ import { Chart, LineController, LineElement, PointElement, LinearScale, Filler, 
 import { add as add_, clipboardOutline, scale, flag, chevronForward, pizzaOutline } from 'ionicons/icons'
 import { iso, fmtKg, fmtDate, fmtShort, ago } from '../../store'
 import { cloud } from '../../cloud'
-import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, daysSince, kcalPerDay, energy, WATER_DAYS, protein } from '../../weight'
+import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, daysSince, kcalPerDay, energy, WATER_DAYS, protein, SURPLUS } from '../../weight'
 import { wu, toU, fromU } from '../../units'
 import { askWeight, parseKg } from '../../weightQuick'
 import { ask } from '../../dialog'
@@ -173,15 +176,15 @@ const total = computed(() => {
 const P = computed(() => paceToday(weights.value))
 const since = computed(() => daysSince(weights.value))
 // calories (always worked out in kg)
-const E = computed(() => energy(weightsKg.value, prefs.kcalLog, prefs.goal, prefs.paceGoal))
-const paceOpts = computed(() => (prefs.goal === 'bulk' ? [0.1, 0.25, 0.5] : [0.3, 0.5, 0.7]))
-const paceNow = computed(() => prefs.paceGoal ?? (prefs.goal === 'bulk' ? 0.25 : 0.5))
+const E = computed(() => energy(weightsKg.value, prefs.kcalLog, prefs.goal, prefs.paceGoal, Date.now(), prefs.surplus))
+const paceOpts = [0.3, 0.5, 0.7]
+const paceNow = computed(() => prefs.paceGoal ?? 0.5)
 const kcalSince = computed(() => { const e = [...prefs.kcalLog].sort((a, b) => a.from.localeCompare(b.from)).at(-1); return e ? 'od ' + fmtDate(e.from) : '' })
 const lastKg = computed(() => weightsKg.value.at(-1)?.kg || 0)
 const prot = computed(() => protein(paceToday(weightsKg.value)?.level || lastKg.value, focusNow(), prefs.goalKg))
 const adviceText = computed(() => {
   const e = E.value; if (!e.tdee) return ''
-  const goal = prefs.goal === 'maintain' ? 'żeby trzymać wagę' : (prefs.goal === 'bulk' ? 'żeby przybierać ok. ' : 'żeby chudnąć ok. ') + (prefs.goal === 'maintain' ? '' : fmtKg(r1(Math.abs(toU(e.targetKg)))) + ' ' + wu() + ' na tydzień')
+  const goal = prefs.goal === 'maintain' ? 'żeby trzymać wagę' : prefs.goal === 'bulk' ? 'żeby przybierać ok. ' + fmtKg(r1(toU(e.targetKg) * 30 / 7)) + ' ' + wu() + ' na miesiąc' : 'żeby chudnąć ok. ' + fmtKg(r1(Math.abs(toU(e.targetKg)))) + ' ' + wu() + ' na tydzień'
   if (e.diff == null) return goal + '.'
   if (Math.abs(e.diff) < 100) return 'Tyle, ile teraz – ' + goal + '.'
   return (e.diff > 0 ? 'O ' + e.diff + ' kcal więcej' : 'O ' + -e.diff + ' kcal mniej') + ' niż teraz – ' + goal + '.'
@@ -275,11 +278,11 @@ const verdict = computed(() => {
     return { ico: 'check', cls: 'good', title: 'Waga stabilna', text: 'Trzymasz wagę. Siła na treningu dalej może rosnąć.' }
   }
   if (prefs.goal === 'bulk') {
-    if (pct > 1) return { ico: 'warn', cls: 'warn', title: 'Za szybko w górę', text: 'Ponad 1 % wagi na tydzień – przybywa głównie tłuszczu. Zjedz trochę mniej.' }
-    if (pct > 0.5) return { ico: 'bolt', cls: 'warn', title: 'Dość szybko', text: 'Szybciej niż trzeba. Mięśnie rosną wolno – ok. 100–200 kcal mniej da czystszą masę.' }
-    if (pct >= 0.1) return { ico: 'check', cls: 'good', title: 'Idealne tempo', text: 'Powoli w górę – mięśnie rosną, tłuszczu przybywa niewiele. Pilnuj progresu na treningu.' }
-    if (pct >= -0.1) return { ico: 'pause', cls: '', title: 'Waga stoi', text: 'Na masie dorzuć ok. 150–250 kcal dziennie.' }
-    return { ico: 'warn', cls: 'warn', title: 'Waga spada', text: 'Na masie waga powinna powoli rosnąć – jedz więcej.' }
+    if (pct > 0.5) return { ico: 'warn', cls: 'warn', title: 'Za szybko w górę', text: 'Ponad 0,5 % wagi na tydzień – przybywa głównie tłuszczu, mięśnie szybciej nie rosną. Zjedz ok. 200 kcal mniej.' }
+    if (pct > 0.35) return { ico: 'bolt', cls: 'warn', title: 'Dość szybko', text: 'Szybciej niż trzeba. Mięśnie rosną wolno – ok. 100 kcal mniej da czystszą masę.' }
+    if (pct >= 0.05) return { ico: 'check', cls: 'good', title: 'Idealne tempo', text: 'Powoli w górę – mięśnie rosną, tłuszczu przybywa niewiele. Pilnuj progresu na treningu.' }
+    if (pct >= -0.1) return { ico: 'pause', cls: '', title: 'Waga stoi', text: 'Przy małej nadwyżce waga rośnie bardzo powoli – to w porządku, jeśli siła rośnie. Jeśli przez 4 tygodnie stoi i waga, i siła – dorzuć ok. 100 kcal dziennie.' }
+    return { ico: 'warn', cls: 'warn', title: 'Waga spada', text: 'Na masie waga nie powinna spadać – jesz poniżej spalania. Dorzuć ok. 200 kcal dziennie.' }
   }
   if (pct < -1) return { ico: 'warn', cls: 'warn', title: 'Za szybko w dół', text: 'Ponad 1 % wagi na tydzień – duże ryzyko utraty mięśni i siły. Dorzuć trochę jedzenia.' }
   if (pct < -0.7) return { ico: 'bolt', cls: 'warn', title: 'Dość szybko', text: 'Szybciej niż trzeba, żeby budować mięśnie. Pilnuj białka i siły – jeśli ciężary spadają, zjedz trochę więcej.' }
@@ -345,7 +348,7 @@ function draw() {
   const pts = shown.value, byX = new Map(pts.map((p, k) => [dnum(p.date), { p, prev: k ? pts[k - 1] : null }]))
   // the 7-day average breaks where there were 8+ days without weighing (no invented line over the gap)
   const avg = []
-  pts.forEach((p, k) => { if (k && dnum(p.date) - dnum(pts[k - 1].date) > 7) avg.push({ x: dnum(p.date) - 1, y: null }); avg.push({ x: dnum(p.date), y: +p.avg.toFixed(2) }) })
+  pts.forEach((p, k) => { if (k && dnum(p.date) - dnum(pts[k - 1].date) > 7) avg.push({ x: dnum(p.date) - 1, y: null }); avg.push({ x: dnum(p.date), y: p.held ? null : +p.avg.toFixed(2) }) })
   const pr = P.value, x0 = dnum(list.value.at(-1).date), x1 = pts.length ? dnum(pts[0].date) : x0
   const ahead = pr ? 28 : 0, proj = []
   if (pr) for (let d = Math.max(Math.ceil(pr.from), x1 - x0); d <= ahead + pr.ago; d += 1) proj.push({ x: x0 + d, y: pr.level0 + pr.kg / 7 * d, lo: pr.level0 + (d > 0 ? pr.lo : pr.kg) / 7 * d, hi: pr.level0 + (d > 0 ? pr.hi : pr.kg) / 7 * d })
@@ -439,6 +442,7 @@ onBeforeUnmount(() => chart?.destroy())
 :is(.kcal, .prot) .e-row small { font-size: 12px; color: var(--app-muted); margin-top: 1px; }
 :is(.kcal, .prot) .e-row b { font-size: 16px; font-weight: 700; display: flex; flex-direction: column; align-items: flex-end; }
 :is(.kcal, .prot) .e-row b i { font-style: normal; font-size: 12px; font-weight: 500; color: var(--accent); }
+.kcal .e-row b i.k-pm { color: var(--app-muted); }
 .prot .e-row { border-top: 0; padding-top: 2px; }
 .leg .ln.dash { background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px); }
 .c-note { margin: 8px 2px 0; font-size: 12px; color: var(--app-muted); line-height: 1.35; }

@@ -92,16 +92,22 @@ export function waterFrom(date, cheats = prefs.cheatDays) {
   return (cheats || []).find(c => d > day(c) && d - day(c) <= WATER_DAYS * 864e5 + 36e5) || null
 }
 const dry = list => { const out = list.filter(p => !waterFrom(p.date)); return out.length ? out : list }
-// 7-day moving average for each logged day (average of entries in the 7 days up to that day)
+// 7-day moving average for each logged day (average of entries in the 7 days up to that day). A week with only
+// water weigh-ins (after cheat days) teaches nothing new: it keeps the last real average (`held`, the chart skips it)
 export function smooth(list) {
+  let prev = null
   return list.map((p, i) => {
     const from = day(p.date) - 6 * 864e5
-    const win = dry(list.slice(0, i + 1).filter(q => day(q.date) >= from))
-    return { ...p, water: !!waterFrom(p.date), avg: win.reduce((a, q) => a + q.kg, 0) / win.length }
+    const win = list.slice(0, i + 1).filter(q => day(q.date) >= from), real = win.filter(q => !waterFrom(q.date))
+    const mean = a => a.reduce((s, q) => s + q.kg, 0) / a.length
+    const held = !real.length && prev != null
+    const avg = real.length ? mean(real) : held ? prev : mean(win)
+    if (real.length) prev = avg
+    return { ...p, water: !!waterFrom(p.date), avg, held }
   })
 }
 // Pace over the last `days` days from AVERAGES of weigh-ins: the average of the last half of the window against the
-// average of the first half, divided by the days between them (each half needs 2 weigh-ins). Without that, a line
+// average of the first half, divided by the days between them (each half needs 3 weigh-ins, so two odd days can't carry it). Without that, a line
 // through the points (Theil–Sen: median of pair slopes, robust to one odd weigh-in). level = the weight that line
 // gives for the last day; lo/hi = pace ± its standard error (about 2 in 3 chance the real pace is inside).
 // Needs 4 weigh-ins spread over at least a week.
@@ -114,7 +120,7 @@ export function pace(list, days = 28) {
   const mean = (a, k) => a.reduce((q, p) => q + p[k], 0) / a.length
   const cut = pts[0].x / 2, A = pts.filter(p => p.x < cut), B = pts.filter(p => p.x >= cut)
   let b, a, how
-  if (A.length >= 2 && B.length >= 2 && mean(B, 'x') - mean(A, 'x') >= 5) {
+  if (A.length >= 3 && B.length >= 3 && mean(B, 'x') - mean(A, 'x') >= 5) {
     b = (mean(B, 'y') - mean(A, 'y')) / (mean(B, 'x') - mean(A, 'x')); a = mean(B, 'y') - b * mean(B, 'x'); how = 'avg'
   } else {
     const sl = []
@@ -146,25 +152,47 @@ export const kcalPerDay = kgWeek => Math.round(kgWeek * 7700 / 7 / 10) * 10
 // intake on a day = the newest step that started on or before it
 export const intakeOn = (log, date) => [...(log || [])].filter(e => e.from <= date).sort((a, b) => a.from.localeCompare(b.from)).at(-1)?.kcal ?? null
 const r50 = v => Math.round(v / 50) * 50
-// list in kg. Burn (TDEE) = average intake over the pace window minus what the weight change stores/releases.
-// Needs a pace (paceToday) and an intake for 14+ days of that window.
-export function energy(list, log, goal = 'cut', paceGoal = null, now = Date.now()) {
+// least-squares line through weigh-ins { x: day, y: kg } → slope b (kg/day), its standard error, a = kg at x = 0
+export function fitLine(pts) {
+  const n = pts.length, mx = pts.reduce((q, p) => q + p.x, 0) / n, my = pts.reduce((q, p) => q + p.y, 0) / n
+  const sxx = pts.reduce((q, p) => q + (p.x - mx) ** 2, 0)
+  if (n < 3 || !sxx) return null
+  const b = pts.reduce((q, p) => q + (p.x - mx) * (p.y - my), 0) / sxx, a = my - b * mx
+  const se = Math.sqrt(pts.reduce((q, p) => q + (p.y - (a + b * p.x)) ** 2, 0) / Math.max(1, n - 2) / sxx)
+  return { a, b, se }
+}
+export const KCAL_DAYS = 56
+// list in kg. Burn (TDEE) = average intake − what the weight change stores/releases, over the LONGEST stretch with a
+// known intake (up to KCAL_DAYS): more days = water swings, skipped days and cheat days matter less. The weight change
+// there = a straight line through every real (not water) weigh-in, so gaps don't decide it. Needs a current pace
+// (paceToday), 14+ days with a known intake and 4+ weigh-ins over 10+ days in that stretch (else the 4-week pace).
+// `range` = ± kcal of the burn from the weigh-in scatter; `rough` = wider than ±200 → advice is a first step only.
+export const SURPLUS = [100, 200, 300]
+// bulk = burn + a small kcal surplus (Helms 2023: a ~5 % surplus built as much muscle as ~15 %, the bigger one added fat);
+// cut = a pace in % of body weight a week (Garthe 2011: 0,7 % kept more lean mass than 1,4 %)
+export function energy(list, log, goal = 'cut', paceGoal = null, now = Date.now(), surplus = 100) {
   list = dry(list)
   const p = paceToday(list, now)
   if (!p) return { need: 'weight' }
-  const end = day(list[list.length - 1].date), days = []
-  for (let d = Math.ceil(p.from); d <= 0; d++) days.push(iso(new Date(end + d * 864e5)))
+  const end = day(list[list.length - 1].date), first = [...(log || [])].map(e => e.from).sort()[0]
+  const start = Math.max(end - KCAL_DAYS * 864e5, first ? day(first) : end), days = []
+  for (let t = start; t <= end + 36e5; t += 864e5) days.push(iso(new Date(t)))
   const known = days.map(d => intakeOn(log, d)).filter(v => v != null)
   const current = intakeOn(log, iso(new Date(now)))
   if (known.length < 14) return { need: 'kcal', known: known.length, current }
   const avgIn = known.reduce((a, b) => a + b, 0) / known.length
-  const tdee = avgIn - kcalPerDay(p.kg)
-  const pct = goal === 'maintain' ? 0 : (goal === 'bulk' ? 1 : -1) * (paceGoal ?? (goal === 'bulk' ? 0.25 : 0.5))
-  const targetKg = p.level * pct / 100
-  let suggest = r50(tdee + targetKg * 7700 / 7), floored = false
+  const pts = list.filter(q => day(q.date) >= start - 36e5).map(q => ({ x: (day(q.date) - end) / 864e5, y: q.kg }))
+  const f = pts.length >= 4 && -pts[0].x >= 10 ? fitLine(pts) : null
+  const kgWeek = f ? f.b * 7 : p.kg, seWeek = f ? f.se * 7 : (p.hi - p.lo) / 2
+  const tdee = avgIn - kgWeek * 7700 / 7, range = r50(seWeek * 7700 / 7)
+  const add = goal === 'bulk' ? (surplus || 100) : goal === 'maintain' ? 0 : -p.level * (paceGoal ?? 0.5) / 100 * 7700 / 7
+  const targetKg = add * 7 / 7700, pct = targetKg / p.level * 100
+  let suggest = goal === 'bulk' ? Math.round((tdee + add) / 10) * 10 : r50(tdee + add), floored = false
   const floor = Math.max(1500, tdee - 1000) // never more than ~1000 kcal under the burn, never below 1500
   if (suggest < floor) { suggest = r50(floor); floored = true }
-  return { avgIn: r50(avgIn), tdee: r50(tdee), suggest, current, diff: current == null ? null : suggest - current, pct, targetKg, known: known.length, floored, pace: p }
+  return { avgIn: r50(avgIn), tdee: r50(tdee), range, rough: range > 200, suggest, current, diff: current == null ? null : suggest - current,
+    pct, targetKg, known: known.length, kgWeek, n: pts.length, floored, pace: p,
+    cheats: (prefs.cheatDays || []).filter(c => day(c) >= start - 36e5 && day(c) <= end + 36e5).length }
 }
 
 // protein a day for someone who trains: ~1,6 g/kg is where extra protein stops adding muscle on average, up to ~2,2
