@@ -89,9 +89,9 @@ export function planFor(g, est) {
     const w = Math.max(bar, roundW(g, est * p))
     if (w > 0 && (!out.length || w > out.at(-1).w)) out.push({ w, r, rest: i === WARM.length - 1 ? REST.warmLast : REST.warm })
   })
-  let open = roundW(g, est * OPENER)
-  if (out.length && open <= out.at(-1).w) open = roundW(g, out.at(-1).w + minStep())
-  return { warm: out, open, rest: isLower(g.name || g.key) ? REST.lower : REST.upper }
+  // the opener never goes above ~92% of the estimate (a light lift on a bar: warm-ups under it are dropped instead)
+  const open = Math.max(bar, roundW(g, est * OPENER))
+  return { warm: out.filter(x => x.w < open), open, rest: isLower(g.name || g.key) ? REST.lower : REST.upper }
 }
 
 /**
@@ -118,7 +118,7 @@ export function nextAttempt(lift) {
   if (!best) {
     // nothing made yet: back off (more after the second miss) – a result is still needed, so stop only after 3 misses
     const w = roundW(g, Math.min(last.w - step, last.w * (1 - BACK[low] * (fails >= 2 ? 2 : 1))))
-    return { w: Math.max(step, w), why: 'back', end: full || fails >= 3 }
+    return { w: Math.max(barOf(g.name) || step, w), why: 'back', end: full || fails >= 3 }
   }
   // between the best made and the miss, if there is room for one step
   const mid = roundW(g, (best + last.w) / 2)

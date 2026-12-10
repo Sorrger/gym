@@ -791,3 +791,7 @@ only legacyCleanup.js remains, it never asks for anything).
   workouts carry a "zapisany na żywo" mark.
 - Workout story = slides (story.js workoutSlides): "Trening" (summary), "Wszystkie ćwiczenia" (body figure sized to the free space + every exercise, sets ×
   best set; past 12 two columns, up to 26), "Rekordy" (new value + what it beat). Swipe + pick like the report slides.
+- Review round (Dec 11 2026): max test with a light estimate on a barbell (20–30 kg) opened at/above the estimate →
+  opener = max(bar, 92%), warm-ups under it only; a miss never backs off below the empty bar. List slide also shows
+  time / sets / tonnage / records under the figure (user). Crawl of 20 routes PL + EN: no page errors, no Polish in EN;
+  full max-test run in the crawler OK.

@@ -196,10 +196,19 @@ export function workoutListSvg(D, { style = 'dark', accent = '#7346f5' } = {}) {
   const n = D.ex.length, two = n > 12
   const list = D.ex.slice(0, two ? 26 : 12), more = n - list.length, bottom = 1660 - (more ? 46 : 0)
   // the figure takes what the list leaves (rows ~70 px), between 1× and 2×
-  const want = (two ? Math.ceil(list.length / 2) : list.length) * 70 + 40
-  const k = Math.max(1, Math.min(2, (bottom - want - 570) / 240))
+  const want = (two ? Math.ceil(list.length / 2) : list.length) * 70 + 40 + 120
+  const k = Math.max(0.9, Math.min(2, (bottom - want - 570) / 240))
   bodyFig(out, c, D, 570, k)
-  const top = 570 + 240 * k + 40
+  // time, sets, tonnage, records in one compact row under the figure
+  const sy = 570 + 240 * k + 20, nums = [[D.minutes ? D.minutes + ' min' : '–', t('czas')], [D.sets, t('serie')], [D.vol ? fmtTon(D.vol) : '–', t('podniesione')], [D.records, t('rekordy')]]
+  const cw4 = (W - 160) / 4
+  out.push(`<rect x="60" y="${sy}" width="${W - 120}" height="96" rx="30" fill="${c.card}"/>`)
+  nums.forEach(([v, l], i) => {
+    const x = 80 + cw4 * i + cw4 / 2
+    out.push(`<text x="${x}" y="${sy + 46}" font-size="38" font-weight="800" fill="${c.text}" text-anchor="middle">${esc(v)}</text>`)
+    out.push(`<text x="${x}" y="${sy + 80}" font-size="22" font-weight="600" fill="${c.muted}" text-anchor="middle">${esc(l)}</text>`)
+  })
+  const top = sy + 96 + 46
   const txt = e => (e.n ? e.n + ' × ' : '') + e.best
   if (!two) {
     const rh = Math.min(84, (bottom - top - 20) / Math.max(1, list.length)), fs = Math.max(24, Math.min(38, rh * 0.5))
