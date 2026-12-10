@@ -19,6 +19,27 @@ export function originOf(s) {
   const edited = s?.finished && s.ended && s.updated > s.ended + EDIT_GRACE ? s.updated : null
   return { kind, made, ticks, edited }
 }
+/** a tick during a live workout also keeps what the app suggested for that set (`sw` / `sr`), or `own` when the app
+ *  suggested nothing (first time, own exercise, coach switched off): what the user lifted is then their own choice */
+export function stampSuggestion(s, x, si, sug, coachOn = true) {
+  delete x.sw; delete x.sr; delete x.own
+  if (!x.d || s.finished || kindOf(s) !== 'live' || x.t === 'w') return
+  const t = coachOn && sug?.kind !== 'first' && sug?.sets?.length ? sug.sets[Math.min(si, sug.sets.length - 1)] : null
+  if (t && t.w != null) { x.sw = t.w; if (t.r != null) x.sr = t.r } else x.own = true
+}
+/** per exercise: how the ticked sets compare with the suggestion → { over, under, same, own, sw, sr } */
+export function vsSuggestion(arr, assisted = false) {
+  const out = { over: 0, under: 0, same: 0, own: 0, sw: null, sr: null }
+  for (const x of arr || []) {
+    if (!x.d || x.t === 'w') continue
+    if (x.own) { out.own++; continue }
+    if (x.sw == null || x.w == null) continue
+    out.sw ??= x.sw; out.sr ??= x.sr ?? null
+    const d = assisted ? x.sw - x.w : x.w - x.sw
+    if (d > 1e-9) out.over++; else if (d < -1e-9) out.under++; else out.same++
+  }
+  return out
+}
 /** a tick during a live workout keeps its time; ticks while editing a finished workout don't (they are not live) */
 export function stampTick(s, x, now = Date.now()) {
   if (x.d && !s.finished && kindOf(s) === 'live') x.at = now

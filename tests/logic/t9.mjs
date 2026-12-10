@@ -28,7 +28,7 @@ function person(p) {
   plan.applyPlan(null)
   for (const k of Object.keys(weight.wstate.entries)) delete weight.wstate.entries[k]
   seed = p.seed || 7
-  const S = {}, seen = {}, lost = [], problems = [], monthly = {}
+  const S = {}, seen = {}, lost = [], LW = {}, problems = [], monthly = {}
   let date = p.from, id = 0, body = p.kg0 || 80, prevEarned = new Set(), lastWeek = null
   const visible = () => plan.visiblePlans()
   let rot = 0
@@ -80,12 +80,15 @@ function person(p) {
       const targets = sg?.sets || pre.map(x => ({ w: x.w ?? first, r: x.r ?? r.lo }))
       if (sg?.sets?.some(x => x.r > r.hi) && gearM.gearKind(g) !== 'db') problems.push(`above range ${g.key} ${r.lo}-${r.hi}: ${sg.short}`)
       if (targets.some(x => !(x.w >= 0))) problems.push(`bad weight ${g.key} ${JSON.stringify(targets)}`)
+      // weight jumps: an "up" suggestion never goes more than ~12,5 % + 2,5 kg, or one plan step (RDL 5 kg), above last time
+      if (sg?.kind === 'up' && sg.sets && LW[g.key]) { const mw = Math.max(...sg.sets.map(x => x.w || 0)); if (mw > Math.max(LW[g.key] * 1.125 + 2.5, LW[g.key] + plan.incOf(g)) + 1e-9) problems.push(`big jump ${g.key} ${LW[g.key]} → ${mw}`) }
       s.ex[g.key] = targets.map((t, k) => {
         const w = t.w ?? 20
         const can = Math.floor(30 * (S[g.key] * today / Math.max(1, w) - 1)) - (k >= 2 ? 1 : 0)
         return { w, r: Math.max(1, Math.min(can, t.r ?? r.lo)), d: true }
       })
       if (p.typo?.(id, g)) s.ex[g.key][0].w *= 10
+      LW[g.key] = p.typo?.(id, g) ? LW[g.key] : Math.max(...s.ex[g.key].map(x => x.w))
     }
     s.finished = true; s.updated = s.started + 3600e3
     

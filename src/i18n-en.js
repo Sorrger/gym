@@ -5,6 +5,8 @@
 const pl = (n, one, many) => (+n === 1 ? one : many)
 
 export const EN = {
+  "Bez sugestii apki – ciężar wybrany samodzielnie": "No suggestion from the app – weight chosen by you",
+  "Według sugestii apki": "As the app suggested",
   "Udostępniać można tylko treningi zapisane na żywo w apce.": "Only workouts logged live in the app can be shared.",
   "zapisany na żywo": "logged live",
   "WSZYSTKIE ĆWICZENIA": "ALL EXERCISES",
@@ -1831,6 +1833,8 @@ export const EN = {
 }
 
 export const PATTERNS = [
+  ["^Sugestia apki: (.+?) · (\\d+) (?:seria cięższa|serie cięższe|serii cięższych) – Twój wybór$", (a, n) => 'App suggested: ' + a + ' · ' + n + (n === '1' ? ' heavier set' : ' heavier sets') + ' – your choice'],
+  ["^Sugestia apki: (.+?) · (\\d+) (?:seria lżejsza|serie lżejsze|serii lżejszych)$", (a, n) => 'App suggested: ' + a + ' · ' + n + (n === '1' ? ' lighter set' : ' lighter sets')],
   ["^Zapisany na żywo w apce · serie (\\d+:\\d\\d)–(\\d+:\\d\\d)$", "Logged live in the app · sets $1–$2"],
   ["^Dopisany po treningu · (.+)$", "Added after the workout · $1"],
   ["^Zaimportowany z pliku · (.+)$", "Imported from a file · $1"],

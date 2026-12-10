@@ -55,6 +55,7 @@
               <span v-for="(x, i) in e.done" :key="i" class="set">{{ setText(x, e.unit) }}</span>
             </div>
             <div v-else class="sets skipped">pominięte</div>
+            <div v-if="e.vs" class="vs" :class="e.vs.cls">{{ e.vs.text }}</div>
           </div>
         </div>
 
@@ -75,7 +76,7 @@
 <script setup>
 import { shareText } from '../files'
 import { bestRecord, isWork } from '../recordRule'
-import { fmtW } from '../units'
+import { fmtW, wu } from '../units'
 import { rirLabel } from '../prefs'
 import { LOC, t } from '../i18n'
 import Ico from './Ico.vue'
@@ -85,7 +86,8 @@ import { IonPage, IonHeader, IonToolbar, IonContent, IonIcon, useIonRouter } fro
 import { createOutline, trashOutline, chevronBack, chevronForward, imageOutline, shareOutline, radioButtonOnOutline, timeOutline } from 'ionicons/icons'
 import StorySheet from './StorySheet.vue'
 import { workoutData, workoutText } from '../workoutShare'
-import { originOf } from '../origin'
+import { originOf, vsSuggestion } from '../origin'
+import { cnt } from '../plural'
 import { ask } from '../dialog'
 import { state, counts, fmtDate, sorted, remove, endOf, minutesOf, setEnded, iso } from '../store'
 import { PLAN, COLORS, UNITS, isAssisted, entriesOf, fmtNum, unitOfKey } from '../plan'
@@ -141,9 +143,19 @@ const exList = computed(() => {
     }
     // the exercise's chart: in this training, else in another one, else an exercise only added during workouts
     const ix = all.findIndex(x => x.key === g.key), other = ix >= 0 ? null : links.find(x => x.g.key === g.key)
-    return { ...g, done, pr, rec, diff, link: ix >= 0 ? s.value.day + '/' + ix : other ? other.d + '/' + other.i : null }
+    return { ...g, done, pr, rec, diff, vs: sugTxt(vsSuggestion(done, as), g), link: ix >= 0 ? s.value.day + '/' + ix : other ? other.d + '/' + other.i : null }
   })
 })
+// what the app suggested vs what was lifted (origin.js, recorded on each tick of a live workout)
+function sugTxt(v, g) {
+  const val = w => (g.unit === 'kg' ? fmtW(w) + ' ' + wu() : fmtNum(w) + ' ' + UNITS[g.unit].short)
+  const sug = v.sw != null ? 'Sugestia apki: ' + val(v.sw) + (g.unit === 'kg' && v.sr ? ' × ' + v.sr : '') : ''
+  if (v.over) return { cls: 'over', text: sug + ' · ' + cnt(v.over, 'seria cięższa', 'serie cięższe', 'serii cięższych') + ' – Twój wybór' }
+  if (v.own && !v.sw) return { cls: 'own', text: 'Bez sugestii apki – ciężar wybrany samodzielnie' }
+  if (v.same && !v.under) return { cls: 'ok', text: 'Według sugestii apki' }
+  if (v.under) return { cls: '', text: sug + ' · ' + cnt(v.under, 'seria lżejsza', 'serie lżejsze', 'serii lżejszych') }
+  return null
+}
 const prN = computed(() => exList.value.filter(e => e.pr).length)
 const muscles = computed(() => {
   const main = new Set(), help = new Set()
@@ -210,6 +222,10 @@ const fmtShortDay = computed(() => s.value ? new Date(s.value.date + 'T12:00').t
 .hero p { margin: 2px 0 0; color: var(--app-muted); font-size: 14px; }
 .hero .live { color: var(--c-ink, var(--c)); font-weight: 600; }
 .hero .dl { color: #0a84ff; font-weight: 600; }
+.vs { margin: 6px 0 0; font-size: 12.5px; color: var(--app-muted); }
+.vs.over, .vs.own { color: #c77700; }
+.ion-palette-dark .vs.over, .ion-palette-dark .vs.own { color: #ffb340; }
+.vs.ok { color: var(--app-ok); }
 .hero .org { display: flex; align-items: center; gap: 4px; font-size: 12.5px; }
 .hero .org ion-icon { flex: none; font-size: 14px; }
 .hero .org.live ion-icon { color: var(--app-ok); }

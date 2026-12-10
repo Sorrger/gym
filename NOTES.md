@@ -795,3 +795,12 @@ only legacyCleanup.js remains, it never asks for anything).
   opener = max(bar, 92%), warm-ups under it only; a miss never backs off below the empty bar. List slide also shows
   time / sets / tonnage / records under the figure (user). Crawl of 20 routes PL + EN: no page errors, no Polish in EN;
   full max-test run in the crawler OK.
+
+## Suggested vs lifted + weight-jump test (Dec 11 2026)
+User: keep in the data what the app suggested and what the user took (protection), own workouts = own responsibility,
+test weight jumps. Each tick of a live workout stores the coach's suggestion for that set (`sw`/`sr`), or `own: true`
+when there was none (first time, exercise without plan, coach off); warm-ups none (origin.js stampSuggestion). Workout
+page per exercise: "Według sugestii apki" / "Sugestia apki: 60 kg × 8 · 2 serie cięższe – Twój wybór" / "Bez sugestii
+apki – ciężar wybrany samodzielnie". t9 people simulations now also fail on any "up" suggestion above
+max(last × 1.125 + 2.5 kg, last + plan step). Honest limit: records live on the user's phone (editable backup) – real
+evidence needs server timestamps (future Firebase), told the user; no fake/backdated records.

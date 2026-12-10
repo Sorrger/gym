@@ -40,6 +40,9 @@ function cleanSet(x) {
   if (o.t != null && !['w', 'd', 'f'].includes(o.t)) delete o.t
   if (o.d != null) o.d = !!o.d
   if (o.at != null && num(o.at, 0, 1e14) === undefined) delete o.at
+  if (o.sw != null && num(o.sw, -1000, 5000) === undefined) delete o.sw
+  if (o.sr != null && num(o.sr, 0, 1000) === undefined) delete o.sr
+  if (o.own != null) o.own = !!o.own
   return o
 }
 /** one workout from outside → a safe copy, or null when it isn't a workout */

@@ -472,4 +472,23 @@ ok(i18n.tr('Postępy') === 'Postępy', 'Polish: text untouched')
   ok(sl[0].svg.includes('zapisany na żywo') && !St.workoutSvg({ ...D, live: false }).includes('zapisany na żywo'), 'workout story: live mark only for live workouts')
   ok(St.workoutSlides({ ...D, ex: D.ex.slice(0, 1), recs: [] }).length === 1, 'workout story: one exercise, no records = one slide')
 }
+
+// suggested vs lifted: recorded on each live tick; heavier than suggested = own choice; no suggestion = own
+{
+  const O = (await import('./b.mjs')).originM
+  const s = { how: 'live', finished: false }
+  const sug = { kind: 'up', sets: [{ w: 60, r: 8 }, { w: 60, r: 8 }] }
+  const a = { w: 70, r: 8, d: true }, b = { w: 60, r: 8, d: true }, c = { w: 55, r: 8, d: true }, w = { w: 40, r: 5, d: true, t: 'w' }
+  O.stampSuggestion(s, a, 0, sug); O.stampSuggestion(s, b, 1, sug); O.stampSuggestion(s, c, 5, sug); O.stampSuggestion(s, w, 0, sug)
+  ok(a.sw === 60 && a.sr === 8 && c.sw === 60 && !w.sw && !w.own, 'suggestion: kept per set (last one for extra sets), not for warm-ups')
+  const v = O.vsSuggestion([a, b, c, w])
+  ok(v.over === 1 && v.same === 1 && v.under === 1 && v.sw === 60, 'suggestion: one heavier, one as suggested, one lighter', v)
+  const own = { w: 50, r: 8, d: true }; O.stampSuggestion(s, own, 0, { kind: 'first' })
+  const off = { w: 50, r: 8, d: true }; O.stampSuggestion(s, off, 0, sug, false)
+  ok(own.own && off.own && !own.sw, 'suggestion: first time or coach off = own choice')
+  const lat = { w: 50, r: 8, d: true }; O.stampSuggestion({ how: 'later', finished: true }, lat, 0, sug)
+  ok(!lat.sw && !lat.own, 'suggestion: nothing recorded when typing a workout in later')
+  a.d = false; O.stampSuggestion(s, a, 0, null); ok(a.sw == null, 'suggestion: unticking clears it')
+  const as = O.vsSuggestion([{ w: 20, sw: 30, d: true }], true); ok(as.over === 1, 'suggestion: assisted – less help than suggested = harder')
+}
 globalThis.T2 = { n, fails }

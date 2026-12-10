@@ -46,6 +46,7 @@ await p.goto('http://localhost:4173/#/tabs/history'); await p.reload(); await p.
 await p.locator('.hist-list ion-item').first().click(); await p.waitForTimeout(1200)
 expect((await p.locator('.set').allInnerTexts()).filter(t => t.includes('zapas')).length === 3, 'workout summary shows the reserve of each set')
 { const o = await p.locator('.hero .org:visible').first().innerText(); expect(/Zapisany na żywo w apce · serie \d+:\d\d–\d+:\d\d/.test(o), 'live workout: origin line with tick times', o) }
+{ const vs = await p.locator('.exs .vs:visible').allInnerTexts(); expect(vs.length >= 1 && vs.every(t => /sugestii|Sugestia/.test(t)), 'suggested vs lifted shown per exercise', vs) }
 expect(await p.locator('.sh-share:visible').count(), 'old workout can be shared from the top bar')
 await p.locator('.sh-share:visible').click(); await p.waitForTimeout(2500)
 expect(await p.locator('.ss-pic img').count() >= 1, 'workout story opens from an old workout')

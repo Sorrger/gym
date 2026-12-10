@@ -214,7 +214,8 @@ import { prefs, rirTop, rirLabel, SET_TYPE_LABEL } from '../prefs'
 import { PLAN, FREE, COLORS, UNITS, DEF_REPS, groupsOf, fmtNum, fmtVal, targetOf, isAssisted, nameIn, exOf } from '../plan'
 import { cloud } from '../cloud'
 import { restFor } from '../rest'
-import { stampTick } from '../origin'
+import { stampTick, stampSuggestion } from '../origin'
+import { suggest } from '../coach'
 import { state, finishSession, remove, fmtShort, fmtDate, counts, dropEmptyManual, sorted } from '../store'
 
 const route = useRoute()
@@ -314,6 +315,7 @@ function toggle(g, si) {
   const x = sets(g.key)[si]
   x.d = !x.d
   stampTick(s.value, x)
+  stampSuggestion(s.value, x, si, x.d ? suggest(g, s.value) : null, prefs.coach !== 'off')
   if (!x.d) delete x.q
   touch()
   if (x.d && x.w != null && x.t !== 'w' && !s.value.deload) {
