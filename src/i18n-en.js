@@ -1677,6 +1677,7 @@ export const EN = {
   "Duży skok? Najpierw powtórzenia": "Big jump? Reps first",
   "Gdy następny ciężar to za dużo (np. hantle 8 → 10 kg), najpierw więcej powtórzeń": "When the next weight is too much (e.g. dumbbells 8 → 10 kg), more reps first",
   "Apka liczy, czy po skoku zrobisz jeszcze dół zakresu. Jeśli nie – dokładasz powtórzenia ponad zakres (maks. 30), aż skok będzie bezpieczny.": "The app checks whether you'd still reach the bottom of the range after the jump. If not, you add reps above the range (max 30) until the jump is safe.",
+  "Automatyczna kopia przestanie działać. Kopia na GitHubie zostaje, treningi w telefonie też.": "Automatic backup stops. The backup on GitHub stays, and so do the workouts on your phone.",
   "Najpierw więcej powtórzeń": "More reps first",
   "Powrót po chorobie": "Back after an illness",
   "Po chorobie organizm jeszcze się regeneruje – jeden lżejszy trening, potem normalnie. Jeśli w ostatnich dniach była gorączka, odpuść jeszcze dzień lub dwa.": "After an illness the body is still recovering – one lighter workout, then as usual. If you had a fever in the last few days, wait another day or two.",
@@ -1738,7 +1739,16 @@ export const EN = {
   "Przy zerwaniu, operacji albo silnym bólu ciężary ustala lekarz lub fizjoterapeuta.": "After a tear, surgery or strong pain, a doctor or physiotherapist sets the weights.",
   "Po powrocie ćwiczenia na tę partię wracają od razu do normy.": "After the break, exercises for this part go straight back to normal.",
   "Ból w trakcie do 3/10, który mija do rana, jest w porządku.": "Pain up to 3/10 during the workout that is gone by the next morning is fine.",
+  "Data i waga, np. „29.10 108,0”. Każdy pomiar w nowej linii albo po średniku. Ten sam dzień nadpisze stary pomiar.": "Date and weight, e.g. “29.10 108.0”. One weigh-in per line or after a semicolon. The same day replaces the old weigh-in.",
+  "Data zdjęć": "Photo date",
   "Jeśli coś boli mocniej albo ból nie mija do rana, zaznacz „Bolało” – zostaniesz na tym kroku, a gdy zaboli znowu, wrócisz krok niżej.": "If it hurts more or the pain isn’t gone by the next morning, tap “It hurt” – you stay on this step, and if it hurts again you go one step back.",
+  "Masz otwarty trening tego planu. Zaliczone serie zostaną, ale ćwiczenia usunięte z planu znikną z ekranu treningu.": "You have a workout of this plan open. Ticked sets stay, but exercises removed from the plan disappear from the workout screen.",
+  "Podpowiedzi, zapas, krok ciężaru, zejście i lżejszy tydzień wrócą do ustawień startowych. Treningi zostają.": "Suggestions, reps in reserve, weight step, drop and light week go back to the starting settings. Workouts stay.",
+  "Ukryj podsumowanie tygodnia": "Hide the weekly summary",
+  "w toku": "in progress",
+  "Wrócą treningi, ćwiczenia, zamienniki i dni z apki. Twoje dodatkowe treningi znikną z planu, ale zrobione treningi zostają w historii.": "The app's workouts, exercises, swaps and days come back. Your extra workouts leave the plan, but finished workouts stay in your history.",
+  "Za chwilę otworzę edytor planu – zacznij od planu podstawowego i zmień, co chcesz.": "I'll open the plan editor in a moment – start from the basic plan and change what you like.",
+  "Zrób to, co jest wolne. Każde ćwiczenie ma swoją historię i swoje podpowiedzi ciężaru.": "Do whichever is free. Each exercise has its own history and its own weight suggestions.",
 }
 
 export const PATTERNS = [
@@ -1806,6 +1816,7 @@ export const PATTERNS = [
   ["^Pominąć (.+)\\?$", "Skip $1?"],
   ["^(.+) nie będzie już podpowiadany w tym tygodniu – apka przejdzie do następnego treningu\\. Ciężary, postępy i seria zostają bez zmian; za tydzień (.+) wraca jak zwykle\\.$", "$1 won't be suggested this week any more – the app moves to the next workout. Weights, progress and the streak stay the same; next week $2 is back as usual."],
   ["^Bez planu: dodajesz ćwiczenia na bieżąco, a ciężary i podpowiedzi biorą się z historii każdego ćwiczenia\\.(.*)$", "No plan: you add exercises as you go, weights and hints come from each exercise's history.$1"],
+  ["^Pojawią się po pierwszym treningu (.+)\\.$", "They appear after the first $1 workout."],
   ["^(\\d+) (?:odznak|odznaki|odznaka) · liczone tylko z Twoich treningów$", "$1 badges · counted only from your own workouts"],
   ["^(\\d+) odznak[ai]?$", "$1 badges"],
   ["^ostatnia: (.+)$", "latest: $1"],

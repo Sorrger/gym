@@ -17,7 +17,7 @@ Short version, loaded every session. **Details, history and the reasons behind e
 - Pages stuck on an old build: `gh api -X POST repos/Sorrger/gym/pages/builds`.
 
 ## Check (cheap on tokens, still everything)
-- `npm test` – logic tests (~620, 5 s). Prints only failures + "n/n passed" (`VERBOSE=1` for all).
+- `npm test` – logic tests (~1500, 6 s; t11 = English for every UI text). Prints only failures + "n/n passed" (`VERBOSE=1` for all).
 - `npm run build` then `npm run e2e` – Playwright suites, 4 at once (`E2E_JOBS`), ~6 min. Prints one line per suite, full output only for a failing one. `npm run e2e -- free comeback` = only those. System Chrome: `CHROME=/usr/bin/google-chrome`.
 - `npm run check` = lint + typecheck + logic + build + e2e.
 - Read only FAIL lines. Re-run a single failing suite before digging. Known harmless: Ionic "ionPageElement" race (filtered).

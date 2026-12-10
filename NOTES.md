@@ -264,7 +264,7 @@ Vite + Vue 3 + Ionic Vue 9 (mode `ios`), vue-router hash history, idb-keyval (In
 - Code comments: English, only what the code doesn't say itself; no dates / "user asked" / history (that lives here).
 - Tooling: ESLint (`eslint.config.js`, `npm run lint`), logic tests `npm test` (212), e2e `npm run e2e` (see tests/README.md), CI runs all of it. Screenshots never go into the repo (`/*.png` ignored).
 - Type checking: `npm run typecheck` (vue-tsc over the JS + Vue files, `checkJs`, not strict; data shapes in `src/types.d.ts` – Training, Session, SetRow). Code stays JS; add JSDoc types where the checker can't guess. CI runs it.
-- Languages: `LANGS` in src/i18n.js (code → name, locale, dictionary). A new language = one file like i18n-en.js + one line there; the pickers (Settings, first start) list LANGS. The DOM translation stays (Polish text = key); switching to vue-i18n keys was judged not worth the risk while it works.
+- Languages: `LANGS` in src/i18n.js (code → name, locale, dictionary). A new language = one file like i18n-en.js + one line there; the pickers (Settings, first start) list LANGS. The DOM translation stays (Polish text = key, gettext style); switching to vue-i18n keys was judged not worth the risk while it works – re-checked Dec 10 2026, see "English coverage test".
 
 ## Ready for a database? (review Nov 25 2026)
 Done so the switch stays small:
@@ -696,3 +696,9 @@ splash (Capacitor splash-screen, Android 12+ shows the icon anyway).
 - Centre tab has aria-label "Trening"; streak tile has an sr-only button (`.sr-only` in theme.css).
 - e2e `a11y`: axe-core (devDependency, injected with bypassCSP) on 9 screens – no unnamed buttons/links/images, no nested controls, valid aria; contrast allowed ≤3 nodes outside the allow-list (faint future days, plan-filled buttons). Plus text size scaling persists.
 - Left on purpose: user-scalable=no (iOS ignores it), Ionic's own scroll region focus.
+
+## English coverage test (Dec 10 2026, user picked "translation keys before the stores")
+- Decision: keep Polish text as the key (gettext style) instead of moving ~2100 strings in ~60 screens to vue-i18n ids – same result for the stores, far less regression risk. What the switch would have bought (no silent Polish leftovers) now comes from a test.
+- `tests/logic/i18nScan.mjs` collects every fixed UI text: template text (text + {{ }} runs = one page text node, {{ }} = \u0001), placeholder/aria-label/title/label/header attributes, `t('…')` literals anywhere in src, and whole literals in views code for title/message/text/hint/… fields, `return '…'`, toast()/emit('msg'). `t11.mjs` checks each translates fully (no Polish letters left; {{ }} tried with sample values). Allowed same-in-English: SAME set in t11.
+- It found 10 real gaps (e.g. "Przywrócić plan podstawowy?" message, "Odłączyć GitHub?" message, welcome end text, weight import hint, settings reset, superset hint) – fixed.
+- Text glued together in code ('a ' + x + ' b') isn't scanned – patterns + `tests/e2e/crawl.mjs` cover it. Text that leaves the page (notifications, widgets, share text, mail) must go through `t()` – then the scan sees it.
