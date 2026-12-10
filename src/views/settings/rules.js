@@ -16,6 +16,7 @@ export const TOGGLES = [
   { k: 'rir', t: 'Zapas powtórzeń', d: 'Po serii zaznaczasz, ile powtórzeń jeszcze by weszło', i: batteryHalfOutline, c: '#34c759' },
   { k: 'autoNext', t: 'Przejdź dalej sam', d: 'Po ostatniej serii apka sama otwiera następne ćwiczenie', i: playForwardOutline, c: '#0a84ff' },
   { k: 'restTimer', t: 'Minutnik przerwy', d: 'Odlicza przerwę po odhaczeniu serii', i: timerOutline, c: '#30b0c7' },
+  { k: 'restAuto', t: 'Przerwa według ćwiczenia', d: 'Dłuższa przy wielostawowych i ciężkich seriach, krótsza przy izolacjach', i: timerOutline, c: '#30b0c7' },
   { k: 'warmup', t: 'Rozgrzewka przy sztandze', d: 'Serie rozgrzewkowe przed pierwszą serią', i: flameOutline, c: '#ff3b30' },
   { k: 'plates', t: 'Talerze na stronę', d: 'Co założyć na każdą stronę gryfu', i: discOutline, c: '#8e8e93' },
   { k: 'setTypes', t: 'Rodzaje serii', d: 'Rozgrzewkowa, drop set (od razu lżej, bez przerwy), do upadku – dotknij numer serii', i: layersOutline, c: '#5856d6' },
@@ -36,13 +37,15 @@ export const COMEBACK_PACE = [
   { v: 'normal', t: 'Normalnie', s: 'Jak w badaniach', d: 'Przerwa 2–4 tygodnie: 90% → 100%. Do 8 tygodni: od 80% przez 3 treningi. Do 4 miesięcy: od 70% przez 4. Do 8 miesięcy: od 60% przez 5. Dłużej: od 50–55% przez 6 i kończy na 80–90% (część siły uciekła). Krótszy niż zwykle odstęp między treningami nie jest przerwą. Kontuzja lekka 80%, średnia 60%, poważna 50%.' },
   { v: 'fast', t: 'Szybko', s: 'Krócej i od cięższego', d: 'Zaczyna ok. 10% ciężej i o jeden trening krócej. Krótka przerwa (2–4 tyg.) w ogóle bez lżejszych treningów.' }]
 export const COMEBACK_GAP = { k: 'comebackGap', t: 'Przerwa od', d: 'Tyle dni bez żadnego treningu', min: 7, max: 42, step: 7, fmt: v => v + ' dni' }
+export const REST_MULTI = { k: 'restMulti', t: 'Wielostawowe', d: 'Wyciskania, przysiady, wiosła, martwe; ciężkie serie (do 6 powt.) +30 s', min: 60, max: 300, step: 15, fmt: v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') }
+export const REST_ISO = { k: 'restIso', t: 'Izolowane', d: 'Uginania, prostowania, unoszenia, rozpiętki, łydki', min: 45, max: 240, step: 15, fmt: v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') }
 export const REST = { k: 'restSec', t: 'Czas przerwy', d: 'W trakcie zmienisz o −15 / +15 s', min: 30, max: 300, step: 15, fmt: v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') }
 export const GOALS = [
   { v: 'cut', t: 'Redukcja', d: 'Powoli w dół: 0,2–0,7 % wagi na tydzień, mięśnie zostają.' },
   { v: 'maintain', t: 'Utrzymanie', d: 'Waga stabilna: zmiana do ±0,25 % na tydzień.' },
   { v: 'bulk', t: 'Masa', d: 'Powoli w górę: mała nadwyżka, ok. 100–300 kcal dziennie (do ok. 0,35 % wagi na tydzień), mało tłuszczu.' }]
 // preferences that "Przywróć domyślne zasady treningu" resets (look, language, weight goal stay)
-export const RULES = ['rirUp', 'repsGain', 'stepKg', 'failN', 'dropPct', 'deloadEvery', 'deloadPct', 'deloadHalf', 'coach', 'live', 'rir', 'warmup', 'plates', 'autoNext', 'deload', 'restTimer', 'restSec', 'setTypes', 'bigJump', 'goalCoach', 'comeback', 'comebackPace', 'comebackAuto', 'comebackGap']
+export const RULES = ['rirUp', 'repsGain', 'stepKg', 'failN', 'dropPct', 'deloadEvery', 'deloadPct', 'deloadHalf', 'coach', 'live', 'rir', 'warmup', 'plates', 'autoNext', 'deload', 'restTimer', 'restSec', 'restAuto', 'restMulti', 'restIso', 'setTypes', 'bigJump', 'goalCoach', 'comeback', 'comebackPace', 'comebackAuto', 'comebackGap']
 export const rulesDefault = () => RULES.every(k => prefs[k] === DEFAULT_PREFS[k])
 export const resetRules = () => RULES.forEach(k => setPref(k, DEFAULT_PREFS[k]))
 

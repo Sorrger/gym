@@ -12,6 +12,8 @@ await p.locator('.tb-trash:visible').click(); await p.waitForTimeout(500); await
 await p.goto('http://localhost:4173/#/settings/details'); await p.reload(); await p.waitForTimeout(1500)
 for (const t of ['Minutnik przerwy', 'Rodzaje serii']) await p.locator('.toggles button.row', { hasText: t }).click()
 await p.waitForTimeout(300)
+// one rest for every exercise (the per-exercise rest is covered by restby.mjs)
+await p.locator('.toggles button.row', { hasText: 'Przerwa według ćwiczenia' }).click(); await p.waitForTimeout(300)
 const rr = p.locator('.row.every', { hasText: 'Czas przerwy' }); await rr.locator('button[aria-label="Mniej"]').click(); await rr.locator('button[aria-label="Mniej"]').click()
 expect(await rr.locator('b.num, .stepper b').last().innerText() === '1:30', 'rest time set to 1:30')
 await startW()

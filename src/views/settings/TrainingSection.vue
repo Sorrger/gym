@@ -20,7 +20,11 @@
     <div class="ios-group toggles icons">
       <SwitchRow v-bind="toggle('autoNext')" />
       <SwitchRow v-bind="toggle('restTimer')" />
-      <StepRow v-if="prefs.restTimer" class="nested" :item="REST" />
+      <template v-if="prefs.restTimer">
+        <SwitchRow class="nested" v-bind="toggle('restAuto')" />
+        <template v-if="prefs.restAuto !== false"><StepRow class="nested" :item="REST_MULTI" /><StepRow class="nested" :item="REST_ISO" /></template>
+        <StepRow v-else class="nested" :item="REST" />
+      </template>
       <SwitchRow v-bind="toggle('warmup')" />
       <SwitchRow v-bind="toggle('plates')" />
       <div v-if="prefs.plates" class="row nested pp-row"><PlatesPick /></div>
@@ -80,7 +84,7 @@ import { chevronForward, trendingUpOutline, barbellOutline } from 'ionicons/icon
 import { prefs } from '../../prefs'
 import { setPref } from '../../account'
 import { ask } from '../../dialog'
-import { PRESETS, COACH, COMEBACK_PACE, COMEBACK_GAP, REST, DELOAD_NUMS, NUMS, toggle, modeOf, applyPreset, rulesDefault, resetRules } from './rules'
+import { PRESETS, COACH, COMEBACK_PACE, COMEBACK_GAP, REST, REST_MULTI, REST_ISO, DELOAD_NUMS, NUMS, toggle, modeOf, applyPreset, rulesDefault, resetRules } from './rules'
 import ChoiceRows from './ChoiceRows.vue'
 import SwitchRow from './SwitchRow.vue'
 import StepRow from './StepRow.vue'

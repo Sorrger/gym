@@ -212,6 +212,7 @@ import { checkmark, trashOutline, createOutline, timeOutline, chevronBack, chevr
 import { prefs, rirTop, rirLabel, SET_TYPE_LABEL } from '../prefs'
 import { PLAN, FREE, COLORS, UNITS, DEF_REPS, groupsOf, fmtNum, fmtVal, targetOf, isAssisted, nameIn, exOf } from '../plan'
 import { cloud } from '../cloud'
+import { restFor } from '../rest'
 import { state, finishSession, remove, fmtShort, fmtDate, counts, dropEmptyManual, sorted } from '../store'
 
 const route = useRoute()
@@ -329,7 +330,7 @@ function toggle(g, si) {
   const p = x.d ? partner.value : null, pOpen = p != null && hasOpen(p)
   if (x.d && pOpen) { clearTimeout(nextT); const at = idx.value; nextT = setTimeout(() => { if (idx.value === at && !summary.value) go(p) }, wait) }
   else if (x.d) autoNext(wait)
-  if (x.d && prefs.restTimer && g.unit !== 's' && c.value.n < c.value.t && !(pOpen && idx.value < p)) { unlockAudio(); rest.start() }
+  if (x.d && prefs.restTimer && g.unit !== 's' && c.value.n < c.value.t && !(pOpen && idx.value < p)) { unlockAudio(); rest.start(restFor(g)) }
   if (!x.d) rest.stop()
 }
 let nextT = 0

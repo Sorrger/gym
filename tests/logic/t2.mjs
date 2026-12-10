@@ -351,4 +351,16 @@ ok(i18n.tr('Postępy') === 'Postępy', 'Polish: text untouched')
   ok(!missing.length, 'animations: every phase label has an English text', missing)
 }
 
+// rest per exercise: compound longer, heavy compound longer still, isolation shorter; fixed mode = one value
+{
+  const { isCompound, restFor } = (await import('./b.mjs')).rest, prefs = prefsM.prefs
+  const keep = { a: prefs.restAuto, m: prefs.restMulti, i: prefs.restIso, s: prefs.restSec }
+  prefs.restAuto = true; prefs.restMulti = 150; prefs.restIso = 120; prefs.restSec = 90
+  ok(isCompound('Wyciskanie sztangi na ławce płaskiej') && isCompound('Martwy ciąg rumuński') && isCompound('Przysiad Zerchera') && isCompound('Wiosłowanie hantlem jednorącz z podparciem'), 'compound: presses, RDL, squats, rows')
+  ok(!isCompound('Unoszenie hantli bokiem') && !isCompound('Rozpiętki na bramie z dołu do góry') && !isCompound('Prostowanie nóg na maszynie') && !isCompound('Uginanie ramion z hantlami na ławce skośnej') && !isCompound('Wspięcia na palce stojąc'), 'isolation: raises, flyes, extensions, curls, calves')
+  ok(restFor({ name: 'Wyciskanie sztangi na ławce płaskiej', target: '3 × 8-10' }) === 150 && restFor({ name: 'Wyciskanie sztangi na ławce płaskiej', target: '3 × 4-6' }) === 180 && restFor({ name: 'Unoszenie hantli bokiem', target: '3 × 4-6' }) === 120, 'rest: compound 2:30, heavy compound 3:00, isolation 2:00')
+  prefs.restAuto = false
+  ok(restFor({ name: 'Wyciskanie sztangi na ławce płaskiej', target: '3 × 4-6' }) === 90, 'one rest for all when per-exercise rest is off')
+  Object.assign(prefs, { restAuto: keep.a, restMulti: keep.m, restIso: keep.i, restSec: keep.s })
+}
 globalThis.T2 = { n, fails }

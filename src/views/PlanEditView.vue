@@ -76,6 +76,11 @@
           </template>
         </div>
 
+        <!-- one training, one muscle: above ~11 sets (main 1, helping ½) research finds no extra growth (Remmert 2025) -->
+        <div v-if="tooMany.length" class="card many">
+          <b>Dużo serii na jeden mięsień</b>
+          <p>{{ tooMany.map(m => MUSCLE_NAMES[m.id] + ' ' + fmtSets(m.n)).join(', ') }} serii na tym treningu. Powyżej ok. 11 serii na mięsień w jednym treningu badania nie widzą już większego wzrostu – część lepiej przenieść na inny dzień.</p>
+        </div>
         <button class="add press" @click="addEx(); openPicker(list[list.length - 1], 'new')"><ion-icon :icon="add" /> Dodaj ćwiczenie</button>
         <button v-if="isCustom && DEFAULT_PLAN[day]" class="reset press" @click="reset">Przywróć wersję podstawową „{{ DEFAULT_PLAN[day].name }}”</button>
         <button v-if="!isNew" class="reset press" @click="removePlan">Usuń ten trening</button>
@@ -149,6 +154,14 @@ function toRow(ex) {
   const rest = String(target || '').replace(/^\s*\d+(?:-\d+)?\s*×\s*\d+(?:\s*-\s*\d+)?\s*s?/, '') // e.g. " / stronę"
   return { id: ++uid, exid: idOf(nm), alts: [...altOf(nm)], altNew: '', name: nm, orig: nm, tag, sets: nSets(target || '3'), lo: r.lo, hi: r.hi, unit: typeof parts === 'string' ? parts : 'kg', rest, m: musOf(nm), mTouched: false, open: !MUSCLES[nm] }
 }
+// sets per muscle in this training (main = 1, helping = ½), muscles over PER_SESSION
+const PER_SESSION = 11
+const tooMany = computed(() => {
+  const by = {}
+  for (const e of list.value) if (!e.special) for (const [id, v] of Object.entries(e.m || {})) if (v) by[id] = (by[id] || 0) + (e.sets || 0) * (v === 1 ? 1 : 0.5)
+  return Object.entries(by).filter(([, n]) => n > PER_SESSION).map(([id, n]) => ({ id, n })).sort((a, b) => b.n - a.n)
+})
+const fmtSets = n => String(Math.round(n * 2) / 2).replace('.', ',')
 const name = ref(plan?.name || ''), note = ref(plan?.note || '')
 /** @type {import('vue').Ref<any[]>} */
 const list = ref(plan ? plan.ex.map(toRow) : [])
@@ -289,6 +302,9 @@ function cancel() { if (router.canGoBack()) router.back(); else router.navigate(
 </script>
 
 <style scoped>
+.many { margin: 0 16px 12px; padding: 12px 14px; border-left: 3px solid #ff9500; }
+.many b { font-size: 15px; color: #ff9500; }
+.many p { margin: 3px 0 0; font-size: 13.5px; color: var(--app-muted); line-height: 1.4; }
 .sh-header ion-toolbar { --background: var(--app-bg); --border-width: 0 !important; --min-height: 56px; }
 .sh-header::after { display: none; }
 .sh-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 6px 14px; }

@@ -40,7 +40,10 @@ export const DEFAULT_PREFS = {
   gyms: [],         // saved gyms [{ id, name, gear: { plateSet, barKg, …, machines } }]; the active one's gear lives in the keys above
   gymId: '',        // active gym (id from gyms)     // step for every other machine / cable (kg), null = any
   restTimer: false, // rest timer starts by itself after a ticked set
-  restSec: 120,     // … this long
+  restSec: 120,     // … this long (one rest for every exercise when restAuto is off)
+  restAuto: true,   // rest per exercise: multi-joint restMulti (+30 s for heavy sets ≤ 6 reps), isolation restIso (src/rest.js)
+  restMulti: 150,
+  restIso: 120,
   weightOn: true,   // body weight tracking (tile on Start, Waga page links); off = hidden everywhere
   // Ustawienia → Funkcje: parts of the app that can be hidden (data stays, only the screens go)
   kcalOn: true,     // calories card on the Waga page
