@@ -47,7 +47,7 @@
               <small>{{ p.d }}</small>
             </button>
           </div>
-          <p v-else-if="step.kind === 'start'" class="legal">Apka nie zastępuje lekarza ani trenera – przy bólu przerwij ćwiczenie. Zaczynając, potwierdzasz, że masz co najmniej 16 lat, i akceptujesz
+          <p v-else-if="step.kind === 'start'" class="legal">Apka nie zastępuje lekarza ani trenera – przy bólu przerwij ćwiczenie, trenujesz na własne ryzyko. Zaczynając, potwierdzasz, że masz co najmniej 16 lat, i akceptujesz
             <a href="#/legal/terms">Regulamin</a> i <a href="#/legal/privacy">Politykę prywatności</a>.</p>
         </div>
 

@@ -36,6 +36,7 @@
 
         <div class="ios-group edit-g">
           <button class="row press" @click="router.push('/plans')"><ion-icon :icon="createOutline" class="ri" /><div class="grow"><b>Edytuj plan</b><span>zmień treningi i ćwiczenia albo dodaj nowe</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
+          <button class="row press t-max" @click="router.push('/maxtest')"><ion-icon :icon="trophyOutline" class="ri" /><div class="grow"><b>Test maksów</b><span>{{ maxOpen ? 'test w toku – dokończ' : 'sprawdź max na 1 powtórzenie – rozgrzewka i próby rozpisane' }}</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
           <button class="row press" @click="addDoneDialog(router)"><ion-icon :icon="addCircleOutline" class="ri" /><div class="grow"><b>Dodaj zrobiony trening</b><span>{{ gw('zapomniałeś zapisać? wpisz serie albo tylko zaznacz dzień', 'zapomniałaś zapisać? wpisz serie albo tylko zaznacz dzień') }}</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
           <button class="row press t-pause" @click="pauseTap"><ion-icon :icon="pauseNow ? snowOutline : medkitOutline" class="ri" /><div class="grow"><b>{{ pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja' }}</b><span>{{ pauseNow ? (pauseNow.to ? 'trwa do ' + fmtShort(pauseNow.to) : 'trwa do odwołania') + ' · seria stoi' : 'kontuzja, choroba, wyjazd – seria stoi, powrót lżej' }}</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
         </div>
@@ -53,7 +54,7 @@ import { gw } from '../account'
 import { computed, ref } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter } from '@ionic/vue'
 import { t } from '../i18n'
-import { createOutline, addCircleOutline, chevronForward, checkmark, medkitOutline, snowOutline, pauseCircleOutline } from 'ionicons/icons'
+import { createOutline, addCircleOutline, chevronForward, checkmark, medkitOutline, snowOutline, pauseCircleOutline, trophyOutline } from 'ionicons/icons'
 import PauseSheet from './PauseSheet.vue'
 import { currentPause, endPause } from '../pause'
 import { prefs } from '../prefs'
@@ -65,6 +66,8 @@ import { state, activeSession, suggestion, counts, iso, fmtShort } from '../stor
 
 import { useScrolled } from '../useScrolled'
 import BodyMap from './BodyMap.vue'
+import { openTest, mxstate } from '../maxtest'
+const maxOpen = computed(() => { void mxstate.entries; return !!openTest() })
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
 const NAMES = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb']

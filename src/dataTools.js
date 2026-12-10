@@ -4,6 +4,7 @@ import { trashOutline } from 'ionicons/icons'
 import { state, iso } from './store'
 import { wstate } from './weight'
 import { measuresData } from './measures'
+import { maxtestsData } from './maxtest'
 import { planData } from './customPlan'
 import { accountData } from './account'
 import { cloud } from './cloud'
@@ -11,7 +12,7 @@ import { ask } from './dialog'
 
 // one JSON file with everything: workouts, weights, measurements, own plan, account + settings
 // → 'shared' | 'downloaded' | 'cancel'; remembers the day for the "last backup" hint
-const allData = async () => ({ app: 'silownia', v: 2, exported: new Date().toISOString(), sessions: state.sessions, deleted: state.deleted, weights: wstate.entries, measures: measuresData(), plan: await planData(), profile: accountData() })
+const allData = async () => ({ app: 'silownia', v: 2, exported: new Date().toISOString(), sessions: state.sessions, deleted: state.deleted, weights: wstate.entries, measures: measuresData(), maxtests: maxtestsData(), plan: await planData(), profile: accountData() })
 export async function exportAll() {
   const json = JSON.stringify(await allData(), null, 1)
   const name = 'silownia-' + iso(new Date()) + '.json'

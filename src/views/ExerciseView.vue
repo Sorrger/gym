@@ -26,6 +26,7 @@
         <div class="bs-row">
           <div><b class="num">{{ bestSet.main }}</b><span>{{ fmtShort(bestSet.date) }}</span></div>
           <div v-if="bestSet.e1"><b class="num">{{ bestSet.e1 }}</b><span>szacunkowo na 1 powtórzenie</span></div>
+          <div v-if="tested" class="tested"><b class="num">{{ fmtW(tested.last.kg) }}</b><span>test maksów {{ fmtShort(tested.last.date) }}</span></div>
         </div>
       </div>
 
@@ -62,7 +63,8 @@ import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBa
 import { Chart, LineController, LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip } from 'chart.js'
 import { PLAN, FREE, COLORS, UNITS, entriesOf, fmtNum, isAssisted } from '../plan'
 import { extraGroups } from '../stats'
-import { toU } from '../units'
+import { toU, fmtW } from '../units'
+import { maxBoard } from '../maxtest'
 import { state, sorted, fmtDate, fmtShort } from '../store'
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip)
@@ -76,6 +78,7 @@ const plan = computed(() => PLAN[day.value])
 // day −1 = an exercise only ever added during workouts (stats.js extraGroups)
 const entry = computed(() => { void state.sessions; return plan.value ? (day.value === FREE ? extraGroups()[i.value] : entriesOf(day.value, 'all')[i.value]) || null : null })
 const name = computed(() => entry.value?.key)
+const tested = computed(() => maxBoard.value[name.value] || null) // real 1RM from a max test (kept apart from workouts)
 const target = computed(() => entry.value?.target)
 const unit = computed(() => entry.value?.unit || 'kg')
 const color = computed(() => COLORS[plan.value?.key] || '#2f4bd8')

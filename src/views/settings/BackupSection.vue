@@ -160,6 +160,7 @@ function importData(e) {
       const n = mergeSessions(d.sessions, d.deleted)
       const w = d.weights ? importWeights(d.weights) : 0
       const mz = d.measures ? importMeasures(d.measures) : 0
+      if (d.maxtests) (await import('../../maxtest')).importMaxtests(d.maxtests)
       if (d.profile) importAccount(d.profile)
       if (d.plan && await importPlan(d.plan)) setTimeout(() => location.reload(), 1500)
       say('Wczytano ' + cnt(n, 'trening', 'treningi', 'treningów') + (w ? ' i ' + cnt(w, 'pomiar', 'pomiary', 'pomiarów') + ' wagi' : '') + (mz ? ' i ' + cnt(mz, 'pomiar', 'pomiary', 'pomiarów') + ' obwodów' : '') + (photos ? ' i ' + cnt(photos, 'zdjęcie', 'zdjęcia', 'zdjęć') : ''))

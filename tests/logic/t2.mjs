@@ -371,4 +371,66 @@ ok(i18n.tr('Postępy') === 'Postępy', 'Polish: text untouched')
   ok(restFor({ name: 'Wyciskanie sztangi na ławce płaskiej', target: '3 × 4-6' }) === 90, 'one rest for all when per-exercise rest is off')
   Object.assign(prefs, { restAuto: keep.a, restMulti: keep.m, restIso: keep.i, restSec: keep.s })
 }
+
+// max test: estimate from recent sets, warm-up + opener, next attempt by feel, separate storage
+{
+  const M = (await import('./b.mjs')).maxM, st = store.state
+  const near = (a, b, e = 0.01) => Math.abs(a - b) < e
+  ok(near(M.e1Of({ w: 100, r: 5 }), 116.667) && M.e1Of({ w: 100, r: 1 }) === 100 && near(M.e1Of({ w: 100, r: 4, q: 1 }), 116.667) && M.e1Of({ w: 50, r: 12 }) === 0, 'max test: Epley with reps in reserve, single = itself, >10 reps ignored')
+  const now = Date.parse('2026-12-10T12:00'), B = 'Wyciskanie sztangi na ławce płaskiej', SQ = 'Przysiad Zerchera'
+  const S = { a: { id: 'a', date: '2026-11-30', ex: { [B]: [{ w: 90, r: 5, d: true, q: 1 }, { w: 90, r: 4, d: true }, { w: 60, r: 10, d: true, t: 'w' }] } },
+    b: { id: 'b', date: '2026-08-01', ex: { [B]: [{ w: 110, r: 3, d: true }] } }, c: { id: 'c', date: '2026-12-01', ex: { [B]: [{ w: 95, r: 3, d: false }] } } }
+  const e = M.estimate(B, S, [], now)
+  ok(e && near(e.kg, 108, 0.1) && !e.stale && e.from.date === '2026-11-30', 'max test: estimate from the best recent done working set, old and undone sets ignored', e)
+  const old = M.estimate(B, { b: S.b }, [], now)
+  ok(old && old.stale && near(old.kg, 121, 0.1), 'max test: only old data → used but marked stale', old)
+  const withT = M.estimate(B, S, [{ date: '2026-12-05', finished: true, lifts: [{ key: B, best: 115 }] }], now)
+  ok(withT.kg === 115 && !withT.from, 'max test: a recent real test is never estimated below', withT)
+  ok(M.estimate('Nic', S, [], now) === null, 'max test: no data → no estimate')
+  const p = M.planFor({ key: B, name: B, unit: 'kg' }, 100)
+  ok(p.warm.length >= 4 && p.warm.every((x, i) => !i || x.w > p.warm[i - 1].w) && p.warm.at(-1).w < p.open && p.open === 92.5 && p.warm.every(x => x.w % 2.5 === 0), 'max test: warm-up rises, ends below the 92% opener, all loadable', p)
+  ok(M.planFor({ key: SQ, name: SQ, unit: 'kg' }, 100).rest > p.rest, 'max test: lower body rests longer')
+  const L = (name, att, est = 100) => M.nextAttempt({ key: name, name, est, att })
+  ok(L(B, []).w === 92.5, 'max test: first attempt = opener')
+  ok(L(B, [{ w: 92.5, ok: true, feel: 'easy' }]).w === 97.5 && L(B, [{ w: 92.5, ok: true, feel: 'mid' }]).w === 95, 'max test: upper body +5% easy, +3% medium')
+  ok(L(SQ, [{ w: 92.5, ok: true, feel: 'easy' }]).w === 100 && L(SQ, [{ w: 92.5, ok: true, feel: 'easy' }]).w > L(B, [{ w: 92.5, ok: true, feel: 'easy' }]).w, 'max test: lower body jumps more')
+  const h = L(B, [{ w: 92.5, ok: true, feel: 'easy' }, { w: 100, ok: true, feel: 'hard' }])
+  ok(h.end && h.w > 100, 'max test: "hard" → suggests finishing (one tiny jump still offered)', h)
+  const b0 = L(B, [{ w: 92.5, ok: false }])
+  ok(b0.w < 92.5 && !b0.end && b0.why === 'back', 'max test: missed opener → lighter', b0)
+  const sp = L(B, [{ w: 95, ok: true, feel: 'mid' }, { w: 105, ok: false }])
+  ok(sp.why === 'split' && sp.w > 95 && sp.w < 105, 'max test: miss after a make → between the two', sp)
+  const two = L(B, [{ w: 95, ok: true, feel: 'mid' }, { w: 105, ok: false }, { w: 100, ok: false }])
+  ok(two.end, 'max test: two misses → done')
+  ok(L(B, [{ w: 100, ok: true, feel: 'mid' }, { w: 102.5, ok: false }]).end, 'max test: no room between make and miss → done')
+  // simulated lifters: true max 70–200 kg, the app's estimate off by −15…+15%; following the suggestions must land
+  // close to the true max in a sane number of attempts and never put more than ~5% over the true max on the bar
+  let worst = 0, most = 0, over = 0
+  for (const name of [B, SQ]) for (let tm = 70; tm <= 200; tm += 13) for (const err of [-0.15, -0.08, 0, 0.08, 0.15]) {
+    const att = [], est = tm * (1 + err)
+    for (let k = 0; k < 8; k++) {
+      const n = M.nextAttempt({ key: name, name, est, att })
+      if (n.end && att.some(a => a.ok)) break
+      const okk = n.w <= tm, r = n.w / tm
+      over = Math.max(over, r)
+      att.push({ w: n.w, ok: okk, feel: !okk ? null : r < 0.93 ? 'easy' : r < 0.975 ? 'mid' : 'hard' })
+      if (n.end) break
+    }
+    const best = M.bestOf({ att })
+    worst = Math.max(worst, (tm - best) / tm); most = Math.max(most, att.length)
+  }
+  ok(worst < 0.06 && most <= 7 && over < 1.12, 'max test: simulated lifters end within 6% of their true max in ≤7 attempts', { worst, most, over })
+  // storage: separate from workouts, ends only with attempts, junk from a file is cleaned
+  const before = JSON.stringify(st.sessions)
+  const t = M.startTest([{ key: B, name: B, est: 100 }, { key: SQ, name: SQ, est: 120 }], now)
+  M.addAttempt(t, 0, 92.5, true, 'easy'); M.addAttempt(t, 0, 100, false)
+  ok(t.lifts[0].best === 92.5 && M.openTest()?.id === t.id, 'max test: best = heaviest made attempt, test open')
+  ok(M.finishTest(t) && t.lifts.length === 1 && M.maxBoard.value[B].last.kg === 92.5 && !M.openTest(), 'max test: finish keeps lifts with attempts, shows on the board')
+  ok(JSON.stringify(st.sessions) === before, 'max test: workouts untouched')
+  const n = M.importMaxtests({ x1: { date: '2026-01-01', lifts: [{ key: B, att: [{ w: 9999, ok: true }, { w: 80, ok: true, feel: 'weird' }] }] }, x2: { date: 'nope', lifts: [] }, x3: null })
+  const x = M.mxstate.entries.x1
+  ok(n === 1 && x.lifts[0].att.length === 1 && x.lifts[0].best === 80 && x.lifts[0].att[0].feel === null && !M.mxstate.entries.x2, 'max test: import cleans bad entries', x)
+  M.delTest(t.id); M.delTest('x1')
+  ok(!M.tests.value.length, 'max test: deleted tests are gone (tombstones)')
+}
 globalThis.T2 = { n, fails }

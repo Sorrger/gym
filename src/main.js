@@ -10,6 +10,7 @@ import { initCloud } from './cloud'
 import { initWeights } from './weight'
 import { initBadges } from './badges'
 import { initMeasures } from './measures'
+import { initMaxtests } from './maxtest'
 import { initPhotos } from './photos'
 import { initAccount, account, setPref } from './account'
 import { prefs } from './prefs'
@@ -48,6 +49,7 @@ const router = createRouter({
     { path: '/workout/:id', component: () => import('./views/WorkoutView.vue') },
     { path: '/plan/:day/edit', component: () => import('./views/PlanEditView.vue') },
     { path: '/plan/:day', component: () => import('./views/PlanView.vue') },
+    { path: '/maxtest', component: () => import('./views/MaxTestView.vue') },
     { path: '/plans', component: () => import('./views/PlansView.vue') },
     { path: '/plans/ready', component: () => import('./views/ReadyPlansView.vue') },
     // body weight lives in Postępy → Ciało; measurements inside the Postępy tab, so the tab bar stays
@@ -120,6 +122,7 @@ initPlan().then(load).then(() => initAccount().catch(() => {})).then(() => langR
   initWeights()
   initBadges()
   initMeasures()
+  initMaxtests()
   initPhotos()
   dropStrava()
   const app = createApp(App).use(IonicVue, { mode: 'ios', navAnimation: pageAnim }).use(router).directive('num', vNum)

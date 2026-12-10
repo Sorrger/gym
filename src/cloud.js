@@ -44,7 +44,7 @@ function getGist() {
   return gistGet
 }
 const gistChanged = () => { gistGet = null }
-// other files in the same gist (weights, plan, profile, measures)
+// other files in the same gist (weights, plan, profile, measures, maxtests)
 export async function readGistFile(name) {
   if (!cloud.token || !cloud.gistId) return null
   const g = await getGist()
