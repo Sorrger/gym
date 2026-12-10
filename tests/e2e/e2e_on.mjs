@@ -35,6 +35,11 @@ expect(JSON.stringify(cur.ex[BENCH].map(x => [x.w, x.r, x.d, x.q])) === JSON.str
 // finish -> summary -> save
 await p.locator('.tb-finish').click(); await p.waitForTimeout(800); await dlgClose('Zakończ'); 
 expect(await p.locator('.done-screen').isVisible(), 'end-of-workout summary shown')
+// small phone: the save button must be on screen without scrolling (a long summary used to push it out of reach)
+await p.setViewportSize({ width: 375, height: 560 }); await p.waitForTimeout(300)
+{ const bb = await p.locator('.save-btn').boundingBox(); expect(bb && bb.y + bb.height <= 560 && bb.y > 0, 'save button reachable on a small screen', bb) }
+const sc = await p.locator('.done-screen').evaluate(e => getComputedStyle(e).overflowY)
+expect(sc === 'auto', 'summary scrolls', sc)
 await p.locator('.save-btn').click(); await p.waitForTimeout(1200); expect(/\/tabs\/home/.test(p.url()), 'saving goes back to Start', p.url())
 // ---- history -> session view
 await p.goto('http://localhost:4173/#/tabs/history'); await p.reload(); await p.waitForTimeout(1500)

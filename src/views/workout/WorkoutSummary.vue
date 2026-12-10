@@ -73,7 +73,8 @@ const exDone = computed(() => new Set(rows.value.filter(r => r.done).map(r => r.
 <style scoped>
 .share-btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px auto 14px; padding: 10px 18px; border: 0; border-radius: 999px; background: var(--app-field); color: var(--ion-text-color); font: inherit; font-size: 15px; font-weight: 600; }
 .share-btn ion-icon { font-size: 19px; }
-.done-screen { position: absolute; inset: 0; z-index: 100; display: flex; flex-direction: column; color: #fff;
+/* the whole screen scrolls (many records / badges); the save button stays pinned at the bottom */
+.done-screen { position: absolute; inset: 0; z-index: 100; display: flex; flex-direction: column; color: #fff; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   background: linear-gradient(170deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 42%, color-mix(in srgb, var(--c) 60%, #000) 100%); }
 .done-hero { flex: none; text-align: center; padding: calc(env(safe-area-inset-top, 0px) + 32px) 20px 6px; }
 .done-badge { width: 80px; height: 80px; margin: 0 auto 14px; border-radius: 50%; background: rgba(255,255,255,.2);
@@ -86,8 +87,8 @@ const exDone = computed(() => new Set(rows.value.filter(r => r.done).map(r => r.
 .done-stats b { display: block; font-size: 26px; font-weight: 700; }
 .done-stats small { font-size: 15px; opacity: .7; font-weight: 500; }
 .done-stats span { font-size: 13px; opacity: .85; }
-.done-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 14px 16px 0; background: rgba(0,0,0,.12);
-  border-radius: var(--r-md); padding: 2px 14px; align-self: stretch; max-height: max-content; }
+.done-list { flex: none; margin: 14px 16px 0; background: rgba(0,0,0,.12);
+  border-radius: var(--r-md); padding: 2px 14px; align-self: stretch; }
 .done-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 0.5px solid rgba(255,255,255,.16); font-size: 15px; }
 .done-row:first-child { border-top: 0; }
 .done-row.skip { color: rgba(255,255,255,.5); }
@@ -111,7 +112,8 @@ const exDone = computed(() => new Set(rows.value.filter(r => r.done).map(r => r.
 .rv b { font-size: 17px; }
 .rv small { font-size: 12px; opacity: .7; }
 .back-btn { height: 44px; border: 0; background: none; color: rgba(255,255,255,.9); font-size: 17px; }
-.done-foot { flex: none; margin-top: auto; padding: 14px 16px calc(12px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 4px; }
+.done-foot { flex: none; margin-top: auto; position: sticky; bottom: 0; z-index: 2; padding: 14px 16px calc(12px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 4px;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--c) 60%, #000) 30%); }
 .save-btn { height: 54px; border: 0; border-radius: 16px; background: #fff; color: var(--c-ink, var(--c)); box-shadow: 0 8px 24px rgba(0,0,0,.18);
   font-size: 17px; font-weight: 600; }
 .save-btn:active { transform: scale(.98); }

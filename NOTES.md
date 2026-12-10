@@ -768,3 +768,9 @@ max test notice requires 18+. e2e `terms.mjs`. Before a store/business launch: l
   not covered – so the technical guards matter (big-jump rule, max-test sim caps). Copy must not promise results
   (max-test opener text softened: no "ma wejść pewnie"). Click-to-accept is the strongest form (done). For a business:
   company (sp. z o.o.) + OC insurance.
+
+## Summary screen stuck (Dec 10 2026)
+User (6 records + many exercises, iPhone 16): "Zapisz trening" was pushed below the screen and the summary didn't
+scroll – had to kill the app. `.done-screen` now scrolls as a whole, the foot (Zapisz / Wróć) is sticky at the bottom.
+e2e_on checks the save button is on screen at 375×560. Also removed 19 dead Strava strings from i18n-en (UI already gone;
+only legacyCleanup.js remains, it never asks for anything).
