@@ -1,1 +1,0 @@
-import{Oi as e,hn as t,ji as n}from"./index-CYlNVRr9.js";async function r(){t.loadError=!0,await e().catch(()=>{}),await n();try{localStorage.clear()}catch{}try{sessionStorage.clear()}catch{}}export{r as wipeAll};
