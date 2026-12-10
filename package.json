@@ -18,7 +18,7 @@
   "dependencies": {
     "@ionic/vue": "^9.0.15",
     "@ionic/vue-router": "^9.0.15",
-    "chart.js": "^4.6.2",
+    "chart.js": "^4.6.3",
     "idb-keyval": "^6.3.0",
     "ionicons": "^8.1.1",
     "vue": "^3.5.47",
@@ -34,7 +34,7 @@
     "typescript": "^6.0.3",
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
-    "vue-tsc": "^3.3.14",
+    "vue-tsc": "^3.4.0",
     "workbox-core": "^7.4.1",
     "workbox-precaching": "^7.4.1",
     "workbox-routing": "^7.4.1"
