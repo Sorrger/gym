@@ -294,12 +294,14 @@ clear()
   const { catalog: C } = await import('./b.mjs')
   const bad = []
   for (const b of C.BASES) for (const [k, v] of Object.entries(b.hw || {})) {
-    const [ax, val] = k.split(':')
-    const real = ax === 'v' ? (b.v || []).some(x => x[0] === val) : (b.o[ax] || []).includes(val)
+    const real = k.split('+').every(part => { const [ax, val] = part.split(':'); return ax === 'v' ? (b.v || []).some(x => x[0] === val) : (b.o[ax] || []).includes(val) })
     if (!real || !Array.isArray(v) || v.length !== 2 || !v[0] || !v[1]) bad.push(b.id + ' ' + k)
   }
   ok(!bad.length, 'catalog: every option cue points to a real option and has PL + EN', bad)
   const H = (id, sel) => C.howOf(C.byId[id], sel)[0]
+  // the cue follows the equipment: machine / cable / band versions of an exercise don't show the free-weight setup
+  ok(/maszynie/.test(H('crunch', { eq: 'mc' })) && /górnego wyciągu/.test(H('crunch', { eq: 'cb', pos: 'stand' })) && /Klęcząc/.test(H('crunch', { eq: 'cb', pos: 'kneel' })) && H('crunch', { eq: 'bw' }) === C.byId.crunch.how[0], 'catalog: crunch cue changes with machine / cable / floor')
+  ok(/zwisie/.test(H('leg-raise', { pos: 'hang' })) && /hantelek/.test(H('leg-raise', { eq: 'db', pos: 'hang' })) && /butterfly/.test(H('fly', { eq: 'mc' })) && /gumie/.test(H('lateral-raise', { eq: 'bd' })), 'catalog: hanging, weighted, machine and band versions get their own cue')
   ok(/górnej części klatki/.test(H('bench-press', { angle: 'incline' })) && H('bench-press', {}) === C.byId['bench-press'].how[0], 'catalog: incline bench cue = upper chest, flat = the base cue')
   ok(/modlitewniku/.test(H('curl', { pos: 'preacher' })) && /szeroko/i.test(H('deadlift', { stance: 'wide' })) && /podłogi/.test(H('bb-row', { v: 'pendlay' })), 'catalog: preacher, sumo and Pendlay get their own cue')
   ok(/Wąski chwyt/.test(H('upright-row', { width: 'close' })), 'catalog: close-grip upright row no longer says wide grip')

@@ -197,8 +197,8 @@ async function toggle(c) {
 async function begin() {
   if (!acked()) {
     const r = await ask({ icon: warningOutline, color: '#ff9f0a', title: 'Na własne ryzyko',
-      message: 'Próba na 1 powtórzenie to najcięższy ciężar w treningu. Rób ją tylko zdrowy(-a) i wypoczęty(-a), z dobrą techniką, z asekurantem albo na zabezpieczeniach (stojak, ograniczniki). Przy bólu przerwij. Ciężary to szacunki apki, nie polecenie – decyzję, co podnosisz, podejmujesz sam(a). Test robisz na własne ryzyko.',
-      buttons: [{ text: 'Rozumiem, biorę to na siebie', role: 'ok', kind: 'primary' }, { text: 'Zdrowie i bezpieczeństwo', role: 'read', kind: 'soft' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+      message: 'Próba na 1 powtórzenie to najcięższy ciężar w treningu. Tylko dla osób od 18 lat. Rób ją tylko zdrowy(-a) i wypoczęty(-a), z dobrą techniką, z asekurantem albo na zabezpieczeniach (stojak, ograniczniki). Przy bólu przerwij. Ciężary to szacunki apki, nie polecenie – decyzję, co podnosisz, podejmujesz sam(a). Test robisz na własne ryzyko.',
+      buttons: [{ text: 'Mam 18+, rozumiem, biorę to na siebie', role: 'ok', kind: 'primary' }, { text: 'Zdrowie i bezpieczeństwo', role: 'read', kind: 'soft' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
     if (r.role === 'read') { ionRouter.push('/legal/health'); return }
     if (r.role !== 'ok') return
     ack()

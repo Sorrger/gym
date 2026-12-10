@@ -747,3 +747,19 @@ User: "maxy jak robią niektórzy… specjalnie trening pod to, zaplanować cię
 - Plan (NSCA 1RM protocol): optional empty bar × 10, then 50%×5, 70%×3, 80%×2, 87%×1 (1.5–2 min rest), opener 92% (a weight you could triple; meet openers ~90–92%), 3 min rest upper / 4 min lower between attempts.
 - Next attempt by feel: easy +5% (lower +7.5%), doubled after two easy in a row; medium +3% (+4%); hard → suggest finishing (tiny jump offered). Miss with nothing made → −5% (−8%), doubled after the 2nd miss, stop after 3; miss after a make → halfway, two misses or no room → done. Suggest finishing after 5 attempts. Simulation in t2: true max 70–200 kg, estimate ±15% off → within 6% of the true max in ≤7 attempts, never >12% over it.
 - Legal: own-risk notice (dialog, once per phone, `localStorage.maxAck`, every test stores `ack` time); Regulamin got "Na własne ryzyko" (liability excluded as far as the law allows; can't exclude intentional harm or consumer rights – art. 473 §2 KC); "Zdrowie i bezpieczeństwo" got a "Test maksów" part; welcome line says "trenujesz na własne ryzyko". LEGAL_DATE 2026-12-10. Not legal advice – before a paid/store business have a lawyer check the terms.
+
+## Exercise cues follow the equipment (Dec 10 2026)
+User: descriptions didn't change after swapping e.g. a cable crunch for the machine. `howOf` only had cues for a few options,
+so machine / cable / band / hanging versions showed the free-weight text. `HW_MORE` in catalog.js adds ~70 PL+EN cues per
+equipment/position (added after each base's own `hw`, so the base's specific ones still win); `hw` keys may join options
+with `+` (`eq:cb+pos:stand`). t6 checks crunch (machine/cable/floor), hanging leg raise, pec deck, band raise.
+
+## Own-risk terms, round 2 (Dec 10 2026)
+Research: EU 93/13 annex 1(a) + art. 385³ pkt 1 KC (excluding liability for personal injury towards a consumer = presumed
+unfair), art. 473 §2 KC (intentional harm), UK CRA 2015 s.65 / UCTA s.2(1) (no exclusion for death/injury from negligence),
+US: releases usually hold for ordinary negligence, not gross negligence/recklessness; must be conspicuous and clearly
+accepted; an invalid term doesn't sink the rest. So "100% own risk" is impossible by contract anywhere; what was done:
+Regulamin parts Akceptacja, Ryzyko treningu (inherent risks named), Na własne ryzyko, Twoje obowiązki, Rozdzielność
+postanowień; `src/terms.js` stores the accepted version (`localStorage.termsOk` = { v: LEGAL_DATE, at }) – welcome screen
+accepts, existing users get a one-time "Zmiany w regulaminie" dialog (skipped in automated browsers unless `e2eTerms`);
+max test notice requires 18+. e2e `terms.mjs`. Before a store/business launch: lawyer review + OC insurance.

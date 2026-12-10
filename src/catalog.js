@@ -468,6 +468,109 @@ export const ALIASES = {
 export const byId = Object.fromEntries(BASES.map(b => [b.id, b]))
 const label = (ax, k, en) => AXES[ax].v[k][en ? 1 : 0]
 
+// cues for equipment / positions that set the exercise up differently (Dec 10 2026: the description must follow a swap
+// to a machine, cable or band). Added after each base's own hw, so the base's more specific cues still win.
+const HW_MORE = {
+  crunch: [
+    ['eq:mc', 'Siedząc na maszynie, stopy pod wałkami, chwyć uchwyty przy głowie i zwijaj tułów w dół, biodra nieruchome.', 'Seated on the machine, feet under the pads, hold the handles by your head and curl the torso down, hips still.'],
+    ['eq:cb+pos:stand', 'Stojąc tyłem do górnego wyciągu, lina przy głowie – zwijaj tułów w dół, biodra nie odjeżdżają do tyłu.', 'Standing with your back to the high pulley, rope by the head – curl the torso down, hips don’t move back.'],
+    ['eq:cb+pos:seat', 'Siedząc tyłem do górnego wyciągu, lina przy głowie – zwijaj tułów do ud, pośladki na ławce.', 'Seated with your back to the high pulley, rope by the head – curl the torso to the thighs, glutes on the bench.'],
+    ['pos:ball', 'Lędźwia na piłce, stopy szeroko na ziemi – zwijaj tułów w górę i powoli wracaj do rozciągnięcia.', 'Lower back on the ball, feet wide on the floor – curl up and slowly return to the stretch.'],
+    ['pos:incline', 'Na ławce skośnej głową w dół, stopy zablokowane – zwijaj tułów, unosząc łopatki, bez siadania do końca.', 'Head down on an incline bench, feet locked – curl up, lifting the shoulder blades, without sitting all the way up.'],
+    ['eq:pl', 'Talerz na klatce – zwijaj tułów kręg po kręgu, wydech na górze.', 'Plate on the chest – curl the spine one vertebra at a time, exhale at the top.']],
+  'leg-raise': [
+    ['eq:db+pos:hang', 'W zwisie na drążku, hantelek ściśnięty między stopami – unoś nogi i podwiń miednicę, bez bujania.', 'Hanging from the bar, a light dumbbell between the feet – raise the legs and tuck the pelvis, no swinging.'],
+    ['eq:db', 'W podporze na poręczach, hantelek ściśnięty między stopami – unoś nogi i podwiń miednicę.', 'Captain’s chair, a light dumbbell between the feet – raise the legs and tuck the pelvis.'],
+    ['pos:hang', 'W zwisie na drążku, barki aktywne – unoś nogi i podwiń miednicę, bez bujania.', 'Hanging from the bar, shoulders active – raise the legs and tuck the pelvis, no swinging.'],
+    ['pos:captain', 'W podporze na poręczach, plecy przy oparciu – unoś nogi i podwiń miednicę na górze.', 'On the captain’s chair, back against the pad – raise the legs and tuck the pelvis at the top.']],
+  plank: [['eq:pl', 'Talerz na plecach (niech ktoś go położy) – ciało w linii, pośladki i brzuch napięte.', 'Plate on your back (have someone place it) – body in a line, glutes and abs tight.']],
+  'ab-wheel': [['eq:bb', 'Sztanga z okrągłymi talerzami zamiast kółka – z kolan roluj w przód, plecy zaokrąglone, nie zapadaj się w lędźwiach.', 'A barbell with round plates instead of a wheel – roll out from the knees, back rounded, don’t sag at the lower back.']],
+  pallof: [['eq:bd', 'Bokiem do gumy zaczepionej na wysokości klatki – wypchnij przed siebie, pauza 2 s, nie daj się obrócić.', 'Side-on to a band anchored at chest height – press out, pause 2 s, don’t let it turn you.']],
+  'russian-twist': [
+    ['eq:pl', 'Siedząc, stopy w górze, talerz przed klatką – skręcaj tułów na boki, talerz prawie do podłogi.', 'Seated, feet up, plate in front of the chest – twist side to side, plate almost to the floor.'],
+    ['eq:db', 'Siedząc, stopy w górze, hantel trzymany oburącz – skręcaj tułów na boki.', 'Seated, feet up, dumbbell held in both hands – twist side to side.']],
+  'side-bend': [['eq:cb', 'Bokiem do dolnego wyciągu, uchwyt w bliższej ręce – przechyl się do wyciągu i wróć, spinając drugi bok.', 'Side-on to the low pulley, handle in the near hand – lean towards the pulley and come back up with the other side.']],
+  'sit-up': [['eq:pl', 'Talerz na klatce, stopy zablokowane – unoś cały tułów do siadu i powoli wracaj.', 'Plate on the chest, feet locked – sit all the way up and lower slowly.'], ['eq:db', 'Hantel przy klatce, stopy zablokowane – unoś cały tułów do siadu i powoli wracaj.', 'Dumbbell at the chest, feet locked – sit all the way up and lower slowly.']],
+  'reverse-crunch': [['eq:cb', 'Leżąc nogami do dolnego wyciągu, pasek na stopach – podwijaj miednicę i kolana do klatki.', 'Lying with the feet towards the low pulley, strap on the feet – curl the pelvis and knees to the chest.']],
+  'v-up': [['eq:db', 'Hantel w dłoniach – jednocześnie unieś proste nogi i tułów, hantel do stóp.', 'Dumbbell in the hands – raise straight legs and torso together, dumbbell to the feet.'], ['eq:pl', 'Talerz w dłoniach – jednocześnie unieś proste nogi i tułów, talerz do stóp.', 'Plate in the hands – raise straight legs and torso together, plate to the feet.']],
+  'dead-bug': [['eq:db', 'Lekkie hantle nad barkami, lędźwia przy podłodze – prostuj przeciwną rękę i nogę.', 'Light dumbbells above the shoulders, lower back down – extend the opposite arm and leg.'], ['eq:bd', 'Guma trzymana nad barkami i napięta – lędźwia przy podłodze, prostuj przeciwną rękę i nogę.', 'Hold a taut band above the shoulders – lower back down, extend the opposite arm and leg.']],
+  hollow: [['eq:pl', 'Talerz w wyprostowanych rękach za głową – lędźwia przy podłodze, nogi i ramiona nisko nad ziemią.', 'Plate in straight arms behind the head – lower back down, legs and arms low above the floor.']],
+  'oblique-crunch': [
+    ['eq:cb', 'Stojąc bokiem do górnego wyciągu, uchwyt przy głowie – skręć i zwiń tułów w dół do przeciwnego biodra.', 'Side-on to the high pulley, handle by the head – twist and curl the torso down towards the far hip.'],
+    ['eq:db', 'Bokiem na ławce rzymskiej, biodro na poduszce, hantel przy klatce – opuść tułów w dół i unieś bokiem w górę.', 'Sideways on a Roman chair, hip on the pad, dumbbell at the chest – lower the torso and raise it sideways.'],
+    ['eq:pl', 'Bokiem na ławce rzymskiej, biodro na poduszce, talerz przy klatce – opuść tułów w dół i unieś bokiem w górę.', 'Sideways on a Roman chair, hip on the pad, plate at the chest – lower the torso and raise it sideways.'],
+    ['pos:sidelying', 'Leżąc bokiem, ręka za głową – unoś tułów bokiem, zbliżając żebra do biodra.', 'Lying on your side, hand behind the head – lift the torso sideways, ribs towards the hip.']],
+  wipers: [['eq:db', 'Leżąc, hantel w wyprostowanych rękach nad klatką, nogi w górze – opuszczaj je na boki bez odrywania łopatek.', 'Lying, dumbbell in straight arms above the chest, legs up – lower them side to side without lifting the shoulder blades.']],
+  fly: [
+    ['eq:mc', 'Na maszynie (butterfly): plecy przy oparciu, uchwyty na wysokości klatki, łokcie lekko zgięte – zbliżaj ręce łukiem.', 'On the machine (pec deck): back on the pad, handles at chest height, elbows slightly bent – bring the arms together in an arc.'],
+    ['eq:cb', 'Między wyciągami, krok w przód, łokcie lekko zgięte – zbliżaj uchwyty łukiem przed klatką.', 'Between the pulleys, a step forward, elbows slightly bent – bring the handles together in an arc in front of the chest.']],
+  pullover: [
+    ['eq:cb', 'Przodem do górnego wyciągu, drążek lub lina, ręce prawie proste – ściągaj łukiem do ud.', 'Facing the high pulley, bar or rope, arms nearly straight – pull down in an arc to the thighs.'],
+    ['eq:mc', 'Na maszynie, łokcie na poduszkach – prowadź je łukiem w dół do tułowia.', 'On the machine, elbows on the pads – drive them down in an arc to the torso.']],
+  shrug: [
+    ['eq:mc', 'Na maszynie, barki pod poduszkami – unoś barki prosto w górę, pauza, bez kręcenia.', 'On the machine, shoulders under the pads – lift straight up, pause, no rolling.'],
+    ['eq:cb', 'Przy dolnym wyciągu, uchwyt lub drążek – barki prosto w górę do uszu, pauza.', 'At the low pulley, handles or bar – shoulders straight up to the ears, pause.']],
+  'face-pull': [['eq:bd', 'Guma zaczepiona na wysokości twarzy – ciągnij do czoła, łokcie wysoko, na końcu kciuki do tyłu.', 'Band anchored at face height – pull to the forehead, elbows high, thumbs back at the end.']],
+  'reverse-fly': [
+    ['eq:db+pos:chest', 'Klatką na ławce skośnej, hantle w dół – rozkładaj ręce szeroko do tyłu, prawie proste.', 'Chest on an incline bench, dumbbells hanging – open the arms wide and back, nearly straight.'],
+    ['eq:db', 'W opadzie tułowia, plecy proste – rozkładaj hantle szeroko na boki, ręce prawie proste.', 'Bent over, back straight – raise the dumbbells wide to the sides, arms nearly straight.'],
+    ['eq:cb', 'Między wyciągami, linki skrzyżowane (lewa ręka – prawy wyciąg) – rozkładaj ręce szeroko do tyłu.', 'Between the pulleys, cables crossed (left hand – right pulley) – open the arms wide and back.']],
+  'back-extension': [['eq:mc', 'Na maszynie, plecy przy oparciu – prostuj tułów do linii prostej, bez przeprostu.', 'On the machine, back against the pad – extend to a straight line, no hyperextension.'], ['eq:pl', 'Talerz przy klatce – zginaj w biodrach i wracaj do linii prostej, bez przeprostu.', 'Plate at the chest – bend at the hips and return to a straight line, no hyperextension.']],
+  'lateral-raise': [
+    ['eq:cb', 'Bokiem do dolnego wyciągu, uchwyt w dalszej ręce – unoś bokiem do wysokości barku, łokieć prowadzi.', 'Side-on to the low pulley, handle in the far hand – raise out to shoulder height, elbow leading.'],
+    ['eq:bd', 'Stojąc na gumie – unoś ręce bokiem do wysokości barków, łokieć prowadzi.', 'Standing on the band – raise the arms out to shoulder height, elbow leading.']],
+  'front-raise': [
+    ['eq:cb', 'Tyłem do dolnego wyciągu, uchwyt między nogami – unoś przed siebie do wysokości barków, ramię prawie proste.', 'Back to the low pulley, handle between the legs – raise forward to shoulder height, arm nearly straight.'],
+    ['eq:pl', 'Talerz trzymany oburącz – unoś przed siebie do wysokości barków, bez bujania.', 'Plate held in both hands – raise forward to shoulder height, no swinging.']],
+  'upright-row': [['eq:cb', 'Przy dolnym wyciągu, drążek – ciągnij wzdłuż ciała, łokcie do wysokości barków, nie wyżej.', 'At the low pulley, bar – pull up along the body, elbows to shoulder height, no higher.']],
+  curl: [
+    ['eq:cb', 'Przodem do dolnego wyciągu, łokcie przy tułowiu – uginaj do końca i powoli opuszczaj.', 'Facing the low pulley, elbows by the sides – curl all the way up and lower slowly.'],
+    ['eq:mc', 'Na maszynie, łokcie na poduszce w osi maszyny – uginaj do końca i powoli opuszczaj.', 'On the machine, elbows on the pad in line with the axis – curl all the way up and lower slowly.'],
+    ['eq:bd', 'Stojąc na gumie, łokcie przy tułowiu – uginaj do końca, powoli w dół.', 'Standing on the band, elbows by the sides – curl all the way up, lower slowly.']],
+  'overhead-ext': [
+    ['eq:db', 'Hantel oburącz za głową, łokcie przy głowie – prostuj ręce nad głową, opuszczaj głęboko.', 'Dumbbell in both hands behind the head, elbows by the head – extend overhead, lower deep.'],
+    ['eq:ez', 'Gryf łamany za głową, łokcie przy głowie – prostuj ręce nad głową, opuszczaj głęboko.', 'EZ bar behind the head, elbows by the head – extend overhead, lower deep.'],
+    ['eq:mc', 'Na maszynie, łokcie na poduszce przy głowie – prostuj do końca, powoli wracaj.', 'On the machine, elbows on the pad by the head – extend fully, return slowly.']],
+  'skull-crusher': [['eq:cb', 'Leżąc głową do dolnego wyciągu, drążek lub lina – ramiona nieruchome, prostuj tylko łokcie.', 'Lying with the head towards the low pulley, bar or rope – upper arms still, extend only the elbows.'], ['eq:db', 'Hantle w chwycie neutralnym, ramiona nieruchome – opuszczaj obok głowy i wypchnij.', 'Dumbbells in a neutral grip, upper arms still – lower beside the head and press up.']],
+  kickback: [['eq:cb', 'W opadzie przy dolnym wyciągu, ramię wzdłuż tułowia – prostuj tylko łokieć do tyłu.', 'Bent over at the low pulley, upper arm along the torso – extend only the elbow back.']],
+  'wrist-curl': [['eq:cb', 'Przedramiona na ławce przy dolnym wyciągu – ruch tylko w nadgarstku.', 'Forearms on a bench at the low pulley – move only the wrists.']],
+  'hip-thrust': [
+    ['eq:mc', 'Na maszynie, łopatki na oparciu, pas na biodrach – wypchnij biodra do linii prostej, pauza.', 'On the machine, shoulder blades on the pad, belt over the hips – drive the hips to a straight line, pause.'],
+    ['eq:bd', 'Guma na biodrach przytrzymana dłońmi, łopatki na ławce – wypchnij biodra do linii prostej.', 'Band over the hips held down by the hands, shoulder blades on the bench – drive the hips to a straight line.'],
+    ['eq:db', 'Hantel na biodrach, łopatki na ławce, broda w dół – wypchnij biodra do linii prostej.', 'Dumbbell on the hips, shoulder blades on the bench, chin down – drive the hips to a straight line.']],
+  'glute-kickback': [
+    ['eq:mc', 'Na maszynie, tułów na oparciu, stopa na płycie – pchaj nogą w tył, bez wyginania pleców.', 'On the machine, torso on the pad, foot on the plate – push the leg back without arching.'],
+    ['eq:bd', 'W klęku podpartym, guma na stopie – noga w tył bez wyginania pleców.', 'On all fours, band around the foot – leg back without arching.']],
+  'hip-abduction': [
+    ['eq:cb', 'Bokiem do dolnego wyciągu, opaska na dalszej kostce – odwodź nogę w bok, tułów prosto.', 'Side-on to the low pulley, cuff on the far ankle – take the leg out to the side, torso upright.'],
+    ['eq:bd+pos:seat', 'Siedząc, guma nad kolanami – rozsuwaj kolana na boki, pauza przy pełnym rozwarciu.', 'Seated, band above the knees – push the knees apart, pause wide open.'],
+    ['eq:bd+pos:stand', 'Stojąc, guma na kostkach – odwodź nogę w bok, tułów prosto.', 'Standing, band around the ankles – take the leg out to the side, torso upright.'],
+    ['pos:sidelying', 'Leżąc bokiem, dolna noga ugięta – unoś górną prostą nogę lekko w tył i w górę.', 'Lying on your side, bottom leg bent – lift the straight top leg slightly back and up.'],
+    ['pos:kneel', 'W klęku podpartym – unoś ugiętą nogę w bok, biodra nieruchome.', 'On all fours – lift the bent leg out to the side, hips still.']],
+  'hip-adduction': [['eq:cb', 'Bokiem do dolnego wyciągu, opaska na bliższej kostce – przyciągaj nogę przed drugą, kontrolowanie.', 'Side-on to the low pulley, cuff on the near ankle – pull the leg across in front of the other, controlled.']],
+  'chest-press': [['eq:cb', 'Między wyciągami, uchwyty na wysokości klatki, krok w przód – wypychaj przed siebie.', 'Between the pulleys, handles at chest height, a step forward – press forward.']],
+  'lat-pulldown': [['pos:kneel', 'Klęcząc przed górnym wyciągiem, tułów lekko w tył – drążek do górnej części klatki, łokcie w dół.', 'Kneeling in front of the high pulley, torso slightly back – bar to the upper chest, elbows down.'], ['eq:mc', 'Na maszynie, uda pod wałkami – ciągnij uchwyty w dół, łokcie do tułowia.', 'On the machine, thighs under the pads – pull the handles down, elbows to the torso.']],
+  'rear-delt-row': [['eq:db', 'Klatką na ławce skośnej – ciągnij hantle łokciami szeroko, na wysokości barków.', 'Chest on an incline bench – row the dumbbells with the elbows wide, at shoulder height.'], ['eq:mc', 'Na maszynie, klatka przy oparciu – ciągnij łokcie szeroko do tyłu na wysokości barków.', 'On the machine, chest on the pad – pull the elbows wide and back at shoulder height.']],
+  'y-raise': [['eq:cb', 'Przodem do dolnego wyciągu, linki skrzyżowane – unoś ręce w kształt litery Y, kciuki w górę.', 'Facing the low pulley, cables crossed – raise the arms into a Y, thumbs up.'], ['eq:bd', 'Stojąc na gumie – unoś ręce w kształt litery Y, kciuki w górę.', 'Standing on the band – raise the arms into a Y, thumbs up.']],
+  'ext-rotation': [['eq:db', 'Leżąc bokiem, łokieć na biodrze zgięty 90° – obracaj przedramię w górę, lekki hantel.', 'Lying on your side, elbow on the hip bent 90° – rotate the forearm up, light dumbbell.'], ['eq:bd', 'Guma zaczepiona z boku, łokieć przy boku zgięty 90° – obracaj przedramię na zewnątrz.', 'Band anchored at the side, elbow at the side bent 90° – rotate the forearm outwards.']],
+  'tibialis-raise': [['eq:mc', 'Na maszynie, stopy pod wałkiem – unoś palce stóp jak najwyżej, powoli w dół.', 'On the machine, feet under the pad – lift the toes as high as you can, lower slowly.'], ['eq:pl', 'Siedząc, talerz na palcach stóp – unoś palce jak najwyżej.', 'Seated, plate on the toes – lift the toes as high as you can.'], ['eq:bd', 'Siedząc, guma zaczepiona przed Tobą na grzbiecie stopy – przyciągaj palce do siebie.', 'Seated, band anchored in front around the top of the foot – pull the toes towards you.']],
+  'reverse-hyper': [['eq:bd', 'Leżąc przodem na ławce, guma na kostkach – unoś proste nogi do linii tułowia.', 'Lying face down on a bench, band around the ankles – raise straight legs to the line of the torso.']],
+  nordic: [['eq:bd', 'Kolana na macie, guma z przodu pod pachami pomaga – opadaj jak najwolniej w przód.', 'Knees on a mat, a band in front under the arms helps – lower forward as slowly as you can.']],
+  'reverse-nordic': [['eq:pl', 'Klęcząc, talerz przy klatce – odchylaj prosty tułów do tyłu i wróć siłą ud.', 'Kneeling, plate at the chest – lean the straight torso back and return with the thighs.']],
+  'sissy-squat': [['eq:mc', 'Na maszynie, łydki pod wałkiem, stopy na płycie – kolana daleko w przód, biodra wyprostowane.', 'On the machine, calves under the pad, feet on the plate – knees far forward, hips straight.']],
+  'belt-squat': [['eq:pl', 'Pas biodrowy z talerzami, stojąc na dwóch podwyższeniach – przysiad, plecy bez obciążenia.', 'Dip belt with plates, standing on two boxes – squat, back unloaded.']],
+  'push-up': [['eq:bd', 'Guma przez plecy pod dłońmi – ciało w jednej linii, klatka do podłogi.', 'Band across the back under the hands – body in one line, chest to the floor.'], ['eq:pl', 'Talerz na plecach (niech ktoś go położy) – ciało w jednej linii, klatka do podłogi.', 'Plate on the back (have someone place it) – body in one line, chest to the floor.']],
+  'bird-dog': [['eq:bd', 'W klęku podpartym, guma między dłonią a przeciwną stopą – prostuj rękę i nogę, plecy nieruchome.', 'On all fours, band from a hand to the opposite foot – extend arm and leg, back still.']],
+  'glute-bridge': [['eq:bd', 'Guma nad kolanami – unoś biodra, kolana wypychaj na boki, pauza na górze.', 'Band above the knees – lift the hips, knees pushing out, pause at the top.']],
+  'calf-raise': [['eq:bw', 'Palce na stopniu, pięty w powietrzu, kolana proste – pełny zakres z pauzą na dole.', 'Toes on a step, heels off, knees straight – full range with a pause at the bottom.']]
+}
+for (const [id, list] of Object.entries(HW_MORE)) {
+  const b = byId[id]
+  if (!b) continue
+  const own = b.hw || {}
+  b.hw = { ...own, ...Object.fromEntries(list.filter(([k]) => !own[k]).map(([k, pl, en]) => [k, [pl, en]])) }
+}
+
 // values of an axis the rules (`only`) still allow for the choice so far; rule key 'axis:value' → { axis: [allowed] }
 function allowed(b, ax, s) {
   let list = ax === 'v' ? (b.v || []).map(v => v[0]) : b.o[ax]
@@ -549,7 +652,8 @@ export function byName(name) {
 /** technique cue for the chosen combination: [Polish, English] */
 export function howOf(b, sel = {}) {
   const s = sceneSel(b, sel)
-  for (const [k, v] of Object.entries(b.hw || {})) { const [ax, val] = k.split(':'); if (s[ax] === val) return v }
+  // 'axis:value' or several joined with '+' (all must match); the first match wins
+  for (const [k, v] of Object.entries(b.hw || {})) if (k.split('+').every(p => { const [ax, val] = p.split(':'); return s[ax] === val })) return v
   return b.how || null
 }
 

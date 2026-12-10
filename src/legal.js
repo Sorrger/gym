@@ -47,8 +47,12 @@ const pl = {
       ['Twoje dane', 'Dane należą do Ciebie i są w Twoim telefonie. Rób kopie (plik lub GitHub) – bez kopii utrata telefonu lub usunięcie apki oznacza utratę danych.'],
       ['Zasady korzystania', 'Nie próbuj psuć apki ani używać jej niezgodnie z prawem. Treści, które wpisujesz (notatki, nazwy), są Twoje i zostają u Ciebie.'],
       ['Bez gwarancji', 'Apka jest darmowa i dostarczana „tak jak jest”. Staramy się, żeby działała poprawnie, ale nie gwarantujemy braku błędów ani ciągłej dostępności – w zakresie, w jakim pozwala na to prawo. Nie ogranicza to praw, które masz jako konsument.'],
+      ['Akceptacja', 'Korzystając z apki, potwierdzasz, że przeczytałeś(-aś) ten Regulamin i „Zdrowie i bezpieczeństwo” i je akceptujesz. Apka zapisuje na telefonie, którą wersję zaakceptowałeś(-aś); po ważnej zmianie poprosi o ponowną akceptację.'],
+      ['Ryzyko treningu', 'Trening siłowy, test maksów i zmiany diety niosą ryzyko, którego nie da się wyeliminować: naciągnięcia i urazy mięśni, ścięgien i stawów, przeciążenia, upadek ciężaru, zasłabnięcie, a rzadko poważne problemy zdrowotne (np. sercowo-naczyniowe). Świadomie przyjmujesz to ryzyko.'],
       ['Na własne ryzyko', 'Trenujesz na własne ryzyko i sam(a) decydujesz, jaki ciężar podnosisz i czy ćwiczenie jest dla Ciebie bezpieczne. Podpowiedzi apki (ciężary, plan, test maksów, kalorie) to ogólne wskazówki – nie polecenie, żeby je wykonać. W najszerszym zakresie, na jaki pozwala prawo, udostępniający apkę nie odpowiada za kontuzje, urazy ani inne szkody wynikłe z treningu lub z korzystania z podpowiedzi. Nie wyłącza to odpowiedzialności, której prawo nie pozwala wyłączyć (np. za szkodę wyrządzoną umyślnie), ani Twoich praw jako konsumenta.'],
       ['Zdrowie', 'Apka nie jest wyrobem medycznym i nie zastępuje lekarza, fizjoterapeuty ani trenera. Zobacz „Zdrowie i bezpieczeństwo”.'],
+      ['Twoje obowiązki', 'Przed rozpoczęciem treningu, a zwłaszcza przy chorobach, urazach, ciąży, lekach lub po dłuższej przerwie, skonsultuj się z lekarzem. Używaj sprawnego sprzętu, asekuracji i zabezpieczeń, a ciężar dobieraj do swoich możliwości – nawet jeśli apka podpowiada inaczej.'],
+      ['Rozdzielność postanowień', 'Jeśli któreś postanowienie Regulaminu okaże się nieważne lub nie może być stosowane wobec Ciebie, pozostałe nadal obowiązują, a w miejsce nieważnego stosuje się przepisy prawa.'],
       ['Reklamacje', 'Problemy zgłaszaj na ' + EMAIL + ' – odpowiemy w ciągu 14 dni. Możesz też skorzystać z pozasądowych sposobów rozwiązywania sporów (np. rzecznik konsumentów).'],
       ['Sklepy z aplikacjami', 'Jeśli masz apkę z App Store lub Google Play, obowiązują też zasady tych sklepów. Apple i Google nie odpowiadają za apkę ani jej wsparcie.'],
       ['Prawo', 'Obowiązuje prawo polskie, ale nie odbiera Ci to ochrony, którą daje prawo kraju, w którym mieszkasz jako konsument.'],
@@ -61,7 +65,7 @@ const pl = {
       ['To nie jest porada medyczna', 'Podpowiedzi ciężarów, plan, lżejszy tydzień, powrót po przerwie lub kontuzji i ocena tempa zmiany wagi to ogólne zasady treningowe, a nie zalecenia medyczne ani rehabilitacja.'],
       ['Słuchaj ciała', 'Przerwij ćwiczenie, jeśli czujesz ból, zawroty głowy, duszność albo ucisk w klatce. Przy chorobach, urazach, ciąży lub lekach skonsultuj trening z lekarzem.'],
       ['Technika przed ciężarem', 'Animacje i opisy pokazują ruch w uproszczeniu. Jeśli nie jesteś pewien techniki, poproś trenera. Przy ciężkich ćwiczeniach używaj asekuracji i zabezpieczeń.'],
-      ['Test maksów', 'Próba na 1 powtórzenie to najcięższy ciężar w treningu. Rób ją tylko zdrowy(-a), wypoczęty(-a), z opanowaną techniką, z asekurantem albo na zabezpieczeniach (stojak, ograniczniki), nigdy przy bólu, kontuzji ani chorobie. Ciężary w teście to szacunki – możesz w każdej chwili przerwać lub wziąć mniej. Test robisz na własne ryzyko.']
+      ['Test maksów', 'Próba na 1 powtórzenie to najcięższy ciężar w treningu. Tylko dla osób od 18 lat. Rób ją tylko zdrowy(-a), wypoczęty(-a), z opanowaną techniką, z asekurantem albo na zabezpieczeniach (stojak, ograniczniki), nigdy przy bólu, kontuzji ani chorobie. Ciężary w teście to szacunki – możesz w każdej chwili przerwać lub wziąć mniej. Test robisz na własne ryzyko.']
     ]
   }
 }
@@ -106,8 +110,12 @@ const en = {
       ['Your data', 'Your data belongs to you and lives on your phone. Make backups (file or GitHub) – without one, losing the phone or removing the app means losing the data.'],
       ['Using the app', 'Don’t try to break the app or use it unlawfully. What you type (notes, names) is yours and stays with you.'],
       ['No warranty', 'The app is free and provided “as is”. We try to keep it working, but we don’t guarantee it is free of errors or always available – as far as the law allows. This does not limit your rights as a consumer.'],
+      ['Acceptance', 'By using the app you confirm that you have read and accept these Terms and “Health and safety”. The app stores on the phone which version you accepted; after an important change it asks you to accept again.'],
+      ['Training risk', 'Strength training, the max test and diet changes carry risks that cannot be removed: strains and injuries of muscles, tendons and joints, overuse, a dropped weight, fainting and, rarely, serious health problems (e.g. cardiovascular). You knowingly accept these risks.'],
       ['At your own risk', 'You train at your own risk and you decide what weight you lift and whether an exercise is safe for you. The app’s suggestions (weights, plan, max test, calories) are general guidance – not an instruction to do them. To the fullest extent the law allows, the person providing the app is not liable for injuries or other harm resulting from training or from using the suggestions. This does not exclude liability that the law does not allow to be excluded (e.g. for harm caused intentionally), nor your rights as a consumer.'],
       ['Health', 'The app is not a medical device and does not replace a doctor, physiotherapist or coach. See “Health and safety”.'],
+      ['Your responsibilities', 'Before you start training – especially with illness, injury, pregnancy, medication or after a long break – check with a doctor. Use equipment in good condition, spotters and safety pins, and choose weights within your ability – even if the app suggests otherwise.'],
+      ['Severability', 'If any part of these Terms turns out to be invalid or cannot be applied to you, the rest still applies, and the law applies in place of the invalid part.'],
       ['Complaints', 'Report problems to ' + EMAIL + ' – we reply within 14 days. You can also use out-of-court dispute resolution (e.g. a consumer ombudsman).'],
       ['App stores', 'If you got the app from the App Store or Google Play, their terms apply too. Apple and Google are not responsible for the app or its support.'],
       ['Law', 'Polish law applies, but this doesn’t take away the protection the law of the country you live in gives you as a consumer.'],
@@ -120,7 +128,7 @@ const en = {
       ['Not medical advice', 'Weight suggestions, the plan, the light week, coming back after a break or injury and the weight-trend verdicts are general training rules, not medical advice or rehabilitation.'],
       ['Listen to your body', 'Stop the exercise if you feel pain, dizziness, shortness of breath or chest pressure. With illness, injury, pregnancy or medication, check your training with a doctor.'],
       ['Technique before weight', 'Animations and descriptions show the movement simplified. If you are unsure about technique, ask a coach. Use spotters and safety pins for heavy lifts.'],
-      ['Max test', 'A 1-rep attempt is the heaviest weight in training. Do it only when healthy, rested and with solid technique, with a spotter or safety pins (rack, safety arms), never with pain, injury or illness. Weights in the test are estimates – you can stop or go lighter at any moment. You do the test at your own risk.']
+      ['Max test', 'A 1-rep attempt is the heaviest weight in training. Adults (18+) only. Do it only when healthy, rested and with solid technique, with a spotter or safety pins (rack, safety arms), never with pain, injury or illness. Weights in the test are estimates – you can stop or go lighter at any moment. You do the test at your own risk.']
     ]
   }
 }

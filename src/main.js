@@ -131,6 +131,7 @@ initPlan().then(load).then(() => initAccount().catch(() => {})).then(() => langR
     app.config.errorHandler = (e, _vm, info) => { console.error(e); logError((e && /** @type {any} */ (e).message || e) + ' [' + info + ']') }
     app.mount('#app')
     installNoSwipe()
+    setTimeout(() => import('./terms').then(m => m.askTermsIfChanged(router)), 2500)
     installKeyboard()
     installA11y(); applyTextScale(prefs.textSize)
     installWake()

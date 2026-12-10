@@ -67,6 +67,7 @@
 </template>
 
 <script setup>
+import { acceptTerms } from '../terms'
 import { ref, computed, watch, onMounted } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { arrowUndo } from 'ionicons/icons'
@@ -190,6 +191,7 @@ async function finish() {
   for (const k of ['rir', 'warmup', 'plates', 'restTimer', 'deload', 'setTypes']) setPref(k, f.includes(k))
   if (a.weight != null && f.includes('weightOn')) setWeight(iso(new Date()), fromU(a.weight))
   try { localStorage.setItem('onboarded', '1'); sessionStorage.removeItem('welLang') } catch {}
+  acceptTerms()
   const c = chosen()
   // the streak counts the days a week they said (interview) or the program is made for; = all trainings → "cały plan" (0)
   if (c) { const per = a.days || c.program.per || 0; setPref('streakWeek', per && per !== c.program.plan.length ? per : 0) }
