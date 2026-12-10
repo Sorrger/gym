@@ -11,8 +11,12 @@ import { pad } from './dates'
 
 const lastDay = (y, m) => new Date(y, m, 0).getDate() // m = 1..12
 
-/** kind 'm' (key 'YYYY-MM') or 'y' (key 'YYYY') → dates + neighbours */
+/** kind 'w' (key = the Monday 'YYYY-MM-DD'), 'm' (key 'YYYY-MM') or 'y' (key 'YYYY') → dates + neighbours */
 export function periodOf(kind, key) {
+  if (kind === 'w') {
+    const at = n => { const d = new Date(key + 'T12:00'); d.setDate(d.getDate() + n); return iso(d) }
+    return { kind, key, from: key, to: at(6), prev: at(-7), next: at(7) }
+  }
   if (kind === 'y') {
     const y = +key
     return { kind, key, y, from: y + '-01-01', to: y + '-12-31', prev: String(y - 1), next: String(y + 1) }
@@ -23,6 +27,17 @@ export function periodOf(kind, key) {
 }
 export const thisMonth = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1)
 export const lastMonth = (d = new Date()) => periodOf('m', thisMonth(d)).prev
+/** Monday of the week of d */
+export const mondayOf = (d = new Date()) => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return iso(x) }
+/** last week's summary for Start, shown on Monday and Tuesday (null otherwise or when last week had no workouts):
+ *  workouts vs the plan, sets, tonnes, records, the biggest strength gain, ± workouts vs the week before */
+export function weekSummary(d = new Date()) {
+  if ((d.getDay() + 6) % 7 > 1) return null
+  const key = periodOf('w', mondayOf(d)).prev, R = report('w', key)
+  if (!R.workouts) return null
+  const top = [...R.ex].filter(e => !e.as && e.pct > 0.5).sort((a, b) => b.pct - a.pct)[0] || null
+  return { key, from: R.p.from, to: R.p.to, workouts: R.workouts, sets: R.sets, vol: R.vol, records: R.records.length, top, diff: R.workouts - R.prev.workouts }
+}
 /** the report to show by default: the month that just ended in its first week, else the current one */
 export const defaultMonth = (d = new Date()) => (d.getDate() <= 7 ? lastMonth(d) : thisMonth(d))
 

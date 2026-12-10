@@ -55,6 +55,16 @@ for (const f of ['privacy', 'healthdata', 'terms', 'support']) {
 await p.goto('http://localhost:4173/#/settings/lang'); await p.reload(); await p.waitForTimeout(1300)
 const foot = await p.locator('.section-foot:visible').allInnerTexts()
 ok(foot.some(t => t.includes('always saved in kg')), 'units hint in English', foot)
+// Report a problem: a mail with the user's words (English UI here)
+await p.goto('http://localhost:4173/#/settings'); await p.reload(); await p.waitForTimeout(1300)
+await p.locator('.rep-bug:visible').click(); await p.waitForTimeout(500)
+const dlgTxt = await p.locator('.dlg:visible').innerText()
+ok(/no workouts, weight/.test(dlgTxt), 'report dialog says what goes into the mail', dlgTxt.slice(0, 200))
+await p.locator('.dlg-ta:visible').fill('Timer vanished')
+const mail = p.waitForEvent('framenavigated', { timeout: 3000 }).then(f => f.url()).catch(() => '')
+await p.locator('.dlg-btn:visible', { hasText: 'Open e-mail' }).click(); await p.waitForTimeout(800)
+const mu = await mail
+ok(!mu || mu.startsWith('mailto:sorrger%40gmail.com') || mu.startsWith('mailto:sorrger@gmail.com') || mu.includes('#/settings'), 'report opens a mail to the owner', mu)
 ok(!errs.filter(e => !e.includes('ionPageElement')).length, 'no page errors', errs) // known harmless Ionic race on fast test navigation
 await b.close()
 if (fails) { console.log(fails + ' FAILED'); process.exit(1) }

@@ -45,3 +45,9 @@ export async function keepAwake() {
   try { lock = await navigator.wakeLock?.request('screen') } catch { /* not supported / not allowed */ }
   return () => { try { lock?.release() } catch { /* already released */ } }
 }
+/** open the mail app with a ready message (the store app may swap this for its own e-mail plugin) */
+export function openMail(to, subject, body) {
+  const url = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)
+  try { window.location.href = url } catch { /* no mail app */ }
+  return url
+}

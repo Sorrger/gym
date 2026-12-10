@@ -98,6 +98,15 @@
           <ion-icon :icon="chevronForward" class="chev" />
         </button>
 
+        <!-- Monday + Tuesday: last week in short (records, biggest gain, vs the week before) -->
+        <div v-if="wk" class="card rep-card wk-card">
+          <span class="rc-ico"><ion-icon :icon="calendarOutline" /></span>
+          <div class="grow"><small><span>Twój tydzień</span> · <span>{{ wk.range }}</span></small>
+            <b><template v-for="(x, i) in wk.line1" :key="'a' + i"><template v-if="i"> · </template><span>{{ x }}</span></template></b>
+            <span class="num"><template v-for="(x, i) in wk.line2" :key="'b' + i"><template v-if="i"> · </template><span>{{ x }}</span></template></span></div>
+          <button class="rc-x press" aria-label="Ukryj podsumowanie tygodnia" @click.stop="hideWeek">×</button>
+        </div>
+
         <!-- first week of a month: last month's report is ready -->
         <div v-if="repCard" class="card rep-card press" role="button" @click="openReport">
           <span class="rc-ico"><ion-icon :icon="statsChart" /></span>
@@ -124,7 +133,7 @@
 <script setup>
 import { LOC, t } from '../i18n'
 import { weightTone, deloadWords, prefs } from '../prefs'
-import { report, lastMonth } from '../report'
+import { report, lastMonth, weekSummary } from '../report'
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
 import StatIco from './StatIco.vue'
 import BadgeIco from './BadgeIco.vue'
@@ -136,7 +145,7 @@ import BodyMap from './BodyMap.vue'
 import { dayMuscles, dayFocus, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline, refreshOutline } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline, refreshOutline, calendarOutline } from 'ionicons/icons'
 import { ui } from '../store'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
 import { cloud } from '../cloud'
@@ -192,6 +201,23 @@ const repCard = computed(() => {
   const n = r.workouts, sub = n + ' ' + (n === 1 ? 'trening' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'treningi' : 'treningów') + (r.avg != null ? ' · siła ' + (r.avg > 0 ? '+' : '') + String(r.avg).replace('.', ',') + ' %' : '')
   return { key, kind: 'm', rk: key, sub, name: new Date(y, m - 1, 1).toLocaleDateString(LOC(), { month: 'long' }) }
 })
+// last week's summary (Monday, Tuesday), hidden with × until next week
+const wkSeen = ref((() => { try { return localStorage.getItem('wkSeen') || '' } catch { return '' } })())
+const plural = (n, a, b, c) => (n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c)
+const wk = computed(() => {
+  void state.sessions; void nowTick.value
+  const W = weekSummary(new Date())
+  if (!W || wkSeen.value === W.key) return null
+  const d = x => new Date(x + 'T12:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'short' })
+  // every bit its own text node: the English swap translates each (exercise names by the dictionary)
+  const line1 = [W.workouts + ' ' + plural(W.workouts, 'trening', 'treningi', 'treningów')]
+  if (W.records) line1.push(W.records + ' ' + plural(W.records, 'rekord', 'rekordy', 'rekordów'))
+  const line2 = [W.sets + ' ' + plural(W.sets, 'seria', 'serie', 'serii'), fmtTon(W.vol)]
+  if (W.top) line2.push(W.top.name.split(' · ')[0], '+' + Math.round(W.top.pct) + '% siły')
+  else if (W.diff) line2.push((W.diff > 0 ? '+' : '−') + Math.abs(W.diff) + ' vs tydzień wcześniej')
+  return { key: W.key, range: d(W.from) + ' – ' + d(W.to), line1, line2 }
+})
+function hideWeek() { const k = wk.value?.key; if (!k) return; wkSeen.value = k; try { localStorage.setItem('wkSeen', k) } catch {} }
 function hideReport() { const k = repCard.value?.key; if (!k) return; repSeen.value = k; try { localStorage.setItem('repSeen', k) } catch {} }
 function openReport() { const c = repCard.value; hideReport(); router.push('/tabs/progress/report/' + c.kind + '/' + c.rk) }
 const dl = computed(() => { void state.sessions; void nowTick.value; return deloadState() })

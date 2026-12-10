@@ -1630,6 +1630,13 @@ export const EN = {
   "Powrót po przerwie": "Back after a break",
   "Plik jest za duży": "The file is too big",
   "Dane o zdrowiu": "Health data",
+  "Twój tydzień": "Your week",
+  "Zgłoś problem": "Report a problem",
+  "Mail z Twoim opisem – bez treningów i danych o zdrowiu": "An e-mail with your description – no workouts or health data",
+  "Dotknij, żeby skopiować albo wyczyścić": "Tap to copy or clear",
+  "Napisz, co się stało. Do maila dołączę wersję apki, model telefonu i listę błędów z tego telefonu – bez treningów, wagi i innych Twoich danych. Zobaczysz całość przed wysłaniem.": "Write what happened. The e-mail will include the app version, your phone model and the error list from this phone – no workouts, weight or other data of yours. You'll see everything before sending.",
+  "np. po zapisaniu serii zniknął minutnik": "e.g. the timer disappeared after saving a set",
+  "Otwórz maila": "Open e-mail",
   "na spokojny start": "an easy start",
   "według planu do końca miesiąca": "your plan for the rest of the month",
   "więcej niż plan": "more than the plan",
@@ -1730,6 +1737,11 @@ export const EN = {
 }
 
 export const PATTERNS = [
+  ["^(\\d+) (?:rekord|rekordy|rekordów)$", (n) => n + (n === '1' ? ' record' : ' records')],
+  ["^(\\d+) (?:seria|serie|serii)$", (n) => n + (n === '1' ? ' set' : ' sets')],
+  ["^([+−-]\\d+)% siły$", "$1% strength"],
+  ["^([+−-]\\d+) vs tydzień wcześniej$", "$1 vs the week before"],
+  ["^Mail z opisem i listą błędów \\((\\d+)\\)$", "An e-mail with your description and the error list ($1)"],
   ["^Wczytano (\\d+) treningów i (\\d+) pomiarów wagi i (\\d+) pomiarów obwodów i (\\d+) zdjęć$", "Loaded $1 workouts, $2 weigh-ins, $3 body measurements and $4 photos"],
   ["^Wczytano (\\d+) treningów i (\\d+) pomiarów wagi i (\\d+) zdjęć$", "Loaded $1 workouts, $2 weigh-ins and $3 photos"],
   ["^Wczytano (\\d+) treningów i (\\d+) pomiarów obwodów i (\\d+) zdjęć$", "Loaded $1 workouts, $2 body measurements and $3 photos"],

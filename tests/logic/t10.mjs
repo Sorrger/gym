@@ -1,6 +1,6 @@
 // Data from outside (backup file, CSV, cloud, later the database) can't break or take over the app (sanitize.js):
 // special keys, absurd numbers, wrong types, huge sizes, colours that are really CSS.
-const { sanitizeM: Z, store, prefsM, plan, idb, privacyM: PV, vaultM: VL, photosM: PH, accountM: AC, schedM: SC, badgesM: BG } = await import('./b.mjs')
+const { sanitizeM: Z, store, prefsM, plan, idb, privacyM: PV, errorsM: ER, vaultM: VL, photosM: PH, accountM: AC, schedM: SC, badgesM: BG, reportM: RP } = await import('./b.mjs')
 const { state } = store
 let n = 0, fails = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : '') } else if (process.env.VERBOSE) console.log('ok  ', m) }
@@ -98,5 +98,27 @@ for (const k of Object.keys(state.sessions)) if (!(k in keep)) delete state.sess
   const per = plan.visiblePlans().length || 3
   ok(t.fresh && Math.abs(t.base - per * left / 7) < 0.11 && t.easy < t.normal && t.normal < t.hard, 'no history: the challenge is the plan for the days left in the month, and says so', { t, left, per })
   Object.assign(state.sessions, keepS) }
+
+// bug report by e-mail: the user's words + version + device + errors, nothing else, and short enough for mailto
+{ const errs = Array.from({ length: 30 }, (_, i) => ({ t: 1765400000000 + i, at: '#/workout', msg: 'TypeError: x is undefined ' + 'z'.repeat(200) }))
+  const r = ER.bugReport('Minutnik zniknął', { errors: errs, version: '2026-12-10', ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1', lang: 'pl', standalone: true, screen: '393×852' })
+  ok(r.subject.includes('2026-12-10') && r.body.startsWith('Minutnik zniknął') && r.body.includes('iPhone OS 18_2') && r.body.includes('z ekranu początkowego'), 'bug report: the words, the version, the phone')
+  ok(r.body.length <= 1802 && (r.body.match(/TypeError/g) || []).length <= 8, 'bug report: short enough for a mail link, at most 8 errors', r.body.length)
+  ok(!/kg|waga|sessions|weights/i.test(r.body.replace('Minutnik zniknął', '')), 'bug report: no workouts or body data inside')
+  ok(ER.bugReport('', { errors: [] }).body.startsWith('(bez opisu)'), 'bug report: works without a description') }
+
+// Start's weekly summary: Monday/Tuesday only, last week's workouts / sets / records / biggest gain
+{ const keepS = { ...state.sessions }; for (const k of Object.keys(state.sessions)) delete state.sessions[k]
+  const mon = new Date(2026, 11, 7, 10) // Monday Dec 7 2026 → last week = Nov 30 – Dec 6
+  const key = plan.entriesOf(0, { ex: {} }).find(g => g.unit === 'kg' && !plan.isAssisted(g)).key
+  const add = (id, date, w) => { state.sessions[id] = { id, date, day: 0, started: new Date(date + 'T10:00').getTime(), updated: new Date(date + 'T11:00').getTime(), finished: true, ex: { [key]: [{ w, r: 8, d: true }, { w, r: 8, d: true }] } } }
+  add('w-a', '2026-11-25', 60); add('w-b', '2026-12-01', 62.5); add('w-c', '2026-12-04', 65)
+  const W = RP.weekSummary(mon)
+  ok(W && W.key === '2026-11-30' && W.workouts === 2 && W.sets === 4 && W.diff === 1, 'week summary: last Mon–Sun, its workouts and sets, +1 vs the week before', W)
+  ok(W && W.top && W.top.pct > 0, 'week summary: the biggest strength gain of the week', W?.top)
+  ok(RP.weekSummary(new Date(2026, 11, 9, 10)) === null, 'week summary: not shown from Wednesday on')
+  for (const k of ['w-b', 'w-c']) delete state.sessions[k]
+  ok(RP.weekSummary(mon) === null, 'week summary: nothing when last week had no workouts')
+  for (const k of Object.keys(state.sessions)) delete state.sessions[k]; Object.assign(state.sessions, keepS) }
 
 globalThis.T10 = { n, fails }

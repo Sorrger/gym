@@ -678,3 +678,14 @@ what stays on the phone. Privacy policy: legal-basis line added. t10 checks priv
 index.html #boot: icon + "Inch Up" under it (light/dark), shown only while the app loads – no extra waiting
 (Apple: the launch screen should be quick, not a branding pause). The store app will use the same look as its native
 splash (Capacitor splash-screen, Android 12+ shows the icon anyway).
+
+## Bug report + weekly summary + dependency bump (Dec 10 2026)
+- Dependencies: Ionic 9.0.15, Vue 3.5.47, vue-router 5.6.1, Vite 8.4.1 + minor/patch group; Actions checkout v7,
+  setup-node v6, CodeQL v4 (Dependabot PRs 1, 2, 6, 7 covered on main).
+- Ustawienia → "Zgłoś problem": the user writes what happened → their mail app opens to sorrger@gmail.com with the text
+  + version + phone (user agent) + screen/lang + up to 8 local errors, ≤ 1800 characters (`errors.js bugReport`,
+  `files.js openMail` = swap point for the store app). No workouts / body / health data. "Błędy apki" row kept for
+  copy/clear. Tests: t10 + e2e units.
+- Start "Twój tydzień" card on Monday + Tuesday (report.js `periodOf('w', monday)`, `mondayOf`, `weekSummary`):
+  workouts, records, sets, tonnes, biggest strength gain (or ± workouts vs the week before); × hides until next
+  week (localStorage `wkSeen`). Each bit its own text node for the EN swap. Tests: t10 + e2e start.mjs.
