@@ -1,5 +1,7 @@
 // Geometry of the report figure (front + back body, 340 × 232 units): body parts with a callout, their values and
 // label positions pushed apart. Shared by the on-screen figure (ReportBody.vue) and the story picture (story.js).
+import { femX } from './bodyShapes'
+
 export const FIG_W = 340, FIG_H = 232, FRONT_X = 68, BACK_X = 172, TOP = 8
 
 export const PARTS = [
@@ -11,7 +13,7 @@ export const PARTS = [
   { t: 'Łydki', m: ['calves', 'shins'], v: 0, p: [41, 184] },
   { t: 'Tył barków', m: ['reardelts'], v: 1, p: [73, 45] },
   { t: 'Plecy', m: ['lats', 'upperback', 'traps'], v: 1, p: [63, 62] },
-  { t: 'Triceps', m: ['triceps'], v: 1, p: [78, 64] },
+  { t: 'Triceps', m: ['triceps'], v: 1, p: [74, 64] },
   { t: 'Dolne plecy', m: ['lowerback'], v: 1, p: [53, 86] },
   { t: 'Pośladki', m: ['glutes'], v: 1, p: [59, 112] },
   { t: 'Tył ud', m: ['hamstrings'], v: 1, p: [60, 146] }
@@ -26,13 +28,12 @@ export function partVal(muscles, ms) {
 export const tone = v => (v == null ? '' : v > 0.5 ? 'up' : v < -0.5 ? 'down' : 'flat')
 
 /** callouts: front parts on the left edge, back parts on the right, never closer than 30 units */
-// the female figure has narrower shoulders and arms: those points move in a little
-const FEM_P = { Barki: [31, 45], Biceps: [27, 60], 'Tył barków': [69, 45], Triceps: [73, 60], Plecy: [61, 58], 'Pośladki': [60.5, 113] }
+// the female figure is the same drawing reshaped by height (bodyShapes femX): the points move with it
 export function callouts(muscles, fem = false) {
   const out = []
   for (const side of [0, 1]) {
     const list = PARTS.filter(c => c.v === side).map(c => ({ ...c, val: partVal(muscles, c.m) })).filter(c => c.val != null)
-      .map(c => { const p = (fem && FEM_P[c.t]) || c.p; return { ...c, px: p[0] + (side ? BACK_X : FRONT_X), py: p[1] + TOP, ty: 0 } })
+      .map(c => { const p = fem ? [femX(c.p[0], c.p[1]), c.p[1]] : c.p; return { ...c, px: p[0] + (side ? BACK_X : FRONT_X), py: p[1] + TOP, ty: 0 } })
       .sort((a, b) => a.py - b.py)
     let y = -Infinity
     for (const c of list) { c.ty = Math.max(c.py, y + 30); y = c.ty }

@@ -804,3 +804,12 @@ page per exercise: "Według sugestii apki" / "Sugestia apki: 60 kg × 8 · 2 ser
 apki – ciężar wybrany samodzielnie". t9 people simulations now also fail on any "up" suggestion above
 max(last × 1.125 + 2.5 kg, last + plan step). Honest limit: records live on the user's phone (editable backup) – real
 evidence needs server timestamps (future Firebase), told the user; no fake/backdated records.
+
+## Anatomical body figure (Dec 11 2026)
+User asked for real muscle shapes instead of ellipses (preview approved, "tak samo dla kobiety"). bodyShapes.js:
+left-half point lists (pecs, delts, biceps, forearms, obliques, 4 ab rows, 3 quad heads, adductors, tibialis, calves;
+back: traps, rear delts, rhomboid/teres "upperback", lats, triceps, erectors, glutes, 2 hamstring heads, 2 calf heads),
+right side mirrored; silhouette from one left outline. Female = same drawing through femX (x squeezed/widened by
+height: head .94, shoulders .86, waist .8, hips 1.04, legs .96–.98) + the old hair. Muscle edges are cut as thin
+lines with an SVG mask (gapMask, GAP .8) in BodyMap, ReportBody and story pictures, so the gaps show whatever is
+behind (card, hero colour, gradient). Report callout points follow femX; triceps point 78 → 74.

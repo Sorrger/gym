@@ -2,8 +2,11 @@
 <template>
   <svg class="rbody" viewBox="0 0 340 232" role="img" :aria-label="aria">
     <g v-for="(v, vi) in fig.VIEWS" :key="v.id" :transform="`translate(${vi ? BACK_X : FRONT_X} ${TOP})`">
-      <path v-for="(d, i) in fig.BASE" :key="'b' + i" :d="d" class="base" />
-      <path v-for="(r, i) in v.regions" :key="i" :d="r.d" class="mus" :style="{ fill: fillOf(r.m) }" />
+      <defs v-html="gapMask(mid + v.id, v.regions)" />
+      <g :mask="`url(#${mid + v.id})`">
+        <path v-for="(d, i) in fig.BASE" :key="'b' + i" :d="d" class="base" />
+        <path v-for="(r, i) in v.regions" :key="i" :d="r.d" class="mus" :style="{ fill: fillOf(r.m) }" />
+      </g>
       <path v-for="(d, i) in v.hair || []" :key="'h' + i" :d="d" class="hairf" />
       <text x="50" y="222" class="vlbl">{{ v.name }}</text>
     </g>
@@ -19,7 +22,8 @@
 <script setup>
 import { t } from '../i18n'
 import { computed } from 'vue'
-import { shapesFor } from './bodyShapes'
+import { shapesFor, gapMask, maskId } from './bodyShapes'
+const mid = maskId()
 import { isFemale } from '../account'
 import { LOC } from '../i18n'
 import { callouts, FRONT_X, BACK_X, TOP } from './reportFigure'

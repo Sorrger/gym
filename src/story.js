@@ -2,7 +2,7 @@
 // turned into a PNG on a canvas so it can go to the share sheet (Instagram → Relacja, Zapisz obraz…).
 // Instagram covers the top ~250 px and the bottom ~300 px with its own buttons, so nothing important sits there.
 import { pl } from './plural'
-import { shapesFor } from './views/bodyShapes'
+import { shapesFor, gapMask } from './views/bodyShapes'
 import { isFemale } from './account'
 import { callouts, FRONT_X, BACK_X, TOP } from './views/reportFigure'
 import { t, LOC } from './i18n'
@@ -61,12 +61,14 @@ export function storySvg(R, { title = '', style = 'dark', accent = '#7346f5' } =
   const { BASE, VIEWS } = shapesFor(isFemale())
   VIEWS.forEach((v, vi) => {
     out.push(`<g transform="translate(${vi ? BACK_X : FRONT_X} ${TOP})">`)
+    out.push(`<defs>${gapMask('gr' + vi, v.regions)}</defs><g mask="url(#gr${vi})">`)
     for (const d of BASE) out.push(`<path d="${d}" fill="${c.base}"/>`)
     for (const r of v.regions) {
       const x = R.muscles[r.m]
       const op = x ? (0.4 + 0.6 * Math.min(1, Math.abs(x.pct) / 12)).toFixed(2) : 1
       out.push(`<path d="${r.d}" fill="${x ? toneC(x.pct) : c.mus}" fill-opacity="${x ? op : 1}"/>`)
     }
+    out.push('</g>')
     for (const d of v.hair || []) out.push(`<path d="${d}" fill="${c.text}" fill-opacity=".35"/>`)
     out.push(`<text x="50" y="222" font-size="9" font-weight="700" fill="${c.muted}" text-anchor="middle">${esc(t(v.name))}</text></g>`)
   })
@@ -168,11 +170,14 @@ function bodyFig(out, c, D, y, k) {
   const { BASE, VIEWS } = shapesFor(isFemale())
   VIEWS.forEach((v, vi) => {
     out.push(`<g transform="translate(${vi ? BACK_X : FRONT_X} ${TOP})">`)
+    const mk = 'gw' + Math.round(y) + vi
+    out.push(`<defs>${gapMask(mk, v.regions)}</defs><g mask="url(#${mk})">`)
     for (const d of BASE) out.push(`<path d="${d}" fill="${c.base}"/>`)
     for (const r of v.regions) {
       const on = main.has(r.m), hp = help.has(r.m)
       out.push(`<path d="${r.d}" fill="${on || hp ? c.hi : c.mus}" fill-opacity="${on ? 1 : hp ? 0.42 : 1}"/>`)
     }
+    out.push('</g>')
     for (const d of v.hair || []) out.push(`<path d="${d}" fill="${c.text}" fill-opacity=".35"/>`)
     out.push(`<text x="50" y="222" font-size="9" font-weight="700" fill="${c.muted}" text-anchor="middle">${esc(t(v.name))}</text></g>`)
   })

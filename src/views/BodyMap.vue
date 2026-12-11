@@ -1,8 +1,11 @@
 <template>
   <svg class="bodymap" :viewBox="`0 0 ${labels ? 212 : 208} ${labels ? 226 : 214}`" role="img" :aria-label="ariaText">
     <g v-for="(v, vi) in fig.VIEWS" :key="v.id" :transform="`translate(${vi * 108 + 2} 2)`">
-      <path v-for="(d, i) in fig.BASE" :key="'b' + i" :d="d" class="base" />
-      <path v-for="(r, i) in v.regions" :key="i" :d="r.d" :class="cls(r.m)" />
+      <defs v-html="gapMask(mid + v.id, v.regions)" />
+      <g :mask="`url(#${mid + v.id})`">
+        <path v-for="(d, i) in fig.BASE" :key="'b' + i" :d="d" class="base" />
+        <path v-for="(r, i) in v.regions" :key="i" :d="r.d" :class="cls(r.m)" />
+      </g>
       <path v-for="(d, i) in v.hair || []" :key="'h' + i" :d="d" class="hairf" />
       <text v-if="labels" x="50" y="222" class="lbl">{{ v.name }}</text>
     </g>
@@ -12,7 +15,8 @@
 <script setup>
 import { computed } from 'vue'
 import { MUSCLE_NAMES } from '../muscles'
-import { shapesFor } from './bodyShapes'
+import { shapesFor, gapMask, maskId } from './bodyShapes'
+const mid = maskId()
 import { isFemale } from '../account'
 
 const props = defineProps({ main: { type: Array, default: () => [] }, help: { type: Array, default: () => [] }, labels: Boolean })
