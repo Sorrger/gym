@@ -5,18 +5,17 @@
       <header class="big-head with-gear">
         <h1 class="t-large">Profil</h1>
         <button class="gear press" aria-label="Ustawienia" @click="router.push('/settings')">
-          <ion-icon :icon="settingsOutline" /><span v-if="backupWarn" class="dot-warn"></span>
+          <ion-icon :icon="settingsOutline" />
         </button>
       </header>
       <div class="page">
 
-        <!-- who: read-only here; changes go through Edytuj profil (one form, later checked by the server) -->
+        <!-- who: read-only here; changes go through Edytuj profil (one form) -->
         <section class="tab-banner me" :style="{ '--c': avColor }">
           <span class="avatar" :style="{ background: avColor }">
             <template v-if="account.nick">{{ initials(account.nick) }}</template><ion-icon v-else :icon="person" />
           </span>
           <b class="nick" :class="{ empty: !account.nick }">{{ account.nick || 'Bez nazwy' }}</b>
-          <span v-if="account.username" class="handle">@{{ account.username }}</span>
           <span v-if="info.gym" class="gym"><ion-icon :icon="locationOutline" /> {{ info.gym }}</span>
           <span class="since">{{ since ? 'Trenujesz od ' + since : 'Pierwszy trening przed Tobą' }}</span>
           <button class="edit-btn press" @click="router.push('/profile/edit')">Edytuj profil</button>
@@ -48,25 +47,25 @@
           <ion-icon :icon="chevronForward" class="chev" />
         </button>
 
-        <h3 class="grp-h">Konto</h3>
-        <button class="card acc-card press" @click="router.push('/settings/account')">
-          <span class="acc-ico"><ion-icon :icon="cloudOutline" /></span>
+        <!-- everything lives only on this phone: the backup file is the only copy (no accounts, no cloud) -->
+        <h3 class="grp-h">Twoje dane</h3>
+        <button class="card acc-card press" @click="router.push('/settings/backup')">
+          <span class="acc-ico"><ion-icon :icon="phonePortraitOutline" /></span>
           <div class="grow">
-            <b>Konto lokalne</b>
-            <span>Załóż konto, żeby mieć treningi na każdym telefonie.</span>
+            <b>Tylko w tym telefonie</b>
+            <span>{{ bkLast ? 'Ostatnia kopia: ' + ago(bkLast) : 'Nie masz jeszcze kopii – zapisz ją do pliku' }}</span>
           </div>
-          <span class="soon">Wkrótce</span>
+          <span v-if="bkDue" class="dot-warn"></span>
+          <ion-icon :icon="chevronForward" class="chev" />
         </button>
         <h3 class="grp-h">Aplikacja</h3>
         <div class="ios-group app-rows">
           <button class="row press set-row" @click="router.push('/settings')">
             <span class="sq" style="--c: #8e8e93"><ion-icon :icon="settingsOutline" /></span>
             <div class="grow"><b>Ustawienia</b><span>Wygląd, trening, język, kopia zapasowa</span></div>
-            <span v-if="backupWarn" class="dot-warn"></span>
             <ion-icon :icon="chevronForward" class="chev" />
           </button>
         </div>
-        <p class="section-foot">ID konta {{ shortId }}</p>
       </div>
     </ion-content>
   </ion-page>
@@ -78,10 +77,10 @@ import { useBadges, earned as earnedBadges } from '../badges'
 import { useScrolled } from '../useScrolled'
 import { computed } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
-import { chevronForward, settingsOutline, person, ribbonOutline, personOutline, flagOutline, locationOutline, resizeOutline, sparklesOutline, cloudOutline } from 'ionicons/icons'
+import { chevronForward, settingsOutline, person, ribbonOutline, personOutline, flagOutline, locationOutline, resizeOutline, sparklesOutline, phonePortraitOutline } from 'ionicons/icons'
 import { LOC } from '../i18n'
-import { doneSessions } from '../store'
-import { cloud } from '../cloud'
+import { doneSessions, ago } from '../store'
+import { lastBackup, backupDue } from '../backupAge'
 import { account, initials, LEVELS, FOCUS, SEXES, AVATAR_COLORS, focusNow } from '../account'
 
 const { scrolled, onScroll } = useScrolled()
@@ -90,8 +89,8 @@ const longDate = d => new Date(d).toLocaleDateString(LOC(), { day: 'numeric', mo
 const since = computed(() => { const l = doneSessions(); return l.length ? longDate(l[l.length - 1].date) : '' })
 const info = computed(() => account.info || {})
 const avColor = computed(() => info.value.color || AVATAR_COLORS[0])
-const shortId = computed(() => (account.uid || '').replace(/-/g, '').slice(0, 8).toUpperCase())
-const backupWarn = computed(() => cloud.token && cloud.error && cloud.error !== 'Brak połączenia')
+const bkLast = computed(() => lastBackup())
+const bkDue = computed(() => backupDue(doneSessions()))
 const aboutRows = computed(() => [
   { t: 'Płeć', i: personOutline, v: SEXES.find(x => x.v === info.value.sex)?.t },
   { t: 'Doświadczenie', i: ribbonOutline, v: LEVELS.find(l => l.v === info.value.level)?.t },
@@ -111,14 +110,12 @@ const badgeWord = computed(() => { const n = badgeTotal.value; return n === 1 ? 
 .big-head.with-gear::after { display: none; }
 .gear { position: absolute; right: 16px; bottom: 10px; width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; font-size: 22px;
   background: var(--app-card); color: var(--ion-text-color); }
-.gear .dot-warn { position: absolute; top: 4px; right: 4px; }
 .grp-h { margin: 24px 20px 8px; font-size: 15px; font-weight: 600; letter-spacing: -.1px; color: var(--app-muted); }
 .me { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 16px 16px; }
 .avatar { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 32px; font-weight: 800; letter-spacing: .5px; font-family: var(--num-font); }
 .avatar > ion-icon { font-size: 42px; }
 .nick { margin-top: 12px; max-width: 100%; font-size: 26px; font-family: var(--num-font); font-weight: 800; letter-spacing: -.4px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nick.empty { color: var(--app-muted); }
-.handle { margin-top: 2px; font-size: 15px; color: var(--app-muted); }
 .gym { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 14px; font-weight: 600; }
 .gym ion-icon { color: var(--c-ink, var(--c)); font-size: 15px; }
 .since { margin-top: 8px; font-size: 13.5px; color: var(--app-muted); }
@@ -143,7 +140,6 @@ const badgeWord = computed(() => { const n = badgeTotal.value; return n === 1 ? 
 .fill-ico { font-size: 24px; color: var(--accent); flex: none; }
 .acc-card { margin-top: 0; }
 .acc-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; flex: none; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--app-card)); }
-.soon { flex: none; font-size: 12px; font-weight: 600; color: var(--app-muted); background: var(--app-field); padding: 4px 9px; border-radius: 999px; }
 .chev { color: var(--app-faint); font-size: 18px; flex: none; }
 .dot-warn { width: 9px; height: 9px; border-radius: 50%; background: var(--app-bad); flex: none; }
 .badges-card { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 0 16px; padding: 14px; border: 0; font: inherit; text-align: left; color: var(--ion-text-color); }

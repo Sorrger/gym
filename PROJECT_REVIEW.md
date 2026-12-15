@@ -1,3 +1,5 @@
+> **Historical (Nov 25 2026).** Parts are out of date: Strava (removed Dec 3 2026), `cloud.js` / the database plans (removed Dec 16 2026 – the app is local only, NOTES.md "Local only"). Current state: CLAUDE.md + NOTES.md.
+
 # Przegląd projektu i porównanie z aplikacjami komercyjnymi (25.11.2026)
 
 ## 1. Jak jest zbudowany projekt teraz

@@ -1,16 +1,25 @@
 <!-- First start: one question at a time on a white "sticker", answers are stickers to tap (one) or toggle (several);
      what you've answered gathers at the bottom. "Cofnij" takes the last answer back. Nothing is saved until
-     "Zaczynamy" (except the language, which reloads the app, and the weight unit, which the plate picker needs). -->
+     "Zaczynamy" (except the language, which reloads the app, and the weight unit, which the plate picker needs).
+     Moving from another phone: "Mam kopię z innego telefonu" loads the backup file instead of the questions
+     (everything lives only on the phone – the file is the way over, NOTES "Local only"). -->
 <template>
   <ion-page>
     <ion-content class="wel-c" :scroll-y="true">
       <div class="w">
         <div class="w-top">
           <div class="segs" aria-hidden="true"><i v-for="k in dotsN" :key="k" :class="{ on: k <= done.length + 1 }"></i></div>
-          <button v-if="canUndo" class="undo press" @click="undo"><ion-icon :icon="arrowUndo" /> Cofnij</button>
+          <button v-if="canUndo && !restoring" class="undo press" @click="undo"><ion-icon :icon="arrowUndo" /> Cofnij</button>
         </div>
 
-        <div v-if="step" :key="step.id" class="stage">
+        <!-- a backup file from another phone: plan, settings, workouts, weight… all come from it -->
+        <div v-if="restoring" key="restore" class="stage">
+          <div class="q">Masz kopię z innego telefonu?<small>Wybierz plik zapisany w Inch Up (Ustawienia → Kopia zapasowa). Treningi, plan, ustawienia i pomiary wczytają się z pliku.</small></div>
+          <p v-if="restoreErr" class="r-err" role="alert">{{ restoreErr }}</p>
+          <p class="legal">Apka nie zastępuje lekarza ani trenera – przy bólu przerwij ćwiczenie, trenujesz na własne ryzyko. Wczytując kopię, potwierdzasz, że masz co najmniej 16 lat, i akceptujesz
+            <a href="#/legal/terms">Regulamin</a> i <a href="#/legal/privacy">Politykę prywatności</a>.</p>
+        </div>
+        <div v-else-if="step" :key="step.id" class="stage">
           <div v-for="m in intro" :key="m" class="note">{{ m }}</div>
           <div v-if="question" class="q" :data-no-tr="step.id === 'lang' ? '' : null">{{ question }}<small v-if="step.hint">{{ typeof step.hint === 'function' ? step.hint() : step.hint }}</small></div>
 
@@ -53,14 +62,20 @@
 
         <div class="w-foot">
           <div v-if="given.length" class="given"><span class="g-k">Twoje odpowiedzi</span><div><template v-for="(g, i) in given" :key="i"><b>{{ g }}</b></template></div></div>
-          <template v-if="step?.kind === 'multi'"><button class="go press" @click="sendMulti">{{ multi.length ? step.done : step.none }}</button></template>
+          <template v-if="restoring">
+            <button class="go press" :disabled="restoreBusy" @click="restoreInput.click()">{{ restoreBusy ? 'Wczytuję…' : 'Wybierz plik kopii' }}</button>
+            <button class="skip press" @click="restoring = false; restoreErr = ''">Wróć</button>
+          </template>
+          <template v-else-if="step?.kind === 'multi'"><button class="go press" @click="sendMulti">{{ multi.length ? step.done : step.none }}</button></template>
           <template v-else-if="step?.kind === 'text' || step?.kind === 'number'">
             <button class="go press" :disabled="!text.trim()" @click="sendText">Dalej</button>
             <button class="skip press" @click="answer(null, step.skip)">{{ step.skip }}</button>
+            <button v-if="step.id === 'nick'" class="restore-link press" @click="restoring = true">Mam kopię z innego telefonu</button>
           </template>
           <button v-else-if="step?.kind === 'plates'" class="go press" @click="answer(true, 'Talerze')">Dalej</button>
           <button v-else-if="step?.kind === 'start'" class="go start press" @click="finish">Zaczynamy</button>
         </div>
+        <input ref="restoreInput" type="file" accept=".json,.inchup,application/json,application/octet-stream" hidden @change="restoreFile" />
       </div>
     </ion-content>
   </ion-page>
@@ -70,7 +85,7 @@
 import { acceptTerms } from '../terms'
 import { ref, computed, watch, onMounted } from 'vue'
 import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
-import { arrowUndo } from 'ionicons/icons'
+import { arrowUndo, downloadOutline, lockClosedOutline } from 'ionicons/icons'
 import { lang, setLang, LANGS } from '../i18n'
 import { setNick, setPref, setInfo, setFocus, FOCUS, flushAccount } from '../account'
 import { setWeight, flushWeights } from '../weight'
@@ -80,6 +95,9 @@ import { savePlan } from '../customPlan'
 import { PROGRAMS, PARTS, suggest, buildDays, planData } from '../programs'
 import { fromU, wu } from '../units'
 import { parseKg } from '../weightQuick'
+import { importBackup, importedText, importError } from '../dataTools'
+import { ask } from '../dialog'
+import { LIMITS } from '../sanitize'
 
 const router = useIonRouter()
 // answers by step id; `done` = the order they were given in (for "Cofnij")
@@ -200,6 +218,33 @@ async function finish() {
   router.navigate(a.how === 'own' ? '/plans' : '/tabs/home', 'root', 'replace')
 }
 
+// moving from another phone: the backup file instead of the questions. Merges into this (empty) phone, so the file's
+// plan and settings win (dataTools.importBackup, fresh phone); then straight to Start
+const restoring = ref(false), restoreBusy = ref(false), restoreErr = ref(''), restoreInput = ref(null)
+async function askPass() {
+  const r = await ask({ icon: lockClosedOutline, title: 'Hasło do kopii', message: 'Wpisz hasło, którym zabezpieczono ten plik.', input: { type: 'password', value: '' },
+    buttons: [{ text: 'Dalej', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
+  return r.role === 'ok' ? String(r.value || '') : null
+}
+async function restoreFile(e) {
+  const file = e.target.files?.[0]; e.target.value = ''
+  if (!file) return
+  restoreErr.value = ''
+  if (file.size > LIMITS.file) { restoreErr.value = 'Plik jest za duży'; return }
+  restoreBusy.value = true
+  try {
+    const r = await importBackup(await file.text(), askPass)
+    try { localStorage.setItem('onboarded', '1'); sessionStorage.removeItem('welLang') } catch {}
+    acceptTerms()
+    await Promise.all([flushAccount(), flushWeights()])
+    await ask({ icon: downloadOutline, title: 'Kopia wczytana', message: importedText(r), buttons: [{ text: 'Zaczynamy', role: 'ok', kind: 'primary' }] })
+    // a plan from the file takes effect after a reload (like savePlan): no hash navigation right before it
+    if (r.reload) { history.replaceState(history.state, '', '#/tabs/home'); setTimeout(() => location.reload(), 300); return }
+    router.navigate('/tabs/home', 'root', 'replace')
+  } catch (err) { if (err?.message !== 'cancel') restoreErr.value = importError(err) }
+  finally { restoreBusy.value = false }
+}
+
 // back from the language reload: the language is answered already
 onMounted(() => {
   let back = false; try { back = !!sessionStorage.getItem('welLang') } catch {}
@@ -277,4 +322,6 @@ onMounted(() => {
 .go:disabled { opacity: .35; }
 .go.start { box-shadow: 5px 5px 0 #fff; }
 .skip { align-self: center; border: 0; background: none; color: #8e8e93; font: inherit; font-size: 15px; font-weight: 700; padding: 2px 8px; }
+.restore-link { align-self: center; border: 0; background: none; color: var(--accent); font: inherit; font-size: 15px; font-weight: 700; padding: 6px 8px; }
+.r-err { margin: 14px 6px 0; font-size: 14px; font-weight: 700; color: #ff453a; }
 </style>

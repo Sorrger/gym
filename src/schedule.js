@@ -45,7 +45,7 @@ export function suggestion(now = new Date()) {
   // a training whose day fell in a break (injury, illness, trip) isn't carried as missed – the break skipped it
   const dateOf = w => iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - wd + w))
   // …nor one from before the person started using the app (a new user isn't behind on day one)
-  // start = when this phone's account was made, or the first workout if that's older (imported history)
+  // start = when this phone's profile was made, or the first workout if that's older (imported history)
   const made = account.created ? iso(new Date(account.created)) : null, first = sorted().at(-1)?.date
   const since = made && first && first < made ? first : made
   const missed = sched.find(x => x.wd < wd && !doneWeek.has(x.day) && !pauseOn(dateOf(x.wd)) && (!since || dateOf(x.wd) >= since))
@@ -65,8 +65,9 @@ export function unskip(day, now = new Date()) {
 }
 
 // a training done without logging it in the app (forgot the phone, before installing it)
-// Stored as an empty finished session { offApp: true } on that plan's scheduled day, so it syncs with the backup;
-// it has no sets, so it never shows in history or stats – it only stops the plan from being suggested as missed.
+// Stored as an empty finished session { offApp: true } on that plan's scheduled day, so it travels with the backup
+// file. It counts as a workout (streak, Regularność, the challenge, Historia shows it as a mark) but has no sets, tonnes
+// or records, and it stops the plan from being suggested as missed.
 // date: the day it was done (picked by the user); default = the plan's scheduled day this week, or today if that's later.
 export function markDoneOff(day, date = null, now = new Date()) {
   if (!date) {

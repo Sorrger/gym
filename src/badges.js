@@ -120,11 +120,11 @@ export function initBadges() {
     const h = goalHit(weights.value, smooth)
     if (h && !(prefs.goalHits || []).some(x => Math.abs(x.kg - h.kg) < 0.05)) setPref('goalHits', [...(prefs.goalHits || []), h])
   }, { immediate: true })
-  // every step earned goes into the account (prefs.badges = { 'ladder:step': date }, synced with the profile → the
-  // database later): a step never disappears, even when old workouts are deleted or the history comes from elsewhere
+  // every step earned goes into the profile (prefs.badges = { 'ladder:step': date }, also in the backup file): a step
+  // never disappears, even when old workouts are deleted or the history comes from elsewhere
   watch(() => [dataRev.value, prefs.goalHits?.length, JSON.stringify(prefs.challenges || {})], () => { keepEarned() }, { immediate: true })
 }
-/** adds steps earned from the history that the account doesn't hold yet; returns how many */
+/** adds steps earned from the history that the profile doesn't hold yet; returns how many */
 export function keepEarned() {
   const have = prefs.badges || {}, add = {}
   for (const e of earned(badges(null, { kept: false }))) if (!have[e.id]) add[e.id] = e.date
@@ -191,7 +191,7 @@ function ladderOf(l, ev, extra = {}, kept = null, nowV = null) {
   const value = ev.length ? ev.at(-1).v : 0
   // how far to the next step counts from TODAY's number (a broken streak, strength after a break), steps from the best
   const now = nowV ?? value
-  // a step earned once stays (also kept with the account: prefs.badges), even if the history changes later
+  // a step earned once stays (kept in the profile: prefs.badges), even if the history changes later
   const tiers = l.steps.map(n => ({ n, name: l.word(n), date: ev.find(e => e.v >= n)?.date || kept?.[l.id + ':' + n] || null }))
   const got = tiers.filter(t => t.date), next = tiers.find(t => !t.date) || null
   const prevN = got.length ? got.at(-1).n : 0

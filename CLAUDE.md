@@ -32,11 +32,13 @@ Vite + Vue 3 + Ionic Vue (ios mode), hash router, IndexedDB via idb-keyval (`src
 - Workouts: `store.js` (state, per-workout IndexedDB `s:<id>`, prefill, startSession, `markRamp` stamps `ramp`/`rng`), `schedule.js` (suggestion, skip, rotation, past workouts), `sessionEdit.js` (swap, extras, supersets, notes), `cycle.js` (deload, pull-up stages).
 - Coach: `coach.js` (double progression, live advice, big-jump rule, range rebase), `offday.js` (one weak workout / breaks ignored), `comeback.js` + `injury.js` (ramps after time off, injury, illness), `gear.js` (available weights, bar floor), `prefs.js` (all settings, defaults = owner's behaviour).
 - Numbers: `stats.js` (one strength rule `gainsOf`, records via `recordRule.js`, `extraGroups`, `weekGoal`/`weekAvg`), `strengthLevel.js` (level vs body weight), `report.js` + `story.js` (monthly/yearly + share images), `weight.js` (pace, calories, protein, cheat days), `measures.js`, `photos.js` (progress photos, phone only).
-- Sync/data: `cloud.js` (GitHub gist backup), `sync.js` (single cloud-file adapter → future Firebase, see DATA_MODEL.md), `csv.js`, `wipe.js`, `schema.js`. Security workflow: SECURITY.md (CSP in vite.config.js – add new hosts there).
+- Data (local only, DATA_MODEL.md): `dataTools.js` (backup file export, `importBackup` – Kopia and the welcome screen's "Mam kopię z innego telefonu"), `backupAge.js` (one backup-reminder rule, 14 days), `vault.js` (password backup incl. photos), `csv.js`, `wipe.js`, `schema.js`, `legacyCleanup.js` (deletes the old GitHub token). Security workflow: SECURITY.md (CSP `connect-src 'self'` in vite.config.js).
 - Screens: `src/views/` (WorkoutView + `workout/` composables, settings/, progress/), animations `src/anim/` (rig + library; audit tools in tests/anim/).
 
 ## Rules that bit before
-- Never lose workout data: `state.loadError` blocks saves; an empty phone never overwrites the backup; deletes are tombstones; **every edit of a finished workout must move `updated`**.
+- **Local only (owner, Dec 16 2026):** no accounts, sign-in, own database, cloud sync or network calls (CSP `connect-src 'self'`,
+  t14 checks). The backup file is the only copy outside the phone – no server/cloud feature unless the owner asks (NOTES "Local only").
+- Never lose workout data: `state.loadError` blocks saves (an unreadable profile is never replaced either); loading a backup file only merges; deletes are tombstones; **every edit of a finished workout must move `updated`**.
 - Offline first, no external runtime deps.
 - Dark-mode scoped CSS: `.ion-palette-dark .x {}` – never `:global(.ion-palette-dark) .x`, never `prefers-color-scheme`.
 - Tab pages draw their own big header (no Ionic collapse headers); own page transition `pageAnim.js`.
@@ -52,4 +54,4 @@ Vite + Vue 3 + Ionic Vue (ios mode), hash router, IndexedDB via idb-keyval (`src
   (`oddDates`) stay out of every weight number.
 
 ## Open (next steps, details in NOTES.md "NEXT STEPS"/"TODO")
-Database + Google/Apple sign-in (Firebase), store app (Capacitor), watch data (Health/Health Connect), business. User still has to delete repo secrets STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET / GIST_TOKEN and revoke the Strava app (Strava removed Dec 3 2026).
+Store app (Capacitor, still local only – plan in NOTES "Local only"), watch data (Health/Health Connect, on the phone), business. User still has to delete repo secrets STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET / GIST_TOKEN, the GitHub token of the old backup (and the gist if they want), and revoke the Strava app (Strava removed Dec 3 2026).

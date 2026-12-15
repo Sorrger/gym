@@ -11,7 +11,7 @@
     </ion-header>
     <ion-content :fullscreen="true">
       <div class="page" :style="{ '--c': color }">
-        <p class="info">Zmiany są tylko na tym telefonie (i w Twojej kopii na GitHubie). Gdy zmienisz nazwę ćwiczenia, zapytam, czy przenieść jego historię.</p>
+        <p class="info">Zmiany są tylko na tym telefonie. Gdy zmienisz nazwę ćwiczenia, zapytam, czy przenieść jego historię.</p>
         <p v-if="openHere" class="info warn">Masz otwarty trening tego planu. Zaliczone serie zostaną, ale ćwiczenia usunięte z planu znikną z ekranu treningu.</p>
 
         <div class="card fields">

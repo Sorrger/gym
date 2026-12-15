@@ -238,7 +238,7 @@ ok(plan.PLAN.flatMap(p => p.ex.map(e => e[0])).filter(x => x !== plan.PULLUP).ev
   plan.PLAN.flatMap(p => p.ex.map(e => e[0])).filter(x => PL.test(E(x))))
 // language check Dec 10 2026: every Polish number form has English, English says "1 week", not "1 weeks"
 ok(['1 ćwiczenie', '4 ćwiczenia', '6 ćwiczeń', '2 serie', '1 seria', '22 rekordy', '3 pomiary', '1 dzień', '14 dni', '4 tygodnie', '2 zdjęcia', '22 minuty'].every(x => !PLx.test(E(x)) && E(x) !== x), 'every Polish count form translated', ['1 ćwiczenie', '4 ćwiczenia', '2 serie', '22 rekordy', '3 pomiary', '14 dni', '2 zdjęcia'].map(E))
-ok(E('Wczytano 3 treningi i 2 pomiary wagi i 1 zdjęcie') === 'Loaded 3 workouts, 2 weigh-ins and 1 photo' && E('Przywrócono 1 trening') === 'Restored 1 workout' && E('Wczytać 22 treningi?') === 'Import 22 workouts?', 'backup messages in every form, English singular', [E('Wczytano 3 treningi i 2 pomiary wagi i 1 zdjęcie'), E('Przywrócono 1 trening')])
+ok(E('Wczytano 3 treningi i 2 pomiary wagi i 1 zdjęcie') === 'Loaded 3 workouts, 2 weigh-ins and 1 photo' && E('Wczytać 22 treningi?') === 'Import 22 workouts?', 'backup messages in every form, English singular', [E('Wczytano 3 treningi i 2 pomiary wagi i 1 zdjęcie')])
 ok(E('1 tydzień z rzędu') === '1 week in a row' && E('+1 powt.') === '+1 rep' && E('11 serii') === '11 sets', 'English singular after 1 only', [E('1 tydzień z rzędu'), E('+1 powt.')])
 ok(E('Zostało 1 powtórzenie do upadku') === '1 rep left before failure' && E('4 tygodnie ciężkich treningów') === '4 weeks of hard training', 'aria + deload reason in every form', [E('Zostało 1 powtórzenie do upadku'), E('4 tygodnie ciężkich treningów')])
 { const { pl, cnt } = plural

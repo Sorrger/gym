@@ -28,7 +28,7 @@ export function ago(date) {
 }
 
 // sessions: id -> { id, date, day, ex: { name: [{ w, d }] }, started, finished, updated }
-// deleted: id -> time of deletion, so a workout deleted here doesn't come back from a backup / another phone
+// deleted: id -> time of deletion, so a workout deleted here doesn't come back from an older backup file
 export const state = reactive({ sessions: {}, deleted: {}, ready: false, flash: '', loadError: false })
 // period: days for the Progress tab, null = all time; the Postępy pill survives a reload (app update, /weight link)
 const ss = k => { try { return sessionStorage.getItem(k) } catch { return null } }
@@ -91,7 +91,7 @@ export async function load() {
 let queued = false
 // bumped when finished workouts change (not on every tap of an open workout): statistics are cached per value
 export const dataRev = ref(0)
-// bumped on every write (any workout or deletion changed) – the cloud backup listens to this instead of a deep watch
+// bumped on every write (any workout or deletion changed) – read-only lists (sortedRaw) follow this instead of a deep watch
 export const changes = ref(0)
 const saved = new Map() // id → JSON last written, so only workouts that really changed are written
 const seen = new Map() // id → `updated|finished` at the last write: finished workouts that didn't change are not even serialized
@@ -307,7 +307,7 @@ export function remove(id) { forget(id); saveNow() }
 // (deleted: id -> time): a workout deleted after its last change is removed on every phone.
 export function mergeSessions(src, deleted = {}) {
   let n = 0, gone = 0 // n = workouts added or updated
-  // from outside (file, CSV, cloud): only well-formed workouts, see sanitize.js
+  // from outside (backup file, CSV): only well-formed workouts, see sanitize.js
   src = cleanSessions(src); deleted = cleanDeleted(deleted)
   for (const [k, t] of Object.entries(deleted || {})) if (t > (state.deleted[k] || 0)) state.deleted[k] = t
   for (const [k, t] of Object.entries(state.deleted)) {

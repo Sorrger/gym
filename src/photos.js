@@ -1,5 +1,5 @@
-// Progress photos (front / side / back per day). They stay ON THIS PHONE: never in the GitHub backup, the plain
-// file export or our cloud; only in the password-locked backup the user saves (vault.js). IndexedDB: index `photos` =
+// Progress photos (front / side / back per day). They stay ON THIS PHONE: never in the plain backup file;
+// only in the password-locked backup the user saves (vault.js). IndexedDB: index `photos` =
 // { 'YYYY-MM-DD': { front?, side?, back?: id, t } } and one Blob per photo under `ph:<id>` (the index stays small).
 import { reactive, computed } from 'vue'
 import { get, set, del } from './db'

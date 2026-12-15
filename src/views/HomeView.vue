@@ -7,10 +7,6 @@
           <ion-icon :icon="alertCircle" />
           <div><b>Nie udało się wczytać treningów</b><span>Nic nie zostało usunięte. Dotknij, żeby spróbować ponownie.</span></div>
         </div>
-        <div v-else-if="backupWarn" class="card warn" @click="router.push('/settings/backup')">
-          <ion-icon :icon="cloudOfflineOutline" />
-          <div><b>Kopia na GitHubie nie działa</b><span>{{ cloud.error || 'Nie wysłano od kilku dni' }}</span></div>
-        </div>
 
         <!-- banner: logo + name, today's training in its own colour; the whole card opens it -->
         <section v-if="bDay != null" class="banner press" role="button" :aria-label="(active ? 'Kontynuuj trening ' : 'Otwórz trening ') + PLAN[bDay].name" :style="{ '--c': COLORS[PLAN[bDay].key] }" @click="active ? open(active.id) : start(bDay)">
@@ -43,7 +39,7 @@
           <small>Ukryj</small>
         </button>
 
-        <!-- no automatic copy and no backup file for a while: everything lives only on this phone (until accounts) -->
+        <!-- no backup file for a while: everything lives only on this phone (backupAge.js, the same rule as Profil / Kopia) -->
         <div v-if="backupNag" class="skip-row back-row bk-nag" role="note">
           <ion-icon :icon="saveOutline" aria-hidden="true" />
           <span class="grow"><b>Zrób kopię danych</b><span>{{ backupNag }}</span> <span>Treningi są tylko w tym telefonie – plik z kopią uratuje je, gdy coś się stanie.</span></span>
@@ -161,11 +157,11 @@ import BodyMap from './BodyMap.vue'
 import { dayMuscles, dayFocus, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline, refreshOutline, calendarOutline, saveOutline } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, trendingDown, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline, refreshOutline, calendarOutline, saveOutline } from 'ionicons/icons'
 import { ui } from '../store'
 import { isNative, isStandalone } from '../platform'
 import { PLAN, COLORS, groupsOf } from '../plan'
-import { cloud } from '../cloud'
+import { backupAge, backupDue } from '../backupAge'
 import { weights, weightsU, paceToday, weightNow } from '../weight'
 import { wu } from '../units'
 import { askWeight } from '../weightQuick'
@@ -337,9 +333,6 @@ const week = computed(() => {
 })
 const weekCount = computed(() => week.value.reduce((a, d) => a + d.real.length + d.offs.length, 0))
 
-// warn only when the backup has been failing for a while, not after one missed upload at the gym
-const backupWarn = computed(() => cloud.token && cloud.dirty && cloud.error && cloud.error !== 'Brak połączenia' ||
-  (cloud.token && cloud.dirty && cloud.lastSync && Date.now() - cloud.lastSync > 3 * 864e5))
 const reload = () => location.reload()
 
 // Safari (iPhone / iPad / Mac) outside the Home Screen app: its 7-day rule may wipe IndexedDB. Hidden for 30 days on tap.
@@ -349,18 +342,16 @@ const webkitSafari = () => { const u = navigator.userAgent; return /iPhone|iPad|
 const browserOnly = computed(() => !a2hsTold.value && !isNative() && !isStandalone() && webkitSafari())
 function hideA2hs() { a2hsTold.value = true; try { localStorage.setItem(A2HS, String(Date.now())) } catch {} }
 
-// backup reminder: shown when there is no working GitHub copy, at least 3 workouts, the last backup file is over
-// 30 days old (or none) and it wasn't put off in the last 7 days. Tapping "Zapisz" saves the same file as Ustawienia → Kopia.
-const BK_LATER = 'backupLater', BK_DAYS = 30
+// backup reminder (backupAge.js backupDue): a few workouts, the last backup file is old (or none) and something was
+// trained since; not during a workout and not for 7 days after "Później". "Zapisz" saves the same file as Ustawienia → Kopia.
+const BK_LATER = 'backupLater'
 const readLS = k => { try { return localStorage.getItem(k) } catch { return null } }
 const bkTick = ref(0)
 const backupNag = computed(() => {
-  void bkTick.value; void state.sessions
-  if (active.value || (cloud.token && cloud.lastSync)) return ''
+  void bkTick.value
+  if (active.value || !backupDue(done.value)) return ''
   if (Date.now() - (+readLS(BK_LATER) || 0) < 7 * 864e5) return ''
-  if (done.value.length < 3) return ''
-  const last = readLS('lastBackup'), days = last ? Math.floor((Date.now() - Date.parse(last + 'T12:00')) / 864e5) : null
-  if (days != null && days < BK_DAYS) return ''
+  const days = backupAge()
   return days == null ? 'Nie masz jeszcze kopii.' : 'Ostatnia kopia ' + cnt(days, 'dzień', 'dni', 'dni') + ' temu.'
 })
 async function doBackup() { const { exportAll } = await import('../dataTools'); await exportAll(); bkTick.value++ }

@@ -1,6 +1,11 @@
-// Privacy policy, terms and the health note – shown in the app (/legal/:doc). Written for how the app works today:
-// everything on the phone, optional backup in the user's own GitHub. Update when the database comes.
-export const LEGAL_DATE = '2026-12-10'
+// Privacy policy, terms and the health note – shown in the app (/legal/:doc) and as public pages (vite.config.js).
+// Written for how the app works: everything only on the phone, no accounts, no server, no cloud (owner, Dec 16 2026);
+// copies are files the user saves.
+/** date of the texts as shown (any wording change) */
+export const LEGAL_DATE = '2026-12-16'
+/** the Regulamin version people accept (terms.js) – change it only for an important change of the terms: everyone
+ *  is asked to accept again */
+export const TERMS_DATE = '2026-12-10'
 // who provides the app (Polish law on electronic services, App Store / Google Play contact, GDPR controller)
 export const OWNER = 'Dawid Polczyk'
 export const EMAIL = 'sorrger@gmail.com'
@@ -14,17 +19,16 @@ const pl = {
       ['Kto odpowiada za apkę', 'Inch Up udostępnia ' + OWNER + ' (osoba prywatna, Polska). Kontakt we wszystkich sprawach, także prywatności: ' + EMAIL + '. Odpowiadamy w ciągu 30 dni.'],
       ['Najważniejsze', 'Inch Up nie ma własnego serwera. Twoje dane są zapisane tylko w pamięci Twojego telefonu. Nie dostajemy ich, nie sprzedajemy, nie udostępniamy nikomu, nie mamy reklam, analityki ani ciasteczek śledzących.'],
       ['Jakie dane zapisuje apka', 'Treningi (ćwiczenia, serie, ciężary, powtórzenia, notatki), plan treningowy, nick, dane z profilu (np. płeć, wzrost, poziom, cel), ustawienia i zdobyte odznaki, a jeśli z nich korzystasz: waga ciała, obwody, przerwy z powodu kontuzji lub choroby, zaznaczony ból przy ćwiczeniu oraz zdjęcia sylwetki. Waga, obwody, kontuzje, choroby, ból i zdjęcia to dane o zdrowiu – zapisują się tylko wtedy, gdy sam je wpiszesz. Szczegóły: „Dane o zdrowiu”.'],
-      ['Po co i na jakiej podstawie', 'Wyłącznie po to, żeby apka działała dla Ciebie: zapisywała treningi, podpowiadała ciężary i pokazywała postępy. Wszystko liczy się w telefonie, więc dziś to Ty decydujesz o swoich danych – my ich nie dostajemy. Gdy założysz konto w chmurze, podstawą będzie świadczenie usługi, o którą prosisz (art. 6 ust. 1 lit. b RODO), i dotyczy to tylko treningów, planu i ustawień – dane o zdrowiu zostaną w telefonie.'],
-      ['Zdjęcia sylwetki', 'Zdjęcia zostają w telefonie: nie trafiają do kopii na GitHubie ani do zwykłego pliku kopii. Jedyny wyjątek to „Kopia z hasłem”, którą sam zapisujesz – jest zaszyfrowana Twoim hasłem. Zdjęcia możesz też zablokować kodem.'],
-      ['Kopia na GitHubie (opcjonalnie)', 'Jeśli wkleisz swój token GitHuba, apka zapisuje kopię w ukrytym (secret) Giście na Twoim własnym koncie GitHub (GitHub, Inc., USA) na zasadach jego polityki prywatności. Robisz to Ty, na swoim koncie – my tych danych nie widzimy. Token zostaje tylko w telefonie. Wyłączysz to w Ustawienia → Kopia zapasowa.'],
+      ['Po co', 'Wyłącznie po to, żeby apka działała dla Ciebie: zapisywała treningi, podpowiadała ciężary i pokazywała postępy. Wszystko liczy się w telefonie, a apka nie ma kont ani logowania – to Ty decydujesz o swoich danych, my ich nie dostajemy.'],
+      ['Zdjęcia sylwetki', 'Zdjęcia zostają w telefonie: nie trafiają do zwykłego pliku kopii. Jedyny wyjątek to „Kopia z hasłem”, którą sam zapisujesz – jest zaszyfrowana Twoim hasłem. Zdjęcia możesz też zablokować kodem.'],
       ['Strona apki', 'Wersję w przeglądarce pobierasz ze strony ' + SITE + ' udostępnianej przez GitHub Pages (GitHub, Inc.). Jak każdy serwer, GitHub zapisuje techniczne dane połączenia (np. adres IP) na zasadach swojej polityki prywatności. Apka ze sklepu (App Store / Google Play) jest pobierana ze sklepu na jego zasadach.'],
-      ['Pliki, które sam eksportujesz', 'Plik kopii (JSON), arkusz (CSV) i „Kopia z hasłem” zapisują się tam, gdzie wskażesz. Kopia z hasłem zawiera wszystko, także dane o zdrowiu i zdjęcia, i jest zaszyfrowana (AES-256) hasłem, które znasz tylko Ty – bez niego nikt jej nie otworzy, także my, a zapomnianego hasła nie da się odzyskać. Od chwili zapisania to Ty decydujesz, gdzie te pliki trzymasz i komu je dajesz.'],
-      ['Jak długo', 'Dane są w telefonie, dopóki ich nie usuniesz: Ustawienia → Kopia zapasowa → „Usuń wszystkie moje dane”, albo usuwając apkę. Gist na GitHubie usuwasz sam na swoim koncie.'],
+      ['Kopie i pliki, które sam zapisujesz', 'Apka nie wysyła danych nigdzie sama. Plik kopii (JSON), arkusz (CSV) i „Kopia z hasłem” zapisują się tam, gdzie wskażesz (np. Pliki, iCloud Drive) – ten plik przenosi dane na nowy telefon. Kopia z hasłem zawiera wszystko, także dane o zdrowiu i zdjęcia, i jest zaszyfrowana (AES-256) hasłem, które znasz tylko Ty – bez niego nikt jej nie otworzy, także my, a zapomnianego hasła nie da się odzyskać. Od chwili zapisania to Ty decydujesz, gdzie te pliki trzymasz i komu je dajesz.'],
+      ['Jak długo', 'Dane są w telefonie, dopóki ich nie usuniesz: Ustawienia → Kopia zapasowa → „Usuń wszystkie moje dane”, albo usuwając apkę. Zapisane pliki kopii usuwasz sam tam, gdzie je trzymasz. Jeśli kiedyś włączyłeś(-aś) dawną kopię na GitHubie, jej Gist zostaje na Twoim koncie GitHub, dopóki go tam nie usuniesz.'],
       ['Twoje prawa', 'Masz prawo do wglądu w dane i ich kopii (eksport do pliku), poprawienia, usunięcia, przeniesienia i sprzeciwu – większość zrobisz sam w apce, w resztę pomożemy pod ' + EMAIL + '. Masz też prawo do skargi do organu ochrony danych (w Polsce: Prezes UODO, uodo.gov.pl; w innym kraju UE – do Twojego krajowego organu).'],
       ['Osoby spoza Polski', 'Te same zasady obowiązują wszędzie. Mieszkańcy UE, EOG, Wielkiej Brytanii i Szwajcarii mają prawa z RODO; mieszkańcy stanów USA z przepisami o prywatności (np. Kalifornia, Waszyngton, Kolorado, Wirginia) – prawa z tych przepisów, w tym do wglądu i usunięcia. Nie sprzedajemy danych ani nie używamy ich do reklam, nikomu ich nie przekazujemy.'],
       ['Dzieci', 'Apka jest dla osób od 16 lat. Nie zbieramy świadomie danych dzieci.'],
-      ['Bezpieczeństwo', 'Apka działa tylko przez szyfrowane połączenia, nie wczytuje cudzych skryptów, a dane z plików sprawdza przed wczytaniem. Zdjęcia można zablokować kodem. Gdyby doszło do wycieku danych, które trafiłyby do nas, powiadomimy Cię i właściwe organy zgodnie z prawem.'],
-      ['Zmiany', 'Gdy pojawi się konto w chmurze (logowanie Google/Apple), do chmury trafią tylko treningi, plan i zwykłe ustawienia. Dane o zdrowiu i zdjęcia zawsze zostaną wyłącznie w Twoim telefonie (dlatego nie wpisuj spraw zdrowotnych w notatkach do treningu – notatki są częścią treningu). Przed uruchomieniem kont ta polityka zostanie uzupełniona; o zmianach informujemy w apce, data wersji jest u góry.']
+      ['Bezpieczeństwo', 'Apka działa tylko przez szyfrowane połączenia, nie wczytuje cudzych skryptów, a dane z plików sprawdza przed wczytaniem. Zdjęcia można zablokować kodem. Nie mamy serwera z Twoimi danymi, więc nie ma skąd ich wykraść – chroni je blokada Twojego telefonu.'],
+      ['Zmiany', 'Gdyby apka miała kiedyś wysyłać dane poza telefon, najpierw zmienimy tę politykę i zapytamy Cię o zgodę. O zmianach informujemy w apce, data wersji jest u góry.']
     ]
   },
   healthdata: {
@@ -34,7 +38,7 @@ const pl = {
       ['Jakie dane o zdrowiu', 'Waga ciała, obwody ciała, przerwy z powodu kontuzji (miejsce i stopień) lub choroby, zaznaczony ból przy ćwiczeniu, zdjęcia sylwetki oraz dane z profilu, z których można coś wywnioskować o zdrowiu (wzrost, płeć, cel np. redukcja). Wpisujesz je sam; żadne nie jest obowiązkowe.'],
       ['Po co', 'Tylko do działania apki dla Ciebie: tempo zmiany wagi, wykresy, lżejsze treningi po kontuzji lub chorobie, porównanie zdjęć.'],
       ['Skąd', 'Wyłącznie od Ciebie (to, co wpiszesz w apce).'],
-      ['Komu udostępniamy', 'Nikomu. Nie sprzedajemy danych o zdrowiu i nie używamy ich do reklam. Dane zostają w Twoim telefonie; wyjątki to kopia, którą sam włączysz na swoim koncie GitHub (bez zdjęć), i „Kopia z hasłem”, którą sam zapisujesz jako zaszyfrowany plik.'],
+      ['Komu udostępniamy', 'Nikomu. Nie sprzedajemy danych o zdrowiu i nie używamy ich do reklam. Dane zostają w Twoim telefonie; trafiają też do plików kopii, które sam zapisujesz (zdjęcia tylko do zaszyfrowanej „Kopii z hasłem”).'],
       ['Twoje prawa i jak z nich skorzystać', 'Wgląd i kopia: eksport do pliku w Ustawienia → Kopia zapasowa. Usunięcie: „Usuń wszystkie moje dane” albo usunięcie pojedynczego wpisu. Cofnięcie zgody: przestań wpisywać lub usuń wpisy – apka działa dalej. Inne sprawy: ' + EMAIL + ', odpowiedź w ciągu 30 dni; jeśli odmówimy, możesz się odwołać tym samym mailem.']
     ]
   },
@@ -44,7 +48,7 @@ const pl = {
       ['Kto udostępnia apkę', OWNER + ', osoba prywatna, Polska. Kontakt: ' + EMAIL + '.'],
       ['Czym jest apka', 'Inch Up to darmowy dziennik treningowy z podpowiedziami ciężarów. Nie ma płatności, reklam ani subskrypcji.'],
       ['Wymagania', 'Telefon lub komputer z aktualną przeglądarką (Safari, Chrome) albo apka ze sklepu. Dla osób od 16 lat.'],
-      ['Twoje dane', 'Dane należą do Ciebie i są w Twoim telefonie. Rób kopie (plik lub GitHub) – bez kopii utrata telefonu lub usunięcie apki oznacza utratę danych.'],
+      ['Twoje dane', 'Dane należą do Ciebie i są tylko w Twoim telefonie. Rób kopie do pliku – bez kopii utrata telefonu lub usunięcie apki oznacza utratę danych.'],
       ['Zasady korzystania', 'Nie próbuj psuć apki ani używać jej niezgodnie z prawem. Treści, które wpisujesz (notatki, nazwy), są Twoje i zostają u Ciebie.'],
       ['Bez gwarancji', 'Apka jest darmowa i dostarczana „tak jak jest”. Staramy się, żeby działała poprawnie, ale nie gwarantujemy braku błędów ani ciągłej dostępności – w zakresie, w jakim pozwala na to prawo. Nie ogranicza to praw, które masz jako konsument.'],
       ['Akceptacja', 'Korzystając z apki, potwierdzasz, że przeczytałeś(-aś) ten Regulamin i „Zdrowie i bezpieczeństwo” i je akceptujesz. Apka zapisuje na telefonie, którą wersję zaakceptowałeś(-aś); po ważnej zmianie poprosi o ponowną akceptację.'],
@@ -77,17 +81,16 @@ const en = {
       ['Who is responsible', 'Inch Up is provided by ' + OWNER + ' (private individual, Poland). Contact for everything, including privacy: ' + EMAIL + '. We reply within 30 days.'],
       ['In short', 'Inch Up has no server of its own. Your data is stored only on your phone. We don’t receive it, sell it or share it with anyone, and there are no ads, analytics or tracking cookies.'],
       ['What the app stores', 'Workouts (exercises, sets, weights, reps, notes), your training plan, nickname, profile details (e.g. sex, height, level, goal), settings and earned badges, and if you use them: body weight, measurements, breaks for injury or illness, pain marked on an exercise and body photos. Weight, measurements, injuries, illness, pain and photos are health data – they are stored only when you enter them yourself. Details: “Health data”.'],
-      ['Why and on what basis', 'Only to make the app work for you: save workouts, suggest weights and show progress. Everything is calculated on the phone, so today you are in control of your data – we don’t receive it. When you create a cloud account, the basis will be providing the service you ask for (GDPR art. 6(1)(b)), and only for workouts, the plan and settings – health data stays on the phone.'],
-      ['Body photos', 'Photos stay on your phone: they are not in the GitHub backup or the plain backup file. The only exception is the “Backup with a password” you save yourself – it is encrypted with your password. You can also lock the photos with a code.'],
-      ['GitHub backup (optional)', 'If you paste your GitHub token, the app saves a backup in a secret Gist on your own GitHub account (GitHub, Inc., USA) under its privacy policy. You do this on your own account – we can’t see that data. The token stays on your phone. Turn it off in Settings → Backup.'],
+      ['Why', 'Only to make the app work for you: save workouts, suggest weights and show progress. Everything is calculated on the phone and the app has no accounts or sign-in – you are in control of your data, we don’t receive it.'],
+      ['Body photos', 'Photos stay on your phone: they are not in the plain backup file. The only exception is the “Backup with a password” you save yourself – it is encrypted with your password. You can also lock the photos with a code.'],
       ['The app’s website', 'You load the browser version from ' + SITE + ', served by GitHub Pages (GitHub, Inc.). Like any server, GitHub logs technical connection data (e.g. your IP address) under its own privacy policy. The store app (App Store / Google Play) is downloaded from the store under its terms.'],
-      ['Files you export', 'The backup file (JSON), the sheet (CSV) and the “Backup with a password” are saved wherever you choose. The password backup holds everything, including health data and photos, and is encrypted (AES-256) with a password only you know – without it nobody can open it, not even us, and a forgotten password can’t be recovered. From then on you decide where you keep these files and who gets them.'],
-      ['How long', 'Data stays on your phone until you delete it: Settings → Backup → “Delete all my data”, or by removing the app. You delete the Gist yourself on your GitHub account.'],
+      ['Backups and files you save', 'The app never sends your data anywhere by itself. The backup file (JSON), the sheet (CSV) and the “Backup with a password” are saved wherever you choose (e.g. Files, iCloud Drive) – that file moves your data to a new phone. The password backup holds everything, including health data and photos, and is encrypted (AES-256) with a password only you know – without it nobody can open it, not even us, and a forgotten password can’t be recovered. From then on you decide where you keep these files and who gets them.'],
+      ['How long', 'Data stays on your phone until you delete it: Settings → Backup → “Delete all my data”, or by removing the app. You delete saved backup files yourself wherever you keep them. If you once turned on the old GitHub backup, its Gist stays on your GitHub account until you delete it there.'],
       ['Your rights', 'You have the right to access and get a copy of your data (export to a file), to correct, delete and move it, and to object – most of it you can do yourself in the app; for the rest write to ' + EMAIL + '. You can also complain to a data protection authority (in Poland the President of UODO, uodo.gov.pl; elsewhere in the EU your national authority).'],
       ['Outside Poland', 'The same rules apply everywhere. Residents of the EU, EEA, UK and Switzerland have their GDPR rights; residents of US states with privacy laws (e.g. California, Washington, Colorado, Virginia) have the rights under those laws, including access and deletion. We don’t sell data, don’t use it for ads and don’t pass it on to anyone.'],
       ['Children', 'The app is for people aged 16 and over. We don’t knowingly collect children’s data.'],
-      ['Security', 'The app uses encrypted connections only, loads no third-party scripts and checks data from files before loading it. Photos can be locked with a code. If data that reached us were ever breached, we would notify you and the authorities as the law requires.'],
-      ['Changes', 'When cloud accounts arrive (Google/Apple sign-in), only workouts, the plan and ordinary settings will go to the cloud. Health data and photos will always stay on your phone only (so don’t write health matters in workout notes – notes are part of the workout). This policy will be updated before accounts start; we announce changes in the app, the version date is at the top.']
+      ['Security', 'The app uses encrypted connections only, loads no third-party scripts and checks data from files before loading it. Photos can be locked with a code. We have no server holding your data, so there is nothing to steal from us – your phone’s lock protects it.'],
+      ['Changes', 'If the app ever were to send data off your phone, we would change this policy first and ask for your consent. We announce changes in the app, the version date is at the top.']
     ]
   },
   healthdata: {
@@ -97,7 +100,7 @@ const en = {
       ['Which health data', 'Body weight, body measurements, breaks for injury (where and how bad) or illness, pain marked on an exercise, body photos, and profile details that can say something about health (height, sex, a goal such as losing fat). You enter them yourself; none is required.'],
       ['Why', 'Only to make the app work for you: weight trend, charts, lighter workouts after an injury or illness, comparing photos.'],
       ['Where from', 'Only from you (what you enter in the app).'],
-      ['Who we share it with', 'No one. We don’t sell health data and don’t use it for ads. It stays on your phone; the exceptions are a backup you turn on yourself on your own GitHub account (no photos) and the “Backup with a password” you save yourself as an encrypted file.'],
+      ['Who we share it with', 'No one. We don’t sell health data and don’t use it for ads. It stays on your phone; it is also in the backup files you save yourself (photos only in the encrypted “Backup with a password”).'],
       ['Your rights and how to use them', 'Access and copy: export to a file in Settings → Backup. Deletion: “Delete all my data” or delete a single entry. Withdrawing consent: stop entering it or delete the entries – the app keeps working. Anything else: ' + EMAIL + ', reply within 30 days; if we refuse, you can appeal by replying to the same e-mail.']
     ]
   },
@@ -107,7 +110,7 @@ const en = {
       ['Who provides the app', OWNER + ', private individual, Poland. Contact: ' + EMAIL + '.'],
       ['What the app is', 'Inch Up is a free training log with weight suggestions. No payments, ads or subscriptions.'],
       ['Requirements', 'A phone or computer with an up-to-date browser (Safari, Chrome) or the store app. For people aged 16 and over.'],
-      ['Your data', 'Your data belongs to you and lives on your phone. Make backups (file or GitHub) – without one, losing the phone or removing the app means losing the data.'],
+      ['Your data', 'Your data belongs to you and lives only on your phone. Save backups to a file – without one, losing the phone or removing the app means losing the data.'],
       ['Using the app', 'Don’t try to break the app or use it unlawfully. What you type (notes, names) is yours and stays with you.'],
       ['No warranty', 'The app is free and provided “as is”. We try to keep it working, but we don’t guarantee it is free of errors or always available – as far as the law allows. This does not limit your rights as a consumer.'],
       ['Acceptance', 'By using the app you confirm that you have read and accept these Terms and “Health and safety”. The app stores on the phone which version you accepted; after an important change it asks you to accept again.'],

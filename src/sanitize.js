@@ -1,4 +1,4 @@
-// Everything that comes from OUTSIDE the app (a backup file someone sent, a CSV, the cloud copy, later the database)
+// Everything that comes from OUTSIDE the app (a backup file, someone else's file, a CSV)
 // passes through here before it touches the app's state: only known shapes, sane sizes and numbers, no special keys
 // (__proto__ / constructor / prototype – they could change how a whole object behaves). Unknown simple fields are
 // kept (newer app versions may add them, see schema.js), unknown nested objects inside sets are dropped.

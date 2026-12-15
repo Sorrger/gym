@@ -1,5 +1,5 @@
 // A backup file locked with the user's own password (like Signal's backups): everything of this phone INCLUDING
-// health data and body photos, which never go to our cloud. The user keeps the file wherever they want (Files,
+// health data and body photos, which the plain backup file leaves out. The user keeps the file wherever they want (Files,
 // iCloud, a computer) and loads it on a new phone. Without the password nobody can read it – not us, not Apple /
 // Google, not whoever finds the file; a forgotten password can't be recovered.
 // Format: { app: 'inchup-vault', v: 1, kdf: 'PBKDF2-SHA256', iter, salt, iv, gz, data } (base64), AES-GCM 256.

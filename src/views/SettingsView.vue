@@ -54,7 +54,7 @@
 import { ref } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter } from '@ionic/vue'
 import { useRoute } from 'vue-router'
-import { personCircleOutline, keyOutline, cloudUploadOutline, chevronForward, chevronBack, colorPaletteOutline, languageOutline, barbellOutline, optionsOutline, warningOutline, shieldCheckmarkOutline, heartOutline, documentTextOutline, medkitOutline, mailOutline } from 'ionicons/icons'
+import { personCircleOutline, saveOutline, chevronForward, chevronBack, colorPaletteOutline, languageOutline, barbellOutline, optionsOutline, warningOutline, shieldCheckmarkOutline, heartOutline, documentTextOutline, medkitOutline, mailOutline } from 'ionicons/icons'
 import { t, lang, LANGS } from '../i18n'
 import { useScrolled } from '../useScrolled'
 import { prefs, FEATURE_KEYS } from '../prefs'
@@ -64,7 +64,8 @@ import { isStandalone } from '../platform'
 import { EMAIL } from '../legal'
 import { ask } from '../dialog'
 import { look, ACCENTS, styleOf } from '../theme'
-import { cloud } from '../cloud'
+import { doneSessions, ago } from '../store'
+import { lastBackup, backupDue } from '../backupAge'
 import { account } from '../account'
 import { REST, modeOf, PRESETS } from './settings/rules'
 import LookSection from './settings/LookSection.vue'
@@ -74,9 +75,8 @@ import GearSection from './settings/GearSection.vue'
 import TrainingDetail from './settings/TrainingDetail.vue'
 import FeaturesSection from './settings/FeaturesSection.vue'
 import BackupSection from './settings/BackupSection.vue'
-import AccountSection from './settings/AccountSection.vue'
 
-const SECTIONS = { look: LookSection, lang: LangSection, training: TrainingSection, details: TrainingSection, progress: TrainingDetail, gear: GearSection, weight: FeaturesSection, features: FeaturesSection, backup: BackupSection, account: AccountSection }
+const SECTIONS = { look: LookSection, lang: LangSection, training: TrainingSection, details: TrainingSection, progress: TrainingDetail, gear: GearSection, weight: FeaturesSection, features: FeaturesSection, backup: BackupSection }
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
 const route = useRoute()
@@ -101,15 +101,14 @@ async function copyErrors() {
 }
 
 const MENU = [
-  { k: 'profile', to: '/profile/edit?from=settings', t: 'Edytuj profil', i: personCircleOutline, c: '#7346f5', sub: () => (account.nick || 'Bez nazwy') + (account.username ? ' · @' + account.username : '') },
-  { k: 'account', t: 'Konto i dane', i: keyOutline, c: '#8e8e93', sub: () => 'Konto lokalne · ID ' + (account.uid || '').replace(/-/g, '').slice(0, 8).toUpperCase() },
+  { k: 'profile', to: '/profile/edit?from=settings', t: 'Edytuj profil', i: personCircleOutline, c: '#7346f5', sub: () => account.nick || 'Bez nazwy' },
   { k: 'look', t: 'Wygląd', i: colorPaletteOutline, c: '#af52de', sub: () => ({ system: 'Jak telefon', light: 'Jasny', dark: 'Ciemny' })[look.mode] + ' · ' + styleOf(look.style).name + ' · ' + (look.accent === 'custom' ? 'Własny' : ACCENTS.find(a => a.id === look.accent)?.name || '') },
   { k: 'features', t: 'Funkcje', i: optionsOutline, c: '#34c759', sub: () => { const n = FEATURE_KEYS.filter(k => prefs[k]).length; return n === FEATURE_KEYS.length ? 'Wszystkie włączone' : 'Włączone ' + n + ' z ' + FEATURE_KEYS.length } },
   { k: 'lang', t: 'Język · Language', i: languageOutline, c: '#5856d6', sub: () => LANGS[lang].name + ' · ' + prefs.units },
   { k: 'training', t: 'Trening', i: barbellOutline, c: '#ff3b30', sub: () => (PRESETS.find(m => m.v === modeOf())?.t || 'Własny') + (prefs.restTimer ? (prefs.restAuto === false ? ' · przerwa ' + REST.fmt(prefs.restSec) : ' · przerwa wg ćwiczenia') : '') + (prefs.deload ? ' · lżejszy tydzień co ' + prefs.deloadEvery + ' tyg.' : '') },
-  { k: 'backup', t: 'Kopia zapasowa', i: cloudUploadOutline, c: '#0a84ff', sub: () => (cloud.token ? (cloud.error ? 'Błąd kopii' : 'GitHub · automatycznie') : 'Tylko w telefonie'), warn: () => cloud.token && cloud.error && cloud.error !== 'Brak połączenia' }]
+  { k: 'backup', t: 'Kopia zapasowa', i: saveOutline, c: '#0a84ff', sub: () => { const l = lastBackup(); return l ? 'Ostatnia kopia: ' + ago(l) : 'Tylko w telefonie – bez kopii' }, warn: () => backupDue(doneSessions()) }]
 const LEGAL_ROWS = [{ k: 'privacy', t: 'Polityka prywatności', i: shieldCheckmarkOutline }, { k: 'healthdata', t: 'Dane o zdrowiu', i: heartOutline }, { k: 'terms', t: 'Regulamin', i: documentTextOutline }, { k: 'health', t: 'Zdrowie i bezpieczeństwo', i: medkitOutline }]
-const GROUPS = [{ h: 'Konto', rows: MENU.slice(0, 2) }, { h: 'Aplikacja', rows: MENU.slice(2, 5) }, { h: 'Trening', rows: MENU.slice(5, 6) }, { h: 'Dane', rows: MENU.slice(6) }]
+const GROUPS = [{ h: 'Profil', rows: MENU.slice(0, 1) }, { h: 'Aplikacja', rows: MENU.slice(1, 4) }, { h: 'Trening', rows: MENU.slice(4, 5) }, { h: 'Dane', rows: MENU.slice(5) }]
 const title = sec === 'progress' ? 'Zasady progresji' : sec === 'gear' ? 'Mój sprzęt' : sec === 'details' ? 'Trening' : sec === 'weight' ? 'Funkcje' : sec ? MENU.find(m => m.k === sec)?.t : 'Ustawienia'
 </script>
 

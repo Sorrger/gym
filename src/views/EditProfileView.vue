@@ -1,4 +1,4 @@
-<!-- Edytuj profil: one form for everything others may see later (display name, @username, gym…), saved at once -->
+<!-- Edytuj profil: one form for the name and "O mnie" (stays on this phone), saved at once -->
 <template>
   <ion-page class="settings-page edit-profile">
     <div class="mini-bar" :class="{ on: scrolled }"><button class="mb-back press" @click="goBack" aria-label="Wróć"><ion-icon :icon="chevronBack" /></button><span>Edytuj profil</span>
@@ -22,9 +22,7 @@
         <h3 class="grp-h">Profil</h3>
         <div class="ios-group form">
           <label class="row in-row"><span class="lab">Nazwa</span><input v-model="f.nick" class="inp" maxlength="24" placeholder="Jak mamy Cię nazywać" autocomplete="nickname" /></label>
-          <label class="row in-row"><span class="lab">Użytkownik</span><span class="at">@</span><input v-model="f.username" class="inp" maxlength="24" placeholder="nazwa_uzytkownika" autocapitalize="off" autocomplete="username" spellcheck="false" /></label>
         </div>
-        <p class="section-foot" :class="{ err: !!uErr }">{{ uErr || 'Unikalna nazwa do konta. Gdy będą konta, sprawdzimy, czy nie jest zajęta.' }}</p>
 
         <h3 class="grp-h">O mnie</h3>
         <div class="ios-group form">
@@ -55,28 +53,27 @@ import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { useRoute } from 'vue-router'
 import { chevronBack } from 'ionicons/icons'
 import { useScrolled } from '../useScrolled'
-import { account, initials, saveProfile, usernameError, cleanUsername, LEVELS, FOCUS, SEXES, AVATAR_COLORS, focusNow, GOAL_OF, setPref } from '../account'
+import { account, initials, saveProfile, LEVELS, FOCUS, SEXES, AVATAR_COLORS, focusNow, GOAL_OF, setPref } from '../account'
 import { ask } from '../dialog'
 
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
 const from = useRoute().query.from === 'settings' ? 'settings' : 'profile'
-const start = () => ({ nick: account.nick || '', username: account.username || '', gym: account.info?.gym || '', height: account.info?.height ? String(account.info.height) : '',
+const start = () => ({ nick: account.nick || '', gym: account.info?.gym || '', height: account.info?.height ? String(account.info.height) : '',
   sex: account.info?.sex || '', level: account.info?.level || '', focus: focusNow(), color: account.info?.color || '' })
 const f = reactive(start())
 const first = JSON.stringify(start())
 const changed = computed(() => JSON.stringify({ ...f }) !== first)
-const uErr = computed(() => usernameError(f.username))
 const cm = computed(() => (f.height.trim() ? Math.round(parseFloat(f.height.replace(',', '.'))) : null))
 const hErr = computed(() => (cm.value != null && !(cm.value >= 100 && cm.value <= 250) ? 'Wzrost wpisz w cm, od 100 do 250' : ''))
-const canSave = computed(() => changed.value && !uErr.value && !hErr.value)
+const canSave = computed(() => changed.value && !hErr.value)
 
 function leave() { router.canGoBack() ? router.back() : router.navigate(from === 'settings' ? '/settings' : '/tabs/profile', 'back', 'replace') }
 function saveAll() {
   if (!canSave.value) return
   const { name: _old, ...rest } = account.info || {}
   const info = { ...rest, gym: f.gym, height: cm.value, sex: f.sex, level: f.level, focus: f.focus, color: f.color }
-  saveProfile({ nick: f.nick, username: cleanUsername(f.username), info })
+  saveProfile({ nick: f.nick, info })
   if (GOAL_OF[f.focus]) setPref('goal', GOAL_OF[f.focus])
   leave()
 }
@@ -113,7 +110,6 @@ async function goBack() {
 .lab { flex: none; width: 112px; font-size: 16px; color: var(--ion-text-color); }
 .inp { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--ion-text-color); padding: 4px 0; outline: none; }
 .inp::placeholder { color: var(--app-faint); }
-.at { color: var(--app-muted); font-size: 16px; margin-right: -10px; }
 .unit { color: var(--app-muted); font-size: 15px; }
 .pick-row { flex-direction: column; align-items: stretch; gap: 8px; padding-top: 12px; padding-bottom: 12px; }
 .pick-row .seg3 { margin-bottom: 0; }

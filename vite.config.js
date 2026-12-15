@@ -21,14 +21,15 @@ const legalPages = () => ({
 })
 
 // Content-Security-Policy (only in the built app – the dev server needs its own websocket): scripts only from the
-// app itself, network only to GitHub (backup), no plugins/frames. A new cloud service (e.g. Firebase) must be added here.
+// app itself, no network except the app's own site (update check), no plugins/frames. Everything stays on the phone
+// (owner, Dec 16 2026): a page that tries to send data anywhere else is blocked.
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.github.com https://gist.githubusercontent.com",
+  "connect-src 'self'",
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",

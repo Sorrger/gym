@@ -35,7 +35,7 @@ expect(!errs.filter(e => !/ionPageElement/.test(e)).length, 'no page errors', er
   await q.locator('.a2hs').click(); await q.waitForTimeout(300); await q.reload(); await q.waitForTimeout(1500)
   expect(!(await q.locator('.a2hs:visible').count()), 'the hint hides on tap (and stays hidden)')
   await c3.close() }
-// no backup file and no GitHub copy after a few workouts: Start asks for a backup; "Później" puts it off
+// no backup file after a few workouts (everything is only on the phone): Start asks for a backup; "Później" puts it off
 { const { seed, load } = await import('./seed.mjs')
   const c4 = await b.newContext({ ...devices['iPhone 15'], backup: true }); const q = await c4.newPage()
   await load(q, seed()); await q.waitForTimeout(1200)

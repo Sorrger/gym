@@ -1,10 +1,8 @@
 // Body measurements (circumferences, cm). One entry per day: date -> { v: { part: cm }, t } (t = when changed;
-// a deleted day keeps { del: true, t } so the delete syncs). IndexedDB key `measures`, gist file gym-measures.json.
+// a deleted day keeps { del: true, t }, so an older backup file can't bring it back). IndexedDB key `measures`.
 import { reactive, computed } from 'vue'
 import { get, set } from './db'
-import { canSync, readFile, writeFile, onConnected } from './sync'
 
-const FILE = 'gym-measures.json'
 // `up` = which way is progress for most people (waist/belly down, muscles up); null = neutral
 export const PARTS = [
   { id: 'chest', name: 'Klatka', how: 'Pod pachami, przez sutki, na wydechu', up: true },
@@ -40,16 +38,14 @@ export const byPart = computed(() => {
 })
 
 const save = () => set('measures', JSON.parse(JSON.stringify(mstate.entries))).catch(e => (mstate.error = e.message))
-let pushT = 0
-function schedulePush() { clearTimeout(pushT); pushT = setTimeout(push, 3000) }
 
 // saves the whole day (parts left out are removed from that day); nothing left = the day is deleted
 export function setMeasures(date, v) {
   const c = clean(v)
   mstate.entries[date] = Object.keys(c).length ? { v: c, t: Date.now() } : { del: true, t: Date.now() }
-  save(); schedulePush()
+  save()
 }
-export function delMeasures(date) { mstate.entries[date] = { del: true, t: Date.now() }; save(); schedulePush() }
+export function delMeasures(date) { mstate.entries[date] = { del: true, t: Date.now() }; save() }
 
 function merge(remote) {
   let changed = 0
@@ -63,31 +59,11 @@ function merge(remote) {
 }
 export const measuresData = () => JSON.parse(JSON.stringify(mstate.entries))
 // from a backup file (Kopia → Wczytaj z pliku)
-export function importMeasures(remote) { const n = merge(remote); if (n) schedulePush(); return n }
-export async function push() {
-  if (!canSync()) return
-  try {
-    const remote = await readFile(FILE)
-    merge(remote)
-    await writeFile(FILE, mstate.entries)
-    mstate.error = ''
-  } catch (e) { mstate.error = e.message }
-}
-export async function pull() {
-  if (!canSync()) return
-  try {
-    const remote = await readFile(FILE)
-    merge(remote)
-    if (Object.entries(mstate.entries).some(([d, e]) => !remote?.[d] || (e.t || 0) > (remote[d].t || 0))) await writeFile(FILE, mstate.entries)
-  } catch (e) { mstate.error = e.message }
-}
+export const importMeasures = remote => merge(remote)
 
 export async function initMeasures() {
   try { Object.assign(mstate.entries, (await get('measures')) || {}) } catch (e) { mstate.error = e.message }
   mstate.loaded = true
-  onConnected(pull)
-  setTimeout(pull, 3500)
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(pull, 3000) })
 }
 
 // "102,5" / "102.5" → 102.5; empty → null; nonsense → NaN

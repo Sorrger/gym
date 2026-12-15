@@ -19,10 +19,10 @@ for (const h of ['/tabs/home', '/tabs/train', '/tabs/history', '/tabs/profile', 
 await go('/tabs/progress'); for (const t of ['Treningi', 'Ciało']) { await p.locator('.ptabs button').nth(t === 'Treningi' ? 1 : 2).click(); await p.waitForTimeout(500); await grab() }
 for (const v of ['28', '91']) { await p.locator(`ion-segment-button[value="${v}"]`).first().click().catch(() => {}); await p.waitForTimeout(400); await grab() }
 await go('/tabs/home'); await dlg('.stat-w, .tile', 'Wag'); await go('/tabs/train'); await dlg('.row', 'Dodaj zrobiony'); 
-await go('/tabs/profile'); await dlg('.me'); await dlg('.row', 'Google')
+await go('/tabs/profile'); await dlg('.me')
 await go('/weight'); for (const g of [0, 1, 2]) { await p.locator('.goal button').nth(g).click(); await p.waitForTimeout(300); await grab() }
 await dlg('button', 'Wklej')
-await go('/settings/backup'); await dlg('button', 'GitHub');
+await go('/settings/backup'); await dlg('button.row', 'Kopia z hasłem')
 await go('/plans'); await dlg('.reset')
 // workout
 await go('/plan/1'); await p.locator('.go:visible').click(); await p.waitForTimeout(1800); await grab(); await p.locator('.dlg-btn:visible').last().click().catch(() => {}); await p.waitForTimeout(300)

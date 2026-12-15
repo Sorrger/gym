@@ -90,7 +90,7 @@ ok(prefsM.prefs.plates === false && prefsM.prefs.plateSet.join() === '25,20,15,1
   ok((await idb.get('s:' + o.id))?.ex[k][0].w === 77, 'saving: a change in an open workout is written without touching updated')
   const c0 = store.changes.value
   o.cur = 1; await tick(); await tick()
-  ok(store.changes.value === c0 + 1, 'saving: each written change is counted once (the backup listens to it)')
+  ok(store.changes.value === c0 + 1, 'saving: each written change is counted once (read-only lists follow it)')
   await tick(); ok(store.changes.value === c0 + 1, 'saving: nothing new → no extra write')
 }
 // statistics cache: kept while only an open workout changes, recomputed once a finished one changes

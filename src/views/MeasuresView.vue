@@ -58,8 +58,7 @@
               <ion-icon :icon="chevronForward" class="chev" />
             </button>
           </div>
-          <p class="note">Mierz miękką taśmą, przy skórze, bez ściskania. Ten sam dzień nadpisze stary pomiar.
-            <template v-if="cloud.token"> Pomiary idą też do kopii na GitHubie.</template></p>
+          <p class="note">Mierz miękką taśmą, przy skórze, bez ściskania. Ten sam dzień nadpisze stary pomiar.</p>
         </template>
       </div>
     </ion-content>
@@ -73,7 +72,6 @@ import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
 import { chevronBack, chevronForward, add } from 'ionicons/icons'
 import { useScrolled } from '../useScrolled'
 import { iso, fmtDate, fmtShort, ago } from '../store'
-import { cloud } from '../cloud'
 import { ask } from '../dialog'
 import { PARTS, PART, measures, byPart, mstate, setMeasures, delMeasures, parseCm } from '../measures'
 

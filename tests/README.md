@@ -3,7 +3,7 @@
 | Command | What it checks |
 | --- | --- |
 | `npm run lint` | ESLint (JS + Vue) – unused code, mistakes |
-| `npm test` | Logic tests in plain node (`tests/logic/t.mjs` + `t2.mjs`): coach / progression, light week, pull-up stages, which training today, own plans, settings, stats, records, weight log, backup merge, auto-close, English texts |
+| `npm test` | Logic tests in plain node (`tests/logic/t*.mjs`): coach / progression, light week, pull-up stages, which training today, own plans, settings, stats, records, weight log, backup file merge + new-phone restore + "nothing leaves the phone" (t14), one number everywhere (t13), auto-close, English texts |
 | `npm run e2e` | Click-through tests in a real browser (iPhone size) against the built app – run `npm run build` first |
 | `npm run e2e -- nav add` | only these e2e scripts |
 | `npm run check` | everything above, in order |
@@ -18,7 +18,7 @@ CI (`.github/workflows/test.yml`) runs lint + logic + build, and in a second job
 `seed.mjs` puts realistic workouts into the phone. Date-dependent scripts pin the clock.
 
 - `e2e_on` – workout flow: tip dialog → Ustaw → tick → Zapas → summary → save → history
-- `full` – empty workout, picker, two plans at once, done-without-app mark, edit from history, hang timer, GitHub backup upload, restore on a 2nd phone, file export + import on a 3rd, offline reload
+- `full` – empty workout, picker, two plans at once, done-without-app mark, edit from history, hang timer, the backup file (no GitHub), a new phone restored from it on the welcome screen, offline reload
 - `nav` – every tab, sub-page back buttons, deep links, reloads, old paths
 - `add` – add a finished workout (with / without sets)
 - `swap` – swap a busy machine

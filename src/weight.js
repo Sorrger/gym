@@ -1,16 +1,14 @@
-// Body weight log. One entry per day: date -> { kg, t } (t = when changed; deleted days keep { del: true, t } so deletes sync).
-// Stored on the phone (IndexedDB key `weights`) and, when the GitHub backup is connected, in the same secret gist (file gym-weights.json).
+// Body weight log. One entry per day: date -> { kg, t } (t = when changed; deleted days keep { del: true, t }, so an
+// older backup file can't bring them back). Stored only on the phone (IndexedDB key `weights`) and in backup files.
 import { cleanWeight } from './sanitize'
 import { reactive, computed } from 'vue'
 import { get, set } from './db'
-import { canSync, readFile, writeFile, onConnected } from './sync'
 import { iso } from './store'
 import { toU, fromU, isLb } from './units'
 import { prefs } from './prefs'
 import { lang } from './i18n'
 
-const FILE = 'gym-weights.json'
-export const wstate = reactive({ entries: {}, loaded: false, syncing: false, error: '' })
+export const wstate = reactive({ entries: {}, loaded: false, error: '' })
 
 export const weights = computed(() => Object.entries(wstate.entries)
   .filter(([, e]) => e && !e.del && +e.kg > 0).map(([date, e]) => ({ date, kg: +e.kg })).sort((a, b) => a.date.localeCompare(b.date)))
@@ -20,11 +18,9 @@ export const weightsU = computed(() => weights.value.map(p => ({ date: p.date, k
 const save = () => set('weights', JSON.parse(JSON.stringify(wstate.entries))).catch(e => (wstate.error = e.message))
 /** wait for the weights to be on disk (before a reload) */
 export const flushWeights = save
-let pushT = 0
-function schedulePush() { clearTimeout(pushT); pushT = setTimeout(push, 3000) }
 
-export function setWeight(date, kg) { wstate.entries[date] = { kg: Math.round(kg * 100) / 100, t: Date.now() }; save(); schedulePush() }
-export function delWeight(date) { wstate.entries[date] = { del: true, t: Date.now() }; save(); schedulePush() }
+export function setWeight(date, kg) { wstate.entries[date] = { kg: Math.round(kg * 100) / 100, t: Date.now() }; save() }
+export function delWeight(date) { wstate.entries[date] = { del: true, t: Date.now() }; save() }
 
 // "29.10 108; 31.10 108,0; 2.11 105.8" or one per line; year = this year (or last year if the date would be in the future)
 export function parseList(text) {
@@ -58,33 +54,11 @@ function merge(remote) {
   return changed
 }
 // from a backup file (Kopia → Wczytaj z pliku)
-export function importWeights(remote) { const n = merge(remote); if (n) schedulePush(); return n }
-export async function push() {
-  if (!canSync()) return
-  try {
-    wstate.syncing = true
-    const remote = await readFile(FILE)
-    merge(remote)
-    await writeFile(FILE, wstate.entries)
-    wstate.error = ''
-  } catch (e) { wstate.error = e.message } finally { wstate.syncing = false }
-}
-export async function pull() {
-  if (!canSync()) return
-  try {
-    const remote = await readFile(FILE)
-    merge(remote)
-    // anything newer here than in the gist goes up
-    if (Object.entries(wstate.entries).some(([d, e]) => !remote?.[d] || (e.t || 0) > (remote[d].t || 0))) await writeFile(FILE, wstate.entries)
-  } catch (e) { wstate.error = e.message }
-}
+export const importWeights = remote => merge(remote)
 
 export async function initWeights() {
   try { Object.assign(wstate.entries, (await get('weights')) || {}) } catch (e) { wstate.error = e.message }
   wstate.loaded = true
-  onConnected(pull)
-  setTimeout(pull, 3000)
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(pull, 2500) })
 }
 
 // ---- numbers for the screen ----

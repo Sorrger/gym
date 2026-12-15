@@ -1,5 +1,5 @@
-// Per-account training preferences (Profil → Ustawienia → Trening / Waga). Defaults = how the app always worked.
-// Stored with the account (account.js: IndexedDB `profile.prefs`, synced in gym-profile.json, newer `updated` wins).
+// Training preferences (Profil → Ustawienia → Trening / Waga). Defaults = how the app always worked.
+// Stored with the profile (account.js: IndexedDB `profile.prefs`, also in the backup file; on import a newer `updated` wins).
 import { reactive } from 'vue'
 import { bindPrefs } from './units.js'
 export const DEFAULT_PREFS = {

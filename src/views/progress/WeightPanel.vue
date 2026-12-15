@@ -130,8 +130,7 @@
           <button class="btn block plain press" @click="paste"><ion-icon :icon="clipboardOutline" /> Wklej stare pomiary</button>
         </div>
         </template>
-        <p class="note">Waga skacze z dnia na dzień o 1–2 kg (woda, sól, jedzenie). Patrz na <b>średnią 7 dni</b> i tempo, nie na pojedynczy pomiar.
-          <template v-if="cloud.token"> Pomiary idą też do kopii na GitHubie.</template></p>
+        <p class="note">Waga skacze z dnia na dzień o 1–2 kg (woda, sól, jedzenie). Patrz na <b>średnią 7 dni</b> i tempo, nie na pojedynczy pomiar.</p>
     <WeightChartSheet :open="bigOpen" :list="list" :P="P" :steps="steps" :goal="prefs.goalKg ? r1(toU(prefs.goalKg)) : null" @close="bigOpen = false" />
   </div>
 </template>
@@ -148,7 +147,6 @@ import { weightChart, dnum } from './weightChart'
 import WeightChartSheet from './WeightChartSheet.vue'
 import { add as add_, clipboardOutline, scale, flag, chevronForward, pizzaOutline, expandOutline } from 'ionicons/icons'
 import { iso, fmtKg, fmtDate, fmtShort, ago } from '../../store'
-import { cloud } from '../../cloud'
 import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, weightNow, daysSince, kcalPerDay, energy, WATER_DAYS, protein, SURPLUS } from '../../weight'
 import { wu, toU, fromU } from '../../units'
 import { askWeight, parseKg, okWeight } from '../../weightQuick'

@@ -1,5 +1,5 @@
 // The app's storage on the phone (IndexedDB key → value). Every module reads and writes through here,
-// so moving to a separate store per account (or a real database cache) changes only this file.
+// so another kind of storage (e.g. in the store app) changes only this file.
 import { get as idbGet, set as idbSet, del as idbDel, keys as idbKeys, getMany as idbGetMany, setMany as idbSetMany, delMany as idbDelMany, clear as idbClear } from 'idb-keyval'
 
 // Two tabs or windows of the app at once (computer, iPad split view): each keeps its own copy in memory, so a save in

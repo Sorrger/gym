@@ -27,7 +27,7 @@ export function nSets(t) { const m = t.match(/^(\d+)(?:-(\d+))?/); return m ? +(
 // Units: most exercises are weight in kg; some parts are time (s) or reps.
 // ---- own plan: each phone can edit its plan (customPlan.js); PLAN above is the basic default ----
 // The plan above is the default. A phone can keep its own version: { t, days: [{ name, note, ex } | null], muscles: { name: [[main],[help]] } }
-// stored in IndexedDB (key `plan`) and the backup gist (gym-plan.json). applyPlan() swaps it into PLAN in place
+// stored in IndexedDB (key `plan`) and in backup files. applyPlan() swaps it into PLAN in place
 // (everything imports the same PLAN), null = back to the default.
 // any number of trainings (extra ones get keys 'p4', 'p5'…); a removed one stays as { hidden: true }
 // (workouts store the plan by its index, so indices never shift), own weekdays `wd` ({ jsWeekday: index }) and

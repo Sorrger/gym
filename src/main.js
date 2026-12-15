@@ -6,7 +6,6 @@ import { createRouter, createWebHashHistory } from '@ionic/vue-router'
 import App from './App.vue'
 import Tabs from './views/Tabs.vue'
 import { load, state, ui } from './store'
-import { initCloud } from './cloud'
 import { initWeights } from './weight'
 import { initBadges } from './badges'
 import { initMeasures } from './measures'
@@ -32,7 +31,7 @@ import '@ionic/vue/css/flex-utils.css'
 import '@ionic/vue/css/display.css'
 import '@ionic/vue/css/palettes/dark.class.css'
 import { vNum, installNumpad } from './numpad'
-import { dropStrava } from './legacyCleanup'
+import { dropLegacy } from './legacyCleanup'
 import { installNoSwipe } from './noswipe'
 import { installKeyboard } from './keyboard'
 import { installA11y, applyTextScale } from './a11y'
@@ -100,7 +99,7 @@ router.onError(err => {
 
 initUpdater()
 
-// first start on a phone with nothing in it: language + account first (an existing user never sees it)
+// first start on a phone with nothing in it: language + profile first, or a backup file (an existing user never sees it)
 const needsWelcome = () => { try { if (localStorage.getItem('onboarded')) return false } catch { return false }
   return !Object.keys(state.sessions).length && !account.nick }
 // safety net: a page must never stay invisible after navigation (black screen on the phone)
@@ -113,18 +112,17 @@ router.beforeEach(to => {
 enableStatsCache()
 const langReady = loadLang().catch(() => {}) // English dictionary only on English phones
 initPlan().then(load).then(() => initAccount().catch(() => {})).then(() => langReady).then(() => {
-  // Wygląd in the account: take the saved one, or move this phone's own look into the account once
+  // Wygląd in the profile (so it is in the backup file too): take the saved one, or move this phone's own look into it once
   onLookSaved(l => setPref('look', l))
   if (prefs.look) adoptLook(prefs.look)
   else if (!lookIsDefault()) setPref('look', JSON.parse(JSON.stringify(look)))
   watch(() => prefs.look, l => adoptLook(l), { deep: true })
-  initCloud()
   initWeights()
   initBadges()
   initMeasures()
   initMaxtests()
   initPhotos()
-  dropStrava()
+  dropLegacy()
   const app = createApp(App).use(IonicVue, { mode: 'ios', navAnimation: pageAnim }).use(router).directive('num', vNum)
   router.isReady().then(() => {
     // errors inside Vue (render, watchers, handlers) never reach window.onerror – keep them in the local error log

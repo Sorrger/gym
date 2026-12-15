@@ -30,10 +30,7 @@
             <div class="ex-meta">
               <span>Ćwiczenie {{ idx + 1 }} z {{ exList.length }}</span>
               <span v-if="s.finished" class="edit-chip"><ion-icon :icon="createOutline" /> {{ s.manual && !c.n ? 'Odhacz zrobione serie' : 'Edycja' }} · {{ fmtDate(s.date) }}</span>
-              <span v-else class="saved" :class="{ cloudok: cloud.token && !cloud.dirty && !cloud.error }">
-                <ion-icon :icon="cloud.token && !cloud.dirty && !cloud.error ? cloudDoneOutline : checkmarkCircle" />
-                {{ cloud.token ? (cloud.dirty || cloud.error ? 'Zapisano · kopia gdy będzie internet' : 'Zapisano · kopia na GitHub') : 'Zapisano w telefonie' }}
-              </span>
+              <span v-else class="saved"><ion-icon :icon="checkmarkCircle" /> Zapisano w telefonie</span>
             </div>
             <div class="ex-title">
               <div class="ex-tt">
@@ -209,10 +206,9 @@ import { musclesOf } from '../muscles'
 import { computed, ref, watch, watchEffect, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonBackButton, IonIcon, IonFooter, IonToast, useIonRouter } from '@ionic/vue'
-import { checkmark, trashOutline, createOutline, timeOutline, chevronBack, chevronForward, add, remove as removeIcon, stopwatchOutline, checkmarkCircle, cloudDoneOutline, trendingUp, trendingDown, swapHorizontal, linkOutline } from 'ionicons/icons'
+import { checkmark, trashOutline, createOutline, timeOutline, chevronBack, chevronForward, add, remove as removeIcon, stopwatchOutline, checkmarkCircle, trendingUp, trendingDown, swapHorizontal, linkOutline } from 'ionicons/icons'
 import { prefs, rirTop, rirLabel, SET_TYPE_LABEL } from '../prefs'
 import { PLAN, FREE, COLORS, UNITS, DEF_REPS, groupsOf, fmtNum, fmtVal, targetOf, isAssisted, nameIn, exOf } from '../plan'
-import { cloud } from '../cloud'
 import { restFor } from '../rest'
 import { stampTick, stampSuggestion } from '../origin'
 import { suggest } from '../coach'
@@ -431,7 +427,6 @@ ion-title .wt-name { display: block; line-height: 1.15; }
   background: color-mix(in srgb, var(--c) 14%, transparent); border-radius: 999px; padding: 4px 10px; }
 .saved { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--app-faint); }
 .saved ion-icon { font-size: 14px; }
-.saved.cloudok { color: var(--app-ok); }
 .ex-meta { display: flex; justify-content: space-between; align-items: center; color: var(--app-muted); font-size: 13px; font-weight: 600;
   padding: 0 4px; }
 h1.long { font-size: 24px; }

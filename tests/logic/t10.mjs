@@ -1,6 +1,6 @@
 // Data from outside (backup file, CSV, cloud, later the database) can't break or take over the app (sanitize.js):
 // special keys, absurd numbers, wrong types, huge sizes, colours that are really CSS.
-const { sanitizeM: Z, store, prefsM, plan, idb, privacyM: PV, errorsM: ER, vaultM: VL, photosM: PH, accountM: AC, schedM: SC, badgesM: BG, reportM: RP, a11yM: AY } = await import('./b.mjs')
+const { sanitizeM: Z, store, prefsM, plan, idb, errorsM: ER, vaultM: VL, photosM: PH, accountM: AC, schedM: SC, badgesM: BG, reportM: RP, a11yM: AY } = await import('./b.mjs')
 const { state } = store
 let n = 0, fails = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : '') } else if (process.env.VERBOSE) console.log('ok  ', m) }
@@ -45,23 +45,6 @@ for (const k of Object.keys(state.sessions)) if (!(k in keep)) delete state.sess
   ok(idb.mem.has('s:' + id), 'retry: the workout is on disk after the automatic retries, with no further change')
   console.warn = warn
   delete state.sessions[id]; await store.saveNow(true) }
-
-// the cloud gate: health data never leaves the phone for our cloud (owner's decision), photos never
-{ const P = { goal: 'cut', goalKg: 75, pauses: [{ why: 'injury', area: ['shoulder'] }], kcalLog: [{ kcal: 2000 }], badges: { 'workouts:10': 'd', 'weight:1': 'd' }, units: 'kg' }
-  const prof = { nick: 'D', info: { sex: 'm', height: 180, focus: 'fat', color: '#fff' }, prefs: P }
-  const up = PV.forCloud('profile', prof)
-  ok(up.prefs.goalKg === undefined && up.prefs.pauses === undefined && up.prefs.kcalLog === undefined && up.prefs.goal === undefined && up.prefs.units === 'kg', 'weight goal, breaks, calories stay on the phone, other settings go', up.prefs)
-  ok(up.info.height === undefined && up.info.sex === undefined && up.info.color === '#fff' && up.nick === 'D', 'height / sex / goal out of the profile, the rest goes')
-  ok(up.prefs.badges['weight:1'] === undefined && up.prefs.badges['workouts:10'], 'the weight-goal badge stays on the phone')
-  ok(prof.prefs.goalKg === 75 && prof.info.height === 180, 'the phone\'s own data is not changed by the gate')
-  ok(PV.forCloud('weights', { '2026-12-01': { kg: 80 } }) === null && PV.forCloud('measures', {}) === null && PV.forCloud('photos', {}) === null, 'weight, measurements and photos never leave')
-  const w = PV.forCloud('sessions', { id: 'a', ex: { B: [{ w: 50, r: 8 }] }, pain: { B: true } })
-  ok(w.pain === undefined && w.id === 'a' && w.ex.B.length === 1, 'workouts go without the pain marks')
-  ok(PV.fromCloud('profile', { prefs: { goalKg: 70, units: 'lb' } }).prefs.goalKg === undefined, 'health fields arriving from the cloud are ignored')
-  ok(PV.HEALTH.prefs.every(k => k in prefsM.DEFAULT_PREFS), 'every health setting on the list really exists (the list is not stale)', PV.HEALTH.prefs.filter(k => !(k in prefsM.DEFAULT_PREFS)))
-  const { readFileSync } = await import('node:fs'); const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8')
-  const miss = [...PV.HEALTH.prefs, ...PV.HEALTH.info, ...PV.HEALTH.session].filter(k => !rules.includes("'" + k + "'"))
-  ok(!miss.length && !/match \/(weights|measures|photos)\//.test(rules), 'database rules refuse every health field too (second lock)', miss) }
 
 // the password-locked backup (Signal-style): everything incl. health data and photos, unreadable without the password
 { const data = { app: 'silownia', sessions: { a: { date: '2026-12-01' } }, weights: { '2026-12-01': { kg: 81.3, t: 1 } }, photos: { days: { '2026-12-01': { front: 'p-1', t: 1 } }, blobs: { 'p-1': btoa('JPEGDATA') } } }

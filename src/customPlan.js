@@ -1,13 +1,11 @@
-// The phone's own version of the plan (see applyPlan in plan.js). IndexedDB key `plan` + gist file gym-plan.json
-// (newer `t` wins). Changes take effect after a reload, so every screen and cache starts from the same plan.
+// The phone's own version of the plan (see applyPlan in plan.js), IndexedDB key `plan`. Changes take effect after a
+// reload, so every screen and cache starts from the same plan.
 import { cleanPlan } from './sanitize'
 import { reactive } from 'vue'
 import { get, set } from './db'
 import { applyPlan, ALT, visiblePlans } from './plan'
 import { MUSCLES } from './muscles'
-import { canSync, readFile, writeFile } from './sync'
 
-const FILE = 'gym-plan.json'
 export const custom = reactive({ data: null })
 const DEF_MUSCLES = { ...MUSCLES }
 
@@ -27,35 +25,24 @@ export const planPerWeek = () => custom.data?.perWeek || visiblePlans().length |
 
 export async function initPlan() {
   try { apply(await get('plan')) } catch { apply(null) }
-  setTimeout(pull, 3500)
 }
 
-// save (null = default plan), push to the backup, then reload into the new plan
+// save (null = default plan), then reload into the new plan
 export async function savePlan(c, go) {
   const data = c ? { ...c, v: 2, t: Date.now() } : { v: 2, t: Date.now(), days: null }
   await set('plan', JSON.parse(JSON.stringify(data)))
-  try { if (canSync()) await writeFile(FILE, data) } catch {}
   if (go) history.replaceState(history.state, '', go) // no hashchange: the router must not start navigating right before the reload
   location.reload()
 }
 
-// a newer plan in the gist (e.g. restored on a new phone): take it; reload only when no workout is open
-async function pull() {
-  if (!canSync()) return
-  try {
-    const remote = cleanPlan(await readFile(FILE)), local = (await get('plan')) || null
-    if (remote && (remote.t || 0) > (local?.t || 0)) {
-      await set('plan', remote)
-      const { activeSession } = await import('./store')
-      if (!activeSession()) location.reload()
-    } else if (local && (local.t || 0) > (remote?.t || 0)) await writeFile(FILE, local)
-  } catch {}
-}
-// from a backup file (Kopia → Wczytaj z pliku)
-export async function importPlan(c) {
-  c = cleanPlan(c)
+// from a backup file: its plan when newer (`t`), and always on a phone with no workouts yet (`fresh` – a new phone's
+// welcome plan must not win over the person's real one; a full backup without an own plan = the basic plan)
+// → true = saved, reload into it
+export async function importPlan(raw, fresh = false) {
+  let c = cleanPlan(raw)
   const local = (await get('plan')) || null
-  if (c && (c.t || 0) > (local?.t || 0)) { await set('plan', c); return true }
+  if (fresh && raw == null && local?.days) c = { v: 2, t: Date.now(), days: null }
+  if (c && (fresh || (c.t || 0) > (local?.t || 0))) { await set('plan', c); return true }
   return false
 }
 export const planData = async () => (await get('plan')) || null

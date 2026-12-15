@@ -1,10 +1,9 @@
 // "Test maksów" (Trening → Test maksów): a separate workout to find the real 1-rep max of chosen lifts.
 // The app estimates today's max from recent sets, plans the warm-up and the opener, then picks each next attempt from
-// how the last one felt. Tests live apart from workouts (IndexedDB key `maxtests`, gist file gym-maxtests.json), so they
+// how the last one felt. Tests live apart from workouts (IndexedDB key `maxtests`), so they
 // never change the coach, prefills, records, streak or stats. Research + numbers: NOTES.md "Max test".
 import { reactive, computed } from 'vue'
 import { get, set } from './db'
-import { canSync, readFile, writeFile, onConnected } from './sync'
 import { musclesOf } from './muscles'
 import { isCompound } from './rest'
 import { barOf, isAssisted } from './plan'
@@ -12,7 +11,6 @@ import { snap, ladder } from './gear'
 import { isLb, LB } from './units'
 import { e1Of } from './metrics'
 
-const FILE = 'gym-maxtests.json'
 export const RECENT_DAYS = 56 // estimate from the last 8 weeks; older data only with a "stale" warning
 export const MAX_ATTEMPTS = 5
 export const REST = { warm: 90, warmLast: 120, upper: 180, lower: 240 }
@@ -147,9 +145,7 @@ export const maxBoard = computed(() => {
 })
 
 const save = () => set('maxtests', JSON.parse(JSON.stringify(mxstate.entries))).catch(e => (mxstate.error = e.message))
-let pushT = 0
-function schedulePush() { clearTimeout(pushT); pushT = setTimeout(push, 3000) }
-function touch(t) { t.t = Date.now(); save(); schedulePush() }
+function touch(t) { t.t = Date.now(); save() }
 
 // the own-risk + safety notice must be accepted before a test (once per phone, and every test keeps when it was)
 export const ACK_KEY = 'maxAck'
@@ -161,7 +157,7 @@ export function startTest(lifts, now = Date.now(), ackAt = now) {
   const id = 'm' + now.toString(36)
   mxstate.entries[id] = { id, date: isoOf(now), started: now, finished: false, t: now, ack: ackAt,
     lifts: lifts.map(l => ({ key: l.key, name: l.name, est: Math.round(l.est * 10) / 10, warm: 0, att: [], best: 0, done: false })) }
-  save(); schedulePush()
+  save()
   return mxstate.entries[id]
 }
 export function addAttempt(test, li, w, ok, feel = null) {
@@ -179,7 +175,7 @@ export function finishTest(test) {
   test.finished = true; test.ended = Date.now(); touch(test)
   return true
 }
-export function delTest(id) { mxstate.entries[id] = { del: true, t: Date.now() }; save(); schedulePush() }
+export function delTest(id) { mxstate.entries[id] = { del: true, t: Date.now() }; save() }
 
 function clean(e) {
   if (e.del) return { del: true, t: e.t }
@@ -203,31 +199,13 @@ function merge(remote) {
   return changed
 }
 export const maxtestsData = () => JSON.parse(JSON.stringify(mxstate.entries))
-export function importMaxtests(remote) { const n = merge(remote); if (n) schedulePush(); return n }
-export async function push() {
-  if (!canSync()) return
-  try {
-    merge(await readFile(FILE))
-    await writeFile(FILE, mxstate.entries)
-    mxstate.error = ''
-  } catch (e) { mxstate.error = e.message }
-}
-export async function pull() {
-  if (!canSync()) return
-  try {
-    const remote = await readFile(FILE)
-    merge(remote)
-    if (Object.entries(mxstate.entries).some(([id, e]) => !remote?.[id] || (e.t || 0) > (remote[id].t || 0))) await writeFile(FILE, mxstate.entries)
-  } catch (e) { mxstate.error = e.message }
-}
+export const importMaxtests = remote => merge(remote)
 let inited = false
 export async function initMaxtests() {
   if (inited) return
   inited = true
   try { Object.assign(mxstate.entries, (await get('maxtests')) || {}) } catch (e) { mxstate.error = e.message }
   mxstate.loaded = true
-  onConnected(pull)
-  setTimeout(pull, 4000)
 }
 /** compound lifts first – those are the ones worth testing */
 export const testOrder = (a, b) => (Number(isCompound(b.name)) - Number(isCompound(a.name))) || (b.est || 0) - (a.est || 0)

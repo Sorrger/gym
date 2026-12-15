@@ -10,9 +10,10 @@ const RULES = [
   ['Slack token', /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/],
   ['Stripe secret key', /\b(sk|rk)_live_[A-Za-z0-9]{20,}\b/],
   ['Google service account', /"type"\s*:\s*"service_account"/],
+  ['Google API key', /\bAIza[0-9A-Za-z_-]{35}\b/],
   ['Strava/OAuth secret in code', /client_secret\s*[:=]\s*['"][0-9a-f]{32,}['"]/i]
 ]
-// Firebase web config keys (AIza…) are public by design and allowed; build output and lock files are skipped
+// build output and lock files are skipped (the app has no cloud service, so no key of any kind belongs in the repo)
 const SKIP = /^(docs\/|node_modules\/|package-lock\.json$)|\.(png|jpe?g|gif|webp|ico|woff2?)$/
 
 const files = execSync('git ls-files', { encoding: 'utf8' }).split('\n').filter(f => f && !SKIP.test(f))
