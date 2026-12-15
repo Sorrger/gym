@@ -26,5 +26,5 @@ await p.clock?.fastForward?.(1).catch?.(() => {})
 await p.locator('.rest-bar .skip').click(); await p.waitForTimeout(400); expect(!(await p.locator('.rest-bar').count()), 'skip closes the rest bar')
 // warm-up set must not be a record: tick set 2 normal heavier? check summary volume ignoring warm-up
 await p.locator('.tb-finish:visible').click(); await p.waitForTimeout(1200)
-expect(/1\/20 serii/.test((await p.locator('.done-stats').innerText()).replace(/\s+/g, ' ')), 'the warm-up set is not counted as a working set in the summary', await p.locator('.done-stats').innerText())
+expect(/0\/19 serii/.test((await p.locator('.done-stats').innerText()).replace(/\s+/g, ' ')), 'a warm-up is not a set in the summary (not ticked, not planned – like everywhere, metrics.setCounts)', await p.locator('.done-stats').innerText())
 expect(!errs.filter(e => !/ionPageElement/.test(e)).length, 'no page errors', errs); await b.close()
