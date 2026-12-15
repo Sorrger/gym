@@ -1,1 +1,0 @@
-import{Ds as e,Kt as t,Uc as n,di as r,qn as i}from"./index--BSmjMya.js";var a=()=>n(()=>(i.sessions,r.map((e,n)=>({...e,i:n,s:t(n)})).filter(e=>!e.hidden))),o=t=>t==null?`–`:(t>0?`+`:t<0?`−`:`±`)+new Intl.NumberFormat(e(),{maximumFractionDigits:+(Math.abs(t)<10)}).format(Math.abs(t))+`%`;export{a as n,o as t};
