@@ -27,4 +27,12 @@ expect(!errs.filter(e => !/ionPageElement/.test(e)).length, 'no page errors', er
   await q.locator('.wk-card .rc-x').click(); await q.waitForTimeout(300); await q.reload(); await q.waitForTimeout(1500)
   expect(!(await q.locator('.wk-card:visible').count()), '× hides it until next week')
   await c2.close() }
+// Safari outside the Home Screen: Start says to add the app (Safari may wipe a site's data after 7 days); tap hides it
+{ const c3 = await b.newContext({ ...devices['iPhone 15'], a2hs: true }); const q = await c3.newPage()
+  await q.goto('http://localhost:4173/#/tabs/home'); await q.waitForTimeout(2000)
+  const hint = await q.locator('.a2hs:visible').innerText().catch(() => '')
+  expect(/ekranu początkowego/.test(hint), 'Safari tab: "add to Home Screen" hint on Start', hint)
+  await q.locator('.a2hs').click(); await q.waitForTimeout(300); await q.reload(); await q.waitForTimeout(1500)
+  expect(!(await q.locator('.a2hs:visible').count()), 'the hint hides on tap (and stays hidden)')
+  await c3.close() }
 await b.close()

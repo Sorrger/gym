@@ -813,3 +813,43 @@ right side mirrored; silhouette from one left outline. Female = same drawing thr
 height: head .94, shoulders .86, waist .8, hips 1.04, legs .96–.98) + the old hair. Muscle edges are cut as thin
 lines with an SVG mask (gapMask, GAP .8) in BodyMap, ReportBody and story pictures, so the gaps show whatever is
 behind (card, hero colour, gradient). Report callout points follow femX; triceps point 78 → 74.
+
+## Edge-case review + fixes (Dec 15 2026, user: deep research, all edge cases; then "pracuj nad fixami")
+Probed ~90 edge cases in node (logic bundle) + Playwright (Edge headless). Fine already: DST weeks, ISO week 53 / new
+year, Monday 00:01, leap years, coach with 0 kg / no reps / unticked / warm-ups only / lb, CSV formula injection,
+Strong/Hevy CSV (BOM, CRLF, `;`), junk + `__proto__` imports, kcal input 800–8000, weight input 30–300.
+Fixed (logic tests `tests/logic/t12.mjs`, e2e start.mjs + nav.mjs):
+- **Speed with long histories:** records compared every set with every earlier set (O(n²)) and stats walked thousands
+  of sets through Vue reactive proxies. 6 years (1250 workouts), CPU ×4 in Edge: Start 19 s → 3,7 s, Postępy 7,7 →
+  2 s; node: overview/records/badges/report ~60 s → 0,5 s. `recordRule.js` `prevSets()`/`addPrev()` = running summary
+  (min/max weight + max reps per weight; `recordOf`/`bestRecord` take a list or a summary; t12 compares it with the
+  old rule on 6000 random sets). `store.sortedRaw()` = plain objects + reads `changes` (computeds still refresh after
+  each save); stats.js, badges.js, report.js, cycle.js import it as `sorted`. Remaining cost is spread out (badges,
+  gainsOf, load). Measure: scratch script seeding N years via `putSessions`, `Emulation.setCPUThrottlingRate`.
+- **Typo in body weight:** one 118 among ~100 flipped the pace to "gaining" and cut the kcal advice by 1000.
+  weight.js `oddDates(list)` (ODD_KG 3 / ODD_PCT 3 %, ±10 days, median before AND after; the newest one waits for
+  the next weigh-in; first weigh-ins only at 2× the limit – diet water drop) → left out of `dry()`/`smooth()` like
+  water days, marked `odd`: log tag "sprawdź", hollow red dot + tooltip on the chart, skipped in report weight and
+  chart-sheet numbers. Judged in kg even for the lb screen list. Saving asks first: weightQuick.js `oddFor` /
+  `okWeight` ("Na pewno 118 kg? … Może literówka?" → Popraw re-opens with the value) in the quick dialog + log edit.
+- **Two tabs/windows** (computer, iPad) overwrote each other's saves (units kg→lb lost). db.js: every write posts on
+  BroadcastChannel `inchup-db`; a told tab reloads on its next focus/visibility (no-op in node / single iPhone app).
+- **Wrong phone clock:** sanitize.js – a time > 2 days ahead counts as 1 (oldest: never beats a real edit, a future
+  deletion never removes one; a missing record is still added); workouts / weigh-ins dated after tomorrow refused;
+  `isDay` = real calendar day (no 2026-13-45, 31.02).
+- **Dates:** csv.js `parseWhen` – `01.11.2026` is always day.month (Chrome read it as 11 Jan), `/` = day/month in
+  Polish or when the first number > 12, month/day in English (+AM/PM), impossible days → null. weight.js
+  `parseList` – impossible days skipped (31.02 was 3 March), "1026" no longer read as 102 kg, `12/05` in English = 5 Dec.
+- **Protein for big bodies:** `protein(kg, focus, goalKg, heightCm)` – BMI > 30 → adjusted weight (BMI-25 weight +
+  40 % of the rest), lower cut goal still wins, `how` = weight | goal | adjusted ("skorygowana do wzrostu").
+- **Safari outside the Home Screen** (WebKit deletes script storage after 7 days without a visit): Start hint
+  `.a2hs` ("Dodaj apkę do ekranu początkowego"), tap hides it 30 days (localStorage `a2hsHide`); e2e lib hides it
+  unless `newContext({ a2hs: true })`.
+- Weight forecast card says it is an estimate (adaptive thermogenesis → slower than a straight line on long cuts).
+- Tests/tooling: nav.mjs no longer expects Push on the banner (day-dependent); e2e runner works on Windows (shell npx,
+  os.tmpdir, taskkill); esbuild pinned as devDependency (was a fresh `npx` download every run); `npm audit fix`
+  (cross-spawn critical + terser gone; 4 moderate left in build tools, need vite-plugin-pwa major).
+- Not done (owner): delete repo secrets STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET / GIST_TOKEN (unused by every
+  workflow) + revoke the token. Dependabot minor/patch PR of Dec 14 fails photos.mjs ("Kopia z hasłem" row not found)
+  – check before merging. Known local-only e2e fails on Windows Edge: data (CSV download), reports (share text),
+  rescue (copy saved) – download/share handling, they pass in CI.

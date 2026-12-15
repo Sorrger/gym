@@ -80,7 +80,7 @@ const sum = computed(() => {
   if (!v) return null
   const inV = props.list.filter(p => { const x = dnum(p.date); return x >= v.from && x <= v.to })
   if (!inV.length) return null
-  const real = inV.filter(p => !p.water), kg = inV.map(p => p.kg)
+  const real = inV.filter(p => !p.water && !p.odd), kg = inV.map(p => p.kg)
   const f = real.length >= 3 && dnum(real.at(-1).date) - dnum(real[0].date) >= 7 ? fitLine(real.map(p => ({ x: dnum(p.date) - lastX.value, y: p.kg }))) : null
   const ends = inV.filter(p => !p.held)
   let kcal = null

@@ -43,6 +43,10 @@ Vite + Vue 3 + Ionic Vue (ios mode), hash router, IndexedDB via idb-keyval (`src
 - Ionic keeps pages alive under the next one: route-param pages keep their last valid params.
 - `prefsData()` = JSON copy before IndexedDB (reactive arrays can't be cloned).
 - Code comments in English, only what the code doesn't say; history goes to NOTES.md.
+- Long histories: read-only stats loop over `sortedRaw()` (plain objects) and records use `prevSets()`/`addPrev()` –
+  never compare every set with every earlier set (6 years of data froze Start for 19 s, NOTES "Edge-case review").
+- Outside data: times > 2 days ahead count as oldest, dates must be real days (sanitize.js); odd weigh-ins
+  (`oddDates`) stay out of every weight number.
 
 ## Open (next steps, details in NOTES.md "NEXT STEPS"/"TODO")
 Database + Google/Apple sign-in (Firebase), store app (Capacitor), watch data (Health/Health Connect), business. User still has to delete repo secrets STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET / GIST_TOKEN and revoke the Strava app (Strava removed Dec 3 2026).

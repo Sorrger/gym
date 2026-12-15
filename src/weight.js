@@ -7,6 +7,7 @@ import { canSync, readFile, writeFile, onConnected } from './sync'
 import { iso } from './store'
 import { toU, fromU, isLb } from './units'
 import { prefs } from './prefs'
+import { lang } from './i18n'
 
 const FILE = 'gym-weights.json'
 export const wstate = reactive({ entries: {}, loaded: false, syncing: false, error: '' })
@@ -29,12 +30,17 @@ export function delWeight(date) { wstate.entries[date] = { del: true, t: Date.no
 export function parseList(text) {
   const out = []
   const now = new Date()
-  for (const m of String(text).matchAll(/(\d{1,2})[.\-/](\d{1,2})(?:[.\-/](\d{2,4}))?\s*[:=\-–]?\s*(\d{2,3}(?:[.,]\d+)?)/g)) {
-    let y = m[3] ? +m[3] : now.getFullYear()
+  // day.month (Polish, also day-month); with "/" in English month/day (12/05 = 5 December), unless the first number
+  // can only be a day. Impossible days (31.02) are skipped, not moved to March; "1026" is no weight (typo), not 102.
+  for (const m of String(text).matchAll(/(\d{1,2})([.\-/])(\d{1,2})(?:\2(\d{2,4}))?\s*[:=\-–]?\s*(\d{2,3}(?:[.,]\d+)?)(?![\d.,]*\d)/g)) {
+    const us = m[2] === '/' && lang === 'en' && +m[1] <= 12
+    const dd = us ? +m[3] : +m[1], mm = us ? +m[1] : +m[3]
+    let y = m[4] ? +m[4] : now.getFullYear()
     if (y < 100) y += 2000
-    let d = new Date(y, +m[2] - 1, +m[1])
-    if (!m[3] && d > now) d = new Date(y - 1, +m[2] - 1, +m[1])
-    const v = +m[4].replace(',', '.'), lo = isLb() ? 66 : 30, hi = isLb() ? 660 : 300 // typed in the shown unit
+    let d = new Date(y, mm - 1, dd)
+    if (!m[4] && d > now) d = new Date(y - 1, mm - 1, dd)
+    if (d.getMonth() !== mm - 1 || d.getDate() !== dd) continue
+    const v = +m[5].replace(',', '.'), lo = isLb() ? 66 : 30, hi = isLb() ? 660 : 300 // typed in the shown unit
     if (v >= lo && v <= hi && !isNaN(d.getTime())) out.push({ date: iso(d), kg: fromU(v) })
   }
   return out
@@ -91,19 +97,54 @@ export function waterFrom(date, cheats = prefs.cheatDays) {
   const d = day(date)
   return (cheats || []).find(c => d > day(c) && d - day(c) <= WATER_DAYS * 864e5 + 36e5) || null
 }
-const dry = list => { const out = list.filter(p => !waterFrom(p.date)); return out.length ? out : list }
+// A weigh-in far off the ones around it – a typo (118 instead of 101) or a scale on a soft carpet. It stays in the log
+// and the chart (marked), but no average, pace or calorie advice uses it: one such number used to turn "losing 0,5 kg a
+// week" into "gaining" and cut the advice by 1000 kcal. Compared with the median of the real weigh-ins in the 10 days
+// before AND the 10 days after: a real change (illness, a new diet) is confirmed by the next weigh-ins and counts again.
+export const ODD_KG = 3, ODD_PCT = 0.03, ODD_DAYS = 10
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
+const oddCache = new WeakMap()
+/** dates of weigh-ins that are far off their neighbours (see above). Always judged in kg (the screen list in lb gives
+ *  the same dates); cached per list and cheat days. */
+export function oddDates(list) {
+  const src = list === weightsU.value ? weights.value : list, key = JSON.stringify(prefs.cheatDays || [])
+  const hit = oddCache.get(src)
+  if (hit && hit.key === key) return hit.out
+  const real = src.filter(p => !waterFrom(p.date)), out = new Set(), win = ODD_DAYS * 864e5 + 36e5
+  for (const p of real) {
+    const d = day(p.date)
+    const before = real.filter(q => q !== p && day(q.date) < d && d - day(q.date) <= win).map(q => q.kg)
+    const after = real.filter(q => q !== p && day(q.date) > d && day(q.date) - d <= win).map(q => q.kg)
+    const off = a => { const m = median(a); return { diff: p.kg - m, lim: Math.max(ODD_KG, ODD_PCT * m) } }
+    if (before.length >= 2) {
+      const b = off(before)
+      if (Math.abs(b.diff) <= b.lim) continue
+      if (after.length < 2) { out.add(p.date); continue }
+      const a = off(after)
+      if (Math.abs(a.diff) > a.lim && Math.sign(a.diff) === Math.sign(b.diff)) out.add(p.date)
+    } else if (after.length >= 2) {
+      // the very first weigh-ins: only a clear typo (the first week of a diet really drops 2–4 kg of water)
+      const a = off(after)
+      if (Math.abs(a.diff) > 2 * a.lim) out.add(p.date)
+    }
+  }
+  oddCache.set(src, { key, out })
+  return out
+}
+const dry = list => { const odd = oddDates(list), out = list.filter(p => !waterFrom(p.date) && !odd.has(p.date)); return out.length ? out : list }
 // 7-day moving average for each logged day (average of entries in the 7 days up to that day). A week with only
 // water weigh-ins (after cheat days) teaches nothing new: it keeps the last real average (`held`, the chart skips it)
 export function smooth(list) {
   let prev = null
+  const odd = oddDates(list)
   return list.map((p, i) => {
     const from = day(p.date) - 6 * 864e5
-    const win = list.slice(0, i + 1).filter(q => day(q.date) >= from), real = win.filter(q => !waterFrom(q.date))
+    const win = list.slice(0, i + 1).filter(q => day(q.date) >= from), real = win.filter(q => !waterFrom(q.date) && !odd.has(q.date))
     const mean = a => a.reduce((s, q) => s + q.kg, 0) / a.length
     const held = !real.length && prev != null
     const avg = real.length ? mean(real) : held ? prev : mean(win)
     if (real.length) prev = avg
-    return { ...p, water: !!waterFrom(p.date), avg, held }
+    return { ...p, water: !!waterFrom(p.date), odd: odd.has(p.date), avg, held }
   })
 }
 // Pace over the last `days` days from AVERAGES of weigh-ins: the average of the last half of the window against the
@@ -243,11 +284,18 @@ export function energy(list, log, goal = 'cut', paceGoal = null, now = Date.now(
 // (Morton 2018); in a deficit more helps keep muscle (Helms 2014: 2,3–3,1 g/kg of lean mass; Refalo 2025: more = better
 // kept lean mass) → 1,8–2,5 g/kg on a cut or a recomposition. Counted from the target weight when cutting toward one
 // (with a lot of fat, body weight overstates the need). → { lo, hi, perKg: [lo, hi], base } in grams, or null
-export function protein(kgNow, focus, goalKg = null) {
+// Big bodies: grams per kg of TOTAL weight overshoot (body fat needs no protein; ISSN gives the cut range per kg of
+// fat-free mass). With a BMI over 30 the count starts from an adjusted weight – the weight at BMI 25 plus 40 % of the
+// rest (the usual clinical "adjusted body weight"); a lower goal weight on a cut still wins. 150 kg at 180 cm:
+// 270–380 g a day before, ~210–290 g now. `how`: 'weight' | 'goal' | 'adjusted'.
+export function protein(kgNow, focus, goalKg = null, heightCm = null) {
   if (!(kgNow > 0)) return null
   const lean = focus === 'fat' || focus === 'recomp'
-  const base = focus === 'fat' && goalKg > 0 && goalKg < kgNow ? goalKg : kgNow
+  let base = kgNow, how = 'weight'
+  const h = heightCm >= 120 && heightCm <= 230 ? heightCm / 100 : null
+  if (h && kgNow / (h * h) > 30) { const ref = 25 * h * h; base = ref + 0.4 * (kgNow - ref); how = 'adjusted' }
+  if (focus === 'fat' && goalKg > 0 && goalKg < base) { base = goalKg; how = 'goal' }
   const perKg = lean ? [1.8, 2.5] : [1.6, 2.2]
   const r10 = v => Math.round(v / 10) * 10
-  return { lo: r10(base * perKg[0]), hi: r10(base * perKg[1]), perKg, base: Math.round(base) }
+  return { lo: r10(base * perKg[0]), hi: r10(base * perKg[1]), perKg, base: Math.round(base), how }
 }

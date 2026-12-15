@@ -2,6 +2,7 @@
 // or of the exports of Strong and Hevy, so history can move between apps.
 import { PLAN, FREE, visiblePlans, unitOfKey, exId, PULLUP, entriesOf } from './plan'
 import { musclesOf } from './muscles'
+import { lang } from './i18n'
 
 const HEAD = ['Date', 'Time', 'Workout', 'Exercise', 'Part', 'Set', 'Weight (kg)', 'Reps', 'Seconds', 'RIR', 'Set type', 'Exercise id', 'Workout id']
 const TYPE = { w: 'warmup', d: 'dropset', f: 'failure' }
@@ -61,6 +62,17 @@ export function parseWhen(s) {
   if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 12), +(m[5] || 0)).getTime()
   m = t.match(/^(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4}),? ?(\d{1,2})?:?(\d{2})?/)
   if (m && MONTHS[m[2].toLowerCase()]) return new Date(+m[3], MONTHS[m[2].toLowerCase()] - 1, +m[1], +(m[4] || 12), +(m[5] || 0)).getTime()
+  // numbers only: 01.11.2026 (Polish / German Excel) is always day.month – the browser read it as 11 January;
+  // 01/11/2026 is day/month when the first number can't be a month or the app is in Polish, else month/day (US)
+  m = t.match(/^(\d{1,2})([./])(\d{1,2})\2(\d{4})(?:,?\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?)?/)
+  if (m) {
+    const dayFirst = m[2] === '.' || +m[1] > 12 || (lang !== 'en' && +m[3] <= 12)
+    const dd = dayFirst ? +m[1] : +m[3], mm = dayFirst ? +m[3] : +m[1]
+    let h = +(m[5] ?? 12)
+    if (m[7]) h = (h % 12) + (/p/i.test(m[7]) ? 12 : 0)
+    const d = new Date(+m[4], mm - 1, dd, h, +(m[6] || 0))
+    return d.getMonth() === mm - 1 && d.getDate() === dd ? d.getTime() : null
+  }
   const d = Date.parse(t)
   return Number.isFinite(d) ? d : null
 }

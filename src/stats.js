@@ -1,10 +1,10 @@
 import { fmtVol } from './units'
 // Numbers for the Progress tab (overview + per plan)
 import { PLAN, FREE, isAssisted, entriesOf, rangeOf, unitOfKey } from './plan'
-import { sorted, dataRev, iso } from './store'
+import { sortedRaw as sorted, dataRev, iso } from './store'
 import { musclesOf } from './muscles'
 import { weights } from './weight'
-import { bestRecord, isWork } from './recordRule'
+import { bestRecord, isWork, prevSets, addPrev } from './recordRule'
 import { inPause } from './offday'
 
 // results are kept until finished workouts change (store.dataRev) or the day changes; taps in an open workout don't
@@ -44,13 +44,13 @@ export const setsOf = s => Object.values(s.ex || {}).reduce((a, arr) => a + arr.
 // every record of one exercise, oldest first (same rule as the workout pop-up, src/recordRule.js): { kind, w, r, prev, date }
 // light weeks (deload) never make records, but their sets still count as history
 function recordsOf_(key, g) {
-  const out = [], prev = []
+  const out = [], prev = prevSets()
   for (const s of sorted().reverse()) {
     const sets = (s.ex?.[key] || []).filter(isWork)
     if (!sets.length) continue
     const rec = s.deload ? null : bestRecord(sets, prev, g)
     if (rec) out.push({ ...rec, date: s.date, id: s.id })
-    prev.push(...sets)
+    for (const x of sets) addPrev(prev, x)
   }
   return out
 }

@@ -8,7 +8,20 @@ export const safeKey = (k, max = LIMITS.key) => typeof k === 'string' && k.lengt
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o)
 const num = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : undefined)
 const DATE = /^\d{4}-\d{2}-\d{2}$/
-export const isDay = d => typeof d === 'string' && DATE.test(d)
+/** 'YYYY-MM-DD' that is a real day (no 2026-13-45, no 31 February) */
+export const isDay = d => {
+  if (typeof d !== 'string' || !DATE.test(d)) return false
+  const [y, m, dd] = d.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, dd))
+  return y >= 1970 && t.getUTCMonth() === m - 1 && t.getUTCDate() === dd
+}
+// Times from another phone whose clock ran ahead: "newer wins" merging would let such a record beat every real
+// change for years (found Dec 15 2026: an edit stamped 2031 overwrote today's edit, a 2031 deletion removed it).
+// More than 2 days ahead of this phone → the time can't be trusted, so it counts as the oldest possible: such a record
+// is still added when this phone doesn't have it, but never beats a real edit (and such a deletion never removes one).
+// Workouts and weigh-ins dated after tomorrow are refused.
+const AHEAD = 2 * 864e5
+const notAhead = t => (t > Date.now() + AHEAD ? 1 : t)
+const tomorrow = () => { const d = new Date(Date.now() + 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
 export const ID = /^[A-Za-z0-9._~-]{1,80}$/
 export const COLOR = /^#[0-9a-fA-F]{3,8}$/
 
@@ -47,7 +60,7 @@ function cleanSet(x) {
 }
 /** one workout from outside → a safe copy, or null when it isn't a workout */
 export function cleanSession(id, b) {
-  if (!safeKey(id, 80) || !ID.test(id) || !isObj(b) || !isDay(b.date)) return null
+  if (!safeKey(id, 80) || !ID.test(id) || !isObj(b) || !isDay(b.date) || b.date > tomorrow()) return null
   const o = /** @type {any} */ ({})
   for (const [k, v] of Object.entries(b)) {
     if (!safeKey(k, 40) || k === 'ex') continue
@@ -57,6 +70,7 @@ export function cleanSession(id, b) {
   if (o.day != null && !(Number.isInteger(o.day) && o.day >= -1 && o.day < LIMITS.days)) return null
   if (o.how != null && !['live', 'later', 'import', 'offapp'].includes(o.how)) delete o.how
   for (const k of ['started', 'updated', 'ended', 'made', 'v']) if (o[k] != null && num(o[k], 0, 1e14) === undefined) delete o[k]
+  for (const k of ['updated', 'made']) if (o[k] != null) o[k] = notAhead(o[k])
   const ex = {}
   if (b.ex != null && !isObj(b.ex)) return null
   for (const [k, sets] of Object.entries(b.ex || {}).slice(0, LIMITS.exPerSession)) {
@@ -77,7 +91,7 @@ export function cleanSessions(src) {
 export function cleanDeleted(src) {
   const out = {}
   if (!isObj(src)) return out
-  for (const [k, t] of Object.entries(src)) if (safeKey(k, 80) && ID.test(k) && num(t, 0, 1e14) !== undefined) out[k] = t
+  for (const [k, t] of Object.entries(src)) if (safeKey(k, 80) && ID.test(k) && num(t, 0, 1e14) !== undefined) out[k] = notAhead(t)
   return out
 }
 /** settings from outside: only keys the app knows, of the same kind as the default (null-defaults take simple values) */
@@ -112,12 +126,13 @@ export function cleanPlan(c) {
     })
   }
   if (o.t != null && num(o.t, 0, 1e14) === undefined) o.t = 0
+  if (o.t) o.t = notAhead(o.t)
   return o
 }
 /** one body-weight day */
 export function cleanWeight(date, e) {
-  if (!isDay(date) || !isObj(e)) return null
-  const t = num(e.t, 0, 1e14) ?? 0
+  if (!isDay(date) || !isObj(e) || date > tomorrow()) return null
+  const t = notAhead(num(e.t, 0, 1e14) ?? 0)
   if (e.del) return { del: true, t }
   const kg = num(e.kg, LIMITS.weight[0], LIMITS.weight[1])
   return kg === undefined ? null : { kg, t }

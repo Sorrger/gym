@@ -18,7 +18,9 @@ details publicly – write that you found a security issue and wait for a contac
 Every backup file, CSV, cloud copy (and later database record) passes `src/sanitize.js` before it touches the app:
 known shapes only, no special keys (`__proto__`, `constructor`, `prototype`), sane numbers (no "training number one
 billion", which used to freeze the app), text and list lengths capped, plan colours must be colours, settings only
-known keys of the right kind, files over 30 MB refused. Tests: `tests/logic/t10.mjs`. No `v-html` / `innerHTML` with
+known keys of the right kind, files over 30 MB refused. Dates must be real days; workouts and weigh-ins dated after
+tomorrow are refused, and a time more than 2 days ahead (a phone with a wrong clock) counts as the oldest, so it can
+never overwrite or delete a real change (Dec 15 2026). Two open tabs reload each other after a save (db.js). Tests: `tests/logic/t10.mjs`. No `v-html` / `innerHTML` with
 data anywhere (the only `innerHTML` is the fixed update-screen markup) – everything is shown as text.
 
 ## The database (Firestore, when accounts arrive) – `firestore.rules`, tested in CI

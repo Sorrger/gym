@@ -2,7 +2,7 @@
 // Strength per exercise = best of the last 2 workouts in the period vs the last workout before it
 // (no workout before → the first one in the period). Light weeks (deload) and warm-ups never count.
 import { PLAN, isAssisted } from './plan'
-import { sorted, hasData, iso, minutesOf } from './store'
+import { sortedRaw as sorted, hasData, iso, minutesOf } from './store'
 import { musclesOf, MUSCLE_NAMES } from './muscles'
 import { historyGroups, gainsOf, avgPct, volumeOf, setsOf, recordsOf } from './stats'
 import { weights, smooth } from './weight'
@@ -78,7 +78,7 @@ function recordsIn(p) {
 // body weight: average of the first vs the last (up to) 3 weigh-ins in the period (water after a cheat day left out,
 // like on the Waga page)
 function weightIn(p) {
-  const l = smooth(weights.value).filter(x => !x.water && x.date >= p.from && x.date <= p.to)
+  const l = smooth(weights.value).filter(x => !x.water && !x.odd && x.date >= p.from && x.date <= p.to)
   if (l.length < 2) return null
   const k = Math.min(3, Math.floor(l.length / 2)), avg = a => a.reduce((x, y) => x + y.kg, 0) / a.length
   const a = avg(l.slice(0, k)), b = avg(l.slice(-k))

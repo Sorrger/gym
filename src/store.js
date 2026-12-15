@@ -3,7 +3,7 @@ import { cleanSessions, cleanDeleted } from './sanitize'
 import { pickHistory } from './offday'
 import { comeback, comebackSets } from './comeback'
 import { prefs } from './prefs'
-import { reactive, watch, computed, ref } from 'vue'
+import { reactive, watch, computed, ref, toRaw } from 'vue'
 import { get, set, keys, getMany, setMany, delMany } from './db'
 import { PLAN, entriesOf, DEF_REPS, rangeOf, migrateNames, ensurePlans, isAssisted, incOf } from './plan'
 import { newId, normSession, V } from './schema'
@@ -141,6 +141,9 @@ window.addEventListener('pagehide', () => { if (state.ready) saveNow(true) })
 // newest first; cached (recomputed only when a workout is added/removed or its date changes) – a copy, so callers may reverse it
 const sortedC = computed(() => Object.values(state.sessions).sort((a, b) => b.date.localeCompare(a.date) || (b.started || 0) - (a.started || 0)))
 export const sorted = () => sortedC.value.slice()
+// the same list as plain objects, for statistics that only read: walking thousands of sets through reactive proxies
+// cost seconds on long histories. Reading `changes` keeps computeds that use it fresh (they recompute after every save).
+export const sortedRaw = () => { void changes.value; return sortedC.value.map(s => toRaw(s)) }
 
 export function counts(s) {
   let n = 0, t = 0

@@ -3,7 +3,7 @@ import { cnt } from './plural'
 import { computed } from 'vue'
 import { prefs, cutting } from './prefs'
 import { entriesOf, rangeOf, setStageFn, stageOfSession, stageGoalMet, isAssisted } from './plan'
-import { sorted, iso, hasData } from './store'
+import { sortedRaw as sorted, iso, hasData } from './store'
 
 // ---------- automatic light week (deload) ----------
 // due every prefs.deloadEvery weeks of training, or sooner (from DELOAD_MIN) when most exercises stopped improving. A break of 7+ days counts as rest

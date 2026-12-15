@@ -7,23 +7,44 @@ import { isAssisted } from './plan.js'
 
 export const isWork = x => !!x && x.d && x.w != null && x.t !== 'w'
 
-// x = one set, prev = earlier working sets of the same exercise → null | { kind: 'w', prev } | { kind: 'r', prev }
+/** Earlier working sets as a running summary: lightest / heaviest weight and the most reps at each weight.
+ *  Records of a long history are found in one pass (a plain list made every set compare with all earlier sets:
+ *  ~1 s per year of history on a phone). Build with prevSets(list) or add sets as you go with addPrev. */
+export function prevSets(list = []) {
+  const P = { n: 0, minW: Infinity, maxW: -Infinity, reps: new Map() }
+  for (const x of list) addPrev(P, x)
+  return P
+}
+export function addPrev(P, x) {
+  if (!x || !Number.isFinite(x.w)) return P
+  P.n++
+  if (x.w < P.minW) P.minW = x.w
+  if (x.w > P.maxW) P.maxW = x.w
+  const r = x.r || 0
+  if (!(P.reps.get(x.w) >= r)) P.reps.set(x.w, r)
+  return P
+}
+const summary = prev => (prev && prev.reps instanceof Map ? prev : prevSets(prev || []))
+
+// x = one set, prev = earlier working sets of the same exercise (a list or prevSets()) → null | { kind: 'w', prev } | { kind: 'r', prev }
 export function recordOf(x, prev, g) {
-  if (!isWork(x) || !prev.length) return null
+  const P = summary(prev)
+  if (!isWork(x) || !P.n || !Number.isFinite(x.w)) return null
   const as = isAssisted(g)
-  const ws = prev.map(p => p.w), bestW = as ? Math.min(...ws) : Math.max(...ws)
+  const bestW = as ? P.minW : P.maxW
   if (as ? x.w < bestW : x.w > bestW) return { kind: 'w', prev: bestW }
-  if (g.unit !== 'kg' || x.t === 'd' || !(x.r > 0) || !prev.some(p => p.w === x.w)) return null
-  const reps = prev.filter(p => (as ? p.w <= x.w : p.w >= x.w)).map(p => p.r || 0)
-  const bestR = Math.max(0, ...reps)
+  if (g.unit !== 'kg' || x.t === 'd' || !(x.r > 0) || !P.reps.has(x.w)) return null
+  let bestR = 0
+  for (const [w, r] of P.reps) if ((as ? w <= x.w : w >= x.w) && r > bestR) bestR = r
   return x.r > bestR ? { kind: 'r', prev: bestR } : null
 }
 
 // the record of one workout for one exercise (vs earlier workouts only): a weight record first, else the most reps
 export function bestRecord(sets, prev, g) {
+  const P = summary(prev)
   let out = null
   for (const x of sets) {
-    const r = recordOf(x, prev, g)
+    const r = recordOf(x, P, g)
     if (!r) continue
     const cand = { ...r, w: x.w, r: x.r ?? null }
     if (!out) { out = cand; continue }

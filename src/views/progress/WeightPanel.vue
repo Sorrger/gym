@@ -79,7 +79,7 @@
             </template>
             <p v-else class="k-note">{{ E.need === 'kcal' ? 'Zbieram dane: ' + E.known + ' z 14 dni z kaloriami w ostatnich tygodniach.' : 'Spalanie policzę, gdy będzie tempo wagi (4 pomiary z co najmniej tygodnia).' }}</p>
           </template>
-          <div v-if="prot" class="e-row prot"><span>Białko dziennie<small>{{ prot.perKg.map(fmtKg).join('–') }} g na kg · {{ prot.base }} kg{{ focusNow() === 'fat' && prefs.goalKg && prefs.goalKg < lastKg ? ' (waga docelowa)' : '' }}</small></span><b class="num">{{ prot.lo }}–{{ prot.hi }} g</b></div>
+          <div v-if="prot" class="e-row prot"><span>Białko dziennie<small>{{ prot.perKg.map(fmtKg).join('–') }} g na kg · {{ prot.base }} kg{{ prot.how === 'goal' ? ' (waga docelowa)' : prot.how === 'adjusted' ? ' (skorygowana do wzrostu)' : '' }}</small></span><b class="num">{{ prot.lo }}–{{ prot.hi }} g</b></div>
         </div>
         <!-- where the pace leads (estimates) -->
         <div v-if="P" class="card est">
@@ -88,6 +88,7 @@
           <div class="e-row" v-for="w in [4, 12]" :key="w"><span>Za {{ w }} {{ w < 5 ? 'tygodnie' : 'tygodni' }}<small>{{ fmtDate(iso(new Date(Date.now() + w * 7 * 864e5))) }}</small></span>
             <b class="num">ok. {{ fmtKg(r1(P.level + P.kg * w)) }} {{ wu() }}<i>{{ fmtKg(r1(P.level + P.lo * w)) }}–{{ fmtKg(r1(P.level + P.hi * w)) }}</i></b></div>
           <div v-if="!E.tdee" class="e-row"><span>{{ kcal < 0 ? 'Deficyt' : 'Nadwyżka' }} kalorii<small>szacunek: 1 kg tłuszczu ≈ 7700 kcal</small></span><b class="num">ok. {{ Math.abs(kcal) }} kcal/dzień</b></div>
+          <p class="e-how">Szacunek przy obecnym tempie. Przy długiej redukcji ciało oszczędza energię, więc waga zwykle spada wolniej niż w prognozie.</p>
         </div>
 
         <!-- history: everything per day/week, folded so the page stays short -->
@@ -119,6 +120,7 @@
             <div class="r-left"><b class="num">{{ fmtDate(r.date) }}</b><span>{{ dayName(r.date) }}</span></div>
             <div class="r-right num">
               <small v-if="r.water" class="wtag">woda</small>
+              <small v-else-if="r.odd" class="wtag odd" title="Odstaje od pomiarów obok – nie liczę go do średniej i tempa">sprawdź</small>
               <small v-else-if="r.d" :class="{ ok: r.d < 0, bad: r.d > 0 }">{{ sign(r.d) }}</small>
               <b>{{ fmtKg(r1(r.kg)) }}</b><small>{{ wu() }}</small>
             </div>
@@ -139,7 +141,7 @@ import { cnt } from '../../plural'
 import { LOC, t } from '../../i18n'
 import Ico from '../Ico.vue'
 import { prefs } from '../../prefs'
-import { setPref, FOCUS, GOAL_OF, focusNow, setFocus, isFemale } from '../../account'
+import { setPref, FOCUS, GOAL_OF, focusNow, setFocus, isFemale, account } from '../../account'
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { weightChart, dnum } from './weightChart'
@@ -149,7 +151,7 @@ import { iso, fmtKg, fmtDate, fmtShort, ago } from '../../store'
 import { cloud } from '../../cloud'
 import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, daysSince, kcalPerDay, energy, WATER_DAYS, protein, SURPLUS } from '../../weight'
 import { wu, toU, fromU } from '../../units'
-import { askWeight, parseKg } from '../../weightQuick'
+import { askWeight, parseKg, okWeight } from '../../weightQuick'
 import { ask } from '../../dialog'
 
 const props = defineProps({ period: { type: Number, default: null } }) // days shown in the chart + details (Postępy period), null = all
@@ -171,7 +173,7 @@ const paceOpts = [0.3, 0.5, 0.7]
 const paceNow = computed(() => prefs.paceGoal ?? 0.5)
 const kcalSince = computed(() => { const e = [...prefs.kcalLog].sort((a, b) => a.from.localeCompare(b.from)).at(-1); return e ? 'od ' + fmtShort(e.from) : '' })
 const lastKg = computed(() => weightsKg.value.at(-1)?.kg || 0)
-const prot = computed(() => protein(paceToday(weightsKg.value)?.level || lastKg.value, focusNow(), prefs.goalKg))
+const prot = computed(() => protein(paceToday(weightsKg.value)?.level || lastKg.value, focusNow(), prefs.goalKg, +account.info?.height || null))
 const adviceText = computed(() => {
   const e = E.value; if (!e.tdee) return ''
   const goal = prefs.goal === 'maintain' ? 'żeby trzymać wagę' : prefs.goal === 'bulk' ? 'żeby przybierać ok. ' + fmtKg(r1(toU(e.targetKg) * 30 / 7)) + ' ' + wu() + ' na miesiąc' : 'żeby chudnąć ok. ' + fmtKg(r1(Math.abs(toU(e.targetKg)))) + ' ' + wu() + ' na tydzień'
@@ -314,7 +316,9 @@ async function edit(p) {
   if (r.role === 'del') return delWeight(p.date)
   if (r.role !== 'ok') return
   const kg = parseKg(r.value)
-  if (kg != null) setWeight(p.date, fromU(kg))
+  if (kg == null) return
+  if (!(await okWeight(fromU(kg), p.date))) return edit({ ...p, kg })
+  setWeight(p.date, fromU(kg))
 }
 async function paste() {
   const r = await ask({ icon: clipboardOutline, title: 'Wklej stare pomiary', message: 'Data i waga, np. „29.10 108,0”. Każdy pomiar w nowej linii albo po średniku. Ten sam dzień nadpisze stary pomiar.',
@@ -443,6 +447,7 @@ onBeforeUnmount(() => chart?.destroy())
 .cheat p { margin: 2px 0 0; font-size: 13px; color: var(--app-muted); line-height: 1.35; }
 .cheat .c-x { border: 0; background: var(--app-field); color: var(--ion-text-color); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 9px; flex: none; }
 .wtag { color: #ff9500 !important; font-weight: 600; }
+.wtag.odd { color: #ff3b30 !important; }
 .hist-t { display: flex; align-items: center; gap: 8px; width: calc(100% - 32px); margin: 14px 16px 10px; padding: 13px 14px 13px 16px; border: 0; font: inherit; color: inherit; text-align: left; }
 .hist-t span { flex: 1; display: flex; flex-direction: column; }
 .hist-t b { font-size: 16px; }

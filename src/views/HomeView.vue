@@ -36,6 +36,13 @@
           <span><b>{{ back.title }}</b>{{ back.text }}</span>
         </div>
 
+        <!-- opened in Safari, not from the Home Screen: Safari deletes a site's data after 7 days without a visit (WebKit) -->
+        <button v-if="browserOnly" class="skip-row back-row a2hs press" @click="hideA2hs">
+          <ion-icon :icon="alertCircle" aria-hidden="true" />
+          <span><b>Dodaj apkę do ekranu początkowego</b>W samej przeglądarce Safari może skasować Twoje dane po 7 dniach bez otwierania. Udostępnij → „Do ekranu początkowego”.</span>
+          <small>Ukryj</small>
+        </button>
+
         <!-- a missed training: skip it on purpose this week (weights and streak stay, the suggestion moves on) -->
         <button v-if="!active && !pauseNow && !back && sug.kind === 'missed' && bDay != null" class="skip-row press" @click="skipAsk">
           <span>Nie zrobisz {{ PLAN[bDay].name }} w tym tygodniu?</span><b>Pomiń</b>
@@ -149,6 +156,7 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
 import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline, refreshOutline, calendarOutline } from 'ionicons/icons'
 import { ui } from '../store'
+import { isNative, isStandalone } from '../platform'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
 import { cloud } from '../cloud'
 import { weights, weightsU, smooth, paceToday } from '../weight'
@@ -324,6 +332,13 @@ const backupWarn = computed(() => cloud.token && cloud.dirty && cloud.error && c
   (cloud.token && cloud.dirty && cloud.lastSync && Date.now() - cloud.lastSync > 3 * 864e5))
 const reload = () => location.reload()
 
+// Safari (iPhone / iPad / Mac) outside the Home Screen app: its 7-day rule may wipe IndexedDB. Hidden for 30 days on tap.
+const A2HS = 'a2hsHide'
+const a2hsTold = ref((() => { try { return Date.now() - (+localStorage.getItem(A2HS) || 0) < 30 * 864e5 } catch { return false } })())
+const webkitSafari = () => { const u = navigator.userAgent; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) || (/Safari/.test(u) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|Android/.test(u)) }
+const browserOnly = computed(() => !a2hsTold.value && !isNative() && !isStandalone() && webkitSafari())
+function hideA2hs() { a2hsTold.value = true; try { localStorage.setItem(A2HS, String(Date.now())) } catch {} }
+
 function open(id) { router.push('/workout/' + id) }
 
 // tapping a plan opens its preview (exercises, last results) – the workout starts from there
@@ -448,6 +463,8 @@ const bSub = computed(() => {
 .back-row { justify-content: flex-start; align-items: flex-start; line-height: 1.35; }
 .back-row ion-icon { flex: none; font-size: 20px; margin-top: 1px; color: var(--accent); }
 .back-row b { display: block; color: var(--ion-text-color); }
+.a2hs ion-icon { color: #ff9500; }
+.a2hs small { flex: none; align-self: center; color: var(--accent); font-weight: 600; }
 .banner { margin: 6px 16px 14px; padding: 14px 16px 16px; border-radius: 22px; color: var(--ion-text-color);
   background: color-mix(in srgb, var(--c) 14%, var(--app-card)); }
 .ion-palette-dark .banner { background: color-mix(in srgb, var(--c) 22%, var(--app-card)); }

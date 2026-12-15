@@ -4,9 +4,11 @@ import { chromium } from 'playwright-core'
 export async function launch() {
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {})
   const newContext = b.newContext.bind(b)
-  b.newContext = async ({ fresh, ...opts } = {}) => {
+  b.newContext = async ({ fresh, a2hs, ...opts } = {}) => {
     const c = await newContext(opts)
     if (!fresh) await c.addInitScript(() => { if (!localStorage.getItem('onboarded')) localStorage.setItem('onboarded', '1') })
+    // the iPhone device profile isn't a Home Screen app: hide the "add to Home Screen" hint unless a test asks for it
+    if (!a2hs) await c.addInitScript(() => { if (!localStorage.getItem('a2hsHide')) localStorage.setItem('a2hsHide', String(Date.now())) })
     // every test also guards the Content-Security-Policy: anything it blocks fails the run
     c.on('page', pg => pg.on('console', m => { if (/Content Security Policy|Refused to (load|connect|execute|apply)/i.test(m.text())) console.log('FAIL CSP: ' + m.text().slice(0, 200)) }))
     return c

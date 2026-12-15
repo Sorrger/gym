@@ -79,7 +79,7 @@ export function weightChart(canvas, o) {
         { label: 'Średnia 7 dni', data: S.avg ? avg : [], borderColor: c, backgroundColor: g, fill: true, tension: 0.25, cubicInterpolationMode: 'monotone', borderWidth: big ? 3.5 : 3, pointRadius: 0, pointHitRadius: 0, spanGaps: false },
         { label: 'Pomiar', data: S.dots ? pts.map(p => ({ x: dnum(p.date), y: p.kg })) : [], showLine: false,
           pointRadius: pts.map((p, k) => (k === pts.length - 1 ? (big ? 6 : 5) : big ? 4 : 3.5)),
-          pointBackgroundColor: pts.map(p => (p.water ? 'rgba(0,0,0,0)' : muted)), pointBorderColor: muted, pointBorderWidth: pts.map(p => (p.water ? 1.5 : 0)), pointHoverRadius: 7, pointHitRadius: big ? 16 : 12 }
+          pointBackgroundColor: pts.map(p => (p.water || p.odd ? 'rgba(0,0,0,0)' : muted)), pointBorderColor: pts.map(p => (p.odd ? '#ff3b30' : muted)), pointBorderWidth: pts.map(p => (p.water || p.odd ? 1.5 : 0)), pointHoverRadius: 7, pointHitRadius: big ? 16 : 12 }
       ]
     },
     options: {
@@ -96,7 +96,7 @@ export function weightChart(canvas, o) {
               const n = x.parsed.x, q = byX.get(n), U = ' ' + wu()
               if (x.dataset.label === 'Prognoza') { const r = proj.find(z => z.x === n); return n > x0 && r ? [t('Prognoza') + ': ' + fmtKg(x.parsed.y.toFixed(1)) + U, t('Zakres') + ': ' + fmtKg(r.lo.toFixed(1)) + '–' + fmtKg(r.hi.toFixed(1)) + U] : [] }
               if (!q) return []
-              const out = [t('Pomiar') + ': ' + fmtKg(q.p.kg.toFixed(1)) + U + (q.p.water ? ' (' + t('woda') + ')' : ''), t('Średnia 7 dni') + ': ' + fmtKg(q.p.avg.toFixed(1)) + U]
+              const out = [t('Pomiar') + ': ' + fmtKg(q.p.kg.toFixed(1)) + U + (q.p.water ? ' (' + t('woda') + ')' : q.p.odd ? ' (' + t('odstaje – nie liczę') + ')' : ''), t('Średnia 7 dni') + ': ' + fmtKg(q.p.avg.toFixed(1)) + U]
               if (q.prev) out.push(t('Od poprzedniego') + ': ' + sign(q.p.kg - q.prev.kg) + U)
               return out
             }
