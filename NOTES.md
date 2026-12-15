@@ -875,4 +875,12 @@ Fixed (logic tests `tests/logic/t12.mjs`, e2e start.mjs + nav.mjs):
   (hamstrings only had 1 deadlift set), PHUL "Dół – siła" + leg raises (abs once → twice a week). Owner's plan untouched.
 - ChoiceRows.vue `opts` typed with PropType (newer vue-tsc from the Dependabot group read it as unknown[]).
 - crawl.mjs (not in the CI list) times out on `/weight .goal button` – also before these changes; left as is.
+- **Speed round 2:** badges.js `ladderEvents` = the heavy part of `badges()` memoised (stats `memo`, key = dataRev +
+  day + the settings it reads); Start computed it twice (keepEarned + useBadges), Profil/Odznaki a third time → 6 years:
+  ~410 → ~160 ms in node for Start's badges, every later screen ~0 ms. `offday.pauseCheck()` = one settings read per
+  loop (no breaks → `() => false`; inPause was ~25 % of badges), `settled`/strengthEvents compute the 4-week end once
+  per exercise (addDays ran per element). Start reuses one `doneSessions()` list. Test t12 "badges: cached ladders".
+- **Dependabot group (Ionic 9.1, vue-router 5.7, vite 8.4.2, vue-tsc 3.4, playwright 1.66):** photos.mjs "Kopia z hasłem"
+  timeout = a typed-in hash right after an in-app back is now turned back to the previous page (in-app router.push
+  works, users never type hashes) → the test reloads before jumping. Bumped on main together with the ChoiceRows fix.
 

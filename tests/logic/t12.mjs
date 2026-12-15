@@ -179,6 +179,30 @@ ok(JSON.stringify(recRule.bestRecord([{ w: 60, r: 9, d: true }], recRule.prevSet
   stats.enableStatsCache(true)
 }
 
+// --- badges: the ladder events are computed once per data change and shared (Start used to compute them twice)
+{
+  const { stats, badgesM } = await import('./b.mjs')
+  const S = store.state.sessions, saved = { ...S }
+  for (const k of Object.keys(S)) delete S[k]
+  const t = new Date('2024-01-01T18:00')
+  for (let d = 0, c = 0; d < 700; d++) {
+    const dt = new Date(t.getTime() + d * 864e5), day = { 1: 0, 2: 1, 4: 2, 5: 3 }[dt.getDay()]
+    if (day == null) continue
+    const ex = {}
+    for (const g of plan.entriesOf(day)) ex[g.key] = [0, 1].map(i => ({ w: 30 + (d / 20 | 0) * 0.5 + (i ? 0 : 2.5), r: 6 + (d % 3), d: true }))
+    const id = 'bd' + (++c); S[id] = { id, date: store.iso(dt), day, ex, started: dt.getTime(), finished: true, updated: dt.getTime() + 3e6 }
+  }
+  stats.enableStatsCache(false)
+  const plain = JSON.stringify(badgesM.badges(null, { kept: false }))
+  stats.enableStatsCache(true); store.dataRev.value++
+  const cached = JSON.stringify(badgesM.badges(null, { kept: false }))
+  const t0 = performance.now(); badgesM.badges(); const again = performance.now() - t0
+  ok(plain === cached && again < 15, `badges: cached ladders = computed ones, the second screen reuses them (${again.toFixed(1)} ms)`)
+  store.dataRev.value++
+  for (const k of Object.keys(S)) delete S[k]
+  Object.assign(S, saved)
+}
+
 // --- ready programs: muscles that had too few weekly sets got an exercise (FBW chest, 5×5 hamstrings, PHUL abs)
 {
   const { programsM: P, catalog: C } = await import('./b.mjs')

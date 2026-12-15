@@ -10,10 +10,10 @@ import { weights, smooth } from './weight'
 import { setPref } from './account'
 import { sortedRaw as sorted, iso, dataRev } from './store'
 import { prefs } from './prefs'
-import { historyGroups, recordsOf, strengthVal, volumeOf } from './stats'
+import { historyGroups, recordsOf, strengthVal, volumeOf, memo } from './stats'
 import { FLAMES } from './flame'
 import { isLb } from './units'
-import { inPause } from './offday'
+import { pauseCheck } from './offday'
 
 const counted = s => s.offApp || Object.values(s.ex || {}).some(a => a.some(x => x.d))
 const pad = n => String(n).padStart(2, '0')
@@ -74,8 +74,8 @@ const lastIn = (list, mon) => { const to = addDays(mon, 7); let d = mon; for (co
 // A returning lifter can't re-earn steps by getting back to old numbers: steps only rise above the best value so far.
 export const SETTLE = 3, SETTLE_DAYS = 28
 /** how many of the first workouts form the start: all in the first 4 weeks, at least SETTLE */
-const settled = vals => Math.max(SETTLE, vals.filter(x => x.date < addDays(vals[0].date, SETTLE_DAYS)).length)
-function liftSeries(list, g) {
+const settled = vals => { if (!vals.length) return SETTLE; const end = addDays(vals[0].date, SETTLE_DAYS); return Math.max(SETTLE, vals.filter(x => x.date < end).length) }
+function liftSeries(list, g, inPause = pauseCheck()) {
   const vals = []
   for (const s of list) {
     if (s.deload || s.offApp || s.ramp?.[g.key] || inPause(s.date, g.key)) continue
@@ -90,13 +90,13 @@ function liftSeries(list, g) {
 // strength since start: every workout vs each exercise's settled start, average of the last 4 (like strengthTrend)
 function strengthEvents(list) {
   // per exercise: how many of its first workouts are the start (see settled)
-  const firstAt = {}, need = {}
+  const firstAt = {}, need = {}, inPause = pauseCheck()
   for (const s of list) {
     if (s.deload || s.offApp) continue
     for (const g of entriesOf(s.day, s)) {
       if (s.ramp?.[g.key] || inPause(s.date, g.key) || !(strengthVal(g, s.ex?.[g.key]) > 0)) continue
-      if (!firstAt[g.key]) firstAt[g.key] = s.date
-      if (s.date < addDays(firstAt[g.key], SETTLE_DAYS)) need[g.key] = (need[g.key] || 0) + 1
+      if (!firstAt[g.key]) firstAt[g.key] = addDays(s.date, SETTLE_DAYS) // end of its start weeks
+      if (s.date < firstAt[g.key]) need[g.key] = (need[g.key] || 0) + 1
     }
   }
   const seen = {}, base = {}, prev = {}, per = [], out = []
@@ -119,9 +119,9 @@ function strengthEvents(list) {
 }
 // one exercise vs its own settled start (see above); per exercise
 function liftEvents(list) {
-  const byKey = new Map()
+  const byKey = new Map(), inPause = pauseCheck()
   for (const g of allGroups()) {
-    const sr = liftSeries(list, g)
+    const sr = liftSeries(list, g, inPause)
     if (!sr) continue
     const ev = sr.vals.map(x => ({ date: x.date, v: Math.round((x.v / sr.base - 1) * 1000) / 10 }))
     byKey.set(g.key, { g, ev: rising(ev) })
@@ -236,8 +236,25 @@ function ladderOf(l, ev, extra = {}, kept = null) {
 /** every ladder with its tiers (date earned or null) and the next step; without = a workout to leave out (what's new) */
 export function badges(without = null, { kept = true } = {}) {
   const K = kept ? prefs.badges || {} : null
+  const E = ladderEvents(without, prefs.streakWeek || visiblePlans().length || 1, prefs.pauses || [], prefs.goalHits || [], prefs.challenges || {}, visiblePlans().join())
+  return [
+    ladderOf(LADDER.workouts, E.workouts, {}, K),
+    ladderOf(LADDER.streak, E.streak, {}, K),
+    ladderOf(LADDER.gains, E.gains, {}, K),
+    ladderOf(LADDER.lifts, E.lifts, E.liftsExtra, K),
+    ladderOf(LADDER.prs, E.prs, {}, K),
+    ladderOf(LADDER.tonnes, E.tonnes, {}, K),
+    ladderOf(LADDER.fullweek, E.fullweek, {}, K),
+    ladderOf(LADDER.comeback, E.comeback, {}, K),
+    ladderOf(LADDER.weight, E.weight, {}, K),
+    ladderOf(LADDER.challenge, E.challenge, {}, K)
+  ]
+}
+// the history as events for every ladder – the heavy part (6 years ≈ 150 ms in node, ×4 on a phone). Computed once per
+// data change / day and shared by Start, Profil, Odznaki and keepEarned (which used to compute it all again).
+// The arguments are only the cache key: everything else the events read (settings) goes in there.
+const ladderEvents = memo((without, need) => {
   const list = sorted().filter(s => s.id !== without && counted(s)).reverse()
-  const need = prefs.streakWeek || visiblePlans().length || 1
   const lifts = liftEvents(list)
   let bestLift = null
   for (const x of lifts.values()) if (!bestLift || x.ev.at(-1).v > bestLift.ev.at(-1).v) bestLift = x
@@ -248,22 +265,15 @@ export function badges(without = null, { kept = true } = {}) {
     if (nx != null && (!chase || nx - v < chase.left)) chase = { name: x.g.label || x.g.name, key: x.g.key, left: Math.round((nx - v) * 10) / 10, step: nx, v }
   }
   const liftAll = [...lifts.values()].flatMap(x => x.ev.map(e => ({ ...e, key: x.g.key })))
-  // per step: the first date ANY exercise reached it
-  const liftEv = rising(liftAll.sort((a, b) => a.date.localeCompare(b.date)))
-  const out = [
-    ladderOf(LADDER.workouts, workoutsEvents(list), {}, K),
-    ladderOf(LADDER.streak, streakEvents(list, need), {}, K),
-    ladderOf(LADDER.gains, strengthEvents(list), {}, K),
-    ladderOf(LADDER.lifts, liftEv, { best: bestLift ? { name: bestLift.g.label || bestLift.g.name, v: bestLift.ev.at(-1).v } : null, chase }, K),
-    ladderOf(LADDER.prs, without ? recordEventsWithout(without, list) : recordEvents(list), {}, K),
-    ladderOf(LADDER.tonnes, tonsEvents(list), {}, K),
-    ladderOf(LADDER.fullweek, fullWeekEvents(list), {}, K),
-    ladderOf(LADDER.comeback, comebackEvents(list), {}, K),
-    ladderOf(LADDER.weight, weightEvents(), {}, K),
-    ladderOf(LADDER.challenge, challengeEvents(list), {}, K)
-  ]
-  return out
-}
+  return {
+    workouts: workoutsEvents(list), streak: streakEvents(list, need), gains: strengthEvents(list),
+    // per step: the first date ANY exercise reached it
+    lifts: rising(liftAll.sort((a, b) => a.date.localeCompare(b.date))),
+    liftsExtra: { best: bestLift ? { name: bestLift.g.label || bestLift.g.name, v: bestLift.ev.at(-1).v } : null, chase },
+    prs: without ? recordEventsWithout(without, list) : recordEvents(list), tonnes: tonsEvents(list), fullweek: fullWeekEvents(list),
+    comeback: comebackEvents(list), weight: weightEvents(), challenge: challengeEvents(list)
+  }
+})
 // records without one workout: the records of the others, counted again without it
 function recordEventsWithout(id, list) {
   const all = []

@@ -11,6 +11,8 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 
 /** a day inside a break (prefs.pauses: injury, illness, holiday); with an exercise name an injury break only counts
  *  for the exercises it touches – the rest of the body was trained as usual */
+/** inPause for a loop over many workouts: reads the settings once; no breaks at all → a function that says no */
+export const pauseCheck = () => ((prefs.pauses || []).length ? inPause : () => false)
 export function inPause(date, name = null) {
   return (prefs.pauses || []).some(p => p && date >= p.from && date <= (p.to || today()) && (!name || p.why !== 'injury' || hits(p, name)))
 }

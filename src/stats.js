@@ -6,13 +6,13 @@ import { sortedRaw as sorted, dataRev, iso } from './store'
 import { musclesOf } from './muscles'
 import { weights } from './weight'
 import { bestRecord, isWork, prevSets, addPrev } from './recordRule'
-import { inPause } from './offday'
+import { pauseCheck } from './offday'
 
 // results are kept until finished workouts change (store.dataRev) or the day changes; taps in an open workout don't
 // recompute the Progress tab. Off until enableStatsCache() (the logic tests change workouts directly, without saving).
 let cacheOn = false
 export const enableStatsCache = (on = true) => { cacheOn = on }
-function memo(fn) {
+export function memo(fn) {
   const c = new Map(); let at = ''
   return (...a) => {
     if (!cacheOn) return fn(...a)
@@ -128,7 +128,7 @@ export function strengthVal(g, arr) {
  *  groups = [{ g, d, i }], from/to = 'YYYY-MM-DD' ('' / null = open). Light weeks and warm-ups never count. */
 export const CALIB = 2
 export function gainsOf(groups, from = '', to = '9999') {
-  const all = sorted().filter(s => ticked(s) && !s.deload && !s.easy && !s.offApp).reverse(), out = []
+  const all = sorted().filter(s => ticked(s) && !s.deload && !s.easy && !s.offApp).reverse(), out = [], inPause = pauseCheck()
   for (const { g, d, i } of groups) {
     const pts = []
     // light on purpose (comeback ramp) or trained around an injury / during a break: not a strength measure
@@ -153,7 +153,7 @@ function strength_(day) {
   const groups = entriesOf(day, 'all')
   // deload weeks are lighter on purpose: they don't count for the strength index
   const list = sorted().filter(s => s.day === day && ticked(s) && !s.deload && !s.easy).reverse() // oldest first
-  const first = {}, last = {}, prev = {}, seen = {}
+  const first = {}, last = {}, prev = {}, seen = {}, inPause = pauseCheck()
   const index = []
   for (const s of list) {
     const rel = []
@@ -241,7 +241,7 @@ function weekAvg_(days = null) {
 }
 // overall strength trend: every workout (all plans) vs each exercise's first workout, averaged over the last 4 workouts
 function strengthTrend_(max = 16) {
-  const first = {}, per = []
+  const first = {}, per = [], inPause = pauseCheck()
   for (const s of sorted().filter(s => ticked(s) && !s.deload).reverse()) {
     const rel = []
     for (const g of entriesOf(s.day, s)) {

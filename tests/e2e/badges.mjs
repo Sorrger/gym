@@ -25,7 +25,7 @@ expect(/Następny|Najbliżej|Wszystkie/.test(await p.locator('.l-workouts').inne
 await p.locator('.l-workouts').click(); await p.waitForTimeout(300)
 expect(await p.locator('.l-workouts .tier').count() === 7, 'tap a ladder → all 7 steps')
 // exercise page: best set
-await p.locator('.back:visible').click(); await p.waitForTimeout(900) // a hash jump right after an in-app push makes Ionic go back
+await p.locator('.back:visible').click(); await p.waitForTimeout(900); await p.reload(); await p.waitForTimeout(1200) // Ionic 9.1: a typed-in hash right after an in-app back is turned back – reload first
 await p.goto('http://localhost:4173/#/exercise/0/0'); await p.reload(); await p.waitForTimeout(1500)
 expect(await p.locator('.best-set:visible').count() === 1 && /kg/.test(await p.locator('.best-set').innerText()), 'exercise page: best set')
 // strength level (flat barbell bench, 80 kg × 8 ≈ 101 kg max): asks for body weight, then 1,26× at 80 kg = Średniozaawansowany

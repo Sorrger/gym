@@ -50,6 +50,9 @@ const left = await p.evaluate(() => new Promise(res => { const r = indexedDB.ope
 expect(left === 3 && await p.locator('.day:visible').count() === 1, 'deleting a day removes its photos from the phone', left)
 // password backup (Signal-style): everything incl. photos, locked; loads on a "new phone" only with the password
 await p.locator('.back:visible').first().click().catch(() => {}); await p.waitForTimeout(800)
+// Ionic 9.1 / vue-router 5.7: a typed-in hash right after an in-app "back" is turned back (users only navigate in-app);
+// a reload first gives the jump a clean history
+await p.reload(); await p.waitForTimeout(1200)
 await p.goto('http://localhost:4173/#/settings/backup'); await p.waitForTimeout(800); await p.reload(); await p.waitForTimeout(1500)
 const pass = async v => { await p.locator('.dlg-in:visible').fill(v); await p.locator('.dlg-btn:visible', { hasText: 'Dalej' }).click(); await p.waitForTimeout(400) }
 await p.locator('.row:visible', { hasText: 'Kopia z hasłem' }).click(); await p.waitForTimeout(500)

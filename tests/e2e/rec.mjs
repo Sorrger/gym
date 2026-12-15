@@ -23,7 +23,7 @@ await p.locator('.all-prs:visible').click(); await p.waitForTimeout(1300)
 expect(/\/tabs\/progress\/records/.test(p.url()) && /90 kg × 8/.test(await p.locator('.recs:visible').innerText().catch(() => '')), 'records page lists the bench 90 kg × 8 as the best set')
 await p.locator('.seg button:visible', { hasText: 'Wszystkie' }).click(); await p.waitForTimeout(300)
 expect(await p.locator('.recs .row:visible').count() >= 1, 'records page: all time')
-await p.locator('.back:visible').click(); await p.waitForTimeout(1000) // a hash jump from a pushed page makes Ionic go back instead
+await p.locator('.back:visible').click(); await p.waitForTimeout(1000); await p.reload(); await p.waitForTimeout(1200) // Ionic 9.1: a typed-in hash right after an in-app back is turned back – reload first
 // settings menu + a section
 await p.goto('http://localhost:4173/#/settings'); await p.reload(); await p.waitForTimeout(1400)
 expect((await p.locator('.menu .row b').allInnerTexts()).includes('Trening'), 'settings menu')

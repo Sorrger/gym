@@ -294,7 +294,7 @@ async function endPauseAsk() {
   else if (r.role === 'edit') { pauseEdit.value = pauseNow.value; pauseOpen.value = true }
 }
 // the last finished workout: a quick look back + a way into its details
-const last = computed(() => { void state.sessions; return doneSessions().find(s => s.finished) || null })
+const last = computed(() => done.value.find(s => s.finished) || null)
 const lastPRs = computed(() => (last.value ? sessionRecords(last.value, entriesOf(last.value.day, last.value)).filter(r => r.pr).length : 0))
 // badges: the step nearest to being reached, and how far it is
 const allB = useBadges()
@@ -318,7 +318,7 @@ async function quickWeight() {
   else if (r === 'saved') state.flash = 'Waga zapisana'
 }
 const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',')
-const monthDone = computed(() => { const m = iso(new Date()).slice(0, 7); return doneSessions().filter(s => s.date.startsWith(m)).length })
+const monthDone = computed(() => { const m = iso(new Date()).slice(0, 7); return done.value.filter(s => s.date.startsWith(m)).length })
 const week = computed(() => {
   void state.sessions
   const now = new Date(), today = iso(now)
@@ -355,7 +355,7 @@ const backupNag = computed(() => {
   void bkTick.value; void state.sessions
   if (active.value || (cloud.token && cloud.lastSync)) return ''
   if (Date.now() - (+readLS(BK_LATER) || 0) < 7 * 864e5) return ''
-  if (doneSessions().length < 3) return ''
+  if (done.value.length < 3) return ''
   const last = readLS('lastBackup'), days = last ? Math.floor((Date.now() - Date.parse(last + 'T12:00')) / 864e5) : null
   if (days != null && days < BK_DAYS) return ''
   return days == null ? 'Nie masz jeszcze kopii.' : 'Ostatnia kopia ' + cnt(days, 'dzień', 'dni', 'dni') + ' temu.'
