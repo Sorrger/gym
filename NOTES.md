@@ -884,3 +884,38 @@ Fixed (logic tests `tests/logic/t12.mjs`, e2e start.mjs + nav.mjs):
   timeout = a typed-in hash right after an in-app back is now turned back to the previous page (in-app router.push
   works, users never type hashes) → the test reloads before jumping. Bumped on main together with the ChoiceRows fix.
 
+## One number everywhere (Dec 15 2026, user: "liczy te same w różnych miejscach – ujednolicić, wspólny plik ze wzorami")
+Audit found the same idea counted differently on different screens; now one definition each, checked by
+`tests/logic/t13.mjs` on a messy 10-month history (warm-ups, drop sets, unticked sets, light weeks with a heavy set,
+easy days, off-app marks, a forgotten-open workout, an open workout today, an exercise that left the plan).
+- **`src/metrics.js`** = the basic definitions (pure, no store import): `isDoneSet` (ticked, never a warm-up),
+  `isWorkSet` (+ a value), `setCounts`/`setsOf` (ticked / planned sets, warm-ups never – was: Start, Historia, the
+  workout page, summary and share counted warm-ups, Postępy/reports didn't), `isLogged`, `isWorkout` (logged OR
+  "done without the app" – was: reports and Postępy left those marks out while streak / challenge / badges counted
+  them), `volumeOf`, `MAX_MINUTES` 300, `epley`, `e1Of`. store.counts = setCounts; store.hasData stays "anything
+  ticked" for data safety only (keep/close/back up), never for numbers.
+- **Queries (stats.js):** `periodTotals(from, to)` = workouts / logged / sets / tonnes / minutes / weeks for Postępy,
+  every report, Historia's month header, Start's month tile, the weekly summary; `recordsBetween(from, to, day?)` =
+  the record events for Postępy, reports, the weekly summary, plan pages (`prCount` = events, was: exercises).
+  `store.workoutMinutes` = one minutes rule (0 when > 300 min; reports capped at 240 before, Historia skipped ≥ 300).
+  `workoutShare.workoutNumbers(s)` = one workout's minutes / sets / planned / tonnes / records for Start's last
+  workout, Historia rows (was workoutData = badges recomputed per row), the workout page, summary, share picture.
+  Records of a light week: none anywhere (sessionRecords now skips deload like recordsOf).
+- **Strength – ONE rule** (stats.js `exSeries` / `gainsOf` / `gainSeries`): start = best of an exercise's first 4
+  weeks (≥ 3 workouts), now = the middle of its last 3 workouts (2 → the lower, 1 → never above the start), % = now ÷
+  start, or now at a period's end ÷ now before it. Used by the Postępy number (+ its line = `gainSeries`, ends on the
+  number), plan pages (number + bars), the exercise page "Od startu" (was kg of the heaviest set), reports, the weekly
+  summary and both strength badges (steps = the best the number ever was; "jeszcze …" from today's value). Before:
+  4 different rules – e.g. Postępy +40,6 % vs Odznaki +53,2 % on the same data, the line ended at +21 %. The badge
+  robustness rules agreed on Dec 9 (light start, spike/typo, back after a break) all still pass (t8, t9).
+  Postępy "Siła od startu" counts every exercise ever done (historyGroups, like reports and badges; was plan only).
+- **Badges:** `ladderOf(…, now)` – progress to the next step from today's value (streak = Start's streak, strength
+  = Postępy number); the chase = the exercise closest by today's % to the next unearned step.
+- **Weeks / weight:** `dates.mondayOf` (report, badges, stats used own copies); `weight.weightNow(list)` = Start tile
+  = Waga page (trend level, else the last weigh-in; Start showed a 7-day average when there was no trend).
+- **Plan week vs streak:** Postępy → Regularność shows the plan's week (`customPlan.planPerWeek` = a program's days a
+  week, else one of each training) – today's earlier change showed the streak minimum ("1 z 1" for the owner);
+  streak = `prefs.streakWeek || planPerWeek`. Challenge targets: a part first month isn't "your usual month"; mid-
+  month the levels are what's done + the usual for the days left (were below what was already done).
+- Postępy hero labels use Polish plurals ("12 treningów"); Historia lists "done without the app" marks (tap = delete).
+

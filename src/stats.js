@@ -1,12 +1,17 @@
 import { fmtVol } from './units'
 // Numbers for the Progress tab (overview + per plan)
-import { PLAN, FREE, isAssisted, entriesOf, rangeOf, unitOfKey, visiblePlans } from './plan'
+import { PLAN, FREE, isAssisted, entriesOf, rangeOf, unitOfKey } from './plan'
 import { prefs } from './prefs'
-import { sortedRaw as sorted, dataRev, iso } from './store'
+import { planPerWeek } from './customPlan'
+import { sortedRaw as sorted, dataRev, iso, workoutMinutes } from './store'
+import { mondayOf } from './dates'
 import { musclesOf } from './muscles'
 import { weights } from './weight'
 import { bestRecord, isWork, prevSets, addPrev } from './recordRule'
 import { pauseCheck } from './offday'
+import { isLogged, isWorkout, isDoneSet, volumeOf, setsOf, epley } from './metrics'
+// the basic per-workout numbers live in metrics.js; re-exported for the screens that import them from here
+export { volumeOf, setsOf }
 
 // results are kept until finished workouts change (store.dataRev) or the day changes; taps in an open workout don't
 // recompute the Progress tab. Off until enableStatsCache() (the logic tests change workouts directly, without saving).
@@ -24,23 +29,8 @@ export function memo(fn) {
   }
 }
 
-const ticked = s => Object.values(s.ex || {}).some(a => a.some(x => x.d))
 const daysAgoIso = n => { const d = new Date(Date.now() - n * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
 
-// kg × reps of one workout (only kg exercises)
-export function volumeOf(s) {
-  // assisted machine kg is help, not load → not volume
-  const kg = new Set(entriesOf(s.day, s).filter(g => g.unit === 'kg' && !isAssisted(g)).map(g => g.key))
-  let v = 0
-  const inPlan = new Set(entriesOf(s.day, s).map(g => g.key))
-  for (const [k, arr] of Object.entries(s.ex || {})) {
-    // an exercise later removed from the plan still counts if it was done with kg × reps
-    const count = kg.has(k) || (!inPlan.has(k) && !k.includes('wspomag') && arr.some(x => x.r != null))
-    if (count) for (const x of arr) if (x.d && x.w != null && x.t !== 'w') v += x.w * (x.r || 0)
-  }
-  return Math.round(v)
-}
-export const setsOf = s => Object.values(s.ex || {}).reduce((a, arr) => a + arr.filter(x => x.d && x.t !== 'w').length, 0)
 
 // every record of one exercise, oldest first (same rule as the workout pop-up, src/recordRule.js): { kind, w, r, prev, date }
 // light weeks (deload) never make records, but their sets still count as history
@@ -90,21 +80,25 @@ function prEvents_(day = null, days = null) {
   const cut = days ? daysAgoIso(days) : ''
   return plansGroups(day).reduce((n, { g }) => n + recordsOf(g.key, g).filter(e => e.date >= cut).length, 0)
 }
-// records of one plan in the last `days` (plan page): exercises whose best in the window beat everything before
-function prCount_(day = null, days = 30) {
-  const cut = daysAgoIso(days)
-  return plansGroups(day).filter(({ g }) => recordsOf(g.key, g).some(e => e.date >= cut)).length
+// records of one plan in the last `days` (plan page) – record EVENTS like every other "rekordy" number
+function prCount_(day = null, days = 30) { return prEvents(day, days) }
+/** every record between two dates (all exercises ever done, or one plan's) – Postępy, reports, the weekly summary and
+ *  Rekordy count the same events: [{ kind, w, r, prev, date, id, key, g }] newest first */
+function recordsBetween_(from = '', to = '9999', day = null) {
+  const out = []
+  for (const { g } of (day == null ? historyGroups() : plansGroups(day))) for (const e of recordsOf(g.key, g)) if (e.date >= from && e.date <= to) out.push({ ...e, key: g.key, g })
+  return out.sort((a, b) => b.date.localeCompare(a.date))
 }
 
 // "strength" of one exercise in one workout: kg → estimated 1-rep max (Epley: kg × (1 + reps/30)) of the best set,
 // reps/seconds → the best value. Compared only with itself, so units never mix.
 export function bestValue(g, arr) {
-  const done = (arr || []).filter(x => x.d && x.w != null && x.t !== 'w')
+  const done = (arr || []).filter(x => isDoneSet(x) && x.w != null)
   if (!done.length) return null
   if (g.unit !== 'kg') return Math.max(...done.map(x => x.w))
   const lo = rangeOf(g.target)?.lo || 6
   if (isAssisted(g)) return Math.min(...done.map(x => x.w)) // less help = stronger
-  return Math.max(...done.map(x => x.w * (1 + (x.r ?? lo) / 30)))
+  return Math.max(...done.map(x => epley(x.w, x.r ?? lo)))
 }
 
 // one comparable "strength" number per exercise and workout, so different exercises can be averaged fairly:
@@ -114,59 +108,98 @@ export function bestValue(g, arr) {
 let bodyKg = () => weights.value.at(-1)?.kg ?? null
 export const setBodyKg = fn => { bodyKg = fn }
 export function strengthVal(g, arr) {
-  const done = (arr || []).filter(x => x.d && x.w != null && x.t !== 'w' && x.t !== 'd')
+  const done = (arr || []).filter(x => isDoneSet(x) && x.w != null && x.t !== 'd')
   if (!done.length) return null
   if (g.unit === 's') return Math.max(...done.map(x => 1 + x.w / 90))
   if (g.unit !== 'kg') return Math.max(...done.map(x => 1 + x.w / 30))
   const lo = rangeOf(g.target)?.lo || 6
-  if (isAssisted(g)) { const bw = bodyKg() || 75; return Math.max(...done.map(x => Math.max(bw * 0.2, bw - x.w) * (1 + (x.r ?? lo) / 30))) }
-  return Math.max(...done.map(x => x.w * (1 + (x.r ?? lo) / 30)))
+  if (isAssisted(g)) { const bw = bodyKg() || 75; return Math.max(...done.map(x => epley(Math.max(bw * 0.2, bw - x.w), x.r ?? lo))) }
+  return Math.max(...done.map(x => epley(x.w, x.r ?? lo)))
 }
 
-/** % change per exercise between a base and the end of a period (same rule everywhere: Postępy, plan pages, reports):
- *  base = the last workout before `from` (none → the first one inside); now = the better of the last 2 inside.
- *  groups = [{ g, d, i }], from/to = 'YYYY-MM-DD' ('' / null = open). Light weeks and warm-ups never count. */
-export const CALIB = 2
+// ---- strength: ONE rule behind every "Siła" number – the Postępy number and its line, plan pages, the exercise page,
+// reports, the weekly summary and the strength badges (they used to differ: +40,6 % in Postępy, +53 % in Odznaki).
+// Per exercise, its workouts in order; light weeks, easy days, comeback ramps, injury breaks and off-app marks never
+// count, nor do warm-ups or drop sets (strengthVal):
+// • START = the best of its first 4 weeks (at least 3 workouts) – the first workouts find the working weight (the
+//   coach starts light, the movement is new): that is not strength gained, so the % starts after them;
+// • NOW = the middle of the last 3 workouts (of 2: the lower; the first one: never above the start) – one lucky day,
+//   a typo or one bad day doesn't move it;
+// • % = now ÷ start (since the start), or now at the end of a period ÷ now before it (reports).
+export const SETTLE = 3, SETTLE_DAYS = 28
+const plusDays = (date, n) => { const d = new Date(date + 'T12:00'); d.setDate(d.getDate() + n); return iso(d) }
+const pctOf = (now, base) => Math.round((now / base - 1) * 1000) / 10
+/** one exercise: { start: { v, raw, date } | null, pts: [{ date, id, v, raw, now, nowRaw, pct }] } – pts = its workouts
+ *  after the start; without = a workout id to leave out (what a workout earned, badges.newWith) */
+function exSeries_(key, g, without = null) {
+  const inPause = pauseCheck(), vals = []
+  for (const s of sorted().reverse()) {
+    if (s.id === without || s.deload || s.easy || s.offApp || s.ramp?.[key] || inPause(s.date, key)) continue
+    const v = strengthVal(g, s.ex?.[key])
+    if (v != null && v > 0) vals.push({ date: s.date, id: s.id, v, raw: bestValue(g, s.ex?.[key]) })
+  }
+  if (!vals.length) return { start: null, pts: [] }
+  const end = plusDays(vals[0].date, SETTLE_DAYS), k = Math.max(SETTLE, vals.filter(x => x.date < end).length)
+  if (vals.length <= k) return { start: null, pts: [] }
+  const start = vals.slice(0, k).reduce((a, b) => (b.v > a.v ? b : a)), after = vals.slice(k)
+  const pts = after.map((x, i) => {
+    const h = i >= 2 ? [after[i - 2], after[i - 1], x].sort((a, b) => a.v - b.v)[1] : i === 1 ? (after[0].v <= x.v ? after[0] : x) : (x.v <= start.v ? x : start)
+    return { date: x.date, id: x.id, v: x.v, raw: x.raw, now: h.v, nowRaw: h.raw, pct: pctOf(h.v, start.v) }
+  })
+  return { start: { v: start.v, raw: start.raw, date: start.date }, pts }
+}
+export const exSeries = memo(exSeries_)
+
+/** % change per exercise (the one rule above): all time = now vs its start; a period = now at its end vs now before it
+ *  (no workout before → vs its start). groups = [{ g, d, i }], from/to = 'YYYY-MM-DD' ('' = open) */
 export function gainsOf(groups, from = '', to = '9999') {
-  const all = sorted().filter(s => ticked(s) && !s.deload && !s.easy && !s.offApp).reverse(), out = [], inPause = pauseCheck()
+  const out = []
   for (const { g, d, i } of groups) {
-    const pts = []
-    // light on purpose (comeback ramp) or trained around an injury / during a break: not a strength measure
-    for (const s of all) { const v = s.ramp?.[g.key] || inPause(s.date, g.key) ? null : strengthVal(g, s.ex?.[g.key]); if (v != null && v > 0) pts.push({ date: s.date, v, raw: bestValue(g, s.ex?.[g.key]) }) }
-    // the first CALIB workouts of an exercise are finding the working weight, not getting stronger: the base is the
-    // best of them and the % starts after them (else a too-light first try reads as +30% in two workouts)
-    if (pts.length <= CALIB) continue
-    const calib = pts.slice(0, CALIB).reduce((a, b) => (b.v > a.v ? b : a)), after = pts.slice(CALIB)
-    const inside = after.filter(x => x.date >= (from || '') && x.date <= to)
+    const S = exSeries(g.key, g)
+    if (!S.start) continue
+    const inside = S.pts.filter(p => p.date >= (from || '') && p.date <= to)
     if (!inside.length) continue
-    const prev = from ? after.filter(x => x.date < from).at(-1) : null
-    const base = prev || calib
-    const tail = inside.slice(-2), best = tail.reduce((a, b) => (b.v > a.v ? b : a))
-    out.push({ key: g.key, g, d, i, from: base.raw, to: best.raw, pct: Math.round((best.v / base.v - 1) * 1000) / 10 })
+    const before = from ? S.pts.filter(p => p.date < from).at(-1) : null, last = inside.at(-1)
+    out.push({ key: g.key, g, d, i, from: before ? before.nowRaw : S.start.raw, to: last.nowRaw, pct: before ? pctOf(last.now, before.now) : last.pct })
   }
   return out.sort((a, b) => b.pct - a.pct)
 }
 export const avgPct = ex => (ex.length ? Math.round(ex.reduce((a, e) => a + e.pct, 0) / ex.length * 10) / 10 : null)
 
-// strength index of a plan per workout: average of every exercise vs its first workout (100 = start)
+/** "Siła od startu" after every workout, oldest first: [{ date, v }] – exactly the Postępy number as it was that day
+ *  (its line on Postępy, the "Siła od startu" badges). without = a workout to leave out (badges.newWith) */
+function gainSeries_(without = null) {
+  const all = []
+  for (const { g } of historyGroups()) for (const p of exSeries(g.key, g, without).pts) all.push({ date: p.date, key: g.key, pct: p.pct })
+  all.sort((a, b) => a.date.localeCompare(b.date))
+  const cur = new Map(), out = []
+  all.forEach((p, i) => {
+    cur.set(p.key, p.pct)
+    if (all[i + 1]?.date === p.date) return
+    // the same sum in the same order as avgPct(gainsOf(…)) – the line ends exactly on the Postępy number
+    out.push({ date: p.date, v: avgPct([...cur.values()].sort((a, b) => b - a).map(pct => ({ pct }))) })
+  })
+  return out
+}
+export const gainSeries = memo(gainSeries_)
+
+// a plan's strength per workout (plan page bars): every exercise of the plan done that day – its % then (100 + %),
+// in its start = 100
 function strength_(day) {
   const groups = entriesOf(day, 'all')
-  // deload weeks are lighter on purpose: they don't count for the strength index
-  const list = sorted().filter(s => s.day === day && ticked(s) && !s.deload && !s.easy).reverse() // oldest first
-  const first = {}, last = {}, prev = {}, seen = {}, inPause = pauseCheck()
-  const index = []
+  const list = sorted().filter(s => s.day === day && isLogged(s) && !s.deload && !s.easy).reverse() // oldest first
+  const at = new Map() // key|workout id → % then
+  for (const g of groups) for (const p of exSeries(g.key, g).pts) at.set(g.key + '|' + p.id, p.pct)
+  const last = {}, prev = {}, index = []
   for (const s of list) {
     const rel = []
     for (const g of groups) {
-      const v = s.ramp?.[g.key] || inPause(s.date, g.key) ? null : strengthVal(g, s.ex?.[g.key])
+      const v = s.ramp?.[g.key] ? null : strengthVal(g, s.ex?.[g.key])
       if (v == null) continue
-      // first CALIB workouts = finding the weight: the start is their best, they count as 100
-      seen[g.key] = (seen[g.key] || 0) + 1
-      if (seen[g.key] <= CALIB) first[g.key] = Math.max(first[g.key] ?? 0, v)
       prev[g.key] = last[g.key]; last[g.key] = v
-      rel.push(seen[g.key] <= CALIB ? 1 : first[g.key] > 0 ? v / first[g.key] : 1)
+      rel.push(100 + (at.get(g.key + '|' + s.id) ?? 0))
     }
-    if (rel.length) index.push(rel.reduce((a, b) => a + b, 0) / rel.length * 100)
+    if (rel.length) index.push(rel.reduce((a, b) => a + b, 0) / rel.length)
   }
   // exercises that went up last time (vs the time before)
   let up = 0, tracked = 0
@@ -175,13 +208,13 @@ function strength_(day) {
     tracked++
     if (last[g.key] > prev[g.key]) up++
   }
-  // the headline number = the same rule as everywhere else (each exercise: first workout vs the better of the last 2)
+  // the headline number = the same rule as everywhere else
   const gain = avgPct(gainsOf(groups.map((g, i) => ({ g, d: day, i }))))
   return { index, gain, up, tracked }
 }
 
 function planSummary_(day) {
-  const list = sorted().filter(s => s.day === day && ticked(s))
+  const list = sorted().filter(s => s.day === day && isLogged(s))
   const vols = list.slice(0, 8).map(volumeOf).reverse()
   const n = vols.length, hi = Math.max(1, ...vols)
   const st = strength(day)
@@ -220,7 +253,7 @@ function prBoard_(days = null) {
 // workouts per week (Mon–Sun), oldest first, last n weeks incl. this one; marks "done without the app" count too
 function weekly_(n = 8) {
   const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7))
-  const all = sorted().filter(s => ticked(s) || s.offApp)
+  const all = sorted().filter(isWorkout)
   return Array.from({ length: n }, (_, k) => {
     const a = new Date(mon); a.setDate(mon.getDate() - (n - 1 - k) * 7)
     const b = new Date(a); b.setDate(a.getDate() + 7)
@@ -228,39 +261,33 @@ function weekly_(n = 8) {
     return { from, to, n: all.filter(s => s.date >= from && s.date < to).length, label: a.getDate() + '.' + String(a.getMonth() + 1).padStart(2, '0'), now: k === n - 1 }
   })
 }
-// trainings a week that count as a full week (streak, Start week strip, Postępy bars): the person's choice, else the
-// whole plan (prefs.streakWeek 0) – ready programs set it to their days a week (FBW: 2 trainings, 3 a week)
-export const weekGoal = () => prefs.streakWeek || visiblePlans().length || 1
+// trainings a week that keep the streak (Start Seria tile, week strip, Seria badges): the person's choice, 0 = the
+// whole plan. Postępy → Regularność shows the PLAN's week (planPerWeek) – the owner keeps a streak at 1 a week while
+// the plan has 4 (a regression on Dec 15 2026 showed "1 z 1").
+export const weekGoal = () => prefs.streakWeek || planPerWeek()
 // average trainings per finished week in the period (days = null → since the first week with a workout)
 function weekAvg_(days = null) {
-  const first = sorted().filter(s => ticked(s) || s.offApp).at(-1)?.date
+  const first = sorted().filter(isWorkout).at(-1)?.date
   if (!first) return null
   const weeks = days ? Math.ceil(days / 7) : Math.ceil((Date.now() - Date.parse(first + 'T12:00')) / 6048e5) + 1
   const past = weekly(weeks + 1).slice(0, -1).filter(w => w.to > first)
   return past.length ? past.reduce((a, w) => a + w.n, 0) / past.length : null
 }
-// overall strength trend: every workout (all plans) vs each exercise's first workout, averaged over the last 4 workouts
-function strengthTrend_(max = 16) {
-  const first = {}, per = [], inPause = pauseCheck()
-  for (const s of sorted().filter(s => ticked(s) && !s.deload).reverse()) {
-    const rel = []
-    for (const g of entriesOf(s.day, s)) {
-      const v = s.ramp?.[g.key] || inPause(s.date, g.key) ? null : strengthVal(g, s.ex?.[g.key])
-      if (v == null) continue
-      if (first[g.key] == null) first[g.key] = v
-      rel.push(first[g.key] > 0 ? v / first[g.key] : 1)
-    }
-    if (rel.length) per.push(rel.reduce((a, b) => a + b, 0) / rel.length * 100)
-  }
-  const roll = per.map((_, i) => { const w = per.slice(Math.max(0, i - 3), i + 1); return w.reduce((a, b) => a + b, 0) / w.length })
-  return roll.slice(-max)
-}
+// the Postępy "Siła od startu" line: the same number after each of the last `max` workout days
+function strengthTrend_(max = 16) { return gainSeries().slice(-max).map(x => x.v) }
 
-// period stats, days = null → all time; records = the same count as the Rekordy list (every exercise ever done)
+/** the numbers of one period – the same query for Postępy, the reports, Historia's month, the weekly summary and the
+ *  challenge: workouts (incl. "done without the app"), sets, tonnes, minutes, weeks trained */
+function periodTotals_(from = '', to = '9999') {
+  const list = sorted().filter(s => s.date >= from && s.date <= to && isWorkout(s))
+  let vol = 0, sets = 0, mins = 0
+  for (const s of list) { vol += volumeOf(s); sets += setsOf(s); mins += workoutMinutes(s) }
+  return { workouts: list.length, logged: list.filter(isLogged).length, sets, vol: Math.round(vol), mins, weeks: new Set(list.map(s => mondayOf(s.date))).size, list }
+}
+// Postępy numbers of the last `days` (null = all time); records = the same events as the Rekordy list and the reports
 function overview_(days = null) {
-  const cut = days ? daysAgoIso(days) : ''
-  const list = sorted().filter(s => s.date >= cut && ticked(s))
-  return { workouts: list.length, sets: list.reduce((a, s) => a + setsOf(s), 0), vol: list.reduce((a, s) => a + volumeOf(s), 0), prs: prBoard(days).reduce((a, x) => a + x.n, 0) }
+  const from = days ? daysAgoIso(days) : '', t = periodTotals(from)
+  return { workouts: t.workouts, sets: t.sets, vol: t.vol, prs: recordsBetween(from).length }
 }
 
 // sets per muscle (main = 1, helping = ½): all time when days = null
@@ -270,7 +297,7 @@ function muscleSets_(days = null) {
     if (s.date < cut) continue
     const perEx = {}
     for (const [k, arr] of Object.entries(s.ex || {})) {
-      const base = k.split(' · ')[0], n = arr.filter(x => x.d && x.t !== 'w').length
+      const base = k.split(' · ')[0], n = arr.filter(isDoneSet).length
       perEx[base] = Math.max(perEx[base] || 0, n)
     }
     for (const [base, n] of Object.entries(perEx)) {
@@ -282,13 +309,13 @@ function muscleSets_(days = null) {
   return out
 }
 // distinct plans (Push, Pull…) trained at least once, all time
-export const plansDone = (days = null) => { const cut = days ? daysAgoIso(days) : ''; return new Set(sorted().filter(s => s.date >= cut && ticked(s) && !PLAN[s.day]?.hidden).map(s => s.day)).size }
+export const plansDone = (days = null) => { const cut = days ? daysAgoIso(days) : ''; return new Set(sorted().filter(s => s.date >= cut && isLogged(s) && !PLAN[s.day]?.hidden).map(s => s.day)).size }
 
 // sets per muscle per week in a period (days = null → all time)
 function muscleWeek_(days = null) {
   const out = muscleSets(days)
   // average over the weeks actually trained (a new user with 2 weeks of data is not divided by 4)
-  const first = sorted().filter(ticked).map(s => s.date).sort()[0]
+  const first = sorted().filter(isLogged).map(s => s.date).sort()[0]
   const span = first ? Math.ceil((Date.now() - new Date(first + 'T00:00').getTime()) / 864e5 + 1) : days
   const weeks = Math.max(1, (days ? Math.min(days, span) : span) / 7)
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, Math.round(v / weeks * 10) / 10]))
@@ -339,8 +366,10 @@ export const prBoard = memo(prBoard_)
 export const weekly = memo(weekly_)
 export const weekAvg = memo(weekAvg_)
 export const strengthTrend = memo(strengthTrend_)
-/** "Siła od startu" in Postępy: every exercise once, first workout vs the better of the last 2 */
-export const strengthGain = memo(() => avgPct(gainsOf(plansGroups(null))))
+/** "Siła od startu" in Postępy: every exercise ever done (historyGroups, like the reports and badges), the one rule */
+export const strengthGain = memo(() => avgPct(gainsOf(historyGroups())))
+export const periodTotals = memo(periodTotals_)
+export const recordsBetween = memo(recordsBetween_)
 export const overview = memo(overview_)
 export const muscleSets = memo(muscleSets_)
 export const muscleWeek = memo(muscleWeek_)

@@ -112,6 +112,8 @@ for (const k of Object.keys(state.sessions)) if (!(k in keep)) delete state.sess
   const mon = new Date(2026, 11, 7, 10) // Monday Dec 7 2026 → last week = Nov 30 – Dec 6
   const key = plan.entriesOf(0, { ex: {} }).find(g => g.unit === 'kg' && !plan.isAssisted(g)).key
   const add = (id, date, w) => { state.sessions[id] = { id, date, day: 0, started: new Date(date + 'T10:00').getTime(), updated: new Date(date + 'T11:00').getTime(), finished: true, ex: { [key]: [{ w, r: 8, d: true }, { w, r: 8, d: true }] } } }
+  // its first 4 weeks are the start (stats.SETTLE), then last week's workouts vs the one before it
+  add('w-0', '2026-10-26', 55); add('w-1', '2026-11-02', 57.5); add('w-2', '2026-11-09', 57.5)
   add('w-a', '2026-11-25', 60); add('w-b', '2026-12-01', 62.5); add('w-c', '2026-12-04', 65)
   const W = RP.weekSummary(mon)
   ok(W && W.key === '2026-11-30' && W.workouts === 2 && W.sets === 4 && W.diff === 1, 'week summary: last Mon–Sun, its workouts and sets, +1 vs the week before', W)

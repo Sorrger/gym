@@ -175,6 +175,9 @@ export function pace(list, days = 28) {
 }
 // pace for today: null when the last weigh-in is over `fresh` days old (an old pace would pass for the current one);
 // `level` moves along the line to today, `level0` = at the last weigh-in, `ago` = days since it
+/** today's body weight as every screen shows it (Start tile, Waga page): the trend's level when there is a pace,
+ *  else the last weigh-in. pace = paceToday(list) when the caller already has it */
+export function weightNow(list, pace = paceToday(list)) { return list.length ? (pace ? pace.level : list.at(-1).kg) : null }
 export function paceToday(list, now = Date.now(), fresh = 14, log = prefs.kcalOn === false ? null : prefs.kcalLog) {
   const p = stepPace(list, log) || pace(list)
   list = dry(list)

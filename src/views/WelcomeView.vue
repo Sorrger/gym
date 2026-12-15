@@ -196,7 +196,7 @@ async function finish() {
   // the streak counts the days a week they said (interview) or the program is made for; = all trainings → "cały plan" (0)
   if (c) { const per = a.days || c.program.per || 0; setPref('streakWeek', per && per !== c.program.plan.length ? per : 0) }
   // a ready program becomes the phone's own plan (saving reloads the app into it): everything above goes to disk first
-  if (c) { await Promise.all([flushAccount(), flushWeights()]); await savePlan(planData(c.program, c.opts, []), '#/tabs/home'); return }
+  if (c) { await Promise.all([flushAccount(), flushWeights()]); await savePlan(planData(c.program, c.opts, [], a.days || c.program.per), '#/tabs/home'); return }
   router.navigate(a.how === 'own' ? '/plans' : '/tabs/home', 'root', 'replace')
 }
 

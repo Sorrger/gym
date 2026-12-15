@@ -46,14 +46,14 @@
 import { computed, ref } from 'vue'
 import EasyRow from '../EasyRow.vue'
 import StorySheet from '../StorySheet.vue'
-import { workoutData } from '../../workoutShare'
+import { workoutData, workoutNumbers } from '../../workoutShare'
 import { IonIcon } from '@ionic/vue'
 import { trophy, imageOutline } from 'ionicons/icons'
 import Ico from '../Ico.vue'
 import { LOC } from '../../i18n'
-import { entriesOf, fmtVal } from '../../plan'
+import { fmtVal } from '../../plan'
 import { counts } from '../../store'
-import { sessionRecords, recVal, recWas } from './records'
+import { recVal, recWas } from './records'
 import { prefs } from '../../prefs'
 import BadgeIco from '../BadgeIco.vue'
 import { newWith } from '../../badges'
@@ -63,7 +63,7 @@ const props = defineProps({ s: { type: Object, required: true }, plan: { type: O
 const emit = defineEmits(['save', 'back'])
 const c = computed(() => counts(props.s))
 const niceDate = computed(() => new Date(props.s.date + 'T12:00:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'long' }))
-const rows = computed(() => sessionRecords(props.s, entriesOf(props.s.day, props.s)))
+const rows = computed(() => workoutNumbers(props.s).rows)
 const prs = computed(() => rows.value.filter(r => r.pr))
 const story = ref(false)
 // badge steps this workout reached (the history with it vs without it)

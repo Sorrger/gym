@@ -46,10 +46,10 @@ async function apply() {
     await savePlan(days.some(Boolean) ? { days, muscles: custom.data?.muscles || {} } : null, '#/plans')
     return
   }
-  const d = planData(c.program, c.opts, used)
+  const per = c.days || c.program.per || 0
+  const d = planData(c.program, c.opts, used, per)
   // the streak / week goal follows the new program (as at the first start): days a week said in the interview or the
   // program's own, all its trainings = "cały plan" (0); saving reloads the app, so the setting goes to disk first
-  const per = c.days || c.program.per || 0
   setPref('streakWeek', per && per !== c.program.plan.length ? per : 0)
   await flushAccount()
   await savePlan({ ...(custom.data || {}), ...d, muscles: { ...(custom.data?.muscles || {}), ...d.muscles } }, '#/plans')

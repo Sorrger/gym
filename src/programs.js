@@ -135,7 +135,7 @@ export function buildDays(prog, opts = {}) {
  * Plan data for savePlan. Trainings that already have workouts keep their place (hidden, with their names),
  * so the history keeps its labels; the program goes after them. usedDays = day indexes with workouts.
  */
-export function planData(prog, opts = {}, usedDays = []) {
+export function planData(prog, opts = {}, usedDays = [], perWeek = 0) {
   const { days, muscles } = buildDays(prog, opts)
   const used = usedDays.filter(d => d >= 0)
   const off = used.length ? Math.max(...used) + 1 : 0
@@ -145,5 +145,5 @@ export function planData(prog, opts = {}, usedDays = []) {
     const d = days[i - off]
     out.push(d ? { ...d, note: '' } : { name: PLAN[i]?.name || DEFAULT_PLAN[i]?.name || 'Trening ' + (i + 1), ex: PLAN[i]?.ex || DEFAULT_PLAN[i]?.ex || [], hidden: true })
   }
-  return { days: out, wd: {}, muscles, program: prog.id }
+  return { days: out, wd: {}, muscles, program: prog.id, perWeek: perWeek || prog.per }
 }

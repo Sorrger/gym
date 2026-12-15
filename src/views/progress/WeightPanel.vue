@@ -10,7 +10,7 @@
         <div class="card hero" :class="verdict ? ['verdict', verdict.cls] : ''">
           <div v-if="verdict" class="h-v"><span class="v-ico"><Ico :name="verdict.ico" /></span><div><b>{{ verdict.title }}</b><p>{{ verdict.text }}</p></div></div>
           <div class="h-now num">
-            <div><small>{{ P ? 'Waga według trendu' : 'Ostatni pomiar' }}</small><b>{{ list.length ? fmtKg(r1(P ? P.level : last.kg)) : '–' }}<i v-if="list.length"> {{ wu() }}</i></b></div>
+            <div><small>{{ P ? 'Waga według trendu' : 'Ostatni pomiar' }}</small><b>{{ list.length ? fmtKg(r1(weightNow(weights, P))) : '–' }}<i v-if="list.length"> {{ wu() }}</i></b></div>
             <p v-if="list.length">{{ P ? 'Ostatni pomiar ' + fmtKg(last.kg) + ' ' + wu() + ' · ' + ago(last.date) + (last.water ? ' (woda)' : '') : ago(last.date) }}</p>
             <p v-else>Zapisuj wagę rano, na czczo</p>
           </div>
@@ -149,7 +149,7 @@ import WeightChartSheet from './WeightChartSheet.vue'
 import { add as add_, clipboardOutline, scale, flag, chevronForward, pizzaOutline, expandOutline } from 'ionicons/icons'
 import { iso, fmtKg, fmtDate, fmtShort, ago } from '../../store'
 import { cloud } from '../../cloud'
-import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, daysSince, kcalPerDay, energy, WATER_DAYS, protein, SURPLUS } from '../../weight'
+import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, weightNow, daysSince, kcalPerDay, energy, WATER_DAYS, protein, SURPLUS } from '../../weight'
 import { wu, toU, fromU } from '../../units'
 import { askWeight, parseKg, okWeight } from '../../weightQuick'
 import { ask } from '../../dialog'

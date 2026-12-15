@@ -3,6 +3,7 @@
 // hist = earlier workouts of one exercise, newest first: [{ date, sets }] (sets = done sets, no warm-ups)
 import { prefs, failNow } from './prefs'
 import { hits } from './injury'
+import { epley } from './metrics'
 
 export const OFF = 0.05 // more than 5 % weaker than the workout before = an off day (8,8,8 → 7,7,7 is ~3 %: normal)
 
@@ -21,7 +22,7 @@ export function inPause(date, name = null) {
  *  kg: Epley e1RM (assisted machine: less help = stronger); reps / seconds: the value itself */
 export function score(sets, unit, n, assist = false) {
   const vals = sets.filter(x => working(x) && x.w != null).map(x =>
-    unit !== 'kg' ? x.w : (assist ? Math.max(1, 100 - x.w) : x.w) * (1 + (x.r ?? 0) / 30))
+    unit !== 'kg' ? x.w : epley(assist ? Math.max(1, 100 - x.w) : x.w, x.r ?? 0))
   if (!vals.length) return 0
   vals.sort((a, b) => b - a)
   const k = Math.max(1, n || vals.length)

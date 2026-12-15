@@ -39,17 +39,23 @@ ok(!r.ex.length && r.avg == null, 'strength: a single workout gives no change')
 W('2026-11-11', 60, [8, 8, 8]); r = report('m', '2026-11')
 ok(!r.ex.length, 'strength: the first 2 workouts of an exercise only find the weight – no % yet')
 W('2026-11-20', 62.5, [8, 8, 8]); r = report('m', '2026-11')
-ok(r.ex[0]?.pct > 0, 'strength: after the first 2, vs their best')
-// a new exercise started far too light (40 → 50 → 52,5 kg): not +31 %, only vs the best of the first two
-clear(); W('2026-11-02', 40, [10, 10, 10]); W('2026-11-09', 50, [10, 10, 10]); W('2026-11-16', 52.5, [10, 10, 10]); r = report('m', '2026-11')
-ok(r.ex[0] && r.ex[0].pct === 5, 'strength: too-light first try is not counted as progress', r.ex[0]?.pct)
+ok(!r.ex.length, 'strength: the first 4 weeks (at least 3 workouts) only find the weight – no % yet (stats.SETTLE)')
+W('2026-12-09', 65, [8, 8, 8]); W('2026-12-16', 65, [8, 8, 8]); r = report('m', '2026-12')
+ok(r.ex[0]?.pct === Math.round((e1(65, 8) / e1(62.5, 8) - 1) * 1000) / 10, 'strength: after the start, vs its best (62,5 → 65 kg × 8)', r.ex[0]?.pct)
+// a new exercise started far too light (40 → 50 → 52,5 → 55 kg in its first 4 weeks): not +44 %, only vs the start's best
+clear(); W('2026-11-02', 40, [10, 10, 10]); W('2026-11-09', 50, [10, 10, 10]); W('2026-11-16', 52.5, [10, 10, 10]); W('2026-11-23', 55, [10, 10, 10])
+W('2026-12-07', 57.5, [10, 10, 10]); W('2026-12-14', 57.5, [10, 10, 10]); r = report('m', '2026-12')
+ok(r.ex[0] && r.ex[0].pct === 4.5, 'strength: too-light first weeks are not counted as progress', r.ex[0]?.pct)
+// one lucky day (or a typo) doesn't move it: the middle of the last 3 workouts counts
+W('2026-12-21', 80, [10, 10, 10]); r = report('m', '2026-12')
+ok(r.ex[0] && r.ex[0].pct === 4.5, 'strength: one spike (57,5 → 80 kg) is not progress', r.ex[0]?.pct)
 
 // light weeks + warm-ups never count
 clear(); W('2026-10-28', 60, [8, 8, 8]); W('2026-11-10', 50, [5, 5], { deload: true }); r = report('m', '2026-11')
 ok(!r.ex.length, 'strength: a light week alone shows no drop')
 // off-app marks and empty months
 clear(); state.sessions.off = { id: 'off', date: '2026-11-03', day: 0, finished: true, offApp: true, started: 0, ex: {} }
-r = report('m', '2026-11'); ok(r.empty && r.workouts === 0, 'off-app marks are not workouts in a report')
+r = report('m', '2026-11'); ok(r.empty && r.workouts === 1, '"done without the app" counts as a workout (like the streak and the challenge), the report has no numbers', [r.empty, r.workouts])
 
 // year: months chart + list of periods
 clear(); W('2026-03-04', 60, [8]); W('2026-03-11', 60, [8]); W('2026-07-01', 65, [8])
@@ -61,8 +67,9 @@ const { stats } = await import('./b.mjs')
 const hang = plan.entriesOf(1, 'all').find(g => g.unit === 's'), neg = plan.entriesOf(1, 'all').find(g => g.unit === 'reps')
 clear()
 const P = (date, key, vals) => { const s = { id: 'p' + (++id), date, day: 1, finished: true, ex: { [key]: vals.map(w => ({ w, d: true })) } }; s.started = Date.parse(date + 'T18:00'); state.sessions[s.id] = s }
-P('2026-10-25', neg.key, [7, 7]); P('2026-11-01', neg.key, [8, 8]); P('2026-11-08', neg.key, [10, 9])
-P('2026-10-25', hang.key, [15]); P('2026-11-01', hang.key, [20]); P('2026-11-08', hang.key, [30])
+// start = the first 4 weeks (3 workouts), then two workouts after it (the lower of the two counts)
+P('2026-10-01', neg.key, [7, 7]); P('2026-10-08', neg.key, [8, 8]); P('2026-10-15', neg.key, [8, 7]); P('2026-11-05', neg.key, [10, 9]); P('2026-11-12', neg.key, [10, 10])
+P('2026-10-01', hang.key, [15]); P('2026-10-08', hang.key, [20]); P('2026-10-15', hang.key, [20]); P('2026-11-05', hang.key, [30]); P('2026-11-12', hang.key, [30])
 let G = stats.gainsOf([{ g: neg, d: 1, i: 0 }, { g: hang, d: 1, i: 1 }])
 const gn = G.find(e => e.key === neg.key), gh = G.find(e => e.key === hang.key)
 ok(Math.abs(gn.pct - 5.3) < 0.1 && gn.from === 8 && gn.to === 10, 'gains: reps 8 → 10 = +5,3 % (Epley step), raw values kept', JSON.stringify(gn))
@@ -76,9 +83,9 @@ stats.setBodyKg(() => null)
 // drop sets and warm-ups never lift the strength number
 ok(stats.strengthVal({ unit: 'kg', target: '3 × 6-8', name: 'x' }, [{ w: 60, r: 8, d: true }, { w: 100, r: 1, d: true, t: 'w' }, { w: 40, r: 20, d: true, t: 'd' }]) === 60 * (1 + 8 / 30), 'strength value: warm-ups and drop sets ignored')
 // Postępy headline = the plan pages = the reports: one rule
-clear(); W('2026-09-20', 60, [8, 8, 8]); W('2026-10-01', 60, [8, 8, 8]); W('2026-11-20', 65, [8, 8, 8])
+clear(); W('2026-09-20', 60, [8, 8, 8]); W('2026-10-01', 60, [8, 8, 8]); W('2026-11-20', 65, [8, 8, 8]); W('2026-11-27', 65, [8, 8, 8]); W('2026-12-04', 67.5, [8, 8, 8]); W('2026-12-11', 67.5, [8, 8, 8])
 const gain = stats.strengthGain(), pg = stats.strength(0).gain, rp = report('y', '2026').avg
-ok(gain === pg && gain === rp, 'one rule: Postępy hero = plan page = yearly report', gain + ' ' + pg + ' ' + rp)
+ok(gain > 0 && gain === pg && gain === rp, 'one rule: Postępy hero = plan page = yearly report', gain + ' ' + pg + ' ' + rp)
 
 // body: weight + circumferences in the month
 weight.wstate.entries = { '2026-11-02': { kg: 90, t: 1 }, '2026-11-05': { kg: 89.6, t: 1 }, '2026-11-20': { kg: 89, t: 1 }, '2026-11-28': { kg: 88.6, t: 1 } }
@@ -232,7 +239,7 @@ ok(accountM.gw('zrobiłeś', 'zrobiłaś') === 'zrobiłeś', 'word forms: defaul
     ex: { [g.key]: [{ w: 60, r: 8, d: true }, { w: 60, r: 7, d: true }, { w: 40, r: 10, d: true, t: 'w' }] } }
   state.sessions.w1 = s
   const D = shareM.workoutData(s)
-  ok(D.minutes === 65 && D.sets === 3 && D.ex.length === 1 && /60.*× 8/.test(D.ex[0].best) && D.main.length, 'share: workout numbers + best set', JSON.stringify(D.ex))
+  ok(D.minutes === 65 && D.sets === 2 && D.ex.length === 1 && /60.*× 8/.test(D.ex[0].best) && D.main.length, 'share: workout numbers (a warm-up is not a set, like everywhere) + best set', JSON.stringify(D.ex))
   const txt = shareM.workoutText(D)
   ok(txt.startsWith('Inch Up · ' + plan.PLAN[0].name) && txt.includes('1. ' + g.name), 'share: text lists the exercises', txt)
   const svg = storyM.workoutSvg(D, { style: 'light', accent: '#ff5a4f' })

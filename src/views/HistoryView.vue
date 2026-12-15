@@ -10,10 +10,10 @@
 
         <div class="tab-banner">
           <div class="tb-head"><span class="tb-ico"><ion-icon :icon="calendarOutline" /></span><span class="tb-title">{{ isCurrentMonth ? 'W tym miesiącu' : 'Miesiąc' }}</span><span class="tb-meta">{{ monthLabel }}</span></div>
-          <span class="tb-big num">{{ monthList.length }}<small>{{ monthList.length === 1 ? 'trening' : monthList.length % 10 >= 2 && monthList.length % 10 <= 4 && (monthList.length % 100 < 10 || monthList.length % 100 >= 20) ? 'treningi' : 'treningów' }}</small></span>
+          <span class="tb-big num">{{ month.workouts }}<small>{{ pl(month.workouts, 'trening', 'treningi', 'treningów') }}</small></span>
           <div class="tb-nums">
-            <div><b class="num">{{ monthSets }}</b><span>serie</span></div>
-            <div><b class="num">{{ fmtTon(monthVol) }}</b><span>podniesione</span></div>
+            <div><b class="num">{{ month.sets }}</b><span>{{ pl(month.sets, 'seria', 'serie', 'serii') }}</span></div>
+            <div><b class="num">{{ fmtTon(month.vol) }}</b><span>podniesione</span></div>
             <div><b class="num">{{ monthTime }}</b><span>na siłowni</span></div>
           </div>
         </div>
@@ -66,7 +66,8 @@
                 </div>
                 <div class="hs num">
                   <span v-if="info[s.id].minutes"><ion-icon :icon="timeOutline" />{{ info[s.id].minutes }} min</span>
-                  <span><ion-icon :icon="layersOutline" />{{ counts(s).n }}/{{ counts(s).t }} serii</span>
+                  <span v-if="s.offApp">Zaznaczony jako zrobiony, bez serii</span>
+                  <span v-else><ion-icon :icon="layersOutline" />{{ info[s.id].sets }}/{{ info[s.id].planned }} serii</span>
                   <span v-if="info[s.id].vol"><ion-icon :icon="barbellOutline" />{{ fmtVolS(info[s.id].vol) }}</span>
                 </div>
               </div>
@@ -93,7 +94,8 @@ import { prefs } from '../prefs'
 import { pauseOn, pausesIn, pauseLabel, pauseDates } from '../pause'
 import PauseSheet from './PauseSheet.vue'
 import { gw } from '../account'
-import { volumeOf, fmtTon } from '../stats'
+import { fmtTon, periodTotals } from '../stats'
+import { pl } from '../plural'
 import { useScrolled } from '../useScrolled'
 import { ask as askDialog } from '../dialog'
 import { computed, ref } from 'vue'
@@ -102,9 +104,9 @@ import { IonPage, IonContent, IonList, IonItem, IonItemSliding,
 import { chevronBack, chevronForward, trashOutline, calendarOutline, timeOutline, layersOutline, barbellOutline, snowOutline } from 'ionicons/icons'
 import Ico from './Ico.vue'
 import { fmtVolS } from '../units'
-import { workoutData } from '../workoutShare'
+import { workoutNumbers } from '../workoutShare'
 import { PLAN, FREE, COLORS } from '../plan'
-import { state, doneSessions, counts, fmtDate, remove, iso, minutesOf } from '../store'
+import { state, sorted, hasData, fmtDate, remove, iso } from '../store'
 
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
@@ -112,7 +114,8 @@ const today = iso(new Date())
 const view = ref(new Date(new Date().getFullYear(), new Date().getMonth(), 1))
 const selected = ref(null)
 
-const all = computed(() => { void state.sessions; return doneSessions() })
+// every workout incl. "done without the app" marks (they count in every total, so they are listed too)
+const all = computed(() => { void state.sessions; return sorted().filter(s => hasData(s) || s.offApp) })
 const hasFree = computed(() => all.value.some(s => s.day === FREE))
 const prefix = computed(() => iso(view.value).slice(0, 7))
 const isCurrentMonth = computed(() => prefix.value === today.slice(0, 7))
@@ -130,15 +133,15 @@ const cells = computed(() => {
 const editPause = ref(null) // a saved break opened for editing / deleting
 const breaks = computed(() => { void prefs.pauses; const m = prefix.value; return selected.value ? pausesIn(selected.value, selected.value) : pausesIn(m + '-01', m + '-31') })
 const monthList = computed(() => all.value.filter(s => s.date.startsWith(prefix.value)))
-const monthVol = computed(() => monthList.value.reduce((a, s) => a + volumeOf(s), 0))
-const monthSets = computed(() => monthList.value.reduce((a, s) => a + counts(s).n, 0))
+// the month's numbers: the same query as the monthly report, Postępy and the challenge (stats.periodTotals)
+const month = computed(() => { void state.sessions; return periodTotals(prefix.value + '-01', prefix.value + '-31') })
 // numbers per listed workout (time, volume, records)
-const info = computed(() => Object.fromEntries(shown.value.map(s => [s.id, workoutData(s)])))
+const info = computed(() => Object.fromEntries(shown.value.map(s => [s.id, workoutNumbers(s)])))
 const shown = computed(() => (selected.value ? monthList.value.filter(s => s.date === selected.value) : monthList.value))
 
-// time at the gym this month (same rule as the workout summary: start → last change, sessions over 5 h left out)
+// time at the gym this month (workoutMinutes: forgotten-open workouts never count)
 const monthTime = computed(() => {
-  const m = monthList.value.reduce((a, s) => { const d = minutesOf(s); return a + (d > 0 && d < 300 ? d : 0) }, 0)
+  const m = month.value.mins
   return m >= 60 ? Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0') : Math.round(m) + ' min'
 })
 
@@ -149,7 +152,7 @@ function pick(c) {
 }
 const dayName = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC(), { weekday: 'short' }).replace('.', '').slice(0, 3)
 
-function open(s) { router.push((s.finished ? '/session/' : '/workout/') + s.id) }
+function open(s) { if (s.offApp) { ask(s); return } router.push((s.finished ? '/session/' : '/workout/') + s.id) }
 async function ask(s) {
   const { role } = await askDialog({ icon: trashOutline, title: 'Usunąć trening?',
     message: `${PLAN[s.day].name}, ${fmtDate(s.date)}. Tego nie da się cofnąć.`,

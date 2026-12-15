@@ -5,20 +5,21 @@
 // Everything is computed from the history (also backwards, like Apple's awards) – nothing is stored except
 // the weight goals reached (a goal can change later) and the monthly challenges picked.
 import { watch, shallowRef } from 'vue'
-import { entriesOf, visiblePlans } from './plan'
+import { visiblePlans } from './plan'
 import { weights, smooth } from './weight'
 import { setPref } from './account'
 import { sortedRaw as sorted, iso, dataRev } from './store'
 import { prefs } from './prefs'
-import { historyGroups, recordsOf, strengthVal, volumeOf, memo } from './stats'
+import { historyGroups, recordsOf, volumeOf, memo, weekGoal, weekStreak, exSeries, gainSeries, SETTLE, SETTLE_DAYS } from './stats'
+import { isWorkout } from './metrics'
+import { planPerWeek } from './customPlan'
 import { FLAMES } from './flame'
+import { mondayOf } from './dates'
 import { isLb } from './units'
-import { pauseCheck } from './offday'
 
-const counted = s => s.offApp || Object.values(s.ex || {}).some(a => a.some(x => x.d))
+const counted = isWorkout // the same "trening" as every other count (metrics.js)
 const pad = n => String(n).padStart(2, '0')
 import { pl } from './plural'
-const mondayOf = date => { const d = new Date(date + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d) }
 const addDays = (date, n) => { const d = new Date(date + 'T12:00'); d.setDate(d.getDate() + n); return iso(d) }
 
 // tonnes are always counted in kg; lb users see the same steps in thousands of lb
@@ -65,66 +66,20 @@ function streakEvents(list, need) {
 }
 const lastIn = (list, mon) => { const to = addDays(mon, 7); let d = mon; for (const s of list) if (s.date >= mon && s.date < to) d = s.date; return d }
 
-// Strength steps must not come from the start-up noise, so for every exercise:
-// • the start = the BEST of its first 4 weeks (at least SETTLE workouts): the first ones are light – learning the
-//   movement, a beginner, someone back at the gym, a new exercise, and the coach starting below the real working
-//   weight – it counts only from the workout after that;
-// • a value counts only once it is held: the lower of two workouts in a row (one lucky day or a typo isn't a step);
-// • light weeks, comeback steps and workouts during an injury break of that exercise are left out.
-// A returning lifter can't re-earn steps by getting back to old numbers: steps only rise above the best value so far.
-export const SETTLE = 3, SETTLE_DAYS = 28
-/** how many of the first workouts form the start: all in the first 4 weeks, at least SETTLE */
-const settled = vals => { if (!vals.length) return SETTLE; const end = addDays(vals[0].date, SETTLE_DAYS); return Math.max(SETTLE, vals.filter(x => x.date < end).length) }
-function liftSeries(list, g, inPause = pauseCheck()) {
-  const vals = []
-  for (const s of list) {
-    if (s.deload || s.offApp || s.ramp?.[g.key] || inPause(s.date, g.key)) continue
-    const v = strengthVal(g, s.ex?.[g.key])
-    if (v != null && v > 0) vals.push({ date: s.date, v })
-  }
-  const k = settled(vals)
-  if (vals.length <= k) return null
-  const base = Math.max(...vals.slice(0, k).map(x => x.v))
-  return { base, vals: vals.slice(k).map((x, i, a) => ({ date: x.date, v: Math.min(x.v, i ? a[i - 1].v : base), raw: x.v })) }
-}
-// strength since start: every workout vs each exercise's settled start, average of the last 4 (like strengthTrend)
-function strengthEvents(list) {
-  // per exercise: how many of its first workouts are the start (see settled)
-  const firstAt = {}, need = {}, inPause = pauseCheck()
-  for (const s of list) {
-    if (s.deload || s.offApp) continue
-    for (const g of entriesOf(s.day, s)) {
-      if (s.ramp?.[g.key] || inPause(s.date, g.key) || !(strengthVal(g, s.ex?.[g.key]) > 0)) continue
-      if (!firstAt[g.key]) firstAt[g.key] = addDays(s.date, SETTLE_DAYS) // end of its start weeks
-      if (s.date < firstAt[g.key]) need[g.key] = (need[g.key] || 0) + 1
-    }
-  }
-  const seen = {}, base = {}, prev = {}, per = [], out = []
-  for (const s of list) {
-    if (s.deload || s.offApp) continue
-    const rel = []
-    for (const g of entriesOf(s.day, s)) {
-      const v = s.ramp?.[g.key] || inPause(s.date, g.key) ? null : strengthVal(g, s.ex?.[g.key])
-      if (v == null || !(v > 0)) continue
-      const n = seen[g.key] = (seen[g.key] || 0) + 1
-      if (n <= Math.max(SETTLE, need[g.key] || 0)) { base[g.key] = Math.max(base[g.key] || 0, v); prev[g.key] = base[g.key]; continue }
-      rel.push(Math.min(v, prev[g.key]) / base[g.key]); prev[g.key] = v
-    }
-    if (!rel.length) continue
-    per.push(rel.reduce((a, b) => a + b, 0) / rel.length)
-    const w = per.slice(-4), pct = (w.reduce((a, b) => a + b, 0) / w.length - 1) * 100
-    if (per.length >= 2) out.push({ date: s.date, v: Math.round(pct * 10) / 10 })
-  }
-  return rising(out)
-}
-// one exercise vs its own settled start (see above); per exercise
-function liftEvents(list) {
-  const byKey = new Map(), inPause = pauseCheck()
+// Strength ladders use the ONE strength rule (stats.js exSeries / gainSeries – the Postępy number, plan pages, reports):
+// each exercise starts from the best of its first 4 weeks (at least 3 workouts), then the middle of its last 3
+// workouts counts – so a light start, a lucky day or a typo earns nothing, and steps only rise (getting back to old
+// weights after a break earns nothing new). value = the best reached (steps), now = today's number ("jeszcze …").
+export { SETTLE, SETTLE_DAYS }
+// "Siła od startu": the Postępy number after every workout
+const strengthEvents = without => rising(gainSeries(without))
+// "Siła w ćwiczeniu": each exercise's own % after every workout (its exercise page number then)
+function liftEvents(without) {
+  const byKey = new Map()
   for (const g of allGroups()) {
-    const sr = liftSeries(list, g, inPause)
-    if (!sr) continue
-    const ev = sr.vals.map(x => ({ date: x.date, v: Math.round((x.v / sr.base - 1) * 1000) / 10 }))
-    byKey.set(g.key, { g, ev: rising(ev) })
+    const pts = exSeries(g.key, g, without).pts
+    if (!pts.length) continue
+    byKey.set(g.key, { g, ev: rising(pts.map(p => ({ date: p.date, v: p.pct }))), now: pts.at(-1).pct })
   }
   return byKey
 }
@@ -189,22 +144,29 @@ const monthCount = (list, m) => list.filter(s => s.date.startsWith(m)).length
 /** targets for the month `m` from the months before it (workouts per month) */
 export function challengeTargets(m = monthKey(), list = sorted().filter(counted)) {
   const [y, mo] = m.split('-').map(Number), prev = []
-  for (let k = 1; k <= 12; k++) { const d = new Date(y, mo - 1 - k, 1); prev.push(monthCount(list, monthKey(d))) }
+  // the month of the very first workout counts only when it started in the first week (starting on the 20th, 4
+  // workouts that month aren't "your usual month" – Dec 15 2026 review: targets came out below what was already done)
+  const first = list.reduce((a, s) => (s.date < a ? s.date : a), '9999'), part = +first.slice(8, 10) > 7 ? first.slice(0, 7) : ''
+  for (let k = 1; k <= 12; k++) { const d = new Date(y, mo - 1 - k, 1), mk = monthKey(d); prev.push(mk === part ? 0 : monthCount(list, mk)) }
   const recent = prev.slice(0, 3).filter(n => n > 0)
-  const perWeek = visiblePlans().length || 3
+  const perWeek = planPerWeek()
+  const cur = m === monthKey(), now = new Date(), end = new Date(y, mo, 0).getDate(), left = cur ? end - now.getDate() + 1 : end
+  const done = cur ? monthCount(list, m) : 0
   // no recent months (new user, back after a long break): the plan's workouts for the rest of THIS month – someone
   // starting on the 20th can't do a whole month's plan
-  let weeks = 4
-  if (!recent.length && m === monthKey()) { const now = new Date(), end = new Date(y, mo, 0).getDate(); weeks = (end - now.getDate() + 1) / 7 }
+  const weeks = !recent.length && cur ? left / 7 : 4
   const base = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : perWeek * weeks
   // the best month counts only for someone training lately (back after months off, an old record isn't "hard")
   const best = recent.length ? Math.max(0, ...prev) : 0
-  const easy = Math.max(2, Math.round(base * 0.75))
-  const normal = Math.max(easy + 1, Math.round(base))
-  const hard = Math.max(normal + 1, best + 1, Math.ceil(base * 1.25))
-  // this month: never more than what's done + one workout a day until its end (picked on the 30th, 13 is impossible)
-  if (m === monthKey()) {
-    const now = new Date(), cap = monthCount(list, m) + new Date(y, mo, 0).getDate() - now.getDate() + 1
+  let easy = Math.max(2, Math.round(base * 0.75))
+  let normal = Math.max(easy + 1, Math.round(base))
+  let hard = Math.max(normal + 1, best + 1, Math.ceil(base * 1.25))
+  if (cur) {
+    // picked mid-month: what's done stays done, the level applies to the days left (never a target already reached)
+    const rest = t => (recent.length ? Math.ceil(t * left / end) : t)
+    easy = Math.max(easy, done + rest(easy)); normal = Math.max(normal, done + rest(normal), easy + 1); hard = Math.max(hard, done + rest(hard), normal + 1)
+    // never more than what's done + one workout a day until its end (picked on the 30th, 13 is impossible)
+    const cap = done + left
     return { easy: Math.min(easy, cap), normal: Math.min(normal, cap), hard: Math.min(hard, cap), base: Math.round(base * 10) / 10, best, fresh: !recent.length }
   }
   return { easy, normal, hard, base: Math.round(base * 10) / 10, best, fresh: !recent.length }
@@ -225,23 +187,25 @@ function challengeEvents(list) {
 }
 
 // ---- the whole picture ----
-function ladderOf(l, ev, extra = {}, kept = null) {
+function ladderOf(l, ev, extra = {}, kept = null, nowV = null) {
   const value = ev.length ? ev.at(-1).v : 0
+  // how far to the next step counts from TODAY's number (a broken streak, strength after a break), steps from the best
+  const now = nowV ?? value
   // a step earned once stays (also kept with the account: prefs.badges), even if the history changes later
   const tiers = l.steps.map(n => ({ n, name: l.word(n), date: ev.find(e => e.v >= n)?.date || kept?.[l.id + ':' + n] || null }))
   const got = tiers.filter(t => t.date), next = tiers.find(t => !t.date) || null
   const prevN = got.length ? got.at(-1).n : 0
-  return { ...l, value, tiers, got: got.length, next: next ? { ...next, left: Math.max(0, Math.round((next.n - value) * 10) / 10), pct: Math.max(0, Math.min(1, (value - prevN) / (next.n - prevN))) } : null, ...extra }
+  return { ...l, value, tiers, got: got.length, now, next: next ? { ...next, left: Math.max(0, Math.round((next.n - now) * 10) / 10), pct: Math.max(0, Math.min(1, (now - prevN) / (next.n - prevN))) } : null, ...extra }
 }
 /** every ladder with its tiers (date earned or null) and the next step; without = a workout to leave out (what's new) */
 export function badges(without = null, { kept = true } = {}) {
   const K = kept ? prefs.badges || {} : null
-  const E = ladderEvents(without, prefs.streakWeek || visiblePlans().length || 1, prefs.pauses || [], prefs.goalHits || [], prefs.challenges || {}, visiblePlans().join())
+  const E = ladderEvents(without, weekGoal(), prefs.pauses || [], prefs.goalHits || [], prefs.challenges || {}, visiblePlans().join())
   return [
     ladderOf(LADDER.workouts, E.workouts, {}, K),
-    ladderOf(LADDER.streak, E.streak, {}, K),
-    ladderOf(LADDER.gains, E.gains, {}, K),
-    ladderOf(LADDER.lifts, E.lifts, E.liftsExtra, K),
+    ladderOf(LADDER.streak, E.streak, {}, K, E.now.streak),
+    ladderOf(LADDER.gains, E.gains, {}, K, E.now.gains),
+    ladderOf(LADDER.lifts, E.lifts, E.liftsExtra, K, E.now.lifts),
     ladderOf(LADDER.prs, E.prs, {}, K),
     ladderOf(LADDER.tonnes, E.tonnes, {}, K),
     ladderOf(LADDER.fullweek, E.fullweek, {}, K),
@@ -255,21 +219,24 @@ export function badges(without = null, { kept = true } = {}) {
 // The arguments are only the cache key: everything else the events read (settings) goes in there.
 const ladderEvents = memo((without, need) => {
   const list = sorted().filter(s => s.id !== without && counted(s)).reverse()
-  const lifts = liftEvents(list)
+  const lifts = liftEvents(without)
   let bestLift = null
   for (const x of lifts.values()) if (!bestLift || x.ev.at(-1).v > bestLift.ev.at(-1).v) bestLift = x
-  // the lift closest to its next step = the one to chase
-  let chase = null
-  for (const x of lifts.values()) {
-    const v = x.ev.at(-1).v, nx = LADDER.lifts.steps.find(n => n > v)
-    if (nx != null && (!chase || nx - v < chase.left)) chase = { name: x.g.label || x.g.name, key: x.g.key, left: Math.round((nx - v) * 10) / 10, step: nx, v }
-  }
   const liftAll = [...lifts.values()].flatMap(x => x.ev.map(e => ({ ...e, key: x.g.key })))
+  // per step: the first date ANY exercise reached it
+  const liftEv = rising(liftAll.sort((a, b) => a.date.localeCompare(b.date)))
+  // the exercise closest (by today's %) to the next step no exercise has reached yet = the one to chase
+  const nx = LADDER.lifts.steps.find(n => n > (liftEv.at(-1)?.v ?? 0))
+  let chase = null
+  if (nx != null) for (const x of lifts.values()) if (x.now < nx && (!chase || nx - x.now < chase.left)) chase = { name: x.g.label || x.g.name, key: x.g.key, left: Math.round((nx - x.now) * 10) / 10, step: nx, v: x.now }
+  const gains = strengthEvents(without)
   return {
-    workouts: workoutsEvents(list), streak: streakEvents(list, need), gains: strengthEvents(list),
-    // per step: the first date ANY exercise reached it
-    lifts: rising(liftAll.sort((a, b) => a.date.localeCompare(b.date))),
+    workouts: workoutsEvents(list), streak: streakEvents(list, need), gains,
+    lifts: liftEv,
     liftsExtra: { best: bestLift ? { name: bestLift.g.label || bestLift.g.name, v: bestLift.ev.at(-1).v } : null, chase },
+    // today's numbers for "jeszcze …": the Start streak, the Postępy strength number, the best exercise today
+    now: { streak: without ? null : weekStreak(need, prefs.pauses || []), gains: without ? null : (gainSeries().at(-1)?.v ?? 0),
+      lifts: without ? null : Math.max(0, ...[...lifts.values()].map(x => x.now)) },
     prs: without ? recordEventsWithout(without, list) : recordEvents(list), tonnes: tonsEvents(list), fullweek: fullWeekEvents(list),
     comeback: comebackEvents(list), weight: weightEvents(), challenge: challengeEvents(list)
   }
@@ -312,7 +279,7 @@ export function goalHit(weightsList, smooth, goalKg = prefs.goalKg, since = pref
 // screens: recomputed only when finished workouts or the badge settings change (dataRev), never on each set tapped in
 // an open workout (Ionic keeps Start / Profil alive under the workout)
 export const badgeKey = () => [dataRev.value, JSON.stringify(prefs.badges || {}), (prefs.goalHits || []).length, JSON.stringify(prefs.challenges || {}),
-  JSON.stringify(prefs.pauses || []), prefs.streakWeek, prefs.units, visiblePlans().length, iso(new Date())].join('|')
+  JSON.stringify(prefs.pauses || []), weekGoal(), prefs.units, visiblePlans().length, iso(new Date())].join('|')
 export function useBadges() {
   const r = shallowRef(badges())
   watch(badgeKey, () => { r.value = badges() })

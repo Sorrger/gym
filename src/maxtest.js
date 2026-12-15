@@ -10,6 +10,7 @@ import { isCompound } from './rest'
 import { barOf, isAssisted } from './plan'
 import { snap, ladder } from './gear'
 import { isLb, LB } from './units'
+import { e1Of } from './metrics'
 
 const FILE = 'gym-maxtests.json'
 export const RECENT_DAYS = 56 // estimate from the last 8 weeks; older data only with a "stale" warning
@@ -45,13 +46,8 @@ export function roundW(g, kg) {
 }
 const minStep = () => (isLb() ? 5 / LB : 2.5)
 
-/** one set → estimated 1-rep max (Epley with reps in reserve); a true single is its own max. Sets over 10 reps say
- *  little about a single, so they are left out */
-export function e1Of(x) {
-  const r = +x.r, q = +(x.q || 0)
-  if (!(x.w > 0) || !(r >= 1) || r > 10) return 0
-  return r + q <= 1 ? x.w * (r + q === 1 && q ? 1.033 : 1) : x.w * (1 + (r + q) / 30)
-}
+// one set → estimated 1-rep max: the one definition in metrics.js (the exercise page and strength level use it too)
+export { e1Of }
 
 /**
  * today's max for one exercise from the workout history (sessions: { id: session }) and earlier tests.

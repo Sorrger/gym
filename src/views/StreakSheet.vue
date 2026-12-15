@@ -50,14 +50,14 @@ import StatIco from './StatIco.vue'
 import { FLAMES, flameLevel } from '../flame'
 import { prefs } from '../prefs'
 import { setPref } from '../account'
-import { visiblePlans } from '../plan'
+import { planPerWeek } from '../customPlan'
 
 const props = defineProps({ open: Boolean, streak: { type: Number, default: 0 }, paused: Boolean })
 const emit = defineEmits(['close', 'pause', 'endpause'])
 const weeks = n => n + ' ' + (n === 1 ? 'tydzień' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'tygodnie' : 'tygodni')
 const heroCol = computed(() => (props.paused ? '#5ac8fa' : props.streak ? flameLevel(props.streak).c : '#8e8e93'))
 // 1…7 a week; the whole plan = 0 (follows the plan when days are added)
-const n = computed(() => Math.max(1, visiblePlans().length))
+const n = computed(() => Math.max(1, planPerWeek()))
 const opts = computed(() => {
   const out = []
   for (let k = 1; k <= Math.min(7, Math.max(n.value, 4)); k++) out.push({ value: k === n.value ? 0 : k, label: String(k), sub: k === n.value ? 'cały plan' : '' })

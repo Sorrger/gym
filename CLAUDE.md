@@ -45,6 +45,9 @@ Vite + Vue 3 + Ionic Vue (ios mode), hash router, IndexedDB via idb-keyval (`src
 - Code comments in English, only what the code doesn't say; history goes to NOTES.md.
 - Long histories: read-only stats loop over `sortedRaw()` (plain objects) and records use `prevSets()`/`addPrev()` –
   never compare every set with every earlier set (6 years of data froze Start for 19 s, NOTES "Edge-case review").
+- **One number everywhere:** never count sets / workouts / tonnes / minutes / records / strength in a screen – use
+  `metrics.js` (definitions), `stats.periodTotals` / `recordsBetween` / `gainsOf` (queries), `workoutShare.workoutNumbers`
+  (one workout); `tests/logic/t13.mjs` checks every screen path gives the same number (NOTES "One number everywhere").
 - Outside data: times > 2 days ahead count as oldest, dates must be real days (sanitize.js); odd weigh-ins
   (`oddDates`) stay out of every weight number.
 

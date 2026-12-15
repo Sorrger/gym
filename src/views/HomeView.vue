@@ -108,7 +108,7 @@
           <div class="grow">
             <span class="l-head">Ostatni trening · {{ ago(last.date) }}</span>
             <b>{{ PLAN[last.day].name }}</b>
-            <span class="l-nums num">{{ cnt(counts(last).n, 'seria', 'serie', 'serii') }} · {{ fmtTon(volumeOf(last)) }}<template v-if="lastPRs"> · <StatIco name="trophy" bare /> {{ cnt(lastPRs, 'rekord', 'rekordy', 'rekordów') }}</template></span>
+            <span class="l-nums num">{{ cnt(lastN.sets, 'seria', 'serie', 'serii') }} · {{ fmtTon(lastN.vol) }}<template v-if="lastN.records"> · <StatIco name="trophy" bare /> {{ cnt(lastN.records, 'rekord', 'rekordy', 'rekordów') }}</template></span>
           </div>
           <ion-icon :icon="chevronForward" class="chev" />
         </button>
@@ -164,16 +164,16 @@ import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnte
 import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline, refreshOutline, calendarOutline, saveOutline } from 'ionicons/icons'
 import { ui } from '../store'
 import { isNative, isStandalone } from '../platform'
-import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
+import { PLAN, COLORS, groupsOf } from '../plan'
 import { cloud } from '../cloud'
-import { weights, weightsU, smooth, paceToday } from '../weight'
+import { weights, weightsU, paceToday, weightNow } from '../weight'
 import { wu } from '../units'
 import { askWeight } from '../weightQuick'
 import PauseSheet from './PauseSheet.vue'
 import StreakSheet from './StreakSheet.vue'
 import { currentPause, endPause } from '../pause'
-import { weekStreak, weekly, volumeOf, fmtTon } from '../stats'
-import { sessionRecords } from './workout/records'
+import { weekStreak, weekly, fmtTon, weekGoal, periodTotals } from '../stats'
+import { workoutNumbers } from '../workoutShare'
 import { skipDay } from '../schedule'
 import { isBreak, usualGap } from '../comeback'
 import { state, sorted, hasData, activeSession, suggestion, deloadState, doneSessions, counts, iso, offMarks, remove, dropEmptyManual, ago, fmtShort, timeOf } from '../store'
@@ -249,7 +249,7 @@ async function dayTap(d) {
   if (role !== 'cancel' && state.sessions[role]?.offApp) remove(role)
 }
 // streak: how many trainings a week count (1 … the plan's count); 0 = the whole plan
-const streakNeed = computed(() => (prefs.streakWeek ? prefs.streakWeek : visiblePlans().length) || 1)
+const streakNeed = computed(() => { void prefs.streakWeek; return weekGoal() })
 const streak = computed(() => { void state.sessions; return weekStreak(streakNeed.value, prefs.pauses || []) })
 // a break (injury, illness, holiday) freezes the streak: weeks that touch it don't break it
 const pauseNow = computed(() => { void prefs.pauses; return currentPause() })
@@ -295,7 +295,8 @@ async function endPauseAsk() {
 }
 // the last finished workout: a quick look back + a way into its details
 const last = computed(() => done.value.find(s => s.finished) || null)
-const lastPRs = computed(() => (last.value ? sessionRecords(last.value, entriesOf(last.value.day, last.value)).filter(r => r.pr).length : 0))
+// the same numbers as Historia, the workout page and the share picture (workoutShare.workoutNumbers)
+const lastN = computed(() => (last.value ? workoutNumbers(last.value) : { sets: 0, vol: 0, records: 0 }))
 // badges: the step nearest to being reached, and how far it is
 const allB = useBadges()
 const nextB = computed(() => nextUp(allB.value))
@@ -308,7 +309,8 @@ const nextLine = computed(() => {
 })
 // the same numbers as the Waga page: weight by trend (when there is a pace), else the 7-day average
 const wPace = computed(() => paceToday(weightsU.value))
-const wNow = computed(() => { const l = weightsU.value; return !l.length ? null : wPace.value ? wPace.value.level : smooth(l).at(-1).avg })
+// the same number as the Waga page (weight.weightNow: the trend, else the last weigh-in)
+const wNow = computed(() => weightNow(weightsU.value, wPace.value))
 const wTrend = computed(() => wPace.value?.kg ?? null)
 // weight in one tap from Start: dialog right here (details → the Weight page)
 const weighedToday = computed(() => weights.value.some(p => p.date === iso(new Date())))
@@ -318,7 +320,8 @@ async function quickWeight() {
   else if (r === 'saved') state.flash = 'Waga zapisana'
 }
 const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',')
-const monthDone = computed(() => { const m = iso(new Date()).slice(0, 7); return done.value.filter(s => s.date.startsWith(m)).length })
+// = Historia's month, the monthly report and the challenge (stats.periodTotals)
+const monthDone = computed(() => { void state.sessions; const m = iso(new Date()).slice(0, 7); return periodTotals(m + '-01', m + '-31').workouts })
 const week = computed(() => {
   void state.sessions
   const now = new Date(), today = iso(now)

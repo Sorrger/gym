@@ -252,7 +252,7 @@ for (const [who, every] of [['every 2 weeks', 14], ['every 10–13 days', 11.5]]
   ok(t.easy <= left && t.normal <= left && t.hard <= left, 'challenge of this month never above one workout a day until its end', { t, left })
   // an exercise done months ago and later removed from the plan keeps its records in the report and the records board
   const mk = (id, date, w) => { state.sessions[id] = { id, date, day: 0, ex: { 'Stare ćwiczenie X': [{ w, r: 8, d: true }, { w, r: 8, d: true }] }, started: new Date(date + 'T18:00').getTime(), finished: true, updated: 1 } }
-  mk('r1', '2026-03-02', 40); mk('r2', '2026-03-09', 45); mk('r3', '2026-03-16', 50)
+  mk('r1', '2026-03-02', 40); mk('r2', '2026-03-09', 45); mk('r3', '2026-03-16', 50); mk('r4', '2026-03-30', 52.5) // r1–r3 = its start
   const { reportM } = await import('./b.mjs')
   const R = reportM.report('m', '2026-03')
   ok(R.records.some(r => r.name === 'Stare ćwiczenie X') && R.ex.some(e => e.key === 'Stare ćwiczenie X' && e.day == null), 'report keeps an exercise no longer in the plan', R.records.map(r => r.name))

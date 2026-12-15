@@ -24,7 +24,8 @@ export function sessionRecords(s, groups) {
     const as = isAssisted(g)
     const prev = prevSets(prevOnes, g)
     const pick = v => (as ? Math.min(...v) : Math.max(...v))
-    const rec = bestRecord(work, prev, g)
+    // light weeks never make records – the same rule as the records list (stats.recordsOf) and the live pop-up
+    const rec = s.deload ? null : bestRecord(work, prev, g)
     return { ...g, as, done: arr.some(x => x.d), work, rec, pr: !!rec,
       max: work.length ? pick(work.map(x => x.w)) : null, prev: prev.length ? pick(prev.map(x => x.w)) : null }
   })

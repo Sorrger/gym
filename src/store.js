@@ -15,6 +15,7 @@ export * from './schedule'
 export * from './sessionEdit'
 
 import { iso } from './dates'
+import { MAX_MINUTES, setCounts } from './metrics'
 export { iso }
 export const fmtDate = s => { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}` }
 export const fmtShort = s => { const [, m, d] = s.split('-'); return `${d}.${m}` }
@@ -145,11 +146,9 @@ export const sorted = () => sortedC.value.slice()
 // cost seconds on long histories. Reading `changes` keeps computeds that use it fresh (they recompute after every save).
 export const sortedRaw = () => { void changes.value; return sortedC.value.map(s => toRaw(s)) }
 
-export function counts(s) {
-  let n = 0, t = 0
-  Object.values(s.ex || {}).forEach(a => a.forEach(x => { t++; if (x.d) n++ }))
-  return { n, t }
-}
+/** sets of a workout as shown everywhere ("12/15 serii"): ticked / planned, warm-ups never (metrics.setCounts) */
+export const counts = s => setCounts(s)
+/** anything ticked at all, warm-ups too – data safety only (keep / close / back up a workout); never for numbers */
 export const hasData = s => Object.values(s.ex || {}).some(a => a.some(x => x.d))
 const ticked = a => (a || []).some(x => x.d && x.w != null)
 
@@ -269,6 +268,9 @@ export function fillEnded(s) {
 export const endOf = s => (s?.ended || (s?.updated && s.started && s.updated > s.started && s.updated - s.started < MAX_WORKOUT ? s.updated : null))
 /** workout length in minutes, 0 if unknown */
 export const minutesOf = s => { const e = endOf(s); return e && s.started ? Math.round((e - s.started) / 60000) : 0 }
+/** a workout's minutes in every total and card (Historia, reports, the summary, share pictures): finished → start to
+ *  end, open → so far; 0 when unknown or left open for MAX_MINUTES and more */
+export const workoutMinutes = (s, now = Date.now()) => { const m = s?.finished ? minutesOf(s) : s?.started ? Math.round((now - s.started) / 60000) : 0; return m > 0 && m < MAX_MINUTES ? m : 0 }
 
 // how long a training takes: the user's own time once there are enough real workouts, else an estimate.
 // own = 75th percentile of the last 8 finished workouts of that training (10–240 min, normal weeks only), from 3 of them,

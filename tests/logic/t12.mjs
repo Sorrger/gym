@@ -203,6 +203,30 @@ ok(JSON.stringify(recRule.bestRecord([{ w: 60, r: 9, d: true }], recRule.prevSet
   Object.assign(S, saved)
 }
 
+// --- the plan's week vs the streak's minimum; challenge targets never below what's already done this month
+{
+  const { stats, prefsM, customM, badgesM } = await import('./b.mjs')
+  const keepPlan = customM.custom.data, keepWeek = prefsM.prefs.streakWeek
+  customM.custom.data = null; prefsM.prefs.streakWeek = 1
+  ok(customM.planPerWeek() === plan.visiblePlans().length && stats.weekGoal() === 1, 'week: Regularność follows the plan (4), the streak keeps its own minimum (1)', [customM.planPerWeek(), stats.weekGoal()])
+  customM.custom.data = { perWeek: 3, days: [] }; prefsM.prefs.streakWeek = 0
+  ok(customM.planPerWeek() === 3 && stats.weekGoal() === 3, 'week: a ready program (FBW: 2 trainings, 3× a week) → 3 for both', [customM.planPerWeek(), stats.weekGoal()])
+  customM.custom.data = keepPlan; prefsM.prefs.streakWeek = keepWeek
+  const now = new Date(), y = now.getFullYear(), mo = now.getMonth()
+  const day = (mOff, d) => store.iso(new Date(y, mo + mOff, d, 12))
+  const mk = dates => dates.map((date, i) => ({ id: 'c' + i, date, ex: { a: [{ w: 1, d: true }] } }))
+  const today = now.getDate(), thisMonth = Array.from({ length: Math.min(8, today) }, (_, i) => day(0, i + 1))
+  // started on the 20th of last month (4 workouts there) and already did up to 8 this month
+  const t1 = badgesM.challengeTargets(badgesM.monthKey(), mk([day(-1, 20), day(-1, 22), day(-1, 25), day(-1, 27), ...thisMonth]))
+  ok(t1.fresh && t1.easy > thisMonth.length && t1.easy < t1.normal && t1.normal < t1.hard, 'challenge: a part first month isn\'t "your usual month"; every level is above what\'s done', t1)
+  // three full months of 12, the current month already has some → the usual level still asks for more
+  const full = [-3, -2, -1].flatMap(o => Array.from({ length: 12 }, (_, i) => day(o, 1 + i * 2)))
+  const t2 = badgesM.challengeTargets(badgesM.monthKey(), mk([...full, ...thisMonth]))
+  ok(!t2.fresh && t2.normal > thisMonth.length && t2.easy < t2.normal && t2.normal < t2.hard, 'challenge: mid-month the levels add the days left to what\'s done', t2)
+  const t3 = badgesM.challengeTargets(day(-1, 1).slice(0, 7), mk(full))
+  ok(t3.normal === 12 && t3.easy === 9 && t3.hard === 15, 'challenge: a past month keeps the plain usual numbers (12 → 9 / 12 / 15)', t3)
+}
+
 // --- ready programs: muscles that had too few weekly sets got an exercise (FBW chest, 5×5 hamstrings, PHUL abs)
 {
   const { programsM: P, catalog: C } = await import('./b.mjs')

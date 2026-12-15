@@ -89,7 +89,7 @@ import { workoutData, workoutText } from '../workoutShare'
 import { originOf, vsSuggestion } from '../origin'
 import { cnt } from '../plural'
 import { ask } from '../dialog'
-import { state, counts, fmtDate, sorted, remove, endOf, minutesOf, setEnded, iso } from '../store'
+import { state, counts, fmtDate, sorted, remove, endOf, workoutMinutes, setEnded, iso } from '../store'
 import { PLAN, COLORS, UNITS, isAssisted, entriesOf, fmtNum, unitOfKey } from '../plan'
 import { musclesOf } from '../muscles'
 import { volumeOf, fmtTon, plansGroups } from '../stats'
@@ -109,10 +109,7 @@ const timeRange = computed(() => {
   const e = s.value?.finished ? endOf(s.value) : null
   return s.value?.started ? hm(s.value.started) + (e ? '–' + hm(e) : '') : ''
 })
-const minutes = computed(() => {
-  const m = s.value?.finished ? minutesOf(s.value) : 0
-  return m > 0 && m < 300 ? m : 0
-})
+const minutes = computed(() => (s.value?.finished ? workoutMinutes(s.value) : 0))
 
 // exercises in plan order, plus anything stored that is no longer in the plan
 const exList = computed(() => {

@@ -16,7 +16,7 @@
       <div class="stats wrap2">
         <div><span>Rekord</span><b class="num">{{ pts.length ? fmtNum(best) : '–' }}<small v-if="pts.length"> {{ UNITS[unit].short }}</small></b></div>
         <div><span>Ostatnio</span><b class="num">{{ pts.length ? fmtNum(last) : '–' }}<small v-if="pts.length"> {{ UNITS[unit].short }}</small></b></div>
-        <div><span>Od startu</span><b class="num" :class="{ up: better > 0, down: better < 0 }">{{ realPts.length > 1 ? (diff > 0 ? '+' : diff < 0 ? '−' : '') + fmtNum(Math.abs(diff)) : '–' }}<small v-if="realPts.length > 1"> {{ UNITS[unit].short }}</small></b></div>
+        <div><span>Od startu</span><b class="num" :class="{ up: gain > 0, down: gain < 0 }">{{ signed(gain) }}</b></div>
         <div><span>Treningów</span><b class="num">{{ pts.length }}</b></div>
       </div>
 
@@ -74,7 +74,8 @@ import { useRoute } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, onIonViewDidEnter } from '@ionic/vue'
 import { Chart, LineController, LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip } from 'chart.js'
 import { PLAN, FREE, COLORS, UNITS, entriesOf, fmtNum, isAssisted } from '../plan'
-import { extraGroups } from '../stats'
+import { extraGroups, gainsOf } from '../stats'
+import { signed } from './progress/plans'
 import { toU, fmtW, wu } from '../units'
 import { maxBoard, e1Of, estimate } from '../maxtest'
 import { liftOf, levelOf } from '../strengthLevel'
@@ -146,10 +147,9 @@ const level = computed(() => {
 })
 const best = computed(() => (as.value ? Math.min : Math.max)(...pts.value.map(p => p.w)))
 const last = computed(() => pts.value[pts.value.length - 1]?.w)
-// since the first workout, light weeks left out (lighter on purpose); for assisted pull-ups less help = better
-const realPts = computed(() => pts.value.filter(p => !p.dl))
-const diff = computed(() => (realPts.value.length ? realPts.value.at(-1).w - realPts.value[0].w : 0))
-const better = computed(() => (as.value ? -diff.value : diff.value))
+// "Od startu" = the same % as Postępy, the plan page and the reports (stats.gainsOf: its first 4 weeks are the start,
+// then the middle of the last 3 workouts; light weeks left out; assisted: less help = stronger). null = still in its start
+const gain = computed(() => { void state.sessions; return entry.value ? (gainsOf([{ g: entry.value, d: day.value, i: i.value }])[0]?.pct ?? null) : null })
 
 const cv = ref(null)
 let chart = null

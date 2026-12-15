@@ -248,7 +248,7 @@ prefs.units = 'kg'
 {
   clear()
   const mk = (id, date, w, r) => { state.sessions[id] = { id, date, started: Date.parse(date + 'T18:00'), day: plan.FREE, finished: true, extra: [['Wiosłowanie liną', '3 × 10-12', null, 'kg', { m: ['upperback'], h: [] }]], ex: { 'Wiosłowanie liną': [{ w, r, d: true }, { w, r, d: true }, { w, r, d: true }] } } }
-  mk('f1', '2026-03-02', 30, 10); mk('f2', '2026-03-05', 35, 10); mk('f3', '2026-03-09', 40, 12)
+  mk('f1', '2026-03-02', 30, 10); mk('f2', '2026-03-05', 35, 10); mk('f3', '2026-03-09', 40, 12); mk('f4', '2026-04-06', 42.5, 12); mk('f5', '2026-04-13', 45, 12) // f1–f3 = its start
   const xg = stats.extraGroups()
   ok(xg.length === 1 && xg[0].key === 'Wiosłowanie liną', 'free-only exercise listed once (stable index for its chart)', xg.map(g => g.key))
   const pg = stats.plansGroups(null).find(x => x.g.key === 'Wiosłowanie liną')

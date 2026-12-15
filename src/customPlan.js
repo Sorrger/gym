@@ -3,7 +3,7 @@
 import { cleanPlan } from './sanitize'
 import { reactive } from 'vue'
 import { get, set } from './db'
-import { applyPlan, ALT } from './plan'
+import { applyPlan, ALT, visiblePlans } from './plan'
 import { MUSCLES } from './muscles'
 import { canSync, readFile, writeFile } from './sync'
 
@@ -20,6 +20,10 @@ function apply(c) {
   // an alternative nobody described works the same muscles as the exercise it replaces
   for (const [orig, alts] of Object.entries(ALT)) for (const n of alts) if (!MUSCLES[n] && MUSCLES[orig]) MUSCLES[n] = MUSCLES[orig]
 }
+
+/** trainings a week the plan is made for: a ready program's days a week (FBW = 2 trainings, 3× a week), else one of
+ *  each training. Regularność bars, the challenge targets and the streak's "cały plan" use it. */
+export const planPerWeek = () => custom.data?.perWeek || visiblePlans().length || 1
 
 export async function initPlan() {
   try { apply(await get('plan')) } catch { apply(null) }

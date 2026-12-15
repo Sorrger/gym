@@ -6,16 +6,16 @@
       <div class="h-top">
         <div>
           <b class="num">{{ signed(avgGain) }}</b>
-          <span class="h-sub">{{ avgGain == null ? 'pojawi się po 2 treningach' : 'średnio ze wszystkich ćwiczeń' }}</span>
+          <span class="h-sub">{{ avgGain == null ? 'pojawi się po pierwszych 4 tygodniach' : 'średnio ze wszystkich ćwiczeń' }}</span>
         </div>
         <svg v-if="trend.line" class="h-spark" viewBox="0 0 140 60" preserveAspectRatio="none" aria-hidden="true">
           <path :d="trend.area" class="a" /><path :d="trend.line" class="l" /><circle :cx="trend.x" :cy="trend.y" r="3.5" class="d" />
         </svg>
       </div>
       <div class="h-stats num">
-        <div><b>{{ ov.workouts }}</b><small>treningi</small></div>
-        <div><b>{{ ov.sets }}</b><small>serie</small></div>
-        <div><b>{{ ov.prs }}</b><small>rekordy <Ico name="trophy" /></small></div>
+        <div><b>{{ ov.workouts }}</b><small>{{ pl(ov.workouts, 'trening', 'treningi', 'treningów') }}</small></div>
+        <div><b>{{ ov.sets }}</b><small>{{ pl(ov.sets, 'seria', 'serie', 'serii') }}</small></div>
+        <div><b>{{ ov.prs }}</b><small>{{ pl(ov.prs, 'rekord', 'rekordy', 'rekordów') }} <Ico name="trophy" /></small></div>
         <div><b>{{ fmtTon(ov.vol) }}</b><small>podniesione</small></div>
       </div>
     </div>
@@ -76,15 +76,16 @@ import Ico from '../Ico.vue'
 import { LOC } from '../../i18n'
 import { PLAN, COLORS, fmtVal } from '../../plan'
 import { state } from '../../store'
-import { overview, recentPRs, weekly, weekAvg, weekGoal, strengthTrend, strengthGain, fmtTon } from '../../stats'
-import { prefs } from '../../prefs'
+import { overview, recentPRs, weekly, weekAvg, strengthTrend, strengthGain, fmtTon } from '../../stats'
+import { planPerWeek } from '../../customPlan'
+import { pl } from '../../plural'
 import { signed } from './plans'
 import { report, defaultMonth } from '../../report'
 
 const props = defineProps({ period: Number }) // days, or null = all time
 const router = useIonRouter()
-// the same week goal as the streak (Start), not simply the number of trainings in the plan
-const goal = computed(() => { void prefs.streakWeek; void state.sessions; return weekGoal() })
+// the plan's trainings a week (a ready program: its days a week), not the streak's minimum
+const goal = computed(() => planPerWeek())
 const avgGain = computed(() => { void state.sessions; return strengthGain() })
 const ov = computed(() => { void state.sessions; return overview(props.period) })
 const prs = computed(() => { void state.sessions; return recentPRs(5, props.period) })
