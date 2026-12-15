@@ -82,7 +82,7 @@ const daysOf = p => buildDays(p, {}).days
 function choose(p) { pickedId.value = pickedId.value === p.id ? null : p.id }
 // the current pick goes up: the suggestion on its tab, the tapped program on the list
 watch([tab, sug, pickedId], () => {
-  if (tab.value === 'suggest') emit('update:modelValue', { program: sug.value.program, opts: sug.value.opts })
+  if (tab.value === 'suggest') emit('update:modelValue', { program: sug.value.program, opts: sug.value.opts, days: a.days })
   else { const p = list.value.find(x => x.id === pickedId.value); emit('update:modelValue', p ? { program: p, opts: {} } : null) }
 }, { immediate: true })
 </script>

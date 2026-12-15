@@ -1,6 +1,7 @@
 import { fmtVol } from './units'
 // Numbers for the Progress tab (overview + per plan)
-import { PLAN, FREE, isAssisted, entriesOf, rangeOf, unitOfKey } from './plan'
+import { PLAN, FREE, isAssisted, entriesOf, rangeOf, unitOfKey, visiblePlans } from './plan'
+import { prefs } from './prefs'
 import { sortedRaw as sorted, dataRev, iso } from './store'
 import { musclesOf } from './muscles'
 import { weights } from './weight'
@@ -227,6 +228,17 @@ function weekly_(n = 8) {
     return { from, to, n: all.filter(s => s.date >= from && s.date < to).length, label: a.getDate() + '.' + String(a.getMonth() + 1).padStart(2, '0'), now: k === n - 1 }
   })
 }
+// trainings a week that count as a full week (streak, Start week strip, Postępy bars): the person's choice, else the
+// whole plan (prefs.streakWeek 0) – ready programs set it to their days a week (FBW: 2 trainings, 3 a week)
+export const weekGoal = () => prefs.streakWeek || visiblePlans().length || 1
+// average trainings per finished week in the period (days = null → since the first week with a workout)
+function weekAvg_(days = null) {
+  const first = sorted().filter(s => ticked(s) || s.offApp).at(-1)?.date
+  if (!first) return null
+  const weeks = days ? Math.ceil(days / 7) : Math.ceil((Date.now() - Date.parse(first + 'T12:00')) / 6048e5) + 1
+  const past = weekly(weeks + 1).slice(0, -1).filter(w => w.to > first)
+  return past.length ? past.reduce((a, w) => a + w.n, 0) / past.length : null
+}
 // overall strength trend: every workout (all plans) vs each exercise's first workout, averaged over the last 4 workouts
 function strengthTrend_(max = 16) {
   const first = {}, per = []
@@ -244,11 +256,11 @@ function strengthTrend_(max = 16) {
   return roll.slice(-max)
 }
 
-// period stats, days = null → all time
+// period stats, days = null → all time; records = the same count as the Rekordy list (every exercise ever done)
 function overview_(days = null) {
   const cut = days ? daysAgoIso(days) : ''
   const list = sorted().filter(s => s.date >= cut && ticked(s))
-  return { workouts: list.length, sets: list.reduce((a, s) => a + setsOf(s), 0), vol: list.reduce((a, s) => a + volumeOf(s), 0), prs: prEvents(null, days) }
+  return { workouts: list.length, sets: list.reduce((a, s) => a + setsOf(s), 0), vol: list.reduce((a, s) => a + volumeOf(s), 0), prs: prBoard(days).reduce((a, x) => a + x.n, 0) }
 }
 
 // sets per muscle (main = 1, helping = ½): all time when days = null
@@ -325,6 +337,7 @@ export const planSummary = memo(planSummary_)
 export const recentPRs = memo(recentPRs_)
 export const prBoard = memo(prBoard_)
 export const weekly = memo(weekly_)
+export const weekAvg = memo(weekAvg_)
 export const strengthTrend = memo(strengthTrend_)
 /** "Siła od startu" in Postępy: every exercise once, first workout vs the better of the last 2 */
 export const strengthGain = memo(() => avgPct(gainsOf(plansGroups(null))))

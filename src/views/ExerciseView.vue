@@ -25,9 +25,21 @@
         <div class="card-title">Najlepsza seria</div>
         <div class="bs-row">
           <div><b class="num">{{ bestSet.main }}</b><span>{{ fmtShort(bestSet.date) }}</span></div>
-          <div v-if="bestSet.e1"><b class="num">{{ bestSet.e1 }}</b><span>szacunkowo na 1 powtórzenie</span></div>
+          <div v-if="bestSet.e1"><b class="num">{{ bestSet.e1 }}</b><span>{{ bestSet.rough ? 'z serii powyżej 10 powtórzeń – mniej pewne' : 'szacunkowo na 1 powtórzenie' }}</span></div>
           <div v-if="tested" class="tested"><b class="num">{{ fmtW(tested.last.kg) }}</b><span>test maksów {{ fmtShort(tested.last.date) }}</span></div>
         </div>
+      </div>
+
+      <!-- big barbell lifts: estimated max ÷ body weight → a level (strengthLevel.js) -->
+      <div v-if="level" class="card lvl-card">
+        <div class="card-title">Poziom siły</div>
+        <p v-if="level.noBw" class="lvl-note">Zapisz wagę ciała, żeby zobaczyć poziom siły.</p>
+        <template v-else>
+          <div class="lvl-top"><b>{{ level.name }}</b><span class="num">{{ level.ratioText }}</span></div>
+          <div class="lvl-bar" aria-hidden="true"><i v-for="k in 5" :key="k" :class="{ on: k - 1 <= level.lvl }"></i></div>
+          <p class="lvl-note num">{{ level.nextText }}</p>
+          <p class="lvl-small"><span v-if="level.stale">Z ciężkich serii sprzed ponad 8 tygodni. </span><span>Orientacyjnie: szacowany maks podzielony przez Twoją wagę, według popularnych norm siłowych.</span><span v-if="level.sexUnset"> Normy dla mężczyzn – płeć ustawisz w profilu.</span></p>
+        </template>
       </div>
 
       <div class="card chart-card">
@@ -63,8 +75,11 @@ import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBa
 import { Chart, LineController, LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip } from 'chart.js'
 import { PLAN, FREE, COLORS, UNITS, entriesOf, fmtNum, isAssisted } from '../plan'
 import { extraGroups } from '../stats'
-import { toU, fmtW } from '../units'
-import { maxBoard } from '../maxtest'
+import { toU, fmtW, wu } from '../units'
+import { maxBoard, e1Of, estimate } from '../maxtest'
+import { liftOf, levelOf } from '../strengthLevel'
+import { weights } from '../weight'
+import { account, isFemale } from '../account'
 import { state, sorted, fmtDate, fmtShort } from '../store'
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip)
@@ -103,15 +118,31 @@ const rows = computed(() => pts.value.slice().reverse())
 // heaviest working set (assisted: least help) with the most reps at it; kg also the estimated 1-rep max (Epley)
 const bestSet = computed(() => {
   void state.sessions
-  let b = null, e1 = 0
+  let b = null, e1 = 0, rough = 0
   const sh = v => fmtNum(unit.value === 'kg' ? toU(v) : v) + ' ' + UNITS[unit.value].short
   for (const s of sorted()) for (const x of (s.ex?.[name.value] || [])) {
     if (!x.d || x.w == null || x.t === 'w') continue
     if (!b || (as.value ? x.w < b.w : x.w > b.w) || (x.w === b.w && (x.r || 0) > (b.r || 0))) b = { w: x.w, r: x.r, date: s.date }
-    if (unit.value === 'kg' && !as.value && x.r && x.t !== 'd') e1 = Math.max(e1, x.w * (1 + x.r / 30))
+    // Epley drifts above ~10 reps: those sets only count when there is nothing heavier, marked as less sure; >15 never
+    if (unit.value === 'kg' && !as.value && x.r && x.t !== 'd') { const e = e1Of(x); if (e) e1 = Math.max(e1, e); else if (x.r <= 15) rough = Math.max(rough, x.w * (1 + x.r / 30)) }
   }
   if (!b) return null
-  return { main: sh(b.w) + (unit.value === 'kg' && b.r ? ' × ' + b.r : ''), date: b.date, e1: e1 ? sh(Math.round(e1 * 2) / 2) : '' }
+  const one = e1 || rough
+  return { main: sh(b.w) + (unit.value === 'kg' && b.r ? ' × ' + b.r : ''), date: b.date, e1: one ? (e1 ? '' : 'ok. ') + sh(Math.round(one * 2) / 2) : '', rough: !e1 && !!rough }
+})
+const comma = v => String(Math.round(v * 100) / 100).replace('.', ',')
+const level = computed(() => {
+  void state.sessions
+  const lift = liftOf(name.value)
+  if (!lift || as.value) return null
+  const est = estimate(name.value, state.sessions)
+  if (!est) return null
+  const bw = weights.value.at(-1)?.kg
+  if (!bw) return { noBw: true, lvl: 0, name: '', stale: false, sexUnset: false, ratioText: '', nextText: '' }
+  const l = levelOf(lift, est.kg, bw, isFemale() ? 'f' : 'm')
+  if (!l) return null
+  return { ...l, stale: est.stale, sexUnset: !account.info?.sex, ratioText: comma(l.ratio) + '× masy ciała',
+    nextText: l.next ? 'Do poziomu „' + l.next.name + '”: +' + fmtW(Math.ceil(l.next.kg * 2) / 2) + ' ' + wu() + ' na 1 powtórzenie (' + comma(l.next.ratio) + '× masy ciała)' : 'Najwyższy poziom – gratulacje!' }
 })
 const best = computed(() => (as.value ? Math.min : Math.max)(...pts.value.map(p => p.w)))
 const last = computed(() => pts.value[pts.value.length - 1]?.w)
@@ -181,4 +212,12 @@ onBeforeUnmount(() => chart?.destroy())
 .best-set b { font-size: 24px; font-weight: 800; color: #d99a00; }
 .ion-palette-dark .best-set b { color: #ffc93c; }
 .best-set span { font-size: 12.5px; color: var(--app-muted); }
+.lvl-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.lvl-top b { font-size: 21px; font-weight: 800; color: var(--accent); min-width: 0; }
+.lvl-top span { font-size: 14px; font-weight: 600; color: var(--app-muted); white-space: nowrap; }
+.lvl-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 10px 0 8px; }
+.lvl-bar i { height: 7px; border-radius: 4px; background: var(--app-field); }
+.lvl-bar i.on { background: var(--accent); }
+.lvl-note { margin: 0; font-size: 14px; }
+.lvl-small { margin: 6px 0 2px; font-size: 12px; line-height: 1.35; color: var(--app-muted); }
 </style>

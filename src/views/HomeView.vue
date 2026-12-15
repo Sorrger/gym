@@ -43,6 +43,13 @@
           <small>Ukryj</small>
         </button>
 
+        <!-- no automatic copy and no backup file for a while: everything lives only on this phone (until accounts) -->
+        <div v-if="backupNag" class="skip-row back-row bk-nag" role="note">
+          <ion-icon :icon="saveOutline" aria-hidden="true" />
+          <span class="grow"><b>Zrób kopię danych</b><span>{{ backupNag }}</span> <span>Treningi są tylko w tym telefonie – plik z kopią uratuje je, gdy coś się stanie.</span></span>
+          <span class="bk-btns"><button class="bk-go press" @click="doBackup">Zapisz</button><button class="bk-later press" @click="laterBackup">Później</button></span>
+        </div>
+
         <!-- a missed training: skip it on purpose this week (weights and streak stay, the suggestion moves on) -->
         <button v-if="!active && !pauseNow && !back && sug.kind === 'missed' && bDay != null" class="skip-row press" @click="skipAsk">
           <span>Nie zrobisz {{ PLAN[bDay].name }} w tym tygodniu?</span><b>Pomiń</b>
@@ -154,7 +161,7 @@ import BodyMap from './BodyMap.vue'
 import { dayMuscles, dayFocus, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline, refreshOutline, calendarOutline } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, cloudOfflineOutline, trendingDown, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline, refreshOutline, calendarOutline, saveOutline } from 'ionicons/icons'
 import { ui } from '../store'
 import { isNative, isStandalone } from '../platform'
 import { PLAN, COLORS, groupsOf, entriesOf, visiblePlans } from '../plan'
@@ -339,6 +346,23 @@ const webkitSafari = () => { const u = navigator.userAgent; return /iPhone|iPad|
 const browserOnly = computed(() => !a2hsTold.value && !isNative() && !isStandalone() && webkitSafari())
 function hideA2hs() { a2hsTold.value = true; try { localStorage.setItem(A2HS, String(Date.now())) } catch {} }
 
+// backup reminder: shown when there is no working GitHub copy, at least 3 workouts, the last backup file is over
+// 30 days old (or none) and it wasn't put off in the last 7 days. Tapping "Zapisz" saves the same file as Ustawienia → Kopia.
+const BK_LATER = 'backupLater', BK_DAYS = 30
+const readLS = k => { try { return localStorage.getItem(k) } catch { return null } }
+const bkTick = ref(0)
+const backupNag = computed(() => {
+  void bkTick.value; void state.sessions
+  if (active.value || (cloud.token && cloud.lastSync)) return ''
+  if (Date.now() - (+readLS(BK_LATER) || 0) < 7 * 864e5) return ''
+  if (doneSessions().length < 3) return ''
+  const last = readLS('lastBackup'), days = last ? Math.floor((Date.now() - Date.parse(last + 'T12:00')) / 864e5) : null
+  if (days != null && days < BK_DAYS) return ''
+  return days == null ? 'Nie masz jeszcze kopii.' : 'Ostatnia kopia ' + cnt(days, 'dzień', 'dni', 'dni') + ' temu.'
+})
+async function doBackup() { const { exportAll } = await import('../dataTools'); await exportAll(); bkTick.value++ }
+function laterBackup() { try { localStorage.setItem(BK_LATER, String(Date.now())) } catch {} bkTick.value++ }
+
 function open(id) { router.push('/workout/' + id) }
 
 // tapping a plan opens its preview (exercises, last results) – the workout starts from there
@@ -464,6 +488,13 @@ const bSub = computed(() => {
 .back-row ion-icon { flex: none; font-size: 20px; margin-top: 1px; color: var(--accent); }
 .back-row b { display: block; color: var(--ion-text-color); }
 .a2hs ion-icon { color: #ff9500; }
+.bk-nag { align-items: center; }
+.bk-nag ion-icon { align-self: flex-start; }
+.bk-nag .grow { flex: 1; min-width: 0; }
+.bk-btns { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.bk-btns button { border: 0; border-radius: 10px; padding: 6px 12px; font: inherit; font-size: 13.5px; font-weight: 700; }
+.bk-go { background: var(--accent); color: var(--on-accent, #fff); }
+.bk-later { background: none; color: var(--app-muted); font-weight: 600 !important; padding: 2px 12px !important; }
 .a2hs small { flex: none; align-self: center; color: var(--accent); font-weight: 600; }
 .banner { margin: 6px 16px 14px; padding: 14px 16px 16px; border-radius: 22px; color: var(--ion-text-color);
   background: color-mix(in srgb, var(--c) 14%, var(--app-card)); }

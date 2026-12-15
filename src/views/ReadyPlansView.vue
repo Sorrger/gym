@@ -27,7 +27,7 @@ import { planData } from '../programs'
 import { custom, savePlan } from '../customPlan'
 import { PLAN, DEFAULT_PLAN } from '../plan'
 import { state } from '../store'
-import { account } from '../account'
+import { account, setPref, flushAccount } from '../account'
 import { ask } from '../dialog'
 import { useScrolled } from '../useScrolled'
 const { scrolled, onScroll } = useScrolled()
@@ -47,6 +47,11 @@ async function apply() {
     return
   }
   const d = planData(c.program, c.opts, used)
+  // the streak / week goal follows the new program (as at the first start): days a week said in the interview or the
+  // program's own, all its trainings = "cały plan" (0); saving reloads the app, so the setting goes to disk first
+  const per = c.days || c.program.per || 0
+  setPref('streakWeek', per && per !== c.program.plan.length ? per : 0)
+  await flushAccount()
   await savePlan({ ...(custom.data || {}), ...d, muscles: { ...(custom.data?.muscles || {}), ...d.muscles } }, '#/plans')
 }
 </script>

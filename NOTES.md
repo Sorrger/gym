@@ -853,3 +853,26 @@ Fixed (logic tests `tests/logic/t12.mjs`, e2e start.mjs + nav.mjs):
   workflow) + revoke the token. Dependabot minor/patch PR of Dec 14 fails photos.mjs ("Kopia z hasłem" row not found)
   – check before merging. Known local-only e2e fails on Windows Edge: data (CSV download), reports (share text),
   rescue (copy saved) – download/share handling, they pass in CI.
+
+## Backup reminder, strength level, Postępy fixes, program volume (Dec 15 2026, user: "1-2 dodaj, zrób te poprawki też")
+- **Backup reminder on Start** (HomeView `backupNag`, `.bk-nag`): no working GitHub copy (`cloud.token && cloud.lastSync`),
+  ≥ 3 workouts, last backup file (`localStorage.lastBackup`, set by dataTools `exportAll`/`exportLocked` and Kopia)
+  missing or > 30 days, not put off in the last 7 days (`localStorage.backupLater`). "Zapisz" = exportAll, "Później" = 7 days.
+  e2e lib hides it unless `newContext({ backup: true })`; check in start.mjs.
+- **Strength level** (`src/strengthLevel.js`, ExerciseView `.lvl-card`): classic barbell back squat / flat bench /
+  deadlift from the floor / standing or seated barbell press only (`liftOf` via catalog `byName`); estimated max =
+  maxtest `estimate()` (last 8 weeks, sets ≤ 10 reps with RIR, tests) ÷ last body weight → 5 levels
+  (Początkujący … Elita), thresholds rounded from common strength standards, separate for women (`isFemale`; unset =
+  men + a note). No body weight → "Zapisz wagę ciała…". Logic t12, e2e badges.mjs.
+- **Estimated 1RM on the exercise page:** Epley only from sets ≤ 10 reps (maxtest `e1Of`, counts RIR); 11–15 reps only
+  when nothing heavier, shown as "ok. …" + "mniej pewne"; > 15 never.
+- **Postępy fixes** (open since the Dec 9 review): weekly average follows the period (`stats.weekAvg(days)`, finished
+  weeks from the first workout); record count in the hero = the Rekordy list (`prBoard` sum, also exercises no longer
+  in the plan – was `prEvents` over plan exercises only); week goal of the bars = the streak goal (`stats.weekGoal()` =
+  `prefs.streakWeek` || all trainings) instead of the number of trainings. Ready programs applied from Plany now set
+  `streakWeek` like the first start (interview days or the program's `per`; ProgramPicker emits `days`).
+- **Ready programs volume:** FBW B + incline DB press 2 sets (chest ~5 → ~8 sets/week), 5×5 A + leg curl 2 sets
+  (hamstrings only had 1 deadlift set), PHUL "Dół – siła" + leg raises (abs once → twice a week). Owner's plan untouched.
+- ChoiceRows.vue `opts` typed with PropType (newer vue-tsc from the Dependabot group read it as unknown[]).
+- crawl.mjs (not in the CI list) times out on `/weight .goal button` – also before these changes; left as is.
+

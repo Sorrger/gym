@@ -10,7 +10,8 @@
 <script setup>
 import { IonIcon } from '@ionic/vue'
 import { checkmark } from 'ionicons/icons'
-defineProps({ opts: { type: Array, required: true }, modelValue: String, cls: String })
+// typed list: newer vue-tsc reads a plain Array prop as unknown[] (o.v / o.t / o.s errors)
+defineProps({ opts: { type: /** @type {import('vue').PropType<{ v: any, t: string, s?: string }[]>} */ (Array), required: true }, modelValue: String, cls: String })
 const emit = defineEmits(['pick'])
 </script>
 

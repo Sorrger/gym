@@ -33,11 +33,11 @@
     <h3 class="section-title">Regularność</h3>
     <div class="card weeks">
       <div class="w-head">
-        <div><b class="num">{{ wk[wk.length - 1].n }}</b><span> z {{ nPlans }} w tym tygodniu</span></div>
+        <div><b class="num">{{ wk[wk.length - 1].n }}</b><span> z {{ goal }} w tym tygodniu</span></div>
         <span class="w-avg num">średnio {{ wkAvg }} na tydzień</span>
       </div>
       <div class="w-bars" aria-hidden="true">
-        <div v-for="w in wk" :key="w.from" class="w-col" :class="{ now: w.now, full: w.n >= nPlans }">
+        <div v-for="w in wk" :key="w.from" class="w-col" :class="{ now: w.now, full: w.n >= goal }">
           <span class="w-n num">{{ w.n || '' }}</span>
           <i :style="{ height: Math.max(4, w.n / wkMax * 100) + '%' }"></i>
           <small class="num">{{ w.label }}</small>
@@ -76,14 +76,15 @@ import Ico from '../Ico.vue'
 import { LOC } from '../../i18n'
 import { PLAN, COLORS, fmtVal } from '../../plan'
 import { state } from '../../store'
-import { overview, recentPRs, weekly, strengthTrend, strengthGain, fmtTon } from '../../stats'
-import { usePlans, signed } from './plans'
+import { overview, recentPRs, weekly, weekAvg, weekGoal, strengthTrend, strengthGain, fmtTon } from '../../stats'
+import { prefs } from '../../prefs'
+import { signed } from './plans'
 import { report, defaultMonth } from '../../report'
 
 const props = defineProps({ period: Number }) // days, or null = all time
 const router = useIonRouter()
-const plans = usePlans()
-const nPlans = computed(() => plans.value.length)
+// the same week goal as the streak (Start), not simply the number of trainings in the plan
+const goal = computed(() => { void prefs.streakWeek; void state.sessions; return weekGoal() })
 const avgGain = computed(() => { void state.sessions; return strengthGain() })
 const ov = computed(() => { void state.sessions; return overview(props.period) })
 const prs = computed(() => { void state.sessions; return recentPRs(5, props.period) })
@@ -97,12 +98,9 @@ const reps = computed(() => {
 })
 const prDate = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'short' })
 const wk = computed(() => { void state.sessions; return weekly(8) })
-const wkMax = computed(() => Math.max(nPlans.value, ...wk.value.map(w => w.n)))
-// average of the finished weeks since the first one with a workout
-const wkAvg = computed(() => {
-  const a0 = wk.value.slice(0, -1), f = a0.findIndex(x => x.n > 0), past = f < 0 ? [] : a0.slice(f)
-  return past.length ? String(Math.round(past.reduce((a, w) => a + w.n, 0) / past.length * 10) / 10).replace('.', ',') : '–'
-})
+const wkMax = computed(() => Math.max(goal.value, ...wk.value.map(w => w.n)))
+// average of the finished weeks of the chosen period (bars always show the last 8)
+const wkAvg = computed(() => { void state.sessions; const v = weekAvg(props.period); return v == null ? '–' : String(Math.round(v * 10) / 10).replace('.', ',') })
 const trend = computed(() => {
   void state.sessions
   const v = strengthTrend(16)

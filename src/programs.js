@@ -20,12 +20,14 @@ const FACE_PULL = E('face-pull', { eq: 'cb' }, '3 × 12-15'), FLY = E('fly', { e
 
 const set = (e, t) => ({ ...e, t })
 /** level: 1 beginner … 3 advanced; goal: muscle | strength | fit */
+// Weekly sets per muscle checked Dec 15 2026 (NOTES "Ready programs volume"): FBW B got incline presses (chest was
+// ~5 sets/week), 5×5 A a leg curl (hamstrings had only the single deadlift set), PHUL strength-lower day abs.
 export const PROGRAMS = [
   { id: 'fbw', name: 'FBW – całe ciało', days: [2, 3], per: 3, level: 1, goal: ['fit', 'muscle'],
     d: 'Dwa treningi A i B na zmianę, 2–3 razy w tygodniu. Każda partia 2–3 razy w tygodniu – najlepszy start.',
     plan: [
       { name: 'Całe ciało A', ex: [SQUAT, BENCH, ROW, LATERAL, CURL, CRUNCH] },
-      { name: 'Całe ciało B', ex: [RDL, OHP, PULLDOWN, E('lunge', { eq: 'db' }, '2 × 10-12'), PUSHDOWN, LEG_RAISE] }] },
+      { name: 'Całe ciało B', ex: [RDL, OHP, PULLDOWN, set(INCLINE_DB, '2 × 8-10'), E('lunge', { eq: 'db' }, '2 × 10-12'), PUSHDOWN, LEG_RAISE] }] },
   { id: 'ul', name: 'Góra / Dół', days: [4], per: 4, level: 2, goal: ['muscle', 'fit'],
     d: 'Dwa treningi góry i dwa dołu. Każda partia 2 razy w tygodniu – najlepszy podział na 4 dni.',
     plan: [
@@ -37,7 +39,7 @@ export const PROGRAMS = [
     d: 'Góra/Dół z dniami siły (ciężko, 3–5 powtórzeń) i dniami masy (8–12). Dla tych, którym zależy na sile i sylwetce.',
     plan: [
       { name: 'Góra – siła', ex: [set(BENCH, '4 × 3-5'), set(ROW, '4 × 3-5'), set(OHP, '3 × 5-8'), set(PULLDOWN, '3 × 6-10'), CURL, PUSHDOWN] },
-      { name: 'Dół – siła', ex: [set(SQUAT, '4 × 3-5'), E('deadlift', { eq: 'bb' }, '3 × 3-5'), set(LEG_PRESS, '3 × 8-10'), LEG_CURL, CALF] },
+      { name: 'Dół – siła', ex: [set(SQUAT, '4 × 3-5'), E('deadlift', { eq: 'bb' }, '3 × 3-5'), set(LEG_PRESS, '3 × 8-10'), LEG_CURL, CALF, LEG_RAISE] },
       { name: 'Góra – masa', ex: [INCLINE_DB, FLY, CABLE_ROW, E('db-row', { eq: 'db' }, '3 × 10-12'), LATERAL, E('curl', { eq: 'db', pos: 'incline' }, '3 × 10-12'), OH_EXT] },
       { name: 'Dół – masa', ex: [E('squat', { eq: 'bb', stance: 'narrow' }, '3 × 8-12'), E('lunge', { eq: 'db' }, '3 × 10-12'), LEG_EXT, LEG_CURL, E('calf-raise', { eq: 'mc', pos: 'seat' }, '3 × 12-15'), CRUNCH] }] },
   { id: 'ulppl', name: 'Góra / Dół + Push / Pull / Nogi', days: [5], per: 5, level: 2, goal: ['muscle', 'fit'],
@@ -57,7 +59,7 @@ export const PROGRAMS = [
   { id: '5x5', name: 'Siła 5×5', days: [3], per: 3, level: 1, goal: ['strength'],
     d: 'Dwa treningi A i B na zmianę, 3 razy w tygodniu. Mało ćwiczeń, ciężkie serie po 5 – ciężar rośnie co trening.',
     plan: [
-      { name: 'Siła A', ex: [set(SQUAT, '5 × 5'), set(BENCH, '5 × 5'), set(ROW, '5 × 5')] },
+      { name: 'Siła A', ex: [set(SQUAT, '5 × 5'), set(BENCH, '5 × 5'), set(ROW, '5 × 5'), set(LEG_CURL, '2 × 10-12')] },
       { name: 'Siła B', ex: [set(SQUAT, '5 × 5'), set(OHP, '5 × 5'), E('deadlift', { eq: 'bb' }, '1 × 5'), set(PULLDOWN, '2 × 8-10')] }] }
 ]
 /** the app's basic plan (the owner's), listed next to the ready ones */

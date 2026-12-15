@@ -142,4 +142,51 @@ ok(JSON.stringify(recRule.bestRecord([{ w: 60, r: 9, d: true }], recRule.prevSet
   ok(g.how === 'goal' && g.base === 95, 'protein: a lower goal weight on a cut still wins', g)
 }
 
+// --- strength level (Dec 15 2026): only the classic barbell lifts, ratio of the estimated max to body weight
+{
+  const { strengthM: L, catalog: C } = await import('./b.mjs')
+  const nm = (id, sel) => C.compose(C.byId[id], sel).name
+  ok(L.liftOf('Wyciskanie sztangi na ławce płaskiej') === 'bench' && L.liftOf(nm('squat', { eq: 'bb' })) === 'squat' && L.liftOf(nm('deadlift', { eq: 'bb' })) === 'deadlift' &&
+    L.liftOf('Wyciskanie sztangi siedząc z oparciem') === 'ohp', 'level: bench, back squat, deadlift and the barbell press count')
+  ok(!L.liftOf('Przysiad Zerchera') && !L.liftOf('Martwy ciąg rumuński') && !L.liftOf(nm('deadlift', { eq: 'bb', v: 'rack' })) && !L.liftOf(nm('bench-press', { eq: 'db' })) && !L.liftOf(nm('bench-press', { eq: 'bb', angle: 'incline' })),
+    'level: Zercher, RDL, rack pull, dumbbells and incline don\'t (other standards)')
+  const a = L.levelOf('bench', 101.3, 80), b = L.levelOf('bench', 120, 80), e = L.levelOf('squat', 250, 100), f = L.levelOf('bench', 101.3, 80, 'f')
+  ok(a.name === 'Średniozaawansowany' && a.next.name === 'Zaawansowany' && Math.abs(a.next.kg - 18.7) < 0.1, 'level: 80 kg man, 101 kg bench → intermediate, 19 kg to advanced', a)
+  ok(b.lvl === 3 && e.lvl === 4 && !e.next && f.lvl === 4, 'level: exactly on a threshold counts; the top level has no next; women\'s standards lower', { b, e, f })
+  ok(L.levelOf('bench', 100, 0) === null && L.levelOf('curl', 50, 80) === null, 'level: no body weight / other exercise → nothing')
+}
+
+// --- Postępy: week goal, the period's weekly average, records = the Rekordy list (also exercises no longer in the plan)
+{
+  const { stats, prefsM } = await import('./b.mjs')
+  stats.enableStatsCache(false)
+  const S = store.state.sessions, saved = { ...S }, keepWeek = prefsM.prefs.streakWeek
+  for (const k of Object.keys(S)) delete S[k]
+  const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7), 18)
+  const add = (dt, w) => { const id = 'wk' + Object.keys(S).length; S[id] = { id, date: store.iso(dt), day: 0, ex: { 'Stare ćwiczenie': [{ w, r: 8, d: true }] }, started: dt.getTime(), finished: true, updated: dt.getTime() + 3e6 } }
+  for (let k = 1; k <= 10; k++) for (const off of [0, 2]) add(new Date(mon.getTime() - k * 7 * 864e5 + off * 864e5), 20 + (10 - k) * 2.5 + off)
+  for (let j = 0; j < 4; j++) add(new Date(mon.getTime() - 8 * 7 * 864e5 + 4 * 864e5), 10)
+  ok(stats.weekAvg(28) === 2 && Math.abs(stats.weekAvg(null) - 2.4) < 1e-9 && Math.abs(stats.weekAvg(91) - 2.4) < 1e-9, 'Postępy: weekly average follows the period (4 weeks = 2, all = 2,4; 3 months start at the first workout)', [stats.weekAvg(28), stats.weekAvg(91), stats.weekAvg(null)])
+  const board = stats.prBoard(null).reduce((x, r) => x + r.n, 0)
+  ok(board >= 19 && stats.overview(null).prs === board, 'Postępy: record count = the Rekordy list, exercises no longer in the plan included', [stats.overview(null).prs, board])
+  prefsM.prefs.streakWeek = 3
+  const g3 = stats.weekGoal()
+  prefsM.prefs.streakWeek = 0
+  ok(g3 === 3 && stats.weekGoal() === plan.visiblePlans().length, 'Postępy: week goal = the streak setting, 0 = every training of the plan', [g3, stats.weekGoal()])
+  prefsM.prefs.streakWeek = keepWeek
+  for (const k of Object.keys(S)) delete S[k]
+  Object.assign(S, saved)
+  stats.enableStatsCache(true)
+}
+
+// --- ready programs: muscles that had too few weekly sets got an exercise (FBW chest, 5×5 hamstrings, PHUL abs)
+{
+  const { programsM: P, catalog: C } = await import('./b.mjs')
+  const prog = id => P.PROGRAMS.find(x => x.id === id)
+  const hits = (id, day, m) => prog(id).plan.find(d => d.name === day).ex.some(e => C.compose(C.byId[e.id], e.sel).main.includes(m))
+  ok(hits('fbw', 'Całe ciało A', 'chest') && hits('fbw', 'Całe ciało B', 'chest'), 'programs: FBW trains chest on both days')
+  ok(hits('5x5', 'Siła A', 'hamstrings'), 'programs: 5×5 A has hamstrings work (not only the single deadlift set)')
+  ok(hits('phul', 'Dół – siła', 'abs') && hits('phul', 'Dół – masa', 'abs'), 'programs: PHUL trains abs twice a week')
+}
+
 globalThis.T12 = { n, fails }

@@ -35,4 +35,16 @@ expect(!errs.filter(e => !/ionPageElement/.test(e)).length, 'no page errors', er
   await q.locator('.a2hs').click(); await q.waitForTimeout(300); await q.reload(); await q.waitForTimeout(1500)
   expect(!(await q.locator('.a2hs:visible').count()), 'the hint hides on tap (and stays hidden)')
   await c3.close() }
+// no backup file and no GitHub copy after a few workouts: Start asks for a backup; "Później" puts it off
+{ const { seed, load } = await import('./seed.mjs')
+  const c4 = await b.newContext({ ...devices['iPhone 15'], backup: true }); const q = await c4.newPage()
+  await load(q, seed()); await q.waitForTimeout(1200)
+  const nag = await q.locator('.bk-nag:visible').innerText().catch(() => '')
+  expect(/Zrób kopię danych/.test(nag) && /Nie masz jeszcze kopii/.test(nag), 'no backup yet: Start asks for one', nag)
+  await q.locator('.bk-nag .bk-later').click(); await q.waitForTimeout(300)
+  expect(!(await q.locator('.bk-nag:visible').count()), '"Później" hides the backup reminder')
+  await q.evaluate(() => { localStorage.removeItem('backupLater'); localStorage.setItem('lastBackup', new Date().toISOString().slice(0, 10)) })
+  await q.reload(); await q.waitForTimeout(1500)
+  expect(!(await q.locator('.bk-nag:visible').count()), 'a fresh backup file: no reminder')
+  await c4.close() }
 await b.close()

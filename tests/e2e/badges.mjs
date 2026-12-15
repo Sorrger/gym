@@ -28,6 +28,12 @@ expect(await p.locator('.l-workouts .tier').count() === 7, 'tap a ladder → all
 await p.locator('.back:visible').click(); await p.waitForTimeout(900) // a hash jump right after an in-app push makes Ionic go back
 await p.goto('http://localhost:4173/#/exercise/0/0'); await p.reload(); await p.waitForTimeout(1500)
 expect(await p.locator('.best-set:visible').count() === 1 && /kg/.test(await p.locator('.best-set').innerText()), 'exercise page: best set')
+// strength level (flat barbell bench, 80 kg × 8 ≈ 101 kg max): asks for body weight, then 1,26× at 80 kg = Średniozaawansowany
+expect(/Zapisz wagę ciała/.test(await p.locator('.lvl-card:visible').innerText().catch(() => '')), 'exercise page: strength level asks for body weight first')
+await p.evaluate(d => new Promise(res => { const r = indexedDB.open('keyval-store'); r.onsuccess = () => { const tx = r.result.transaction('keyval', 'readwrite'); tx.objectStore('keyval').put({ [d]: { kg: 80, t: Date.now() } }, 'weights'); tx.oncomplete = res } }), new Date().toISOString().slice(0, 10))
+await p.reload(); await p.waitForTimeout(1500)
+{ const lv = await p.locator('.lvl-card:visible').innerText().catch(() => '')
+  expect(/Średniozaawansowany/.test(lv) && /1,2\d× masy ciała/.test(lv) && /Do poziomu „Zaawansowany”: \+19 kg/.test(lv), 'exercise page: strength level from the max and body weight', lv) }
 // English
 await p.evaluate(() => localStorage.setItem('lang', 'en'))
 await p.goto('http://localhost:4173/#/tabs/profile/badges'); await p.reload(); await p.waitForTimeout(1800)
