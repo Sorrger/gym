@@ -1,1 +1,0 @@
-import{Wn as e,la as t,oa as n}from"./index-BaiyWL8z.js";async function r(){e.loadError=!0,await n().catch(()=>{}),await t();try{localStorage.clear()}catch{}try{sessionStorage.clear()}catch{}}export{r as wipeAll};

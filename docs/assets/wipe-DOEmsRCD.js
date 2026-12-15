@@ -1,0 +1,1 @@
+import{fa as e,la as t,qn as n}from"./index-BfSiEpWp.js";async function r(){n.loadError=!0,await t().catch(()=>{}),await e();try{localStorage.clear()}catch{}try{sessionStorage.clear()}catch{}}export{r as wipeAll};
