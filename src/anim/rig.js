@@ -43,7 +43,8 @@ export function joints(p, view) {
   const H = { x: p.hx, y: p.hy }, t = p.t
   const d = { x: Math.cos(t * R), y: Math.sin(t * R) }, L = { x: d.y, y: -d.x }, Rt = { x: -d.y, y: d.x } // L = back (side view), Rt = right (front view)
   const S = at(H, t, FIG.torso + (p.sg || 0))
-  const C = at(S, t + (p.hd || 0), FIG.neck + FIG.head)
+  // a shrug lifts the shoulders, not the head: the neck gets shorter by most of the lift
+  const C = at(S, t + (p.hd || 0), FIG.neck + FIG.head - (p.sg || 0) * 0.8)
   const HOLD = { back: add(add(S, L, 13), d, -6), rack: add(add(S, L, -13), d, -3), chest: add(add(H, d, 58), L, -25), up: add(add(S, d, FIG.upperArm + FIG.foreArm - 6), L, -6),
     head: add(C, L, 8), hip: add(add(H, L, -15), d, 4) }
   const P = p.hold ? { x: HOLD[p.hold].x + (p.hox || 0), y: HOLD[p.hold].y + (p.hoy || 0) } : p.hp || null

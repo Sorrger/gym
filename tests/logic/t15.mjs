@@ -2,7 +2,7 @@
 // too"). Static checks over src so the same inconsistencies can't creep back: one type scale, one segmented control,
 // corners that follow the radius setting and the skins, every card under the skins, text on the accent readable in
 // every theme, the avatar in the theme colour. Details: NOTES.md "Design consistency".
-const { accountM, lockM } = await import('./b.mjs')
+const { accountM, lockM, scenes, rig, catalog } = await import('./b.mjs')
 const { readFileSync, readdirSync, statSync } = await import('node:fs')
 let n = 0, fails = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : '') } else console.log('ok  ', m) }
@@ -37,4 +37,14 @@ const ph = files.find(x => x.f === 'views/PhotosView.vue')?.t || ''
 ok(ph.includes('onIonViewWillLeave(() => { view.value = null; relock() })') && ph.includes('@click="slotTap(p.id)"'), 'photos: relock on leave; a photo in a day opens full screen ("Zmień" replaces it)')
 const pv = files.find(x => x.f === 'views/ProfileView.vue')?.t || ''
 ok(pv.includes('FOCUS.find(f => f.v === focusNow())'), 'one goal: Profil shows the same resolved goal as Postępy and Trening')
+// exercise round (Dec 16 2026, owner: "check every exercise – description, muscles, animation, a better view"):
+// shrugs and the reverse pec deck are drawn from the front / behind (from the side the move was invisible); a shrug
+// lifts the shoulders while the head stays; cues name the move the default option shows
+{ const sc = (id, s = {}) => { const b = catalog.byId[id], sel = catalog.fullSel(b, s); return scenes.sceneFor(id, sel, catalog.compose(b, sel)) }
+  ok(sc('shrug').view === 'f' && sc('shrug', { eq: 'db' }).view === 'f' && sc('reverse-fly').view === 'f', 'exercises: shrugs and the reverse pec deck are seen from the front')
+  const f = sc('shrug').frames, J0 = rig.joints(rig.poseAt(f, 0), 'f'), J1 = rig.joints(rig.poseAt(f, 1), 'f')
+  ok(J0.S.y - J1.S.y > 6 && Math.abs(J0.C.y - J1.C.y) < 3, 'exercises: a shrug lifts the shoulders, the head stays', { S: J0.S.y - J1.S.y, C: J0.C.y - J1.C.y })
+  const how = (id, s) => catalog.howOf(catalog.byId[id], catalog.fullSel(catalog.byId[id], s))[0]
+  ok(!/ławce rzymskiej/.test(how('oblique-crunch', {})) && /rzymskiej/.test(how('oblique-crunch', { pos: 'roman' })) && /45°/.test(how('oblique-crunch', { pos: 'deg45' })), 'exercises: the oblique crunch cue fits the chosen position')
+  ok(!/z góry/.test(how('step-up', {})), 'exercises: the step-up cue is plain (no "pchaj piętą z góry")') }
 globalThis.T15 = { n, fails }

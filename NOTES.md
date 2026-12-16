@@ -1047,3 +1047,11 @@ easy days, off-app marks, a forgotten-open workout, an open workout today, an ex
   ankles, calf shape, hands with a thumb side and feet; the arms hang a little away from the body (`spread`: points
   further than 18.5 from the middle – 22 below y 100 – move out by (y − 48) × 0.09, up to the hands), for both bodies;
   thinner gaps (GAP 0.65); serratus teeth removed (stripes at small sizes).
+- **Exercise round (Dec 16 2026, owner: "check every exercise – description, right muscles, animation, a better
+  view, bugs"):** went through all 126 bases / 242 sheet cells, every `how`/`hw` cue and the muscle lists. Muscles
+  held up (no change). Draw check: every combination incl. grip/width/stance × male/female × 5 moments = 11 930 draws,
+  no NaN/errors. Changes: **shrugs** now front view (side view hid the lift) and `sg` in rig.js shortens the neck so
+  the head stays while the shoulders rise; **reverse pec deck** seen from behind (the butterfly path backwards) instead
+  of the side projection (audit and joints.mjs each one flag fewer); cues: step-up ("cała stopa na skrzyni…", the old
+  "pchaj piętą z góry" was unclear), oblique crunch default = lying twist, Roman chair / 45° bench got their own `hw`.
+  Logic test t15 guards it. Left as before: lateral raise lying/incline approximations, Olympic paths, TGU.

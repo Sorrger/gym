@@ -225,14 +225,21 @@ const LIB = {
     return { frames: [mk(185), mk(201)], props: [{ k: 'post', x: bar.x - 20, y2: bar.y }, { k: 'pad', x1: bar.x - 20, y1: bar.y, x2: bar.x + 10, y2: bar.y, w: 6 }], lab: PULL }
   },
   'straight-arm': sel => { const b = st({ t: -72, hx: -20 }); return { frames: [{ ...b, a1: -40, a2: -38 }, { ...b, a1: 92, a2: 92 }], props: [tower(150, -320)], gear: [{ k: 'cable', from: { x: 150, y: -312 } }], lab: ['Ściągnij', 'Wróć'] } },
-  shrug: sel => ({ frames: [st({ sg: 0, a1: 90, a2: 90 }), st({ sg: 16, a1: 90, a2: 90 })], gear: sel.eq === 'mc' ? [{ k: 'lever', pivot: { x: -64, y: -70 } }, { k: 'handle' }] : sel.eq === 'cb' ? [{ k: 'cable', from: { x: 48, y: -12 } }, { k: 'handle' }] : held(sel.eq), props: sel.eq === 'cb' ? [tower(54, -50, -12)] : [], lab: UP }),
+  shrug: sel => {
+    if (sel.eq === 'mc' || sel.eq === 'cb') return { frames: [st({ sg: 0, a1: 90, a2: 90 }), st({ sg: 10, a1: 90, a2: 90 })], gear: sel.eq === 'mc' ? [{ k: 'lever', pivot: { x: -64, y: -70 } }, { k: 'handle' }] : [{ k: 'cable', from: { x: 48, y: -12 } }, { k: 'handle' }], props: sel.eq === 'cb' ? [tower(54, -50, -12)] : [], lab: UP }
+    // seen from the front (the lift is invisible from the side): straight arms hang just outside the thighs, the
+    // shoulders rise to the ears while the head stays
+    const b = st({ a1: 83, a2: 87 })
+    return { view: 'f', frames: [{ ...b, sg: 0 }, { ...b, sg: 10 }], gear: ['bb', 'sm', 'ez'].includes(sel.eq) ? [{ k: 'fbar' }] : [{ k: 'db', both: true }], lab: UP }
+  },
   'face-pull': sel => { const b = sel.pos === 'seat' ? seat({}) : sel.pos === 'kneel' ? { hx: 0, hy: -76, t: -90, l1: 90, l2: 180, fo: 180 } : st({ t: -86, fx: 24, gx: -30, gy: -7 }); return { frames: [{ ...hand(b, 86, -8), eo: 1 }, { ...hand(b, 26, -24), ab: -1, eo: 1, af: 0.45 }], props: [tower(190, -300, shoulderOf(b).y - 10), ...(sel.pos === 'seat' ? [SEAT_PROP] : [])], gear: [{ k: sel.eq === 'bd' ? 'band' : 'cable', from: { x: 190, y: shoulderOf(b).y - 10 } }], lab: PULL } },
   'reverse-fly': sel => {
-    if (sel.eq === 'mc') { // side view, chest on the pad: handles start in front and swing out and back behind the shoulders
-      const b = seat({ t: -88 }), S = shoulderOf(b), R = Math.PI / 180
-      const arm = (a, k) => ({ ...b, a1: a, a2: a, af: k, ff: k })
-      const frames = [0, 30, 55, 75].map(d => arm(-4, Math.cos(d * R))).concat([arm(-4, 0.06), arm(184, 0.06), arm(184, 0.24)])
-      return { frames, props: [SEAT_PROP, { k: 'pad', x1: S.x + 27, y1: S.y + 2, x2: S.x + 27, y2: S.y + 62, w: 17 }, { k: 'post', x: S.x + 27, y2: S.y + 62 }], gear: [{ k: 'lever', pivot: { x: S.x + 2, y: S.y - 84 }, flex: true }, { k: 'handle' }], lab: ['Rozłóż ręce', 'Wróć'] }
+    if (sel.eq === 'mc') { // seen from behind, chest on the pad: hands start together in front and open out to the sides
+      // (the side view hid the move) – the butterfly's path run backwards, an arm swinging away gets shorter (af)
+      const b = { hx: 0, hy: -92, t: -90, l1: 90, l2: 90, tf: 0.25 }
+      const arm = (a, k, bend) => ({ ...b, a1: a, a2: a + bend, af: k, ff: k })
+      const frames = [arm(178, 0.2, -6), arm(178, 0.04, -6), arm(2, 0.04, 6)].concat([84, 70, 50, 25, 0].map(d => arm(2, Math.cos(d * Math.PI / 180), 6)))
+      return { view: 'f', frames, props: [{ k: 'pad', x1: 0, y1: -100, x2: 0, y2: -250, w: 40 }, { k: 'pad', x1: -34, y1: -84, x2: 34, y2: -84, w: 14 }, { k: 'post', x: 0, y2: -78 }], gear: [{ k: 'deck', y: -262 }, { k: 'handle', both: true }], lab: ['Rozłóż ręce', 'Wróć'] }
     }
     if (sel.pos === 'chest') { const b = seat({ t: -84 }); return { frames: [{ ...b, a1: 4, a2: 4, af: 1, ff: 1 }, { ...b, a1: 24, a2: 24, af: 0.3, ff: 0.3 }], props: [SEAT_PROP, { k: 'pad', x1: 30, y1: -110, x2: 30, y2: -170, w: 12 }], gear: [{ k: 'handle' }], lab: ['Rozłóż ręce', 'Wróć'] } }
     const b = st({ hx: -34, hy: -124, t: -18 })
