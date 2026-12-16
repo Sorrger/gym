@@ -8,7 +8,7 @@
 const P = (pts, f, tx = (x, y) => x) => pts.map(([c, ...n]) => c + n.map((v, i) => (i % 2 === 0 ? +tx(f ? 100 - v : v, n[i + 1]).toFixed(2) : v)).join(' ')).join('') + 'Z'
 // silhouette, left half from the top of the head to the crotch; the right half is mirrored back up
 /** @type {any[]} */
-const SIL_L = [['M', 50, 3], ['Q', 41, 3, 41.5, 14], ['Q', 42, 22, 45, 25], ['L', 45, 29], ['Q', 40, 31, 33, 33], ['Q', 24, 35, 22.5, 44], ['Q', 21, 52, 21.5, 60], ['Q', 20, 68, 20.5, 74], ['Q', 16, 86, 16, 100], ['Q', 15.5, 106, 16.5, 110], ['Q', 15, 117, 18.5, 119.5], ['Q', 22.5, 119, 22.5, 112], ['Q', 23, 108, 24, 105], ['Q', 28, 94, 29, 83], ['Q', 30, 75, 30.5, 70], ['Q', 32, 62, 33, 58], ['Q', 34, 72, 35, 84], ['Q', 33, 94, 33.5, 104], ['Q', 30.5, 120, 31.5, 138], ['Q', 33, 150, 35.5, 158], ['Q', 34, 170, 36, 184], ['Q', 37, 196, 37.5, 201], ['Q', 33, 205, 36, 208], ['L', 46, 208], ['Q', 47, 203, 45.5, 199], ['Q', 46.5, 186, 46.5, 175], ['Q', 47, 166, 46, 158], ['Q', 48, 140, 48.5, 124], ['L', 50, 112]]
+const SIL_L = [['M', 50, 3], ['Q', 41.2, 3, 41.5, 13.5], ['Q', 40, 14, 40.4, 17], ['Q', 41, 19.6, 42.2, 19.4], ['Q', 43, 23, 44.8, 25], ['L', 45, 29.4], ['Q', 40, 31, 33.4, 33], ['Q', 24, 34.6, 22.4, 44], ['Q', 21.2, 51, 21.8, 58], ['Q', 20.6, 66, 21, 73.4], ['Q', 17.6, 82, 17, 92], ['Q', 16.6, 100, 17.4, 105.6], ['Q', 14.6, 110, 16, 116.4], ['Q', 18.6, 121.6, 21.6, 118.6], ['Q', 23.4, 115, 23.2, 110], ['Q', 23.4, 107, 24, 105], ['Q', 28, 94, 29, 83], ['Q', 30, 75, 30.5, 70], ['Q', 32, 62, 33, 58], ['Q', 34, 72, 35, 84], ['Q', 33, 94, 33.5, 104], ['Q', 30.2, 118, 31.4, 134], ['Q', 32.8, 148, 35.4, 157], ['Q', 33.2, 166, 34.4, 178], ['Q', 36, 190, 37.6, 199], ['Q', 33.6, 202.6, 34.6, 206.6], ['Q', 35.6, 208.6, 39, 208.4], ['L', 45.4, 208.2], ['Q', 46.6, 204, 45.6, 199], ['Q', 46.9, 188, 46.8, 175], ['Q', 46.9, 164, 46.2, 157], ['Q', 48, 140, 48.5, 124], ['L', 50, 112]]
 function silhouette(tx) {
   const L = SIL_L, xy = (x, y) => +tx(x, y).toFixed(2) + ' ' + y
   let d = 'M' + xy(L[0][1], L[0][2])
@@ -60,7 +60,6 @@ const DETAIL_FRONT = [
   [['M', 31.2, 35.4], ['Q', 28, 41, 26.6, 49.5]], // shoulder: front / side head
   [['M', 27.2, 56.5], ['Q', 26.2, 63.5, 26.6, 71]], // biceps: two heads
   [['M', 24.8, 78], ['Q', 22, 88, 20, 100]], // forearm: brachioradialis / flexors
-  [['M', 35, 60.6], ['L', 38.2, 62.6]], [['M', 34.8, 64.8], ['L', 38.2, 66.8]], [['M', 35, 69], ['L', 38.4, 71]], // serratus teeth
   [['M', 38, 140], ['Q', 40.8, 146, 43.4, 147.6]] // knee: teardrop of the inner quad
 ]
 const DETAIL_BACK = [
@@ -81,7 +80,11 @@ export function femK(y) {
   for (let i = 1; i < FEM_K.length; i++) if (y <= FEM_K[i][0]) { const [y0, k0] = FEM_K[i - 1], [y1, k1] = FEM_K[i]; return k0 + (k1 - k0) * (y - y0) / (y1 - y0) }
   return FEM_K.at(-1)[1]
 }
-export const femX = (x, y) => 50 + (x - 50) * femK(y)
+// a relaxed standing pose: the arms hang a little away from the body (a mannequin keeps them glued to the sides). Arm
+// points are told from the torso / legs by how far they are from the middle line (hands end at y 122)
+const ARM_D = y => (y > 100 ? 22 : 18.5)
+const spread = (x, y) => (y > 48 && y < 122 && Math.abs(x - 50) > ARM_D(y) ? Math.sign(x - 50) * (y - 48) * 0.09 : 0)
+export const femX = (x, y) => 50 + (x - 50) * femK(y) + spread(x, y)
 // male: an athletic V – broader shoulders and upper back, narrower waist. Between the armpit and the hand the arms
 // keep their own width and only move with the side of the torso (scaling them too would push the forearms into the waist)
 const MALE_K = [[0, 1], [30, 1], [36, 1.06], [52, 1.05], [66, 0.99], [82, 0.93], [96, 0.96], [108, 1], [210, 1]]
@@ -89,8 +92,8 @@ const kAt = (K, y) => { for (let i = 1; i < K.length; i++) if (y <= K[i][0]) { c
 const TORSO = 16 // half-width of the torso where the arms hang beside it (y 48–108)
 export function maleX(x, y) {
   const k = kAt(MALE_K, y), d = x - 50, a = Math.abs(d)
-  if (y < 48 || y > 108 || a <= TORSO) return 50 + d * k
-  return 50 + Math.sign(d) * (a + TORSO * (k - 1))
+  if (y < 48 || y > 108 || a <= TORSO) return 50 + d * k + spread(x, y)
+  return 50 + Math.sign(d) * (a + TORSO * (k - 1)) + spread(x, y)
 }
 const same = maleX
 
@@ -113,7 +116,7 @@ export const shapesFor = fem => (fem ? { BASE: BASE_F, VIEWS: VIEWS_F } : { BASE
 
 // thin lines between muscles are cut out of the figure with a mask, so they show whatever is behind it (card, hero
 // colour, story gradient) – translucent fills can't be separated by a stroke in a fixed colour
-export const GAP = 0.8
+export const GAP = 0.65
 let uid = 0
 export const maskId = () => 'figgap' + ++uid
 /** SVG <mask> body cutting a GAP-wide line along every muscle edge of one view */

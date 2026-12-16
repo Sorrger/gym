@@ -1043,3 +1043,7 @@ easy days, off-app marks, a forgotten-open workout, an open workout today, an ex
   ×0.93; between the armpit and the hand the arms only move with the torso side, not scale); female hair framing the face
   down to the shoulders (was a helmet + two strands) and a rounder, lower chest edge. Every figure (BodyMap, ReportBody,
   story pictures) passes `v.lines` to gapMask. Next: the exercise animation figures (src/anim) in the same spirit.
+- **Body figures round 2 (user: "trochę nieludzkie"):** silhouette with ears, a longer neck, narrower elbows / knees /
+  ankles, calf shape, hands with a thumb side and feet; the arms hang a little away from the body (`spread`: points
+  further than 18.5 from the middle – 22 below y 100 – move out by (y − 48) × 0.09, up to the hands), for both bodies;
+  thinner gaps (GAP 0.65); serratus teeth removed (stripes at small sizes).
