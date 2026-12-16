@@ -54,7 +54,14 @@
               <span class="ep-txt"><b>{{ b.pl }}</b><small v-if="lang === 'pl' ? b.aka : b.akaEn" class="aka" data-no-tr>{{ lang === 'pl' ? 'potocznie: ' + b.aka : 'also called: ' + b.akaEn }}</small><small>{{ eqText(b) }}</small></span><ion-icon :icon="chevronForward" />
             </button>
           </template>
-          <p v-if="!shown.length && !ownShown.length" class="ep-empty">Nic nie znaleziono. Utwórz własne ćwiczenie przyciskiem na górze.</p>
+          <template v-if="varShown.length">
+            <h4>Warianty</h4>
+            <button v-for="x in varShown" :key="x.name" class="ep-row press var-row" @click="chooseVar(x)">
+              <ExThumb :id="x.b.id" :sel="x.sel" :mod="scenesMod" />
+              <span class="ep-txt"><b data-no-tr>{{ lang === 'pl' ? x.name : x.en }}</b></span><ion-icon :icon="chevronForward" />
+            </button>
+          </template>
+          <p v-if="!shown.length && !ownShown.length && !varShown.length" class="ep-empty">Nic nie znaleziono. Utwórz własne ćwiczenie przyciskiem na górze.</p>
         </div>
       </template>
 
@@ -96,7 +103,7 @@
 import { ref, reactive, computed, watch, shallowRef } from 'vue'
 import { IonModal, IonIcon } from '@ionic/vue'
 import { close, chevronBack, chevronForward, add, trashOutline } from 'ionicons/icons'
-import { BASES, GROUPS, AXES, axesOf, fullSel, compose, catalogEN, byName, howOf } from '../catalog'
+import { BASES, GROUPS, AXES, axesOf, fullSel, compose, catalogEN, byName, howOf, variantIndex } from '../catalog'
 import { MUSCLE_NAMES } from '../muscles'
 import { lang, addPhrases } from '../i18n'
 import BodyMap from './BodyMap.vue'
@@ -138,6 +145,22 @@ const shown = computed(() => {
     .map(g => ({ ...g, items: BASES.filter(b => b.g === g.k && hit(b) && (!eqF.value || b.o.eq.includes(eqF.value))) }))
     .filter(g => g.items.length)
 })
+// variants by name ("młotkowe", "modlitewnik", "negatywy", "smith skos"): shown when a searched word names the
+// version itself (option label or its search words) – a plain "wyciskanie" lists the exercises, not their hundreds of versions
+const varShown = computed(() => {
+  const words = fold(q.value.trim()).split(/\s+/).filter(w => w.length > 1)
+  if (!words.length) return []
+  const baseTxt = b => fold(b.pl + ' ' + b.en + ' ' + (b.aka || '') + ' ' + (b.akaEn || '') + ' ' + (b.k || ''))
+  const out = []
+  for (const x of variantIndex()) {
+    if (grp.value && x.b.g !== grp.value) continue
+    if (eqF.value && x.sel.eq !== eqF.value) continue
+    const own = fold(x.own + ' ' + x.ownEn + ' ' + x.kw), t = fold(x.name + ' ' + x.en) + ' ' + own + ' ' + baseTxt(x.b)
+    if (words.every(w => t.includes(w)) && words.some(w => own.includes(w))) out.push(x)
+  }
+  return out.sort((a, b) => a.rank - b.rank).slice(0, 40)
+})
+function chooseVar(x) { choose(x.b); for (const k of Object.keys(sel)) delete sel[k]; Object.assign(sel, fullSel(x.b, x.sel)) }
 /** @type {import('vue').ComputedRef<any[]>} */
 const ownShown = computed(() => {
   const words = fold(q.value.trim()).split(/\s+/).filter(Boolean)

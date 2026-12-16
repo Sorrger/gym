@@ -47,4 +47,12 @@ ok(pv.includes('FOCUS.find(f => f.v === focusNow())'), 'one goal: Profil shows t
   const how = (id, s) => catalog.howOf(catalog.byId[id], catalog.fullSel(catalog.byId[id], s))[0]
   ok(!/ławce rzymskiej/.test(how('oblique-crunch', {})) && /rzymskiej/.test(how('oblique-crunch', { pos: 'roman' })) && /45°/.test(how('oblique-crunch', { pos: 'deg45' })), 'exercises: the oblique crunch cue fits the chosen position')
   ok(!/z góry/.test(how('step-up', {})), 'exercises: the step-up cue is plain (no "pchaj piętą z góry")') }
+// more exercises (Dec 16 2026, owner: "add exercises, more grips and variants, search by name; negatives / hangs
+// from the pull-up progression can't be found"): versions are searchable, new bases + variants keep old names
+{ const idx = catalog.variantIndex()
+  ok(idx.length > 1150 && idx.some(x => x.b.id === 'pull-up' && x.sel.v === 'neg') && idx.some(x => x.b.id === 'curl' && x.sel.grip === 'neutral' && /młotkowe/.test(x.kw)), 'catalogue: every version is in the search index (negatives, hammer curl…)', idx.length)
+  ok(['jefferson-curl', 'landmine-squat', 'handstand', 'front-lever', 'planche-lean'].every(id => catalog.byId[id] && scenes.sceneFor(id, catalog.fullSel(catalog.byId[id]), catalog.compose(catalog.byId[id], {}))), 'catalogue: new exercises with animations (Jefferson curl, landmine squat, handstand, front lever, planche lean)')
+  const nm = (id, s = {}) => catalog.compose(catalog.byId[id], catalog.fullSel(catalog.byId[id], s)).name
+  ok(nm('pull-up', { eq: 'bw' }) === 'Podciąganie na drążku – masa ciała' && nm('dead-hang') === 'Zwis na drążku' && nm('deadlift') === 'Martwy ciąg – sztanga' && nm('farmer') === 'Spacer farmera – hantle', 'catalogue: new variants and grips keep the old names (history)')
+  ok(/negatywy/.test(catalog.byId['pull-up'].k) && /nauka podciągania/.test(catalog.byId['dead-hang'].aka), 'catalogue: negatives and hangs are found by the pull-up progression words') }
 globalThis.T15 = { n, fails }

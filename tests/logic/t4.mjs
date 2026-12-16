@@ -206,7 +206,7 @@ ok(prefsM.prefs.plates === false && prefsM.prefs.plateSet.join() === '25,20,15,1
 // elbow bends the wrong way only where the shoulder is rotated (bar on the back, hands behind the head, elbows out)
 {
   const ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, norm = a => ((a + 540) % 360) - 180
-  const ROTATED = new Set(['squat', 'split-squat', 'lunge', 'calf-raise', 'good-morning', 'crunch', 'sit-up', 'goblet-squat', 'face-pull', 'upright-row', 'cuban-press', 'pendulum', 'snatch', 'kb-swing', 'kb-snatch', 'reverse-hyper'])
+  const ROTATED = new Set(['squat', 'split-squat', 'lunge', 'calf-raise', 'good-morning', 'crunch', 'sit-up', 'goblet-squat', 'face-pull', 'upright-row', 'cuban-press', 'pendulum', 'snatch', 'kb-swing', 'kb-snatch', 'reverse-hyper', 'farmer'])
   const bad = []
   for (const b of catalog.BASES) for (const eq of b.o.eq || ['']) for (const ax of ['', 'pos', 'v']) for (const val of ax ? (ax === 'v' ? (b.v || []).map(x => x[0]) : b.o[ax] || []) : ['']) {
     const sel = catalog.fullSel(b, { ...catalog.fullSel(b, eq ? { eq } : {}), ...(ax ? { [ax]: val } : {}) })

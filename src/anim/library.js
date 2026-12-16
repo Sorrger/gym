@@ -179,7 +179,15 @@ const LIB = {
     const props = [{ k: 'line', x1: -84, y1: bar, x2: 84, y2: bar, w: 5 }, { k: 'line', x1: -84, y1: bar, x2: -84, y2: 0, w: 6 }, { k: 'line', x1: 84, y1: bar, x2: 84, y2: 0, w: 6 }]
     // narrow / underhand / neutral: the elbows come forward in front of the body at the top (upper arm foreshortened), not out to the sides
     const top = w < 30 ? { ...mk(bar + 104), af: 0.62, ff: 1 } : mk(bar + 104)
-    return { view: 'f', frames: [mk(bar + 168), top], props, gear: sel.eq === 'pl' ? [{ k: 'belt' }] : sel.eq === 'as' ? [{ k: 'footpad' }] : sel.eq === 'bd' ? [{ k: 'footband', top: bar }] : [], lab: ['Podciągnij', 'Opuść'] }
+    const gear = sel.eq === 'pl' ? [{ k: 'belt' }] : sel.eq === 'as' ? [{ k: 'footpad' }] : sel.eq === 'bd' ? [{ k: 'footband', top: bar }] : []
+    const v = sel.v || 'full', base = { view: 'f', props, gear, lab: ['Podciągnij', 'Opuść'] }
+    // archer: the body travels to one hand, the other arm stays straight out along the bar
+    if (v === 'archer') { const a = (hy, ax, bx) => ({ ...mk(hy), ax, bx, by: bar, bb: -1 }); return { ...base, frames: [{ ...a(bar + 166, 56, -56), hx: 0 }, { ...a(bar + 108, 64, -70), hx: 36 }] } }
+    if (v === 'ctb') return { ...base, frames: [mk(bar + 168), { ...top, hy: bar + 88 }] }
+    // negatives: up in one jump, then a slow 4-second lowering; jumping: a small hop starts the pull
+    if (v === 'neg') return { ...base, frames: [mk(bar + 168), top], ph: [[500, 'Podskocz', 0, 1], [500, 'Trzymaj', 1, 1], [4000, 'Opuszczaj powoli', 1, 0], [800, 'Opuszczaj powoli', 0, 0]] }
+    if (v === 'jump') return { ...base, frames: [mk(bar + 168), top], ph: [[400, 'Podskocz', 0, 0.35], [900, 'Podciągnij', 0.35, 1], [1400, 'Opuść', 1, 0]] }
+    return { ...base, frames: [mk(bar + 168), top] }
   },
   'lat-pulldown': sel => {
     // front view: arms in a wide V, elbows drive down to the sides, bar to the upper chest
@@ -218,10 +226,15 @@ const LIB = {
     const S = shoulderOf(b)
     return { frames: [{ ...b, ax: S.x + 2, ay: Math.min(S.y + 86, -26) }, { ...b, ax: S.x - 22, ay: S.y + 30 }], props: [{ k: 'bench', x: -60, y: -102, len: 290, legs: [-0.8, 0.55] }], gear: held(sel.eq), lab: PULL }
   },
-  'inverted-row': () => {
+  'inverted-row': sel => {
     // straight body pivoting on the heels, chest pulled up to the bar
     const bar = { x: -92, y: -110 }
+    if (sel.v === 'feetup') { // heels on a bench: the body is level, the bar a little higher
+      const b2 = { x: -92, y: -124 }, m2 = a => board(130, -52, a, { ax: b2.x, ay: b2.y, ab: 1, fo: 270 })
+      return { frames: [m2(178), m2(193)], props: [{ k: 'post', x: b2.x - 20, y2: b2.y }, { k: 'pad', x1: b2.x - 20, y1: b2.y, x2: b2.x + 10, y2: b2.y, w: 6 }, { k: 'box', x: 136, w: 44, h: 45 }], lab: PULL }
+    }
     const mk = a => board(130, -7, a, { ax: bar.x, ay: bar.y, ab: 1, fo: 270 })
+    if (sel.v === 'rings') return { frames: [mk(185), mk(201)], props: [{ k: 'line', x1: bar.x, y1: bar.y - 110, x2: bar.x, y2: bar.y, w: 2 }], lab: PULL }
     return { frames: [mk(185), mk(201)], props: [{ k: 'post', x: bar.x - 20, y2: bar.y }, { k: 'pad', x1: bar.x - 20, y1: bar.y, x2: bar.x + 10, y2: bar.y, w: 6 }], lab: PULL }
   },
   'straight-arm': sel => { const b = st({ t: -72, hx: -20 }); return { frames: [{ ...b, a1: -40, a2: -38 }, { ...b, a1: 92, a2: 92 }], props: [tower(150, -320)], gear: [{ k: 'cable', from: { x: 150, y: -312 } }], lab: ['Ściągnij', 'Wróć'] } },
@@ -250,8 +263,13 @@ const LIB = {
     return { frames: [mk(96), mk(-22)], props: [{ k: 'pad', x1: -8, y1: -138, x2: 18, y2: -160, w: 14 }, { k: 'pad', x1: -110, y1: -76, x2: -120, y2: -66, w: 10 }, { k: 'line', x1: 0, y1: -138, x2: -40, y2: 0, w: 6 }, { k: 'line', x1: -116, y1: -70, x2: -80, y2: 0, w: 6 }], gear: sel.eq === 'pl' ? [{ k: 'pl', at: 'hold' }] : [], lab: ['Wyprostuj', 'Opuść'] }
   },
   'good-morning': () => ({ frames: [st({ hold: 'back', ab: -1 }), st({ hx: -36, hy: -132, t: -12, hold: 'back', ab: -1, fx: 4 })], gear: [{ k: 'bb', at: 'hold' }], lab: ['Pochyl', 'Wyprostuj'] }),
-  'dead-hang': () => {
+  'dead-hang': sel => {
     const P = LIB['pull-up']({ eq: 'bw' }), bar = -330, mk = hy => ({ hx: 0, hy, t: -90, l1: 92, l2: 98, ax: 38, ay: bar, ab: 1 })
+    // one arm: the body hangs under that hand, the other arm loose at the side
+    if (sel.v === 'one') { const o = hy => ({ ...mk(hy), hx: 22, ax: 40, b1: 96, b2: 92 }); return { ...P, frames: [o(bar + 168), o(bar + 167)], ph: holdPh } }
+    if (sel.v === 'active') return { ...P, frames: [mk(bar + 160), mk(bar + 159)], ph: holdPh }
+    // towels over the bar: the hands hold them a little lower
+    if (sel.v === 'towel') { const tw = hy => ({ ...mk(hy), ay: bar + 34 }); return { ...P, props: [...P.props, { k: 'line', x1: 38, y1: bar, x2: 38, y2: bar + 40, w: 7 }, { k: 'line', x1: -38, y1: bar, x2: -38, y2: bar + 40, w: 7 }], frames: [tw(bar + 192), tw(bar + 191)], ph: holdPh } }
     return { ...P, frames: [mk(bar + 168), mk(bar + 167)], ph: holdPh }
   },
 
@@ -387,7 +405,12 @@ const LIB = {
   gripper: () => { const b = st({}); return { frames: [{ ...b, a1: 80, a2: 0, sq: 0 }, { ...b, a1: 80, a2: 0, sq: 1 }], gear: [{ k: 'grip' }], lab: ['Ściśnij', 'Puść'] } },
   'wrist-roller': () => { const b = st({}); return { frames: [{ ...b, a1: 0, a2: 0, rl: 120 }, { ...b, a1: 0, a2: 0, rl: 30 }], gear: [{ k: 'roller' }], lab: ['Nawijaj', 'Odwijaj'] } },
   'plate-pinch': () => ({ frames: [st({}), st({ hy: -143 })], gear: [{ k: 'pl', both: true }], ph: holdPh }),
-  farmer: sel => ({ frames: [st({ fx: 30, gx: -22, gy: -7, hy: -141 }), st({ fx: -22, gx: 30, gy: -7, hy: -141 })], gear: held(sel.eq === 'hx' ? 'bb' : sel.eq), lab: ['Idź', 'Idź'] }),
+  farmer: sel => {
+    const walk = o => [st({ fx: 30, gx: -22, gy: -7, hy: -141, ...o }), st({ fx: -22, gx: 30, gy: -7, hy: -141, ...o })]
+    if (sel.v === 'overhead') return { frames: walk({ a1: -92, a2: -92 }), gear: held(sel.eq), lab: ['Idź', 'Idź'] }
+    if (sel.v === 'rack') return { frames: walk({ hold: 'chest', hox: 6, ab: -1 }), gear: [{ k: sel.eq === 'kb' ? 'kb' : 'db', at: 'hold' }], lab: ['Idź', 'Idź'] }
+    return { frames: walk({}), gear: held(sel.eq === 'hx' ? 'bb' : sel.eq), lab: ['Idź', 'Idź'] }
+  },
 
   // ---------- legs ----------
   squat: sel => {
@@ -446,6 +469,7 @@ const LIB = {
     return { frames: [bk(top), bk({ ...top, hy: v === 'front' ? -92 : -74, hx: -16, t: -80 })], props: v === 'bulgarian' ? [{ k: 'bench', x: -110, y: -54, len: 70 }] : v === 'front' ? [{ k: 'box', x: 74, w: 40, h: 24 }] : [], gear: onBack ? [{ k: 'bb', at: 'hold' }] : held(sel.eq === 'sm' ? 'bb' : sel.eq), lab: SQ }
   },
   'step-up': sel => {
+    if (sel.v === 'down') { const u = LIB['step-up']({ ...sel, v: 'up' }); return { ...u, frames: [...u.frames].reverse(), lab: ['Zejdź', 'Wróć'] } }
     const box = { x: 54, h: 46 }
     return { frames: [{ hx: 0, hy: -110, t: -86, fx: box.x, fy: -box.h - 7, gx: -40, gy: -7, a1: 90, a2: 90 }, { hx: 44, hy: -box.h - 140, t: -90, fx: box.x, fy: -box.h - 7, gx: box.x + 8, gy: -box.h - 40, a1: 90, a2: 90 }], props: [{ k: 'box', x: box.x + 6, w: 70, h: box.h }], gear: held(sel.eq), lab: ['Wejdź', 'Zejdź'] }
   },
@@ -808,6 +832,34 @@ const LIB = {
     if (v === 'broad') return { frames: [stand, dip, { ...drive, hx: 10 }, { hx: 70, hy: -170, t: -70, l1: 150, l2: 120, a1: -40, a2: -40 }, { ...dip, hx: 120, fx: 150, a1: 100, a2: 100 }], ph: [...seq(['Ugnij się', 'Skocz w dal', 'Wyląduj'], 600), [1000, 'Wróć', 1, 0]] }
     if (v === 'lunge') return { frames: [{ hx: 0, hy: -84, t: -90, fx: 60, fy: -7, gx: -74, gy: -8, a1: 90, a2: 90 }, { hx: 0, hy: -170, t: -90, l1: 80, l2: 100, m1: 100, m2: 120, a1: 0, a2: 0 }, { hx: 0, hy: -84, t: -90, fx: -74, fy: -8, gx: 60, gy: -7, a1: 90, a2: 90 }], ph: [[700, 'Wyskocz', 0, 0.5], [700, 'Zmień nogi', 0.5, 1], [700, 'Wyskocz', 1, 0.5], [700, 'Zmień nogi', 0.5, 0]] }
     return { frames: [dip, drive, st({ hy: -184, fy: -46, fo: 30, a1: -90, a2: -90 })], lab: ['Wyskocz', 'Wyląduj'] }
+  },
+
+  // ---------- added Dec 16 2026 ----------
+  // standing on a box, the spine rolls down (rounded, cu) with straight legs, the weight hangs below the feet
+  'jefferson-curl': sel => {
+    const top = { ...st({ hy: -144 - 46, fy: -53, fx: 6 }) }
+    return { frames: [top, { ...top, hx: -14, t: 52, cu: 1 }], props: [{ k: 'box', x: 0, w: 70, h: 46 }], gear: sel.eq === 'bw' ? [] : held(sel.eq), lab: ['Zwiń w dół', 'Rozwiń w górę'] }
+  },
+  'landmine-squat': () => {
+    const top = { ...hand(st({ t: -84, fx: 10 }), 28, 14), ab: 1 }, bot = { ...hand({ ...st({ fx: 10 }), hx: -40, hy: -66, t: -66 }, 30, 14), ab: 1 }
+    return { frames: [top, bot], gear: [{ k: 'pole', from: { x: 250, y: -4 }, over: 6 }], props: [{ k: 'line', x1: 240, y1: -2, x2: 262, y2: -2, w: 8 }], lab: SQ }
+  },
+  handstand: sel => {
+    const mk = hy => ({ hx: 40, hy, t: 90, l1: -90, l2: -90, ax: 46, ay: -4, ab: 1 })
+    return { frames: [mk(-175), mk(-174)], props: sel.v === 'free' ? [] : [{ k: 'wall', x: 70 }], ph: holdPh }
+  },
+  // side view under the bar: straight arms, the body level (face up, head towards the bar)
+  'front-lever': sel => {
+    const bar = -200, b = { hx: 86, hy: bar + 96, t: 186, ax: -4, ay: bar, ab: 1, fx: 224, fy: bar + 110 }
+    const tuck = { ...b, hx: 62, fx: null, fy: null, l1: 214, l2: 4 }
+    const pose = sel.v === 'full' ? { ...b, fx: null, fy: null, l1: 4, l2: 4 } : sel.v === 'adv' ? { ...tuck, m1: 4, m2: 4 } : tuck
+    return { frames: [pose, { ...pose, hy: pose.hy - 1 }], props: [{ k: 'line', x1: -60, y1: bar, x2: 60, y2: bar, w: 5 }], ph: holdPh }
+  },
+  // plank on straight arms, then the shoulders move far in front of the hands
+  'planche-lean': () => {
+    const p = board(-122, -7, -23, { ax: shoulderX(-122, -23), ay: -4, ab: -1 })
+    const lean = board(-122, -7, -14, { ax: shoulderX(-122, -14) - 40, ay: -4, ab: -1 })
+    return { frames: [p, lean], lab: ['Pochyl w przód', 'Wróć'] }
   },
 }
 

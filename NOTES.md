@@ -1055,3 +1055,15 @@ easy days, off-app marks, a forgotten-open workout, an open workout today, an ex
   of the side projection (audit and joints.mjs each one flag fewer); cues: step-up ("cała stopa na skrzyni…", the old
   "pchaj piętą z góry" was unclear), oblique crunch default = lying twist, Roman chair / 45° bench got their own `hw`.
   Logic test t15 guards it. Left as before: lateral raise lying/incline approximations, Olympic paths, TGU.
+- **More exercises + version search (Dec 16 2026, owner: "add exercises, more grips/variants, search by names;
+  negatives / hangs from the pull-up progression can't be found"):** `variantIndex()` in catalog.js = every named
+  combination (~1230) with search words of its non-default options (`OPT_KW`, per-base keys like `curl|grip:neutral` =
+  "młotkowe hammer"); ExercisePicker shows a "Warianty" section (max 40, plan names first, then fewest changes, common
+  equipment) only when a searched word names the version itself – "wyciskanie" still lists just the exercises. Tap =
+  that base with the options set. New variants (defaults first, so every old name/history stays – checked all 2528
+  old combinations): pull-up negatives (slow 4 s lowering phases) / jumping / archer / chest-to-bar; dead hang one arm /
+  active / towels; farmer overhead / front rack; step-up side-on / step-down; inverted row rings-TRX / feet up; grips
+  `mixed` + `hook` (deadlift with a barbell). New bases with animations: Jefferson curl, landmine squat, handstand
+  (wall / free), front lever (tuck / one leg / full, side view under the bar), planche lean. "nauka podciągania" words
+  on pull-up + dead hang. Still missing on purpose: cardio (needs a min/km unit – charts, records, coach), neck work
+  (no neck muscle on the map). Tests: t15, e2e catalog.mjs.
