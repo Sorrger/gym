@@ -113,6 +113,7 @@ const go = () => startPlan(day.value, router)
 .rb.tint { background: color-mix(in srgb, var(--c) 18%, var(--app-card)); color: var(--c-ink, var(--c)); }
 .hero { display: flex; align-items: center; gap: 14px; background: color-mix(in srgb, var(--c) 14%, var(--app-card)); }
 .plan-ico.big { width: 52px; height: 52px; font-size: 18px; border-radius: 15px; flex: none; }
+.hero .plan-ico.big { background: var(--app-card); } /* on the plan-tinted card the tinted tile vanished */
 .hero-txt { flex: 1; min-width: 0; }
 .hero h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.4px; }
 .hero p { margin: 2px 0 0; color: var(--app-muted); font-size: 14px; }

@@ -340,6 +340,10 @@ Still to solve when the database comes:
 13. Business: pricing/subscription, store listing, opt-in analytics, crash reports, English everywhere.
 
 ## TODO (user, Nov 25 2026 – next sessions, in this spirit)
+- **Dec 16 2026 (user): Postępy and Profil show different goals.** Profil shows `info.focus` (Siła / Masa / Redukcja /
+  Rekompozycja / Forma), Postępy → Ciało the weight goal `prefs.goal` (cut / bulk / maintain) – `focusNow()` only maps them
+  one way and the two can disagree (e.g. Profil "Redukcja", Postępy "utrzymanie"). Make one goal everywhere (one source,
+  the other derived) and check Start, the coach and calories use the same.
 - **Open list given to the user (Nov 25 2026, in this order of value):** 1) DONE Nov 25 (see "Own exercises + history that follows renames"); 2) "Jak to zrobić" sheet DONE Nov 25 (animations: bench press so far, see "Exercise animations"); next animations one by one; 3) gaps vs Hevy/Strong: supersets, plate calculator per set, notes per exercise, body measurements (circumferences), CSV import/export; 4) database + Google/Apple sign-in; 5) store readiness (account deletion, privacy policy/terms, health-data disclosure, medical disclaimer, demo account, Capacitor + cloud iOS build, Apple 99 $/yr, Play 25 $ + 12 testers × 14 days; store name "Inch Up: Gym Log"); 6) TMview / Polish UPRP check of "Inch Up" before filing; 7) research: watch data (Garmin, Apple Health, Health Connect) and Strava for other users (API agreement); 8) business: pricing/subscription, store listing, opt-in analytics, crash reports, English everywhere; 9) split WorkoutView into smaller components.
 - **Optimisation (user, Nov 25 2026):** measure first (Lighthouse / Chrome performance on the iPhone 15 viewport, bundle sizes from `npm run build`), then: start-up time (what blocks the first screen, lazy chunks, the catalogue chunk only when needed), bundle size (Chart.js / Ionic parts actually used), saving (every change writes the whole `sessions` object to IndexedDB – write only changed workouts once the data grows), heavy computed stats (strength trend, records, radar) cached or computed once per change, smooth scrolling + page transitions on the phone, service-worker cache size. Keep offline-first and data safety rules.
 - Full check for App Store / Google Play (see the analysis from Nov 25: real backend, Sign in with Apple next to Google, account deletion in-app, privacy policy + terms, health-data disclosure, medical disclaimer, demo account for review, Capacitor wrapper + native extras (notifications, Apple Health, haptics), Play closed test 12 testers × 14 days, Apple dev account / cloud iOS build).
@@ -1014,3 +1018,10 @@ easy days, off-app marks, a forgotten-open workout, an open workout today, an ex
   / 17 / 20 / 22 / 28) need a screen-by-screen look; two colour-icon families (Ico.vue emoji-like vs StatIco tiles, the
   flame drawn twice); toasts at the top cover the workout header for 2 s; the plan colour (Push coral) and the violet
   accent compete on Start – one could lead.
+- **Default theme round (same night, user: "skup się na domyślnym motywie, potem modele mięśni, animacje"):** Postępy
+  "Siła od startu" without a value shows the sentence ("Pojawi się po pierwszych 4 tygodniach") instead of a big empty
+  accent dash; body figures (BodyMap) get more contrast for untrained muscles (light 9 / 14 %, dark 17 / 27 %, helpers
+  58 %) – they were a faint ghost on tinted cards, worst in dark; the plan tile on the plan / workout-summary hero has the
+  card colour (the tinted tile vanished on the tinted card); workout toasts sit above the Dalej bar (`position-anchor`)
+  instead of covering the exercise pager. Exercise animations checked: monochrome figure from the theme colours, plan
+  colour on the worked muscle – consistent, left as is.

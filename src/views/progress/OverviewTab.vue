@@ -5,8 +5,9 @@
       <div class="tb-head"><span class="tb-ico"><ion-icon :icon="trendingUp" /></span><span class="tb-title">Siła od startu</span></div>
       <div class="h-top">
         <div>
-          <b class="num">{{ signed(avgGain) }}</b>
-          <span class="h-sub">{{ avgGain == null ? 'pojawi się po pierwszych 4 tygodniach' : 'średnio ze wszystkich ćwiczeń' }}</span>
+          <!-- not settled yet: say when it comes instead of a big empty dash -->
+          <b v-if="avgGain != null" class="num">{{ signed(avgGain) }}</b>
+          <span class="h-sub" :class="{ wait: avgGain == null }">{{ avgGain == null ? 'pojawi się po pierwszych 4 tygodniach' : 'średnio ze wszystkich ćwiczeń' }}</span>
         </div>
         <svg v-if="trend.line" class="h-spark" viewBox="0 0 140 60" preserveAspectRatio="none" aria-hidden="true">
           <path :d="trend.area" class="a" /><path :d="trend.line" class="l" /><circle :cx="trend.x" :cy="trend.y" r="3.5" class="d" />
@@ -121,6 +122,8 @@ const trend = computed(() => {
 .h-top small { font-size: 13px; color: var(--app-muted); }
 .h-top b { font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 1.05; color: var(--accent); font-family: var(--num-font); }
 .h-sub { font-size: 12px; color: var(--app-muted); }
+.h-sub.wait { font-size: 15px; font-weight: 600; color: var(--ion-text-color); padding: 4px 0 2px; }
+.h-sub.wait::first-letter { text-transform: uppercase; }
 .h-spark { flex: 1; height: 62px; min-width: 0; }
 .h-spark .l { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .h-spark .a { fill: color-mix(in srgb, var(--accent) 12%, transparent); }

@@ -141,7 +141,7 @@
     </ion-content>
 
     <ion-footer v-if="s" class="ion-no-border">
-      <div class="nav" :class="{ three: isFree && !s.finished && exList.length && idx >= exList.length - 1 }">
+      <div id="wk-nav" class="nav" :class="{ three: isFree && !s.finished && exList.length && idx >= exList.length - 1 }">
         <button class="nav-btn ghost" :disabled="idx <= 0" @click="go(idx - 1)" aria-label="Poprzednie ćwiczenie"><ion-icon :icon="chevronBack" /></button>
         <button v-if="isFree && !s.finished && exList.length && idx >= exList.length - 1" class="nav-btn ghost free-add" @click="openAdd" aria-label="Dodaj ćwiczenie"><ion-icon :icon="add" /></button>
         <button class="nav-btn" v-if="idx < exList.length - 1" @click="go(idx + 1)">Dalej <ion-icon :icon="chevronForward" /></button>
@@ -173,7 +173,8 @@
     </Transition>
     <!-- own host element: Ionic moves open overlays out of the page, so Vue needs a stable parent to insert into -->
     <div class="add-host"><ExercisePicker v-if="addReady" :open="addOpen" :color="color" :own="ownList" :used-names="[]" @close="addOpen = false" @pick="addPicked" /></div>
-    <ion-toast :is-open="!!note" :message="t(note)" :duration="2200" position="top" @didDismiss="note = ''" />
+    <!-- above the Dalej bar: at the top it covered the exercise pager for 2 s -->
+    <ion-toast :is-open="!!note" :message="t(note)" :duration="2200" position="bottom" position-anchor="wk-nav" @didDismiss="note = ''" />
   </ion-page>
 </template>
 

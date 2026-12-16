@@ -30,13 +30,13 @@ const cls = m => props.main.includes(m) ? 'mus main' : props.help.includes(m) ? 
 
 <style scoped>
 .bodymap { display: block; height: 100%; width: auto; }
-.base { fill: color-mix(in srgb, var(--ion-text-color, #000) 7%, transparent); }
-.mus { fill: color-mix(in srgb, var(--ion-text-color, #000) 9%, transparent); transition: fill .25s; }
+.base { fill: color-mix(in srgb, var(--ion-text-color, #000) 9%, transparent); }
+.mus { fill: color-mix(in srgb, var(--ion-text-color, #000) 14%, transparent); transition: fill .25s; }
 .mus.help { fill: color-mix(in srgb, var(--c, #8a5cf6) 38%, transparent); }
 .mus.main { fill: var(--c, #8a5cf6); }
-.ion-palette-dark .base { fill: color-mix(in srgb, var(--ion-text-color, #fff) 13%, transparent); }
-.ion-palette-dark .mus { fill: color-mix(in srgb, var(--ion-text-color, #fff) 19%, transparent); }
-.ion-palette-dark .mus.help { fill: color-mix(in srgb, var(--c, #8a5cf6) 50%, transparent); }
+.ion-palette-dark .base { fill: color-mix(in srgb, var(--ion-text-color, #fff) 17%, transparent); }
+.ion-palette-dark .mus { fill: color-mix(in srgb, var(--ion-text-color, #fff) 27%, transparent); }
+.ion-palette-dark .mus.help { fill: color-mix(in srgb, var(--c, #8a5cf6) 58%, transparent); }
 .hairf { fill: color-mix(in srgb, var(--ion-text-color, #000) 22%, transparent); }
 .ion-palette-dark .hairf { fill: color-mix(in srgb, var(--ion-text-color, #fff) 32%, transparent); }
 .lbl { font-size: 11px; font-weight: 600; text-anchor: middle; fill: var(--app-muted, #888); }
