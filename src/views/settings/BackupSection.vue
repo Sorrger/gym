@@ -142,6 +142,6 @@ const askWipe = () => askWipe2()
 </script>
 
 <style scoped>
-.kop { margin: 4px 20px 10px; font-size: 13.5px; line-height: 1.4; color: var(--app-muted); }
+.kop { margin: 4px 20px 10px; font-size: 13px; line-height: 1.4; color: var(--app-muted); }
 .stats + .ios-group { margin-top: 0; }
 </style>

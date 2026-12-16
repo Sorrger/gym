@@ -758,6 +758,7 @@ export const EN = {
   "Kolejne serie": "Next sets",
   "Kolor": "Colour",
   "Kolor treningu": "Workout colour",
+  "Kolor motywu": "Theme colour",
   "Koniec przerwy": "Rest over",
   "Kontynuuj": "Continue",
   "Kontynuuj trening": "Continue workout",

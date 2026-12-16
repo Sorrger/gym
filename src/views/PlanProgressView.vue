@@ -135,7 +135,7 @@ function open(i) { router.push(`/exercise/${day.value}/${i}`) }
 .sum-t b { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
 .sum-t span { font-size: 13px; opacity: .85; }
 .sum-stats { display: grid; grid-template-columns: 1.25fr 1fr .9fr .9fr; gap: 8px; margin-top: 14px; }
-.sum-stats div { display: flex; flex-direction: column; background: rgba(255,255,255,.16); border-radius: 14px; padding: 8px 10px; }
+.sum-stats div { display: flex; flex-direction: column; background: rgba(255,255,255,.16); border-radius: var(--r-btn); padding: 8px 10px; }
 .sum-stats small { font-size: 11px; white-space: nowrap; opacity: .85; font-weight: 500; }
 .sum-stats b { font-size: 18px; font-weight: 700; letter-spacing: -.3px; }
 .sum-stats em { font-style: normal; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 7px; align-self: flex-start; margin-top: 2px; background: rgba(255,255,255,.25); }

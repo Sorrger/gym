@@ -51,7 +51,8 @@ export const THEMES = [
   { id: 'gold', name: 'Złoto', style: 'contrast', accent: 'yellow', mode: 'dark' }
 ]
 export const CARDS = [{ v: 'flat', t: 'Płaskie' }, { v: 'line', t: 'Z ramką' }, { v: 'shadow', t: 'Z cieniem' }]
-export const RADII = [{ v: 's', t: 'Ostre', r: [12, 10, 8] }, { v: 'm', t: 'Standard', r: [22, 16, 12] }, { v: 'l', t: 'Okrągłe', r: [28, 22, 16] }]
+// r = [card, medium, small], b = buttons, c = fields / segmented controls / icon tiles (Standard = the original look)
+export const RADII = [{ v: 's', t: 'Ostre', r: [12, 10, 8], b: 9, c: 6 }, { v: 'm', t: 'Standard', r: [22, 16, 12], b: 14, c: 10 }, { v: 'l', t: 'Okrągłe', r: [28, 22, 16], b: 20, c: 14 }]
 export const DEFAULT_LOOK = { mode: 'system', accent: 'violet', style: 'classic', tint: null, cards: null, radius: 'm', custom: '#7346f5', skin: 'classic' }
 
 const read = () => { try { return JSON.parse(localStorage.getItem('look') || '{}') } catch { return {} } }
@@ -107,8 +108,8 @@ export function applyLook() {
   const cards = cardsOf(look)
   set('--app-card-border', cards === 'line' ? `0.5px solid ${dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.12)'}` : '0px solid transparent')
   set('--app-shadow', cards === 'shadow' ? (dark ? '0 2px 10px rgba(0,0,0,.55)' : '0 1px 2px rgba(0,0,0,.05), 0 6px 18px rgba(0,0,0,.07)') : 'none')
-  const r = (RADII.find(x => x.v === look.radius) || RADII[1]).r
-  set('--r-lg', r[0] + 'px'); set('--r-md', r[1] + 'px'); set('--r-sm', r[2] + 'px')
+  const R = RADII.find(x => x.v === look.radius) || RADII[1], r = R.r
+  set('--r-lg', r[0] + 'px'); set('--r-md', r[1] + 'px'); set('--r-sm', r[2] + 'px'); set('--r-btn', R.b + 'px'); set('--r-ctl', R.c + 'px')
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', bg))
 }
 

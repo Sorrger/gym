@@ -55,12 +55,12 @@ function pick(lvl) {
 .bar { height: 7px; border-radius: 4px; background: var(--app-field); overflow: hidden; margin-top: 12px; }
 .bar i { display: block; height: 100%; border-radius: 4px; background: #ff9500; }
 .lv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.lv-b { border: 0; border-radius: 14px; padding: 10px 8px; background: var(--app-field); color: var(--ion-text-color); font: inherit; text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.lv-b { border: 0; border-radius: var(--r-btn); padding: 10px 8px; background: var(--app-field); color: var(--ion-text-color); font: inherit; text-align: left; display: flex; flex-direction: column; gap: 2px; }
 .lv-b.on { box-shadow: inset 0 0 0 2px #ff9500; }
 .lv-b.hint { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #ff9500 60%, transparent); }
 .lv-b b { font-size: 14px; }
 .lv-b span { font-size: 13px; font-weight: 700; color: #ff9500; }
 .lv-b small { font-size: 11px; color: var(--app-muted); line-height: 1.25; }
-.note { margin: 10px 2px 0; font-size: 12.5px; color: var(--app-muted); }
+.note { margin: 10px 2px 0; font-size: 13px; color: var(--app-muted); }
 .chg { margin-top: 10px; border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 600; color: #ff9500; }
 </style>

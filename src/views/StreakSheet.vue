@@ -91,7 +91,7 @@ const levels = computed(() => {
 .streak-sheet .sk-chip small { font-size: 10px; font-weight: 500; color: var(--app-muted); }
 .streak-sheet .sk-chip.on { background: var(--accent); color: var(--on-accent, #fff); }
 .streak-sheet .sk-chip.on small { color: inherit; opacity: .85; }
-.streak-sheet .sk-pause { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border: 0; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 600; color: #0a84ff; background: color-mix(in srgb, #0a84ff 13%, transparent); }
+.streak-sheet .sk-pause { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border: 0; border-radius: var(--r-btn); font: inherit; font-size: 15px; font-weight: 600; color: #0a84ff; background: color-mix(in srgb, #0a84ff 13%, transparent); }
 .streak-sheet .sk-pause ion-icon { font-size: 19px; }
 .streak-sheet .sk-levels { display: flex; gap: 10px; overflow-x: auto; padding: 4px 18px 6px; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .streak-sheet .sk-levels::-webkit-scrollbar { display: none; }
@@ -99,7 +99,7 @@ const levels = computed(() => {
 .streak-sheet .sk-lv.now { box-shadow: inset 0 0 0 2px var(--c); }
 .streak-sheet .sk-lv-ico { position: relative; font-size: 46px; color: var(--c-ink, var(--c)); height: 56px; display: grid; place-items: center; margin-bottom: 4px; }
 .streak-sheet .sk-lv b { font-size: 14px; font-weight: 700; }
-.streak-sheet .sk-lv span { font-size: 12.5px; font-weight: 600; color: var(--c-ink, var(--c)); }
+.streak-sheet .sk-lv span { font-size: 13px; font-weight: 600; color: var(--c-ink, var(--c)); }
 .streak-sheet .sk-lv small { font-size: 11px; color: var(--app-muted); }
 /* not reached yet: a grey shadow of the flame with a lock */
 .streak-sheet .sk-lv.locked { background: var(--app-card); }

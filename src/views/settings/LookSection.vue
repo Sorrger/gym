@@ -176,11 +176,11 @@ function setTextSize(v) { setPref('textSize', v); applyTextScale(v) }
 .dl-ico { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 20px; color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
 .dl-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .dl-t b { font-size: 15px; }
-.dl-t small { font-size: 12.5px; color: var(--app-muted); line-height: 1.3; }
+.dl-t small { font-size: 13px; color: var(--app-muted); line-height: 1.3; }
 .def-tag { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px; font-style: normal; font-size: 10px; font-weight: 700; vertical-align: 1px; color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
 .th .def-tag { margin: -3px 0 0; }
 .skn small { font-size: 11px; color: var(--app-muted); line-height: 1.25; }
-.skin-foot { margin: -2px 20px 10px; font-size: 12.5px; color: var(--app-muted); }
+.skin-foot { margin: -2px 20px 10px; font-size: 13px; color: var(--app-muted); }
 .sk-mock { width: 100%; height: 84px; border-radius: 10px; background: var(--bg); padding: 9px; display: flex; flex-direction: column; gap: 7px; overflow: hidden; position: relative; }
 .s-card { display: flex; align-items: center; gap: 6px; height: 20px; border-radius: 7px; background: var(--card); padding: 0 7px; }
 .s-card.short { width: 72%; }
@@ -207,7 +207,7 @@ function setTextSize(v) { setPref('textSize', v); applyTextScale(v) }
 .sk-dots .s-card { border: 1px dashed var(--ln); background: var(--card); }
 .sk-dots .s-btn { border-radius: 99px; }
 .styles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-.st { border: 0; border-radius: 14px; padding: 8px; background: var(--app-field); display: flex; flex-direction: column; align-items: flex-start; text-align: left; font: inherit; color: var(--ion-text-color); }
+.st { border: 0; border-radius: var(--r-btn); padding: 8px; background: var(--app-field); display: flex; flex-direction: column; align-items: flex-start; text-align: left; font: inherit; color: var(--ion-text-color); }
 .st.on { box-shadow: inset 0 0 0 2px var(--accent); }
 .st b { font-size: 14px; margin-top: 7px; }
 .st small { font-size: 11px; color: var(--app-muted); }

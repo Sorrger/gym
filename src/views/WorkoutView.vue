@@ -4,15 +4,15 @@
       <ion-toolbar>
         <ion-buttons slot="start"><ion-back-button default-href="/tabs/home" text="" :style="{ '--color': color }" /></ion-buttons>
         <ion-title><span class="wt-name">{{ plan?.name }}</span><span v-if="elapsed" class="wt-time num" aria-label="Czas treningu"><ion-icon :icon="timeOutline" />{{ elapsed }}</span></ion-title>
-        <ion-buttons slot="end"><ion-button @click="askDelete" aria-label="Usuń trening" class="tb-trash"><ion-icon slot="icon-only" :icon="trashOutline" /></ion-button><button class="tb-finish" @click="finish">{{ s?.finished ? 'Gotowe' : 'Zakończ' }}</button></ion-buttons>
+        <ion-buttons slot="end"><ion-button @click="askDelete" aria-label="Usuń trening" class="tb-trash"><ion-icon slot="icon-only" :icon="trashOutline" /></ion-button><button class="tb-finish hit" @click="finish">{{ s?.finished ? 'Gotowe' : 'Zakończ' }}</button></ion-buttons>
       </ion-toolbar>
       <ion-toolbar v-if="s" class="dots-bar">
         <div class="dots">
-          <button v-for="(ex, i) in exList" :key="ex[0]" class="dot" :class="{ on: i === idx, done: isComplete(i), ssl: ssSide(i) === 'l', ssr: ssSide(i) === 'r', xtra: i >= plan.ex.length }"
+          <button v-for="(ex, i) in exList" :key="ex[0]" class="dot hit" :class="{ on: i === idx, done: isComplete(i), ssl: ssSide(i) === 'l', ssr: ssSide(i) === 'r', xtra: i >= plan.ex.length }"
             @click="go(i)" :aria-label="'Ćwiczenie ' + (i + 1)">
             <ion-icon v-if="isComplete(i)" :icon="checkmark" /><span v-else>{{ i + 1 }}</span>
           </button>
-          <button class="dot add press" @click="openAdd" aria-label="Dodaj ćwiczenie"><ion-icon :icon="add" /></button>
+          <button class="dot add press hit" @click="openAdd" aria-label="Dodaj ćwiczenie"><ion-icon :icon="add" /></button>
         </div>
       </ion-toolbar>
     </ion-header>
@@ -45,13 +45,13 @@
                   <button v-if="swapOpts.length > 1" class="swap press" @click="swapAsk">
                     <ion-icon :icon="swapHorizontal" /> {{ planName !== exName ? 'Zamiennik · zmień' : 'Zajęte? Zamień ćwiczenie' }}
                   </button>
-                  <button v-if="exList.length > 1" class="xchip press" :class="{ on: partner != null }" @click="ssAsk">
+                  <button v-if="exList.length > 1" class="xchip press hit" :class="{ on: partner != null }" @click="ssAsk">
                     <ion-icon :icon="linkOutline" /> {{ partner != null ? 'Superseria z ' + (partner + 1) : 'Superseria' }}
                   </button>
-                  <button v-if="isExtra" class="xchip muted press" @click="dropExtra"><ion-icon :icon="trashOutline" /> Usuń z treningu</button>
-                  <button v-if="prefs.gearOn && prefs.gyms?.length > 1" class="xchip muted press" @click="gymAsk"><ion-icon :icon="businessOutline" /> {{ gymName }}</button>
-                  <button v-if="hurt.length" class="xchip press pain" :class="{ on: sore }" @click="togglePain"><ion-icon :icon="bandageOutline" /> {{ sore ? 'Bolało – nie przyspieszam' : 'Bolało?' }}</button>
-                  <button v-if="!exNote.text" class="xchip muted press" @click="editNote"><ion-icon :icon="createOutline" /> Notatka</button>
+                  <button v-if="isExtra" class="xchip muted press hit" @click="dropExtra"><ion-icon :icon="trashOutline" /> Usuń z treningu</button>
+                  <button v-if="prefs.gearOn && prefs.gyms?.length > 1" class="xchip muted press hit" @click="gymAsk"><ion-icon :icon="businessOutline" /> {{ gymName }}</button>
+                  <button v-if="hurt.length" class="xchip press pain hit" :class="{ on: sore }" @click="togglePain"><ion-icon :icon="bandageOutline" /> {{ sore ? 'Bolało – nie przyspieszam' : 'Bolało?' }}</button>
+                  <button v-if="!exNote.text" class="xchip muted press hit" @click="editNote"><ion-icon :icon="createOutline" /> Notatka</button>
                 </div>
                 <button v-if="exNote.text" class="note press" @click="editNote">
                   <ion-icon :icon="createOutline" />
@@ -67,7 +67,7 @@
                   <b>{{ g.label }}</b><span class="g-target">{{ g.target }}</span>
                 </div>
                 <!-- last time vs today: one card, today's row opens the explanation -->
-                <div class="prev" :class="{ solo: !(prefs.coach !== 'off' && sugOf(g)) }">
+                <div class="prev surface" :class="{ solo: !(prefs.coach !== 'off' && sugOf(g)) }">
                   <div v-if="lastInfo(g).first" class="prev-first"><ion-icon :icon="timeOutline" /><span>{{ lastInfo(g).first }}</span></div>
                   <template v-else>
                     <div class="prev-head"><span class="prev-l">Ostatnio</span><span class="prev-d num">{{ lastInfo(g).date }} · {{ lastInfo(g).ago }}</span></div>
@@ -100,9 +100,9 @@
                       </div>
                       <div v-if="platesTxt(g, si)" class="plates num">{{ platesTxt(g, si) }}</div>
                       <div class="line reps" v-if="g.unit === 'kg'">
-                        <button class="rstep" @click="stepReps(g, si, -1)" aria-label="Minus 1 powtórzenie"><ion-icon :icon="removeIcon" /></button>
-                        <button class="reps-val num" @click="openPicker(g, si, 'r')"><b>× {{ x.r ?? DEF_REPS }}</b><small>powt.</small></button>
-                        <button class="rstep" @click="stepReps(g, si, 1)" aria-label="Plus 1 powtórzenie"><ion-icon :icon="add" /></button>
+                        <button class="rstep hit" @click="stepReps(g, si, -1)" aria-label="Minus 1 powtórzenie"><ion-icon :icon="removeIcon" /></button>
+                        <button class="reps-val num hit" @click="openPicker(g, si, 'r')"><b>× {{ x.r ?? DEF_REPS }}</b><small>powt.</small></button>
+                        <button class="rstep hit" @click="stepReps(g, si, 1)" aria-label="Plus 1 powtórzenie"><ion-icon :icon="add" /></button>
                       </div>
                     </div>
                     <button class="check" @click="toggle(g, si)" :aria-pressed="x.d" aria-label="Seria zrobiona">
@@ -126,8 +126,8 @@
                   <ion-icon :icon="stopwatchOutline" /> Minutnik · seria {{ nextSet(g) + 1 }}
                 </button>
                 <div class="ex-foot">
-                  <button class="link" @click="addSet(g)"><ion-icon :icon="add" /> Seria</button>
-                  <button class="link muted" v-if="sets(g.key).length > 1" @click="popSet(g)"><ion-icon :icon="removeIcon" /> Seria</button>
+                  <button class="link hit" @click="addSet(g)"><ion-icon :icon="add" /> Seria</button>
+                  <button class="link muted hit" v-if="sets(g.key).length > 1" @click="popSet(g)"><ion-icon :icon="removeIcon" /> Seria</button>
                   <span class="step-note num">krok {{ fmtNum(UNITS[g.unit].step) }} {{ UNITS[g.unit].short }}</span>
                 </div>
               </div>
@@ -385,21 +385,21 @@ async function gymAsk() {
 
 <style scoped>
 .free-empty { display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 10px; padding: 48px 28px; height: 100%; }
-.free-empty h2 { margin: 6px 0 0; font-size: 22px; font-weight: 750; }
+.free-empty h2 { margin: 6px 0 0; font-size: 22px; font-weight: 700; }
 .free-empty p { margin: 0; color: var(--ion-color-medium); font-size: 15px; line-height: 1.4; max-width: 320px; }
 .fe-ico { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; font-size: 34px; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 14%, transparent); }
-.fe-btn { margin-top: 10px; border: 0; border-radius: 14px; padding: 14px 22px; font-size: 16px; font-weight: 700; color: #fff; background: var(--c); display: inline-flex; align-items: center; gap: 6px; }
+.fe-btn { margin-top: 10px; border: 0; border-radius: var(--r-btn); padding: 14px 22px; font-size: 16px; font-weight: 700; color: #fff; background: var(--c); display: inline-flex; align-items: center; gap: 6px; }
 
 ion-title .wt-name { display: block; line-height: 1.15; }
 .wt-time { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--c-ink, var(--c)); font-variant-numeric: tabular-nums; }
 .wt-time ion-icon { font-size: 13px; }
 .tb-trash { --color: var(--app-muted); }
-.tb-finish { height: 32px; margin: 0 8px 0 2px; padding: 0 14px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c-ink, var(--c));
+.tb-finish { --hit-x: 4px; --hit-y: 6px; height: 32px; margin: 0 8px 0 2px; padding: 0 14px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c-ink, var(--c));
   font-size: 15px; font-weight: 600; }
 .tb-finish:active { opacity: .7; }
 .dots-bar { --padding-start: 12px; --padding-end: 12px; --padding-bottom: 10px; --min-height: 40px; }
 .dots { display: flex; gap: 6px; justify-content: center; }
-.dot { flex: 1; max-width: 52px; height: 30px; border-radius: 10px; border: 0; background: var(--app-field); color: var(--app-muted);
+.dot { flex: 1; max-width: 52px; height: 30px; border-radius: var(--r-ctl); --hit-x: 0px; border: 0; background: var(--app-field); color: var(--app-muted);
   font-weight: 600; font-size: 14px; display: grid; place-items: center; transition: background .2s, color .2s; }
 .dot.done { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c-ink, var(--c)); font-size: 17px; }
 .dot.on { background: var(--c); color: #fff; }
@@ -414,7 +414,7 @@ ion-title .wt-name { display: block; line-height: 1.15; }
 .chips > * { flex: none; max-width: calc(100% - 8px); text-align: left; }
 .xchip.on { background: var(--c); color: #fff; }
 .xchip.muted { color: var(--app-muted); background: var(--app-field); }
-.note { display: flex; align-items: flex-start; gap: 6px; margin: 8px 4px 0; padding: 6px 11px; max-width: 100%; border: 0; border-radius: 12px; font: inherit; font-size: 13.5px; line-height: 1.3; text-align: left;
+.note { display: flex; align-items: flex-start; gap: 6px; margin: 8px 4px 0; padding: 6px 11px; max-width: 100%; border: 0; border-radius: 12px; font: inherit; font-size: 13px; line-height: 1.3; text-align: left;
   color: var(--ion-text-color); background: color-mix(in srgb, #ffcc00 16%, var(--app-card)); }
 .note span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; white-space: pre-line; }
 .note small { color: var(--app-muted); }
@@ -436,7 +436,7 @@ h1 { margin: 6px 4px 4px; font-size: 28px; font-weight: 700; line-height: 1.15; 
 .ex-tt { flex: 1; min-width: 0; }
 .ex-body { flex: none; height: 112px; position: relative; border: 0; padding: 0; background: none; font: inherit; }
 .how-q { position: absolute; top: -2px; right: -6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; color: #fff; background: var(--c, var(--accent)); box-shadow: 0 0 0 2px var(--app-bg); }
-.swap, .xchip { display: inline-flex; align-items: center; gap: 6px; margin: 8px 4px 0; padding: 6px 11px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600;
+.swap, .xchip { --hit-x: 2px; --hit-y: 8px; display: inline-flex; align-items: center; gap: 6px; margin: 8px 4px 0; padding: 6px 11px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600;
   color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 12%, transparent); }
 .swap ion-icon, .xchip ion-icon { font-size: 15px; }
 .ex-sub { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 4px; }
@@ -448,7 +448,7 @@ h1 { margin: 6px 4px 4px; font-size: 28px; font-weight: 700; line-height: 1.15; 
 .tip-chip b { font-weight: 700; }
 .tip-chip ion-icon { font-size: 15px; }
 .tip-chip.down { color: var(--app-bad); background: color-mix(in srgb, var(--app-bad) 12%, transparent); }
-.live-tip { grid-column: 1 / 4; display: flex; align-items: center; gap: 8px; margin: 2px 0 0; padding: 9px 10px 9px 12px; border-radius: 14px; font-size: 13.5px; line-height: 1.3;
+.live-tip { grid-column: 1 / 4; display: flex; align-items: center; gap: 8px; margin: 2px 0 0; padding: 9px 10px 9px 12px; border-radius: var(--r-btn); font-size: 13px; line-height: 1.3;
   color: var(--app-bad); background: color-mix(in srgb, var(--app-bad) 11%, transparent); }
 .live-tip.up { color: var(--app-ok); background: color-mix(in srgb, var(--app-ok) 12%, transparent); }
 .live-tip ion-icon { font-size: 18px; flex: none; }
@@ -468,24 +468,24 @@ h1 { margin: 6px 4px 4px; font-size: 28px; font-weight: 700; line-height: 1.15; 
 .g-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px 6px; }
 .g-head b { font-size: 17px; font-weight: 600; }
 .g-target { color: var(--c-ink, var(--c)); font-weight: 600; font-size: 15px; }
-.prev { margin: 0 0 10px; border-radius: 16px; background: var(--app-card); border: 1px solid var(--app-card-border, transparent); overflow: hidden; }
-.prev-first { display: flex; gap: 8px; align-items: center; padding: 11px 14px; font-size: 13.5px; color: var(--app-muted); }
+.prev { margin: 0 0 10px; border-radius: var(--r-md); background: var(--app-card); border: 1px solid var(--app-card-border, transparent); overflow: hidden; }
+.prev-first { display: flex; gap: 8px; align-items: center; padding: 11px 14px; font-size: 13px; color: var(--app-muted); }
 .prev-first ion-icon { flex: none; font-size: 16px; }
 .prev-head { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px 4px; }
-.prev-l { font-size: 12px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: var(--app-muted); }
-.prev-d { font-size: 12.5px; color: var(--app-faint); }
+.prev-l { font-size: 13px; font-weight: 600; color: var(--app-muted); }
+.prev-d { font-size: 13px; color: var(--app-faint); }
 .prev-sets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 14px 11px; }
-.prev-w { font-size: 20px; font-weight: 750; font-family: var(--num-font); }
+.prev-w { font-size: 20px; font-weight: 700; font-family: var(--num-font); }
 .prev-w small, .prev-u { font-size: 13px; font-weight: 600; color: var(--app-muted); margin-left: 2px; }
 .prev-x { color: var(--app-faint); font-weight: 600; }
-.prev-p { min-width: 32px; text-align: center; padding: 4px 9px; border-radius: 10px; font-size: 15.5px; font-weight: 700; font-family: var(--num-font); background: var(--app-field); }
-.prev-p small { font-size: 12.5px; font-weight: 600; color: var(--app-muted); margin-left: 1px; }
+.prev-p { min-width: 32px; text-align: center; padding: 4px 9px; border-radius: 10px; font-size: 15px; font-weight: 700; font-family: var(--num-font); background: var(--app-field); }
+.prev-p small { font-size: 13px; font-weight: 600; color: var(--app-muted); margin-left: 1px; }
 .prev-p.t-w { opacity: .5; }
 .prev-p.t-d { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 40%, transparent); }
 .prev-today { display: flex; width: 100%; margin: 0; border-radius: 0; padding: 11px 14px; font-size: 14px; text-align: left; }
 .prev-first + .prev-today, .prev-sets + .prev-today { border-top: 1px solid var(--app-line); }
 .prev-today .pt-l { font-weight: 600; }
-.prev-today b { margin-left: auto; font-size: 15.5px; }
+.prev-today b { margin-left: auto; font-size: 15px; }
 .prev-today .pt-chev { opacity: .6; margin-left: 2px; }
 .multi .set { padding: 4px 0; }
 .multi .step, .multi .check { width: 40px; height: 40px; }
@@ -496,16 +496,16 @@ h1 { margin: 6px 4px 4px; font-size: 28px; font-weight: 700; line-height: 1.15; 
 .ctl { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .line { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; }
 .line.reps { grid-template-columns: 44px 1fr 44px; }
-.rstep { width: 32px; height: 32px; justify-self: center; border: 0; border-radius: 50%; background: var(--app-field); color: var(--app-muted);
+.rstep { --hit: 6px; width: 32px; height: 32px; justify-self: center; border: 0; border-radius: 50%; background: var(--app-field); color: var(--app-muted);
   font-size: 17px; display: grid; place-items: center; padding: 0; transition: transform .1s; }
 .rstep:active { transform: scale(.88); }
-.reps-val { height: 34px; border: 0; border-radius: 10px; background: none; color: var(--app-muted); display: flex; align-items: baseline;
+.reps-val { --hit-x: 0px; --hit-y: 5px; height: 34px; border: 0; border-radius: var(--r-ctl); background: none; color: var(--app-muted); display: flex; align-items: baseline;
   justify-content: center; gap: 4px; padding-top: 4px; }
 .reps-val:active { background: var(--app-field); }
 .reps-val b { font-size: 18px; font-weight: 600; color: var(--ion-text-color); }
 .reps-val small { font-size: 13px; }
 .set.d .reps-val b { color: var(--c-ink, var(--c)); }
-.timer-btn { margin-top: 10px; height: 46px; border: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px;
+.timer-btn { margin-top: 10px; height: 46px; border: 0; border-radius: var(--r-btn); display: flex; align-items: center; justify-content: center; gap: 6px;
   background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c-ink, var(--c)); font-size: 16px; font-weight: 600; }
 .timer-btn ion-icon { font-size: 20px; }
 .timer-btn:active { opacity: .7; }
@@ -526,12 +526,12 @@ h1 { margin: 6px 4px 4px; font-size: 28px; font-weight: 700; line-height: 1.15; 
 .set.d .check { background: var(--c); border-color: var(--c); color: #fff; }
 .set.d .weight b { color: var(--c-ink, var(--c)); }
 .rir { grid-column: 2 / 4; display: flex; align-items: center; gap: 6px; margin-top: -2px; }
-.rir span { font-size: 12.5px; color: var(--app-muted); font-weight: 600; margin-right: 2px; }
+.rir span { font-size: 13px; color: var(--app-muted); font-weight: 600; margin-right: 2px; }
 .rir-b { flex: 1; max-width: 56px; height: 30px; border-radius: 9px; border: 0; font: inherit; font-size: 14px; font-weight: 700;
   background: color-mix(in srgb, var(--c) 10%, var(--app-card)); color: var(--ion-text-color); }
 .rir-b.on { background: var(--c); color: #fff; }
 .ex-foot { display: flex; gap: 18px; align-items: center; padding: 10px 6px 0; flex: none; }
-.link { border: 0; background: none; color: var(--c-ink, var(--c)); font-size: 15px; font-weight: 600; padding: 4px 0; display: inline-flex; align-items: center; gap: 3px; }
+.link { --hit-x: 4px; --hit-y: 11px; border: 0; background: none; color: var(--c-ink, var(--c)); font-size: 15px; font-weight: 600; padding: 4px 0; display: inline-flex; align-items: center; gap: 3px; }
 .link.muted { color: var(--app-muted); }
 .step-note { margin-left: auto; font-size: 13px; color: var(--app-faint); }
 

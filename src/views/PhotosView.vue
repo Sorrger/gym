@@ -213,29 +213,27 @@ const view = ref(null)
 .btns { margin: 4px 16px 14px; }
 .btns .btn ion-icon { font-size: 20px; margin-right: 4px; }
 .card { margin: 0 16px 14px; }
-.empty { padding: 16px; font-size: 14.5px; line-height: 1.5; }
+.empty { padding: 16px; font-size: 15px; line-height: 1.5; }
 .empty ul { margin: 6px 0 0; padding-left: 18px; color: var(--app-muted); }
 .editor { padding: 14px; }
 .ed-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
 .ed-date { border: 0; border-radius: 10px; padding: 7px 10px; font: inherit; background: var(--app-field); color: inherit; }
 .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.slot { position: relative; aspect-ratio: 3 / 4; border: 0; border-radius: 14px; overflow: hidden; padding: 0; background: var(--app-field); color: var(--app-muted); }
+.slot { position: relative; aspect-ratio: 3 / 4; border: 0; border-radius: var(--r-btn); overflow: hidden; padding: 0; background: var(--app-field); color: var(--app-muted); }
 .slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .slot-add { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; }
-.slot small { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px; font-size: 12.5px; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); }
+.slot small { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px; font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); }
 .ed-note { margin: 10px 2px; font-size: 13px; color: var(--app-muted); }
 .ed-btns { display: flex; flex-direction: column; gap: 8px; }
 .cmp { padding: 12px; }
-.seg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 11px; background: var(--app-field); margin-bottom: 12px; }
-.seg3 button { border: 0; border-radius: 9px; padding: 7px 0; font: inherit; font-size: 14px; font-weight: 600; background: none; color: inherit; }
-.seg3 button.on { background: var(--app-card); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.seg3 { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 12px; } /* look: theme.css "segmented control" */
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .when { border: 0; border-radius: 10px; padding: 7px 8px; font: inherit; font-size: 14px; font-weight: 700; background: var(--app-field); color: inherit; }
-.shot { aspect-ratio: 3 / 4; border: 0; border-radius: 14px; overflow: hidden; padding: 0; background: var(--app-field); }
+.shot { aspect-ratio: 3 / 4; border: 0; border-radius: var(--r-btn); overflow: hidden; padding: 0; background: var(--app-field); }
 .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .shot.none { display: grid; place-items: center; font-size: 13px; color: var(--app-muted); }
-.ctx { font-size: 12.5px; color: var(--app-muted); min-height: 16px; }
+.ctx { font-size: 13px; color: var(--app-muted); min-height: 16px; }
 .diff { margin: 10px 2px 0; font-size: 14px; font-weight: 700; text-align: center; }
 .days { padding: 4px 0; }
 .day { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; color: inherit; padding: 10px 14px; text-align: left; }
@@ -246,7 +244,7 @@ const view = ref(null)
 .th { width: 42px; height: 56px; border-radius: 8px; overflow: hidden; background: var(--app-field); }
 .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .chev { color: var(--app-muted); }
-.foot { margin: 0 24px; font-size: 12.5px; color: var(--app-muted); line-height: 1.4; }
+.foot { margin: 0 24px; font-size: 13px; color: var(--app-muted); line-height: 1.4; }
 .full { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .92); display: flex; flex-direction: column; justify-content: center; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .full img { max-width: 100%; max-height: calc(100% - 70px); object-fit: contain; margin: 0 auto; }
 .full-bar { display: flex; align-items: center; gap: 8px; padding: 12px 14px; color: #fff; }

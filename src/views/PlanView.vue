@@ -3,11 +3,11 @@
     <ion-header class="sh-header">
       <ion-toolbar>
         <div class="sh-bar" :style="{ '--c': color }">
-          <button class="rb press" @click="goBack" aria-label="Wróć"><ion-icon :icon="chevronBack" /></button>
+          <button class="rb press hit" @click="goBack" aria-label="Wróć"><ion-icon :icon="chevronBack" /></button>
           <div class="sh-title"><b>Plan treningu</b><span v-if="plan">{{ cnt(plan.ex.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') }} · {{ time.own ? 'zwykle do' : 'ok.' }} {{ time.min }} min</span></div>
           <div class="sh-right">
-            <button v-if="plan" class="rb press" @click="router.push('/plan/' + day + '/edit')" aria-label="Edytuj plan"><ion-icon :icon="createOutline" /></button>
-            <button v-if="plan" class="rb tint press" @click="router.push('/progress/' + day)" aria-label="Postępy planu"><ion-icon :icon="statsChart" /></button>
+            <button v-if="plan" class="rb press hit" @click="router.push('/plan/' + day + '/edit')" aria-label="Edytuj plan"><ion-icon :icon="createOutline" /></button>
+            <button v-if="plan" class="rb tint press hit" @click="router.push('/progress/' + day)" aria-label="Postępy planu"><ion-icon :icon="statsChartOutline" /></button>
           </div>
         </div>
       </ion-toolbar>
@@ -23,7 +23,7 @@
           <BodyMap class="hero-map" v-bind="dayMuscles(day)" />
         </div>
         <div v-if="dl.active || dl.due" class="dl-box"><ion-icon :icon="trendingDown" /><div><b>Tydzień lżejszy (deload)</b><span>{{ cap(deloadWords()) }}, zostaw 3-4 powtórzenia w zapasie. Apka sama ustawi ciężary.</span></div></div>
-        <p v-if="plan.note" class="tip"><ion-icon :icon="informationCircle" /> {{ plan.note }}</p>
+        <p v-if="plan.note" class="tip"><ion-icon :icon="informationCircleOutline" /> {{ plan.note }}</p>
 
         <div class="card exs">
           <div v-for="(ex, i) in rows" :key="ex.name" class="ex">
@@ -39,7 +39,7 @@
                 <span class="last none" v-else>jeszcze nie było</span>
               </div>
             </div>
-            <button v-if="prefs.howtoOn" class="how press" @click="how = ex.name" :aria-label="'Jak to zrobić: ' + ex.name">?</button>
+            <button v-if="prefs.howtoOn" class="how press hit" @click="how = ex.name" :aria-label="'Jak to zrobić: ' + ex.name">?</button>
           </div>
         </div>
         <div class="spacer"></div>
@@ -63,7 +63,7 @@ const cap = t => t.charAt(0).toUpperCase() + t.slice(1)
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { IonPage, IonHeader, IonToolbar, IonContent, IonFooter, IonIcon, useIonRouter } from '@ionic/vue'
-import { chevronBack, statsChart, play, informationCircle, trendingDown, createOutline } from 'ionicons/icons'
+import { chevronBack, statsChartOutline, play, informationCircleOutline, trendingDown, createOutline } from 'ionicons/icons'
 import { PLAN, COLORS, UNITS, groupsOf, fmtNum, targetOf, PULLUP_STAGES, stageOf, altOf } from '../plan'
 import { dayMuscles, musclesOf } from '../muscles'
 import HowToSheet from './HowToSheet.vue'
@@ -106,9 +106,9 @@ const go = () => startPlan(day.value, router)
 .sh-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 6px 14px; }
 .sh-title { text-align: center; display: flex; flex-direction: column; line-height: 1.15; }
 .sh-title b { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
-.sh-title span { font-size: 12.5px; color: var(--app-muted); font-weight: 500; margin-top: 1px; }
+.sh-title span { font-size: 13px; color: var(--app-muted); font-weight: 500; margin-top: 1px; }
 .sh-right { display: flex; justify-content: flex-end; gap: 10px; }
-.rb { width: 38px; height: 38px; border-radius: 50%; border: 0; display: grid; place-items: center; padding: 0; background: var(--app-card); color: var(--ion-text-color); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.rb { --hit: 3px; width: 38px; height: 38px; border-radius: 50%; border: 0; display: grid; place-items: center; padding: 0; background: var(--app-card); color: var(--ion-text-color); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .rb ion-icon { font-size: 21px; }
 .rb.tint { background: color-mix(in srgb, var(--c) 18%, var(--app-card)); color: var(--c-ink, var(--c)); }
 .hero { display: flex; align-items: center; gap: 14px; background: color-mix(in srgb, var(--c) 14%, var(--app-card)); }
@@ -125,27 +125,27 @@ const go = () => startPlan(day.value, router)
 .n { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 13px; font-weight: 700;
   background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c-ink, var(--c)); margin-top: 1px; }
 .ex-body { min-width: 0; flex: 1; }
-.ex-body b { font-size: 15.5px; font-weight: 600; line-height: 1.3; display: block; }
+.ex-body b { font-size: 15px; font-weight: 600; line-height: 1.3; display: block; }
 .g { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 4px; }
 .tgt { font-size: 14px; font-weight: 600; color: var(--c-ink, var(--c)); }
-.last { font-size: 13.5px; color: var(--app-muted); }
+.last { font-size: 13px; color: var(--app-muted); }
 .last.none { color: var(--app-faint, var(--app-muted)); }
 .spacer { height: 100px; }
-.how { flex: none; align-self: center; width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0; font: inherit; font-size: 15px; font-weight: 800;
+.how { --hit: 7px; flex: none; align-self: center; width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0; font: inherit; font-size: 15px; font-weight: 800;
   color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 13%, transparent); }
-.pnote { display: block; margin: 2px 0; font-size: 12.5px; color: var(--app-muted); white-space: pre-line; }
+.pnote { display: block; margin: 2px 0; font-size: 13px; color: var(--app-muted); white-space: pre-line; }
 .pnote::before { content: '✎ '; color: #c99a00; }
 .empty { color: var(--app-muted); text-align: center; padding: 28px; }
 .go-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--app-bg) 70%, transparent); }
 .go-foot::before { display: none; }
-.go { width: 100%; height: 56px; border: 0; border-radius: 18px; background: var(--c); color: #fff; font: inherit; font-size: 18px; font-weight: 700;
+.go { width: 100%; height: 56px; border: 0; border-radius: calc(var(--r-btn) + 4px); background: var(--c); color: #fff; font: inherit; font-size: 18px; font-weight: 700;
   display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 22px color-mix(in srgb, var(--c) 35%, transparent); }
 .go ion-icon { font-size: 22px; }
-.alt { display: block; font-size: 12.5px; color: var(--app-muted); margin: 1px 0 2px; }
+.alt { display: block; font-size: 13px; color: var(--app-muted); margin: 1px 0 2px; }
 .stage { display: block; font-size: 13px; color: var(--c-ink, var(--c)); font-weight: 600; margin: 1px 0 2px; }
 .stage small { display: block; font-size: 12px; font-weight: 400; color: var(--app-muted); margin-top: 1px; }
 .dl-box { display: flex; gap: 12px; align-items: flex-start; margin: 0 16px 14px; padding: 12px 14px; border-radius: 16px; color: #0a84ff; background: color-mix(in srgb, #0a84ff 9%, var(--app-card)); }
 .dl-box ion-icon { font-size: 20px; padding: 7px; border-radius: 10px; flex: none; background: color-mix(in srgb, #0a84ff 16%, transparent); }
 .dl-box b { display: block; font-size: 15px; font-weight: 600; }
-.dl-box span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.35; color: var(--app-muted); }
+.dl-box span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--app-muted); }
 </style>

@@ -145,7 +145,7 @@ import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { weightChart, dnum } from './weightChart'
 import WeightChartSheet from './WeightChartSheet.vue'
-import { add as add_, clipboardOutline, scale, flag, chevronForward, pizzaOutline, expandOutline } from 'ionicons/icons'
+import { add as add_, clipboardOutline, scaleOutline, flagOutline, chevronForward, pizzaOutline, expandOutline } from 'ionicons/icons'
 import { iso, fmtKg, fmtDate, fmtShort, ago } from '../../store'
 import { weights as weightsKg, weightsU as weights, setWeight, delWeight, parseList, smooth, paceToday, weightNow, daysSince, kcalPerDay, energy, WATER_DAYS, protein, SURPLUS } from '../../weight'
 import { wu, toU, fromU } from '../../units'
@@ -182,13 +182,13 @@ const adviceText = computed(() => {
 async function setKcal() {
   const today = iso(new Date()), ago = n => iso(new Date(Date.now() - n * 864e5))
   const cur = E.value.current
-  const r = await ask({ icon: scale, title: 'Ile jesz dziennie?', message: 'Średnio, w kcal – tak jak liczysz w swojej apce do kalorii.', input: { mode: 'numeric', step: 50, value: cur ? String(cur) : '', placeholder: 'np. 2400' },
+  const r = await ask({ icon: scaleOutline, title: 'Ile jesz dziennie?', message: 'Średnio, w kcal – tak jak liczysz w swojej apce do kalorii.', input: { mode: 'numeric', step: 50, value: cur ? String(cur) : '', placeholder: 'np. 2400' },
     choices: [{ key: 'from', label: 'Od kiedy tak jesz?', value: prefs.kcalLog.length ? today : ago(14), options: [{ value: today, label: 'Od dziś' }, { value: ago(7), label: 'Od tygodnia' }, { value: ago(14), label: 'Od 2 tyg.' }, { value: ago(28), label: 'Od miesiąca' }] }],
     buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, ...(prefs.kcalLog.length ? [{ text: 'Wyczyść kalorie', role: 'clear', kind: 'danger' }] : []), { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   if (r.role === 'clear') return setPref('kcalLog', [])
   if (r.role !== 'ok') return
   const v = Math.round(+String(r.value || '').replace(/[^\d]/g, ''))
-  if (!(v >= 800 && v <= 8000)) return ask({ icon: scale, title: 'Nie rozumiem liczby', message: 'Wpisz kalorie na dzień, np. 2400.', buttons: [{ text: 'OK', role: 'ok', kind: 'primary' }] })
+  if (!(v >= 800 && v <= 8000)) return ask({ icon: scaleOutline, title: 'Nie rozumiem liczby', message: 'Wpisz kalorie na dzień, np. 2400.', buttons: [{ text: 'OK', role: 'ok', kind: 'primary' }] })
   const from = r.picks.from
   setPref('kcalLog', [...prefs.kcalLog.filter(e => e.from < from), { from, kcal: v }])
 }
@@ -241,7 +241,7 @@ const target = computed(() => {
   return { left, pct, eta }
 })
 async function setTarget() {
-  const r = await ask({ icon: scale, title: 'Cel wagi', message: 'Ile chcesz ważyć? Zostaw puste, żeby usunąć cel.', input: { mode: 'decimal', step: 0.5, value: prefs.goalKg ? fmtKg(r1(toU(prefs.goalKg))) : '', placeholder: 'np. 80' },
+  const r = await ask({ icon: scaleOutline, title: 'Cel wagi', message: 'Ile chcesz ważyć? Zostaw puste, żeby usunąć cel.', input: { mode: 'decimal', step: 0.5, value: prefs.goalKg ? fmtKg(r1(toU(prefs.goalKg))) : '', placeholder: 'np. 80' },
     buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   if (r.role !== 'ok') return
   const v = String(r.value || '').trim() ? parseKg(r.value) : null
@@ -252,7 +252,7 @@ const goalName = computed(() => FOCUS.find(o => o.v === focusNow())?.t || 'Reduk
 const goalHint = computed(() => WEIGHT_WAY[prefs.goal] || '')
 // same goal as Profil → Edytuj profil; set once there, changed here only when it changes
 async function pickGoal() {
-  const r = await ask({ icon: flag, title: 'Twój cel', message: 'Ten sam cel co w profilu. Od niego zależy ocena tempa i kalorie.',
+  const r = await ask({ icon: flagOutline, title: 'Twój cel', message: 'Ten sam cel co w profilu. Od niego zależy ocena tempa i kalorie.',
     choices: [{ key: 'f', label: 'Cel', list: true, value: focusNow(), options: FOCUS.map(o => ({ value: o.v, label: o.t, sub: WEIGHT_WAY[GOAL_OF[o.v]] })) }],
     buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   if (r.role === 'ok' && r.picks.f) setFocus(r.picks.f)
@@ -309,7 +309,7 @@ function unCheat() {
   setPref('cheatDays', (prefs.cheatDays || []).filter(d => !(d <= today && plusDays(d, WATER_DAYS) >= today)))
 }
 async function edit(p) {
-  const r = await ask({ icon: scale, title: fmtDate(p.date), message: 'Popraw wagę albo usuń pomiar', input: { mode: 'decimal', step: 0.1, value: fmtKg(p.kg) },
+  const r = await ask({ icon: scaleOutline, title: fmtDate(p.date), message: 'Popraw wagę albo usuń pomiar', input: { mode: 'decimal', step: 0.1, value: fmtKg(p.kg) },
     buttons: [{ text: 'Zapisz', role: 'ok', kind: 'primary' }, { text: 'Usuń pomiar', role: 'del', kind: 'danger' }, { text: 'Anuluj', role: 'cancel', kind: 'plain' }] })
   if (r.role === 'del') return delWeight(p.date)
   if (r.role !== 'ok') return
@@ -324,7 +324,7 @@ async function paste() {
   if (r.role !== 'ok') return
   const got = parseList(r.value)
   got.forEach(p => setWeight(p.date, p.kg))
-  ask({ icon: scale, title: got.length ? `Dodano ${got.length} ${got.length === 1 ? 'pomiar' : got.length < 5 ? 'pomiary' : 'pomiarów'}` : 'Nic nie rozpoznałem',
+  ask({ icon: scaleOutline, title: got.length ? `Dodano ${got.length} ${got.length === 1 ? 'pomiar' : got.length < 5 ? 'pomiary' : 'pomiarów'}` : 'Nic nie rozpoznałem',
     message: got.length ? '' : 'Wpisz np. „29.10 108,0” – dzień.miesiąc i waga.', buttons: [{ text: 'OK', role: 'ok', kind: 'primary' }] })
 }
 
@@ -356,7 +356,7 @@ onBeforeUnmount(() => chart?.destroy())
 .hero .h-v { display: flex; gap: 10px; align-items: flex-start; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 0.5px solid var(--app-line); }
 .hero .h-v .v-ico { font-size: 22px; }
 .hero .h-v b { font-size: 16px; }
-.hero .h-v p { margin: 2px 0 0; color: var(--app-muted); font-size: 13.5px; line-height: 1.35; }
+.hero .h-v p { margin: 2px 0 0; color: var(--app-muted); font-size: 13px; line-height: 1.35; }
 .hero .h-now small { display: block; font-size: 13px; color: var(--app-muted); }
 .hero .h-now b { display: block; font-size: 38px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin-top: 1px; }
 .hero .h-now b i { font-style: normal; font-size: 18px; font-weight: 600; color: var(--app-muted); letter-spacing: 0; }
@@ -383,23 +383,23 @@ onBeforeUnmount(() => chart?.destroy())
 .soft-btn { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
 .kcal .k-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .kcal .k-two > * { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 10px 12px; border-radius: 12px; background: var(--app-field); border: 0; font: inherit; color: inherit; text-align: left; min-width: 0; }
-.kcal .k-two small { font-size: 12.5px; color: var(--app-muted); }
+.kcal .k-two small { font-size: 13px; color: var(--app-muted); }
 .kcal .k-two b { font-size: 21px; font-weight: 700; letter-spacing: -.3px; white-space: nowrap; }
 .kcal .k-two b i { font-style: normal; font-size: 13px; color: var(--app-muted); font-weight: 600; }
-.kcal .k-two em { font-style: normal; font-size: 11.5px; color: var(--app-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.kcal .k-two em { font-style: normal; font-size: 12px; color: var(--app-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .kcal .k-two button em { color: var(--accent); }
 .kcal .k-pace { padding: 12px 0 4px; display: flex; align-items: center; gap: 10px; }
 .kcal .k-pace small { font-size: 13px; color: var(--app-muted); flex: none; }
-.kcal .k-advice { margin-top: 6px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.kcal .k-advice { margin-top: 6px; padding: 12px 14px; border-radius: var(--r-btn); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .kcal .k-advice b { font-size: 18px; color: var(--accent); }
 .kcal .k-advice.same b { color: var(--app-ok); }
 .kcal .k-advice p { margin: 3px 0 0; font-size: 14px; line-height: 1.35; }
 .kcal .k-advice small { display: block; margin-top: 6px; font-size: 12px; color: var(--app-muted); line-height: 1.35; }
 .kcal .k-hint { margin: 8px 0 2px !important; }
-:is(.kcal, .prot) .k-note { margin: 10px 0 0; font-size: 12.5px; color: var(--app-muted); line-height: 1.4; }
+:is(.kcal, .prot) .k-note { margin: 10px 0 0; font-size: 13px; color: var(--app-muted); line-height: 1.4; }
 :is(.kcal, .prot) .e-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 0.5px solid var(--app-line); }
 .kcal .card-title + .e-row { border-top: 0; }
-:is(.kcal, .prot) .e-row span { font-size: 14.5px; display: flex; flex-direction: column; }
+:is(.kcal, .prot) .e-row span { font-size: 15px; display: flex; flex-direction: column; }
 :is(.kcal, .prot) .e-row small { font-size: 12px; color: var(--app-muted); margin-top: 1px; }
 :is(.kcal, .prot) .e-row b { font-size: 16px; font-weight: 700; display: flex; flex-direction: column; align-items: flex-end; }
 :is(.kcal, .prot) .e-row b i { font-style: normal; font-size: 12px; font-weight: 500; color: var(--accent); }
@@ -412,7 +412,7 @@ onBeforeUnmount(() => chart?.destroy())
 .est .e-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 0.5px solid var(--app-line); }
 .est .card-title + .e-row, .est .e-how + .e-row { border-top: 0; }
 .est .e-how { margin: -4px 0 4px; font-size: 13px; color: var(--app-muted); line-height: 1.4; }
-.est .e-row span { font-size: 14.5px; display: flex; flex-direction: column; min-width: 0; }
+.est .e-row span { font-size: 15px; display: flex; flex-direction: column; min-width: 0; }
 .est .e-row small { font-size: 12px; color: var(--app-muted); margin-top: 1px; line-height: 1.3; }
 .est .e-row b { font-size: 16px; font-weight: 700; text-align: right; flex: none; display: flex; flex-direction: column; align-items: flex-end; }
 .est .e-row b i { font-style: normal; font-size: 12px; font-weight: 500; color: var(--app-muted); }
@@ -423,7 +423,7 @@ onBeforeUnmount(() => chart?.destroy())
 .btns.row2 .primary-btn { flex: 1.8; }
 .btns.row2 .btn { white-space: nowrap; font-size: 15px; padding-left: 10px; padding-right: 10px; gap: 6px; }
 .btns.row2 .plain { flex: 1; }
-.primary-btn { background: var(--accent); color: #fff; }
+.primary-btn { background: var(--accent); color: var(--on-accent, #fff); }
 .btns ion-icon { font-size: 20px; }
 .row { width: 100%; background: none; color: inherit; font: inherit; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 11px 0; border: 0; border-top: 0.5px solid var(--app-line); min-height: 0; }
@@ -458,9 +458,7 @@ onBeforeUnmount(() => chart?.destroy())
 .goal > b { font-size: 15px; }
 .goal > small { flex: 1; text-align: right; font-size: 13px; color: var(--app-muted); }
 .goal .chev { color: var(--app-muted); font-size: 16px; }
-.seg3 { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; border-radius: 10px; background: var(--app-field); }
-.seg3 button { border: 0; padding: 7px 4px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ion-text-color); background: transparent; }
-.seg3 button.on { background: var(--app-card); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.seg3 { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); } /* look: theme.css "segmented control" */
 .target { display: block; width: 100%; padding: 12px 15px 14px; border: 0; border-top: 0.5px solid var(--app-line); background: none; text-align: left; font: inherit; color: inherit; }
 .t-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .t-top b { font-size: 16px; font-weight: 700; white-space: nowrap; }
@@ -476,7 +474,7 @@ onBeforeUnmount(() => chart?.destroy())
 .det b { font-size: 18px; font-weight: 700; }
 .det b i { font-style: normal; font-size: 13px; color: var(--app-muted); font-weight: 500; }
 .det b.ok { color: var(--app-ok); } .det b.bad { color: var(--app-bad); }
-.weeks .wk-row { display: grid; grid-template-columns: 1fr auto 64px; gap: 10px; align-items: baseline; padding: 9px 16px; border-top: 0.5px solid var(--app-line); font-size: 14.5px; }
+.weeks .wk-row { display: grid; grid-template-columns: 1fr auto 64px; gap: 10px; align-items: baseline; padding: 9px 16px; border-top: 0.5px solid var(--app-line); font-size: 15px; }
 .weeks .wk-row span { color: var(--app-muted); }
 .weeks .wk-row small { text-align: right; font-weight: 600; color: var(--app-muted); }
 .weeks .wk-row small.ok { color: var(--app-ok); } .weeks .wk-row small.bad { color: var(--app-bad); }

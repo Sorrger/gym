@@ -219,11 +219,11 @@ const fmtShortDay = computed(() => s.value ? new Date(s.value.date + 'T12:00').t
 .hero p { margin: 2px 0 0; color: var(--app-muted); font-size: 14px; }
 .hero .live { color: var(--c-ink, var(--c)); font-weight: 600; }
 .hero .dl { color: #0a84ff; font-weight: 600; }
-.vs { margin: 6px 0 0; font-size: 12.5px; color: var(--app-muted); }
+.vs { margin: 6px 0 0; font-size: 13px; color: var(--app-muted); }
 .vs.over, .vs.own { color: #c77700; }
 .ion-palette-dark .vs.over, .ion-palette-dark .vs.own { color: #ffb340; }
 .vs.ok { color: var(--app-ok); }
-.hero .org { display: flex; align-items: center; gap: 4px; font-size: 12.5px; }
+.hero .org { display: flex; align-items: center; gap: 4px; font-size: 13px; }
 .hero .org ion-icon { flex: none; font-size: 14px; }
 .hero .org.live ion-icon { color: var(--app-ok); }
 .hero .org.later, .hero .org.edited { color: #c77700; }
@@ -253,7 +253,7 @@ const fmtShortDay = computed(() => s.value ? new Date(s.value.date + 'T12:00').t
 .sets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
 .set { font-size: 14px; font-weight: 600; background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--ion-text-color); border-radius: 8px; padding: 4px 9px; }
 .skipped { color: var(--app-faint, var(--app-muted)); font-size: 14px; }
-.edit-btn { margin: 4px 16px 24px; width: calc(100% - 32px); background: var(--accent); color: #fff; }
+.edit-btn { margin: 4px 16px 24px; width: calc(100% - 32px); background: var(--accent); color: var(--on-accent, #fff); }
 .edit-btn ion-icon { font-size: 20px; }
 .del-btn { margin: -12px 16px 28px; width: calc(100% - 32px); background: color-mix(in srgb, var(--app-bad) 12%, var(--app-card)); color: var(--app-bad); }
 .del-btn ion-icon { font-size: 20px; }
@@ -262,7 +262,7 @@ const fmtShortDay = computed(() => s.value ? new Date(s.value.date + 'T12:00').t
 .sh-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 6px 14px; }
 .sh-title { text-align: center; display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .sh-title b { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
-.sh-title span { font-size: 12.5px; color: var(--app-muted); font-weight: 500; margin-top: 1px; }
+.sh-title span { font-size: 13px; color: var(--app-muted); font-weight: 500; margin-top: 1px; }
 .sh-right { display: flex; justify-content: flex-end; gap: 10px; }
 .rb { width: 38px; height: 38px; border-radius: 50%; border: 0; display: grid; place-items: center; padding: 0;
   background: var(--app-card); color: var(--ion-text-color); box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: 20px; }

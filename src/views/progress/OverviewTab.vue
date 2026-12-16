@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- hero: strength since start + trend line, then the period numbers -->
-    <div class="hero">
+    <div class="hero surface">
       <div class="tb-head"><span class="tb-ico"><ion-icon :icon="trendingUp" /></span><span class="tb-title">Siła od startu</span></div>
       <div class="h-top">
         <div>
@@ -128,12 +128,12 @@ const trend = computed(() => {
 .h-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 14px; padding-top: 12px; border-top: 0.5px solid var(--app-line); }
 .h-stats div { display: flex; flex-direction: column; align-items: center; }
 .h-stats b { font-size: 19px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; font-family: var(--num-font); }
-.h-stats small { font-size: 11.5px; color: var(--app-muted); }
+.h-stats small { font-size: 12px; color: var(--app-muted); }
 .reps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 12px 16px 0; }
 .rep { display: flex; align-items: center; gap: 10px; padding: 12px; border: var(--app-card-border, 0); border-radius: var(--r-md); background: var(--app-card); box-shadow: var(--app-shadow); font: inherit; color: var(--ion-text-color); text-align: left; min-width: 0; }
 .rep-ico { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center; font-size: 17px; color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .rep-t { display: flex; flex-direction: column; min-width: 0; }
-.rep-t small { font-size: 11.5px; color: var(--app-muted); }
+.rep-t small { font-size: 12px; color: var(--app-muted); }
 .rep-t b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rep-t em { font-style: normal; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .weeks { margin: 0 16px; padding: 14px 14px 10px; }
@@ -147,15 +147,15 @@ const trend = computed(() => {
 .w-col.full i { background: color-mix(in srgb, var(--accent) 65%, transparent); }
 .w-col.now i { background: var(--accent); }
 .w-n { font-size: 11px; font-weight: 700; color: var(--app-muted); height: 14px; }
-.w-col small { font-size: 10.5px; color: var(--app-muted); height: 14px; }
+.w-col small { font-size: 11px; color: var(--app-muted); height: 14px; }
 .w-col.now small { color: var(--accent); font-weight: 700; }
 .prs .pr-ico { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; flex: none; background: linear-gradient(135deg, #ffe58a, #ffc93c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 35%, transparent); }
 .prs .grow b { display: block; font-size: 15px; font-weight: 600; }
-.prs .grow span { display: block; font-size: 12.5px; color: var(--app-muted); }
+.prs .grow span { display: block; font-size: 13px; color: var(--app-muted); }
 .pr-val { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
 .pr-val b { font-size: 16px; font-weight: 800; white-space: nowrap; color: #d99a00; }
 .ion-palette-dark .pr-val b { color: #ffc93c; }
 .all-prs b { color: var(--accent); font-weight: 600; }
 .all-prs .chev { color: var(--app-muted); }
-.pr-val small { font-size: 11.5px; color: var(--app-muted); white-space: nowrap; }
+.pr-val small { font-size: 12px; color: var(--app-muted); white-space: nowrap; }
 </style>

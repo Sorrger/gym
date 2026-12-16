@@ -72,7 +72,7 @@
           <div class="wg wg-streak press s-tile" :class="{ paused: !!pauseNow }" :style="{ '--c': flameCol }" @click="streakOpen = true">
             <button class="sr-only" @click.stop="streakOpen = true">Seria: poziomy ognia i ile treningów w tygodniu</button>
             <div class="wg-top"><StatIco name="flame" :streak="streak" :paused="!!pauseNow" big /><span class="wg-l">Seria</span>
-              <button class="w-plus s-plus" :class="{ snow: !!pauseNow }" :aria-label="pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja'" @click.stop="pauseNow ? endPauseAsk() : askPause()"><ion-icon v-if="pauseNow" :icon="snowOutline" /><template v-else>+</template></button></div>
+              <button class="w-plus s-plus hit" :class="{ snow: !!pauseNow }" :aria-label="pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja'" @click.stop="pauseNow ? endPauseAsk() : askPause()"><ion-icon v-if="pauseNow" :icon="snowOutline" /><template v-else>+</template></button></div>
             <b class="wg-n num">{{ streak }}</b>
             <span class="wg-u">{{ pl(streak, 'tydzień', 'tygodnie', 'tygodni') }} z rzędu</span>
             <em v-if="pauseNow" class="wg-s num paused">{{ pauseText }}</em>
@@ -120,7 +120,7 @@
 
         <!-- first week of a month: last month's report is ready -->
         <div v-if="repCard" class="card rep-card press" role="button" @click="openReport">
-          <span class="rc-ico"><ion-icon :icon="statsChart" /></span>
+          <span class="rc-ico"><ion-icon :icon="statsChartOutline" /></span>
           <div class="grow"><small>Raport gotowy</small><b>Twój {{ repCard.name }} w liczbach</b>
             <span class="num">{{ repCard.sub }}</span></div>
           <button class="rc-x press" aria-label="Ukryj" @click.stop="hideReport">×</button>
@@ -157,7 +157,7 @@ import BodyMap from './BodyMap.vue'
 import { dayMuscles, dayFocus, MUSCLE_NAMES } from '../muscles'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, checkmark, alertCircle, trendingDown, pauseCircleOutline, statsChart, playSkipForwardOutline, snowOutline, refreshOutline, calendarOutline, saveOutline } from 'ionicons/icons'
+import { chevronForward, checkmark, alertCircle, trendingDown, pauseCircleOutline, statsChartOutline, playSkipForwardOutline, snowOutline, refreshOutline, calendarOutline, saveOutline } from 'ionicons/icons'
 import { ui } from '../store'
 import { isNative, isStandalone } from '../platform'
 import { PLAN, COLORS, groupsOf } from '../plan'
@@ -388,7 +388,7 @@ const bSub = computed(() => {
 .warn span { display: block; font-size: 13px; color: var(--app-muted); }
 .last { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 0 16px 12px; padding: 12px 14px; border: 0; text-align: left; font: inherit; color: var(--ion-text-color); }
 .last .grow { display: flex; flex-direction: column; min-width: 0; }
-.last .l-head { font-size: 12.5px; color: var(--app-muted); }
+.last .l-head { font-size: 13px; color: var(--app-muted); }
 .last b { font-size: 17px; font-weight: 700; letter-spacing: -.2px; }
 .last .l-nums { font-size: 13px; color: var(--app-muted); }
 .last .chev { color: var(--app-faint); font-size: 18px; flex: none; }
@@ -461,7 +461,7 @@ const bSub = computed(() => {
 .wg-streak .wg-s.paused { color: #0a84ff; font-weight: 600; white-space: normal; line-height: 1.25; }
 .b-pill.paused { color: #0a84ff; background: color-mix(in srgb, #0a84ff 14%, transparent); }
 .w-plus { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: 16px; font-weight: 700; line-height: 1; color: var(--on-accent, #fff); background: var(--accent); }
-.s-plus { border: 0; padding: 0; background: var(--accent); cursor: pointer; }
+.s-plus { --hit: 11px; border: 0; padding: 0; background: var(--accent); cursor: pointer; }
 .s-plus.snow { background: #5ac8fa; color: #fff; font-size: 14px; }
 .w-plus.done { background: var(--app-ok); font-size: 12px; color: #fff; }
 .plan { text-align: left; border: 0; color: var(--ion-text-color); border-radius: var(--r-lg); padding: 14px; display: flex; flex-direction: column;
@@ -476,7 +476,7 @@ const bSub = computed(() => {
 .next-pill { background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c-ink, var(--c)); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 8px; }
 
 .foot { margin-top: 16px; }
-.skip-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: calc(100% - 32px); margin: -6px 16px 14px; padding: 10px 14px; border: 0; border-radius: 14px; font-size: 14px; color: var(--ion-color-medium); background: var(--app-card); text-align: left; }
+.skip-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: calc(100% - 32px); margin: -6px 16px 14px; padding: 10px 14px; border: 0; border-radius: var(--r-btn); font-size: 14px; color: var(--ion-color-medium); background: var(--app-card); text-align: left; }
 .skip-row b { color: var(--accent); font-weight: 700; flex: none; }
 .back-row { justify-content: flex-start; align-items: flex-start; line-height: 1.35; }
 .back-row ion-icon { flex: none; font-size: 20px; margin-top: 1px; color: var(--accent); }
@@ -486,7 +486,7 @@ const bSub = computed(() => {
 .bk-nag ion-icon { align-self: flex-start; }
 .bk-nag .grow { flex: 1; min-width: 0; }
 .bk-btns { flex: none; display: flex; flex-direction: column; gap: 6px; }
-.bk-btns button { border: 0; border-radius: 10px; padding: 6px 12px; font: inherit; font-size: 13.5px; font-weight: 700; }
+.bk-btns button { border: 0; border-radius: 10px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; }
 .bk-go { background: var(--accent); color: var(--on-accent, #fff); }
 .bk-later { background: none; color: var(--app-muted); font-weight: 600 !important; padding: 2px 12px !important; }
 .a2hs small { flex: none; align-self: center; color: var(--accent); font-weight: 600; }

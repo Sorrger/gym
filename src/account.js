@@ -17,7 +17,8 @@ export const isFemale = () => account.info?.sex === 'f'
 export const gw = (m, f) => (isFemale() ? f : m)
 export const LEVELS = [{ v: 'new', t: 'Początkujący', s: 'Do roku treningu' }, { v: 'mid', t: 'Średni', s: '1–3 lata' }, { v: 'pro', t: 'Zaawansowany', s: 'Ponad 3 lata' }]
 export const FOCUS = [{ v: 'strength', t: 'Siła', s: 'Większe ciężary' }, { v: 'muscle', t: 'Masa', s: 'Więcej mięśni' }, { v: 'fat', t: 'Redukcja', s: 'Mniej tłuszczu' }, { v: 'recomp', t: 'Rekompozycja', s: 'Mniej tłuszczu, więcej mięśni' }, { v: 'fit', t: 'Forma', s: 'Zdrowie, kondycja' }]
-export const AVATAR_COLORS = ['#7346f5', '#0a84ff', '#30b0c7', '#34c759', '#ff9500', '#ff3b30', '#ff2d55', '#8e8e93']
+// [0] = the theme's accent (the default, stored as ''), the rest are fixed colours
+export const AVATAR_COLORS = ['var(--accent)', '#7346f5', '#0a84ff', '#30b0c7', '#34c759', '#ff9500', '#ff3b30', '#ff2d55', '#8e8e93']
 const cleanInfo = i => (i && typeof i === 'object' && !Array.isArray(i) ? Object.fromEntries(Object.entries(i).filter(([k, v]) => safeKey(k, 20) && (v == null || typeof v !== 'object')).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 60) : v])) : {})
 
 // a profile that could not be read must not be replaced by a fresh empty one (like state.loadError for workouts)

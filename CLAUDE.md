@@ -50,6 +50,11 @@ Vite + Vue 3 + Ionic Vue (ios mode), hash router, IndexedDB via idb-keyval (`src
 - **One number everywhere:** never count sets / workouts / tonnes / minutes / records / strength in a screen – use
   `metrics.js` (definitions), `stats.periodTotals` / `recordsBetween` / `gainsOf` (queries), `workoutShare.workoutNumbers`
   (one workout); `tests/logic/t13.mjs` checks every screen path gives the same number (NOTES "One number everywhere").
+- **Design system (Dec 16 2026, t15 checks):** font sizes from the scale 11/12/13/15/16/17/20/22/28/34 (big numbers
+  excepted), weights 400–800 in 100s; corners only `var(--r-lg|md|sm|btn|ctl)` (the radius setting + skins must reach them);
+  every switcher = the one segmented control in theme.css; a card-like box outside `.card` gets class `surface` (skins);
+  small controls get `hit` (44 pt tap area); text on `var(--accent)` uses `var(--on-accent)`; pictograms outline (filled =
+  glyphs, status, selected tab). NOTES "Design consistency".
 - Outside data: times > 2 days ahead count as oldest, dates must be real days (sanitize.js); odd weigh-ins
   (`oddDates`) stay out of every weight number.
 

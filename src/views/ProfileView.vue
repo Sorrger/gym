@@ -118,7 +118,7 @@ const badgeWord = computed(() => { const n = badgeTotal.value; return n === 1 ? 
 .nick.empty { color: var(--app-muted); }
 .gym { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 14px; font-weight: 600; }
 .gym ion-icon { color: var(--c-ink, var(--c)); font-size: 15px; }
-.since { margin-top: 8px; font-size: 13.5px; color: var(--app-muted); }
+.since { margin-top: 8px; font-size: 13px; color: var(--app-muted); }
 .nums { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin-top: 18px; }
 .nums > div { display: flex; flex-direction: column; align-items: center; }
 .nums > div + div { border-left: .5px solid color-mix(in srgb, var(--ion-text-color) 14%, transparent); }

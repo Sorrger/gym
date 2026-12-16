@@ -61,15 +61,13 @@ const prDate = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC(), { day: '
 </script>
 
 <style scoped>
-.seg { display: flex; gap: 2px; margin: 2px 16px 14px; padding: 2px; border-radius: 9px; background: var(--app-field); }
-.seg button { flex: 1; border: 0; padding: 7px 4px; border-radius: 7px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ion-text-color); background: transparent; }
-.seg button.on { background: var(--app-card); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-.ion-palette-dark .seg button.on { background: #636366; }
+.seg { display: flex; margin: 2px 16px 14px; } /* look: theme.css "segmented control" */
+.seg button { flex: 1; }
 .empty { margin: 8px 20px; font-size: 14px; color: var(--app-muted); line-height: 1.4; }
 .r-ico { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; flex: none; background: linear-gradient(135deg, #ffe58a, #ffc93c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 35%, transparent); }
 .recs .grow { min-width: 0; }
 .recs .grow b { display: block; font-size: 15px; font-weight: 600; }
-.recs .grow span { display: block; font-size: 12.5px; color: var(--app-muted); }
+.recs .grow span { display: block; font-size: 13px; color: var(--app-muted); }
 .recs .grow .cnt { color: #d99a00; font-weight: 600; }
 .ion-palette-dark .recs .grow .cnt { color: #ffc93c; }
 .r-val { text-align: right; display: flex; flex-direction: column; align-items: flex-end; flex: none; }

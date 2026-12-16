@@ -48,7 +48,7 @@ ion-tab-bar { position: absolute; left: 12px; right: 12px; bottom: calc(max(env(
   -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); }
 .ion-palette-dark ion-tab-bar { box-shadow: 0 10px 30px rgba(0, 0, 0, .5); --background: color-mix(in srgb, var(--app-card-2, var(--app-card)) 80%, transparent); }
 ion-tab-button { --color: var(--app-muted); --color-selected: var(--accent); --padding-top: 0; --padding-bottom: 0; background: transparent; }
-ion-tab-button ion-label { font-size: 10.5px; font-weight: 600; margin: 2px 0 0; letter-spacing: .1px; }
+ion-tab-button ion-label { font-size: 11px; font-weight: 600; margin: 2px 0 0; letter-spacing: .1px; }
 /* active tab: tinted pill behind the icon */
 .t-pill { width: 52px; height: 30px; border-radius: 15px; display: grid; place-items: center; transition: background .2s, transform .2s; }
 .t-pill ion-icon { font-size: 22px; margin: 0; }

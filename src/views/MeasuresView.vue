@@ -146,7 +146,7 @@ async function removeDay() {
 .mini-bar { pointer-events: none; }
 .mini-bar.on .mb-back { pointer-events: auto; }
 .btns { display: flex; flex-direction: column; gap: 10px; margin: 0 16px 14px; }
-.primary-btn { background: var(--accent); color: #fff; }
+.primary-btn { background: var(--accent); color: var(--on-accent, #fff); }
 .danger-btn { background: color-mix(in srgb, var(--app-bad) 14%, transparent); color: var(--app-bad); }
 .btns ion-icon { font-size: 20px; }
 .empty { color: var(--app-muted); text-align: center; padding: 22px 14px; line-height: 1.45; }
@@ -156,7 +156,7 @@ async function removeDay() {
 .part + .part { border-top: 0.5px solid var(--app-line); }
 .pt-l { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pt-l b { font-size: 16px; font-weight: 600; }
-.pt-l small { font-size: 12.5px; color: var(--app-muted); }
+.pt-l small { font-size: 13px; color: var(--app-muted); }
 .spark { width: 70px; height: 28px; flex: none; }
 .spark path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .pt-r { width: 84px; flex: none; display: flex; flex-direction: column; align-items: flex-end; }
@@ -182,8 +182,8 @@ async function removeDay() {
 .ed-date { border: 0; border-radius: 9px; background: var(--app-field); color: var(--ion-text-color); font: inherit; font-size: 15px; padding: 7px 10px; }
 .ed-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 0.5px solid var(--app-line); }
 .ed-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.ed-name b { font-size: 15.5px; font-weight: 600; }
-.ed-name small { font-size: 12.5px; color: var(--app-muted); line-height: 1.3; }
+.ed-name b { font-size: 15px; font-weight: 600; }
+.ed-name small { font-size: 13px; color: var(--app-muted); line-height: 1.3; }
 .ed-in { display: flex; align-items: center; gap: 5px; flex: none; }
 .ed-in input { width: 74px; border: 0; border-radius: 9px; background: var(--app-field); color: var(--ion-text-color); font: inherit; font-family: var(--num-font); font-size: 17px; font-weight: 600; text-align: right; padding: 8px 10px; }
 .ed-in input.bad { box-shadow: inset 0 0 0 1.5px var(--app-bad); }

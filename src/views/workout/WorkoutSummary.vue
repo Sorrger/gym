@@ -97,7 +97,7 @@ const exDone = computed(() => new Set(rows.value.filter(r => r.done).map(r => r.
 .dw { flex: none; font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .pr { font-size: 10px; font-weight: 700; letter-spacing: .5px; background: #ffd257; color: #3b2a00; border-radius: 6px; padding: 2px 6px; }
 .nb-card { flex: none; margin: 12px 16px 0; border-radius: var(--r-md); padding: 12px 14px; background: var(--app-card); box-shadow: var(--app-shadow); }
-.nb-head { font-size: 13px; font-weight: 700; color: var(--app-muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 10px; }
+.nb-head { font-size: 13px; font-weight: 700; color: var(--app-muted); margin-bottom: 10px; }
 .nb-row { display: flex; align-items: center; gap: 12px; padding: 6px 0 10px; }
 .nb-row span { display: flex; flex-direction: column; }
 .nb-row b { font-size: 15px; }

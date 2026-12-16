@@ -89,9 +89,7 @@ watch([tab, sug, pickedId], () => {
 
 <style scoped>
 .pp { display: flex; flex-direction: column; gap: 10px; }
-.pp-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: var(--app-field); }
-.pp-tabs button { border: 0; padding: 10px 4px; border-radius: 9px; font: inherit; font-size: 15px; font-weight: 600; background: none; color: var(--ion-text-color); }
-.pp-tabs button.on { background: var(--app-card); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.pp-tabs { display: grid; grid-template-columns: 1fr 1fr; } /* look: theme.css "segmented control" */
 .pp-q { font-size: 14px; font-weight: 600; color: var(--app-muted); margin-top: 6px; }
 .pp-q small { font-weight: 400; }
 .pp-chips { display: flex; gap: 6px; }
@@ -100,15 +98,15 @@ watch([tab, sug, pickedId], () => {
 .pp-chips button.on, .pp-parts button.on { background: var(--accent); color: var(--on-accent, #fff); }
 .pp-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .pp-seg button { border: 2px solid transparent; border-radius: 12px; padding: 9px 4px; background: var(--app-card); color: var(--ion-text-color); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.pp-seg button b { font-size: 14.5px; }
+.pp-seg button b { font-size: 15px; }
 .pp-seg button small { font-size: 11px; color: var(--app-muted); }
 .pp-seg button.on { border-color: var(--accent); color: var(--accent); }
 .pp-parts { display: flex; flex-wrap: wrap; gap: 6px; }
-.pp-parts button { border: 0; border-radius: 999px; padding: 8px 14px; background: var(--app-card); color: var(--ion-text-color); font: inherit; font-size: 14.5px; font-weight: 600; }
+.pp-parts button { border: 0; border-radius: 999px; padding: 8px 14px; background: var(--app-card); color: var(--ion-text-color); font: inherit; font-size: 15px; font-weight: 600; }
 .pp-card { display: flex; flex-direction: column; gap: 3px; padding: 14px; border-radius: 16px; background: var(--app-card); border: 2px solid transparent; text-align: left; color: inherit; font: inherit; width: 100%; }
 .pp-res { margin-top: 8px; border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 .pp-item.on { border-color: var(--accent); }
-.pp-eyebrow { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .4px; }
+.pp-eyebrow { font-size: 13px; font-weight: 600; color: var(--accent); }
 .pp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .pp-name { font-size: 18px; font-weight: 700; }
 .pp-days-n { font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; }
@@ -117,7 +115,7 @@ watch([tab, sug, pickedId], () => {
 .pp-why { margin: 6px 0 2px; padding-left: 18px; font-size: 14px; line-height: 1.4; }
 .pp-more { align-self: flex-start; border: 0; background: none; padding: 4px 0; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; }
 .pp-days { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-.pp-day { display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; }
+.pp-day { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 .pp-day b { font-size: 14px; }
 .pp-day span { color: var(--app-muted); }
 .pp-day em { font-style: normal; color: var(--ion-text-color); white-space: nowrap; }

@@ -40,5 +40,5 @@ function toggle(p) {
 .pp-c { min-width: 46px; height: 36px; padding: 0 10px; border: 0; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700;
   background: var(--app-field); color: var(--app-muted); }
 .pp-c.on { background: color-mix(in srgb, var(--accent) 16%, var(--app-card)); color: var(--accent); }
-.pp-h { margin: 2px 2px 0; font-size: 12.5px; line-height: 1.35; color: var(--app-muted); }
+.pp-h { margin: 2px 2px 0; font-size: 13px; line-height: 1.35; color: var(--app-muted); }
 </style>

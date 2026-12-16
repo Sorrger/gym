@@ -20,10 +20,10 @@ defineProps({ info: { type: Object, required: true } }) // { W, sets: [{ w, r, p
 </script>
 
 <style scoped>
-.warm { margin: 8px 4px 2px; padding: 10px 12px; border-radius: 14px; background: var(--app-field); }
+.warm { margin: 8px 4px 2px; padding: 10px 12px; border-radius: var(--r-md); background: var(--app-field); }
 .warm-h { display: flex; align-items: center; gap: 6px; color: #ff9f0a; font-size: 14px; }
-.warm-h span { margin-left: auto; font-size: 11.5px; color: var(--app-muted); }
-.warm-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: 14.5px; border-top: 0.5px solid var(--app-line); }
+.warm-h span { margin-left: auto; font-size: 12px; color: var(--app-muted); }
+.warm-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: 15px; border-top: 0.5px solid var(--app-line); }
 .warm-h + .warm-row { border-top: 0; margin-top: 4px; }
 .warm-row span { color: var(--app-muted); font-size: 13px; }
 .warm-row.work b { color: var(--c-ink, var(--c)); }

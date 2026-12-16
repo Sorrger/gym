@@ -15,7 +15,7 @@
         <div class="av-box">
           <span class="avatar" :style="{ background: f.color || AVATAR_COLORS[0] }">{{ f.nick ? initials(f.nick) : '?' }}</span>
           <div class="dots">
-            <button v-for="c in AVATAR_COLORS" :key="c" class="dot press" :class="{ on: (f.color || AVATAR_COLORS[0]) === c }" :style="{ background: c }" :aria-label="'Kolor ' + c" @click="f.color = c === AVATAR_COLORS[0] ? '' : c"></button>
+            <button v-for="(c, ci) in AVATAR_COLORS" :key="c" class="dot press hit" :class="{ on: (f.color || AVATAR_COLORS[0]) === c }" :style="{ background: c }" :aria-label="ci ? 'Kolor ' + c : 'Kolor motywu'" @click="f.color = c === AVATAR_COLORS[0] ? '' : c"></button>
           </div>
         </div>
 
@@ -103,7 +103,7 @@ async function goBack() {
 .av-box { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 4px 16px 6px; }
 .avatar { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 34px; font-weight: 800; font-family: var(--num-font); letter-spacing: .5px; }
 .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.dot { width: 28px; height: 28px; border-radius: 50%; border: 0; padding: 0; box-shadow: 0 0 0 2px var(--app-bg), 0 0 0 2px transparent; }
+.dot { --hit: 5px; width: 28px; height: 28px; border-radius: 50%; border: 0; padding: 0; box-shadow: 0 0 0 2px var(--app-bg), 0 0 0 2px transparent; }
 .dot.on { box-shadow: 0 0 0 2px var(--app-bg), 0 0 0 4px var(--ion-text-color); }
 .form { --inset: 16px; }
 .in-row { cursor: text; }
@@ -114,7 +114,7 @@ async function goBack() {
 .pick-row { flex-direction: column; align-items: stretch; gap: 8px; padding-top: 12px; padding-bottom: 12px; }
 .pick-row .seg3 { margin-bottom: 0; }
 .pick-row .lab { width: auto; }
-.goal button, .lvl button { font-size: 13.5px; }
+.goal button, .lvl button { font-size: 13px; }
 .seg3.goal { flex-wrap: wrap; }
 .seg3.goal button { flex: 1 1 30%; }
 .section-foot.err { color: var(--app-bad); }

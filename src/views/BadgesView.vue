@@ -78,7 +78,7 @@ function nextText(l) {
 .nx { font-size: 12px; color: var(--app-muted); }
 .tiers { display: flex; flex-wrap: wrap; gap: 14px 10px; margin-top: 14px; }
 span.tier.tier { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; }
-.tier b { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--ion-text-color); }
+.tier b { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--ion-text-color); }
 .tier:not(.on) b { color: var(--app-muted); font-weight: 600; }
 .tier small { font-size: 11px; color: var(--app-muted); min-height: 13px; }
 .foot { margin: 14px 22px; font-size: 13px; color: var(--app-muted); line-height: 1.4; }

@@ -99,7 +99,7 @@ const doneWeek = computed(() => {
 .free .grow span { font-size: 13px; color: var(--ion-color-medium); }
 .free .chev { color: var(--ion-color-medium); }
 
-.done-pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; font-size: 11.5px; font-weight: 700; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 16%, transparent); padding: 3px 8px; border-radius: 999px; }
+.done-pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; font-size: 12px; font-weight: 700; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 16%, transparent); padding: 3px 8px; border-radius: 999px; }
 .wk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .wk-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 999px; color: var(--app-muted); background: color-mix(in srgb, var(--ion-text-color) 7%, transparent); }
 .wk-chip.done { color: var(--p); background: color-mix(in srgb, var(--p) 18%, transparent); }

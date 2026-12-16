@@ -1,0 +1,33 @@
+// Design rules (Dec 16 2026, owner: "analyse the frontend, icons and everything visual – make it consistent, themes
+// too"). Static checks over src so the same inconsistencies can't creep back: one type scale, one segmented control,
+// corners that follow the radius setting and the skins, every card under the skins, text on the accent readable in
+// every theme, the avatar in the theme colour. Details: NOTES.md "Design consistency".
+const { accountM } = await import('./b.mjs')
+const { readFileSync, readdirSync, statSync } = await import('node:fs')
+let n = 0, fails = 0
+const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : '') } else console.log('ok  ', m) }
+const root = new URL('../../src/', import.meta.url)
+const walk = d => readdirSync(d).flatMap(f => { const p = new URL(f, d); return statSync(p).isDirectory() ? walk(new URL(f + '/', d)) : /\.(vue|css)$/.test(f) ? [p] : [] })
+const files = walk(root).map(p => ({ f: p.pathname.split('/src/')[1], t: readFileSync(p, 'utf8') }))
+const hits = re => files.flatMap(({ f, t }) => [...t.matchAll(re)].map(m => f + ': ' + m[0]))
+
+ok(!hits(/font-size: *\d+\.5px/g).length, 'type: no half-pixel font sizes (the scale is 11 / 12 / 13 / 15 / 16 / 17 / 20 / 22 / 28 / 34)', hits(/font-size: *\d+\.5px/g))
+ok(!hits(/font-weight: *(?:550|650|750|850)\b/g).length, 'type: weights 400 / 500 / 600 / 700 / 800 only', hits(/font-weight: *(?:550|650|750|850)\b/g))
+const css = readFileSync(new URL('theme.css', root), 'utf8')
+const lists = [...css.matchAll(/html(?:\.ion-palette-dark|:not\(\.ion-palette-dark\))?\[data-skin="\w+"\] :is\(([^)]*\.card[^)]*)\)/g)].map(m => m[1])
+ok(lists.length >= 8 && lists.every(l => l.includes('.surface')), 'skins: every skin styles `.surface` boxes too (cards outside the old name list)', lists.length)
+for (const [f, cls] of [['views/progress/OverviewTab.vue', 'hero surface'], ['views/WorkoutView.vue', 'prev surface']]) ok(files.find(x => x.f === f)?.t.includes('class="' + cls), 'skins: ' + f + ' marks its card with .surface')
+const SEG = ['ptabs', 'rtabs', 'seg3', 'seg', 'pp-tabs', 'bsub', 'wb-seg']
+ok(SEG.every(s => css.includes('.' + s)) && /:is\(\.ptabs[^)]*\) > button\.on/.test(css), 'one segmented control: the look lives in theme.css for all ' + SEG.length + ' switchers')
+const segStyled = hits(new RegExp('\\.(' + SEG.join('|') + ')(?: button)?(?:\\.on)? \\{[^}]*(?:border-radius|background|box-shadow)', 'g')).filter(x => !x.startsWith('theme.css'))
+ok(!segStyled.length, 'one segmented control: no screen restyles it (only layout: flex / grid / margins)', segStyled)
+ok(/--r-btn:/.test(css) && /--r-ctl:/.test(css) && /\.btn \{[^}]*border-radius: var\(--r-btn\)/.test(css), 'corners: buttons and controls use the radius tokens (follow "Ostre / Okrągłe" and the skins)')
+const t14 = hits(/border-radius: *14px/g).filter(x => !/LookSection|WelcomeView/.test(x))
+ok(!t14.length, 'corners: no hard-coded 14 px buttons left (var(--r-btn))', t14)
+const white = hits(/background: *var\(--accent\);[^}]*(?<![-\w])color: *#fff\b/g)
+ok(!white.length, 'contrast: text on the accent uses --on-accent (white text on gold in dark mode was unreadable)', white)
+ok(accountM.AVATAR_COLORS[0] === 'var(--accent)', 'the avatar\'s default colour is the theme colour, not a fixed violet')
+ok(/\.hit::before/.test(css), 'tap areas: the .hit helper exists for small controls')
+const easy = files.find(x => x.f === 'views/EasyRow.vue')?.t || ''
+ok(/\.easy \{[^}]*color: var\(--ion-text-color\)/.test(easy), 'the easy-day card on the summary has its own text colour (its title was white on white)')
+globalThis.T15 = { n, fails }

@@ -211,7 +211,7 @@ onBeforeUnmount(() => chart?.destroy())
 .best-set .bs-row div { display: flex; flex-direction: column; }
 .best-set b { font-size: 24px; font-weight: 800; color: #d99a00; }
 .ion-palette-dark .best-set b { color: #ffc93c; }
-.best-set span { font-size: 12.5px; color: var(--app-muted); }
+.best-set span { font-size: 13px; color: var(--app-muted); }
 .lvl-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
 .lvl-top b { font-size: 21px; font-weight: 800; color: var(--accent); min-width: 0; }
 .lvl-top span { font-size: 14px; font-weight: 600; color: var(--app-muted); white-space: nowrap; }

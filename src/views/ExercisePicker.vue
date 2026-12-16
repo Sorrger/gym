@@ -239,5 +239,5 @@ function pick() { const r = res.value; emit('pick', { name: r.name, unit: r.unit
 .ex-sheet .mk-rng input { width: 50px; border: 0; background: none; text-align: center; font: inherit; font-size: 17px; font-weight: 700; color: var(--ion-text-color); outline: none; }
 .ex-sheet .ochip.half { background: color-mix(in srgb, var(--c) 25%, transparent); color: var(--c-ink, var(--c)); }
 .ex-sheet .mk-err { color: var(--app-bad); font-size: 14px; margin: 10px 4px; }
-.ex-sheet .ep-pick { width: 100%; height: 50px; border: 0; border-radius: 14px; background: var(--c); color: #fff; font-size: 16px; font-weight: 600; }
+.ex-sheet .ep-pick { width: 100%; height: 50px; border: 0; border-radius: var(--r-btn); background: var(--c); color: #fff; font-size: 16px; font-weight: 600; }
 </style>

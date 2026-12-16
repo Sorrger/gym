@@ -985,3 +985,32 @@ easy days, off-app marks, a forgotten-open workout, an open workout today, an ex
   after the slow encryption (transient activation) and count a backup only when it was really shared; a backup button on
   the workout summary; cardio entries (minutes / km); weekly sets per muscle next to the plan; iOS haptic tick via an
   `<input type=checkbox switch>`; crawl.mjs (not in CI) fails on /weight.
+
+## Design consistency (Dec 16 2026, user: "przeanalizuj frontend, ikony i wszystko wyglądowe, żeby było spójne, motywy też")
+- **How it was checked:** screenshots of every main screen (light + dark), Start and Postępy in all 8 skins, Start in all 8
+  ready themes and gold-in-dark screens, plus in-browser measurements (font sizes, weights, radii, surfaces the skins
+  miss, tap targets, inputs under 16 px) – scripts lived in the session scratchpad (fe2 / fe3).
+- **Found:** 28 font sizes (half pixels: 12.5 / 13.5 / 14.5 / 11.5 / 15.5 / 10.5 / 9.5) and 7 weights (650 / 750 / 850); ~70
+  hard-coded corner radii that ignored "Ostre / Okrągłe" and the skins; the same switcher built 9 ways (paddings 2–3,
+  radii 9–12 / 7–9, fonts 13–15, selected text plain / accent / plan colour, dark mode sometimes); Postępy's main card and
+  the workout's "Ostatnio" box outside the skins; white text on the accent (gold in dark mode: unreadable); the avatar
+  always violet whatever the theme; the summary's "Lżejszy trening" title white on the white card; ALL-CAPS labels in 4
+  places; 95 Ionicons (64 outline, 31 filled) mixed on the same screens; tap targets under 44 pt in the workout ("Zakończ"
+  32, exercise pager 30, chips 29, ± 32, "+ Seria" 23) and the Start "+" (22). No input under 16 px (no iOS zoom).
+- **Done:** radius tokens `--r-btn` (14) and `--r-ctl` (10) next to lg / md / sm, set per radius setting (theme.js RADII
+  b / c; Standard = the old values, so the default look didn't move); buttons, tiles, fields and photo slots use them.
+  One segmented control in theme.css for ptabs / rtabs / seg3 / seg / pp-tabs / bsub / wb-seg (13 px, plain text on the
+  selected segment like iOS, #636366 in dark); screens keep only their layout. `.surface` joins every skin list (Postępy
+  hero, workout "Ostatnio"); Retro / Kropki headings include the plan name on Start. `.hit` = a bigger invisible tap
+  area (::before) on the small workout / Start / plan / history / avatar controls. `--on-accent` for text on the accent
+  everywhere. Avatar colour [0] = `var(--accent)` ("Kolor motywu"). Easy-day card text colour. Sentence case for
+  "Ostatnio", the summary's section heads, the max test's sections and the program picker's label. Icon rule: outline
+  pictograms; filled only for glyphs (chevrons, close, +/−, check, play), status (alert / info in warnings), the selected
+  tab, the empty-avatar person and the summary trophy (statsChart / informationCircle / scale / flag → outline).
+  Half-pixel sizes snapped to the scale (86 places), weights to 600 / 700 / 800. Toast and photo slots use the tokens.
+- **Guard:** tests/logic/t15.mjs (no half-pixel sizes, no odd weights, `.surface` in every skin, the switcher styled only
+  in theme.css, no 14 px corners, no white text on the accent, avatar default, `.hit`, the easy-day colour).
+- **Next (not done – for the owner to pick):** the remaining off-scale sizes (14 / 18 / 19 / 21 / 24 / 26 / 30 px → 13 / 15
+  / 17 / 20 / 22 / 28) need a screen-by-screen look; two colour-icon families (Ico.vue emoji-like vs StatIco tiles, the
+  flame drawn twice); toasts at the top cover the workout header for 2 s; the plan colour (Push coral) and the violet
+  accent compete on Start – one could lead.

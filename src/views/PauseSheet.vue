@@ -177,16 +177,16 @@ async function remove() {
 .pause-sheet .ps-lbl { margin: 2px 2px -4px; font-size: 13px; font-weight: 600; color: var(--app-muted); }
 .pause-sheet .ps-lbl small { font-weight: 400; }
 .pause-sheet .ps-sev { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.pause-sheet .ps-sev button { border: 0; border-radius: 14px; padding: 8px 8px 9px; font: inherit; text-align: left; background: var(--app-field); color: var(--ion-text-color); display: flex; flex-direction: column; gap: 2px; }
+.pause-sheet .ps-sev button { border: 0; border-radius: var(--r-btn); padding: 8px 8px 9px; font: inherit; text-align: left; background: var(--app-field); color: var(--ion-text-color); display: flex; flex-direction: column; gap: 2px; }
 .pause-sheet .ps-sev b { font-size: 14px; }
-.pause-sheet .ps-sev small { font-size: 11.5px; line-height: 1.25; color: var(--app-muted); }
+.pause-sheet .ps-sev small { font-size: 12px; line-height: 1.25; color: var(--app-muted); }
 .pause-sheet .ps-sev button.on.light { background: color-mix(in srgb, #34c759 18%, var(--app-field)); box-shadow: inset 0 0 0 1.5px #34c759; }
 .pause-sheet .ps-sev button.on.mid { background: color-mix(in srgb, #ff9f0a 18%, var(--app-field)); box-shadow: inset 0 0 0 1.5px #ff9f0a; }
 .pause-sheet .ps-sev button.on.hard { background: color-mix(in srgb, #ff3b30 16%, var(--app-field)); box-shadow: inset 0 0 0 1.5px #ff3b30; }
 .pause-sheet .ps-area { display: flex; gap: 6px; flex-wrap: wrap; }
-.pause-sheet .ps-area button { border: 0; border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 13.5px; font-weight: 600; background: var(--app-field); color: var(--ion-text-color); }
+.pause-sheet .ps-area button { border: 0; border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 13px; font-weight: 600; background: var(--app-field); color: var(--ion-text-color); }
 .pause-sheet .ps-area button.on { background: #ff3b30; color: #fff; }
-.pause-sheet .ps-how { margin: 0 2px; font-size: 12.5px; line-height: 1.35; color: var(--app-muted); }
+.pause-sheet .ps-how { margin: 0 2px; font-size: 13px; line-height: 1.35; color: var(--app-muted); }
 .pause-sheet .ps-quick button.on { background: color-mix(in srgb, #0a84ff 18%, transparent); color: #0a84ff; }
 .pause-sheet .ps-cal { background: var(--app-card); border-radius: var(--r-lg, 18px); padding: 10px 10px 12px; border: var(--app-card-border, 0); }
 .pause-sheet .ps-mon { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
@@ -209,14 +209,14 @@ async function remove() {
 .pause-sheet .ps-day.open.mid::before { background: linear-gradient(90deg, color-mix(in srgb, #0a84ff 16%, transparent), color-mix(in srgb, #0a84ff 7%, transparent)); }
 .pause-sheet .ps-day.s span, .pause-sheet .ps-day.e span { background: #0a84ff; color: #fff; font-weight: 700; box-shadow: none; }
 .pause-sheet .ps-range { margin: 0; text-align: center; font-size: 15px; font-weight: 600; }
-.pause-sheet .ps-go { flex: none; display: block; width: 100%; height: 52px; margin-top: 2px; border: 0; border-radius: 14px; background: #0a84ff; color: #fff; font: inherit; font-size: 17px; font-weight: 700; }
+.pause-sheet .ps-go { flex: none; display: block; width: 100%; height: 52px; margin-top: 2px; border: 0; border-radius: var(--r-btn); background: #0a84ff; color: #fff; font: inherit; font-size: 17px; font-weight: 700; }
 .pause-sheet .ps-go:disabled { opacity: .45; }
-.pause-sheet .ps-del { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 48px; margin-top: 8px; border: 0; border-radius: 14px; background: var(--app-field); color: var(--app-bad); font: inherit; font-size: 16px; font-weight: 600; }
+.pause-sheet .ps-del { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 48px; margin-top: 8px; border: 0; border-radius: var(--r-btn); background: var(--app-field); color: var(--app-bad); font: inherit; font-size: 16px; font-weight: 600; }
 .pause-sheet .ps-del ion-icon { font-size: 18px; }
-.pause-sheet .ps-light { flex: none; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--app-field); color: inherit; font: inherit; text-align: left; }
+.pause-sheet .ps-light { flex: none; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: var(--r-btn); background: var(--app-field); color: inherit; font: inherit; text-align: left; }
 .pause-sheet .ps-light > span:first-child { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .pause-sheet .ps-light b { font-size: 15px; }
-.pause-sheet .ps-light small { font-size: 12.5px; color: var(--app-muted); }
+.pause-sheet .ps-light small { font-size: 13px; color: var(--app-muted); }
 .pause-sheet .sw-t { width: 51px; height: 31px; border-radius: 999px; background: rgba(120,120,128,.2); position: relative; flex: none; transition: background .2s; }
 .pause-sheet .sw-t i { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform .2s; }
 .pause-sheet .sw-t.on { background: #34c759; }

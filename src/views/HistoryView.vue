@@ -20,9 +20,9 @@
 
         <div class="card cal">
           <div class="cal-head">
-            <button class="nav press" @click="shift(-1)" aria-label="Poprzedni miesiąc"><ion-icon :icon="chevronBack" /></button>
+            <button class="nav press hit" @click="shift(-1)" aria-label="Poprzedni miesiąc"><ion-icon :icon="chevronBack" /></button>
             <b>{{ monthLabel }}</b>
-            <button class="nav press" @click="shift(1)" :disabled="isCurrentMonth" aria-label="Następny miesiąc"><ion-icon :icon="chevronForward" /></button>
+            <button class="nav press hit" @click="shift(1)" :disabled="isCurrentMonth" aria-label="Następny miesiąc"><ion-icon :icon="chevronForward" /></button>
           </div>
           <div class="grid wd"><span v-for="d in ['Pn','Wt','Śr','Cz','Pt','Sb','Nd']" :key="d">{{ d }}</span></div>
           <div class="grid">
@@ -165,7 +165,7 @@ async function ask(s) {
 .cal { padding: 14px 10px 12px; }
 .cal-head { display: flex; justify-content: space-between; align-items: center; margin: 0 6px 12px; }
 .cal-head b { font-size: 17px; font-weight: 600; letter-spacing: -.2px; }
-.nav { width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: var(--accent);
+.nav { --hit: 6px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: var(--accent);
   display: grid; place-items: center; font-size: 20px; }
 .nav:active { background: var(--app-field); }
 .nav:disabled { opacity: .3; }
@@ -200,14 +200,14 @@ async function ask(s) {
 .hist-list { margin: 0 16px; border-radius: var(--r-lg); box-shadow: var(--app-shadow); }
 .hist-list .hrow { --padding-start: 12px; --inner-padding-end: 12px; --min-height: 70px; }
 .hist-list ion-item-sliding:not(:last-child) .hb { border-bottom: 0.5px solid var(--app-line); }
-.hd { width: 46px; height: 50px; border-radius: 13px; margin: 10px 12px 10px 0; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+.hd { width: 46px; height: 50px; border-radius: var(--r-sm); margin: 10px 12px 10px 0; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c-ink, var(--c)); }
 .hd b { font-size: 20px; font-weight: 800; line-height: 1; font-family: var(--num-font); }
 .hd span { font-size: 11px; font-weight: 700; text-transform: uppercase; margin-top: 3px; letter-spacing: .3px; }
 .hb { flex: 1; min-width: 0; padding: 13px 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
 .ht { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.ht > b { font-size: 17px; font-weight: 650; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.ht .live, .ht .pr, .ht .dl, .ht .late { flex: none; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; display: inline-flex; align-items: center; gap: 3px; }
+.ht > b { font-size: 17px; font-weight: 600; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ht .live, .ht .pr, .ht .dl, .ht .late { flex: none; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 999px; display: inline-flex; align-items: center; gap: 3px; }
 .ht .live { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
 .ht .pr { background: color-mix(in srgb, #f5a524 18%, transparent); color: #c98200; }
 .ht .pr :deep(svg) { width: 12px; height: 12px; }

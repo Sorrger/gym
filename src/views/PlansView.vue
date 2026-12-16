@@ -61,8 +61,8 @@ async function reset() {
 .row .grow b { display: block; font-size: 16px; font-weight: 600; }
 .row .grow span { display: block; font-size: 13px; color: var(--app-muted); }
 .ed { font-size: 20px; color: var(--app-muted); }
-.add { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 32px); margin: 14px 16px 6px; padding: 13px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--app-card)); }
-.ready { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 4px 16px 8px; padding: 13px 14px; border: 0; border-radius: 14px; background: var(--app-card); color: inherit; font: inherit; text-align: left; }
+.add { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 32px); margin: 14px 16px 6px; padding: 13px; border: 0; border-radius: var(--r-btn); font: inherit; font-size: 16px; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--app-card)); }
+.ready { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 4px 16px 8px; padding: 13px 14px; border: 0; border-radius: var(--r-btn); background: var(--app-card); color: inherit; font: inherit; text-align: left; }
 .ready > ion-icon:first-child { font-size: 22px; color: var(--accent); flex: none; }
 .ready .grow { flex: 1; min-width: 0; }
 .ready b { display: block; font-size: 16px; font-weight: 600; }

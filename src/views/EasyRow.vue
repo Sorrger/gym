@@ -15,11 +15,11 @@ defineProps({ s: { type: Object, required: true } })
 </script>
 
 <style scoped>
-.easy { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 12px 16px 0; padding: 12px 14px; border: 0; border-radius: var(--r-lg, 16px); background: var(--app-card); box-shadow: var(--app-shadow); color: inherit; font: inherit; text-align: left; box-sizing: border-box; }
+.easy { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 12px 16px 0; padding: 12px 14px; border: 0; border-radius: var(--r-lg, 16px); background: var(--app-card); box-shadow: var(--app-shadow); color: var(--ion-text-color); font: inherit; text-align: left; box-sizing: border-box; }
 .e-ico { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #8e8e93; background: color-mix(in srgb, #8e8e93 16%, transparent); font-size: 18px; }
 .e-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .e-txt b { font-size: 15px; }
-.e-txt small { font-size: 12.5px; color: var(--app-muted); }
+.e-txt small { font-size: 13px; color: var(--app-muted); }
 .sw-t { width: 51px; height: 31px; border-radius: 999px; background: rgba(120,120,128,.2); position: relative; flex: none; transition: background .2s; }
 .sw-t i { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform .2s; }
 .ion-palette-dark .sw-t { background: rgba(120,120,128,.4); }

@@ -132,23 +132,22 @@ onBeforeUnmount(() => { ro?.disconnect(); chart?.destroy() })
 .wbig-sheet .wb-head { display: flex; align-items: center; gap: 10px; margin: 4px 2px 10px; }
 .wbig-sheet .wb-head b { flex: 1; font-size: 21px; font-weight: 700; }
 .wbig-sheet .wb-x { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--app-field); color: var(--ion-text-color); display: grid; place-items: center; font-size: 18px; }
-.wbig-sheet .wb-seg { display: flex; background: var(--app-field); border-radius: 10px; padding: 2px; gap: 2px; }
-.wbig-sheet .wb-seg button { flex: 1; border: 0; background: none; color: var(--ion-text-color); font-size: 13.5px; font-weight: 600; padding: 7px 2px; border-radius: 8px; }
-.wbig-sheet .wb-seg button.on { background: var(--app-card); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.wbig-sheet .wb-seg { display: flex; } /* look: theme.css "segmented control" */
+.wbig-sheet .wb-seg button { flex: 1; }
 .wbig-sheet .wb-nav { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 2px; font-size: 14px; color: var(--app-muted); }
 .wbig-sheet .wb-nav button { width: 36px; height: 30px; border: 0; border-radius: 9px; background: var(--app-field); color: var(--accent); display: grid; place-items: center; font-size: 17px; }
 .wbig-sheet .wb-nav button:disabled { opacity: .35; }
 .wbig-sheet .wb-chart { position: relative; height: max(300px, min(56vh, 520px)); touch-action: pan-y; margin: 4px -4px 0; }
 .wbig-sheet .wb-tip { margin: 4px 2px 0; font-size: 12px; color: var(--app-muted); text-align: center; }
 .wbig-sheet .wb-tog { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
-.wbig-sheet .wb-tog button { border: 0; border-radius: 999px; padding: 6px 11px; font-size: 13.5px; font-weight: 600; background: var(--app-field); color: var(--app-muted); display: flex; align-items: center; gap: 6px; }
+.wbig-sheet .wb-tog button { border: 0; border-radius: 999px; padding: 6px 11px; font-size: 13px; font-weight: 600; background: var(--app-field); color: var(--app-muted); display: flex; align-items: center; gap: 6px; }
 .wbig-sheet .wb-tog button.on { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--ion-text-color); }
 .wbig-sheet .wb-tog i { width: 12px; height: 3px; border-radius: 2px; background: var(--accent); }
 .wbig-sheet .wb-tog .t-dots { width: 8px; height: 8px; border-radius: 50%; background: var(--app-muted); }
 .wbig-sheet .wb-tog .t-proj { background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px); }
 .wbig-sheet .wb-tog .t-goal { background: repeating-linear-gradient(90deg, var(--app-ok) 0 2px, transparent 2px 5px); }
 .wbig-sheet .wb-tog .t-kcal { width: 3px; height: 12px; background: var(--app-muted); }
-.wbig-sheet .wb-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--app-line); border-radius: 14px; overflow: hidden; margin-top: 8px; }
+.wbig-sheet .wb-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--app-line); border-radius: var(--r-btn); overflow: hidden; margin-top: 8px; }
 .wbig-sheet .wb-sum > div { background: var(--app-card); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
 .wbig-sheet .wb-sum .wide { grid-column: 1 / -1; }
 .wbig-sheet .wb-sum small { font-size: 12px; color: var(--app-muted); }

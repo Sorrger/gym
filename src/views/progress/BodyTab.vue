@@ -193,10 +193,8 @@ const radar = computed(() => {
 .mm-more ion-icon { font-size: 15px; transition: transform .2s; transform: rotate(90deg); }
 .mm-more ion-icon.open { transform: rotate(-90deg); }
 .mm-list + .mm-more { margin-top: 14px; }
-.bsub { display: flex; gap: 2px; margin: 0 16px 12px; padding: 2px; border-radius: 9px; background: var(--app-field); }
-.bsub button { flex: 1; border: 0; padding: 6px 4px; border-radius: 7px; font: inherit; font-size: 13px; font-weight: 600; color: var(--ion-text-color); background: transparent; }
-.bsub button.on { background: var(--app-card); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-.ion-palette-dark .bsub button.on { background: #636366; }
+.bsub { display: flex; margin: 0 16px 12px; } /* look: theme.css "segmented control" */
+.bsub button { flex: 1; }
 .tiles { margin: 0 16px; display: grid; gap: 10px; }
 .tiles.two { grid-template-columns: 1fr 1fr; }
 .tiles .wcard { width: 100%; margin: 0; box-sizing: border-box; align-items: flex-start; }

@@ -73,7 +73,7 @@ body.np-open .dlg-wrap .dlg { max-height: calc(100dvh - var(--np-h, 0px) - env(s
 .dlg-ico.danger { color: var(--app-bad); background: color-mix(in srgb, var(--app-bad) 14%, transparent); }
 h2 { margin: 0 8px; font-size: 21px; font-weight: 700; letter-spacing: -.3px; line-height: 1.2; }
 p { margin: 8px 8px 0; color: var(--app-muted); font-size: 15px; line-height: 1.4; white-space: pre-line; }
-.dlg-in { width: 100%; margin-top: 16px; height: 48px; border: 0; border-radius: 14px; background: var(--app-field); color: inherit;
+.dlg-in { width: 100%; margin-top: 16px; height: 48px; border: 0; border-radius: var(--r-btn); background: var(--app-field); color: inherit;
   padding: 0 14px; font: inherit; font-size: 16px; outline: none; }
 .dlg-in:focus { box-shadow: inset 0 0 0 2px var(--dc); }
 .dlg-ch { width: 100%; margin-top: 16px; text-align: left; }
@@ -89,7 +89,7 @@ p { margin: 8px 8px 0; color: var(--app-muted); font-size: 15px; line-height: 1.
 .dlg-chip { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 5px 2px; border: 0; border-radius: 12px; background: var(--app-field); color: var(--ion-text-color);
   font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; text-align: center; }
 .dlg-chip b { font-size: 15px; font-weight: 600; }
-.dlg-chip small { font-size: 11.5px; color: var(--app-muted); }
+.dlg-chip small { font-size: 12px; color: var(--app-muted); }
 .dlg-chip.on { background: var(--dc); color: #fff; }
 .dlg-chip.on small { color: rgba(255, 255, 255, .8); }
 .dlg-btns { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }

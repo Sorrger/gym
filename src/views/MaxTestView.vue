@@ -271,7 +271,7 @@ async function quit() {
 
 <style scoped>
 .mx { --c: #ff9f0a; padding-bottom: 120px; }
-.sec-t { margin: 18px 32px 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; color: var(--app-muted); }
+.sec-t { margin: 18px 32px 6px; font-size: 15px; font-weight: 600; color: var(--app-muted); }
 .info .i-row { display: flex; gap: 12px; }
 .info .i-row > ion-icon { font-size: 26px; color: var(--c); flex: none; margin-top: 2px; }
 .info b { font-size: 16px; }
@@ -282,8 +282,8 @@ async function quit() {
 .row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; background: none; font: inherit; color: inherit; text-align: left; border-top: 0.5px solid var(--app-line); }
 .row:first-child { border-top: 0; }
 .row .grow { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.row .grow b { font-size: 15.5px; font-weight: 600; }
-.row .grow span { font-size: 12.5px; color: var(--app-muted); line-height: 1.35; }
+.row .grow b { font-size: 15px; font-weight: 600; }
+.row .grow span { font-size: 13px; color: var(--app-muted); line-height: 1.35; }
 .row .muted { font-style: italic; }
 .h-l { display: flex; flex-wrap: wrap; column-gap: 10px; }
 .h-l i, .h-l em { font-style: normal; }
@@ -294,14 +294,14 @@ async function quit() {
 .chk { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--app-line); display: grid; place-items: center; flex: none; color: #fff; font-size: 16px; }
 .on .chk, .w-row.done .chk { background: var(--c); border-color: var(--c); }
 .chev { color: var(--app-muted); }
-.more { display: block; margin: 8px auto 0; border: 0; background: none; color: var(--c-ink, #d97a00); font: inherit; font-weight: 600; font-size: 14.5px; }
+.more { display: block; margin: 8px auto 0; border: 0; background: none; color: var(--c-ink, #d97a00); font: inherit; font-weight: 600; font-size: 15px; }
 .note { margin: 10px 24px 0; font-size: 13px; color: var(--app-muted); }
-.go { display: block; width: calc(100% - 32px); margin: 16px 16px 0; border: 0; border-radius: 14px; padding: 15px; font: inherit; font-size: 17px; font-weight: 700; background: var(--c); color: #fff; }
+.go { display: block; width: calc(100% - 32px); margin: 16px 16px 0; border: 0; border-radius: var(--r-btn); padding: 15px; font: inherit; font-size: 17px; font-weight: 700; background: var(--c); color: #fff; }
 .go:disabled { opacity: .4; }
 .go.soft { background: var(--app-field); color: var(--ion-text-color); }
-.legal-n { text-align: center; font-size: 12.5px; color: var(--app-muted); margin: 8px 16px 0; }
+.legal-n { text-align: center; font-size: 13px; color: var(--app-muted); margin: 8px 16px 0; }
 .legal-n a { color: var(--c-ink, #d97a00); }
-.link { display: block; margin: 10px auto 0; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--app-muted); }
+.link { display: block; margin: 10px auto 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--app-muted); }
 .link.stop { margin-top: 14px; color: var(--app-bad); }
 .steps { display: flex; gap: 6px; justify-content: center; margin: 0 0 10px; }
 .steps span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--app-field); color: var(--app-muted); }
@@ -309,12 +309,12 @@ async function quit() {
 .steps span.ok { background: #34c759; color: #fff; }
 .lift-h { display: flex; flex-direction: column; gap: 2px; }
 .lift-h b { font-size: 19px; }
-.lift-h span { font-size: 13.5px; color: var(--app-muted); }
+.lift-h span { font-size: 13px; color: var(--app-muted); }
 .card-title small { font-weight: 500; color: var(--app-muted); text-transform: none; }
 .w-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 0; border: 0; border-top: 0.5px solid var(--app-line); background: none; font: inherit; color: inherit; text-align: left; }
 .w-row b { font-size: 16px; }
 .w-row.done b { color: var(--app-muted); text-decoration: line-through; }
-.pl { margin-left: auto; font-size: 12.5px; color: var(--app-muted); }
+.pl { margin-left: auto; font-size: 13px; color: var(--app-muted); }
 .pl.c { text-align: center; margin: 4px 0 0; }
 .att { border: 2px solid transparent; }
 .att.ready { border-color: var(--c); }
@@ -326,19 +326,19 @@ async function quit() {
 .two, .three { display: grid; gap: 8px; margin-top: 14px; }
 .two { grid-template-columns: 1fr 1fr; }
 .three { grid-template-columns: 1fr 1fr 1fr; }
-.two button, .three button { border: 0; border-radius: 14px; padding: 14px 6px; font: inherit; font-size: 16px; font-weight: 700; background: var(--app-field); color: var(--ion-text-color); }
+.two button, .three button { border: 0; border-radius: var(--r-btn); padding: 14px 6px; font: inherit; font-size: 16px; font-weight: 700; background: var(--app-field); color: var(--ion-text-color); }
 .two .ok { background: #34c759; color: #fff; }
 .two .bad { background: rgba(255, 59, 48, .14); color: var(--app-bad); }
 .three button { display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
-.three span { font-size: 11.5px; font-weight: 500; color: var(--app-muted); }
+.three span { font-size: 12px; font-weight: 500; color: var(--app-muted); }
 .q { margin: 12px 0 0; text-align: center; font-weight: 700; }
 .a-row { display: flex; gap: 10px; padding: 6px 0; border-top: 0.5px solid var(--app-line); font-size: 15px; }
-.a-row span:last-child { margin-left: auto; font-size: 13.5px; }
+.a-row span:last-child { margin-left: auto; font-size: 13px; }
 .okc { color: var(--app-ok); }
 .badc { color: var(--app-bad); }
 .s-row { display: flex; gap: 10px; padding: 10px 0; border-top: 0.5px solid var(--app-line); }
 .s-row .grow { flex: 1; display: flex; flex-direction: column; }
-.s-row .grow span { font-size: 12.5px; color: var(--app-muted); }
+.s-row .grow span { font-size: 13px; color: var(--app-muted); }
 .s-row .r { display: flex; flex-direction: column; align-items: flex-end; }
 .s-row .r b { font-size: 20px; font-weight: 800; }
 .s-row .r small { font-size: 12px; color: var(--app-muted); }

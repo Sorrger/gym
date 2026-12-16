@@ -74,6 +74,6 @@ function apply(all) {
 .wheel-sheet .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
 .wheel-sheet .quick button { height: 44px; border: 0; border-radius: 999px; background: var(--app-field); color: var(--ion-text-color); font-size: 17px; font-weight: 600; }
 .wheel-sheet .quick button:active { opacity: .6; }
-.wheel-sheet .apply-all { width: 100%; margin-top: 10px; height: 50px; border: 0; border-radius: 14px; background: var(--c); color: #fff !important;
+.wheel-sheet .apply-all { width: 100%; margin-top: 10px; height: 50px; border: 0; border-radius: var(--r-btn); background: var(--c); color: #fff !important;
   font-size: 15px; font-weight: 600; }
 </style>

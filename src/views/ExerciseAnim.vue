@@ -58,7 +58,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 
 <style scoped>
 .xa { --box: color-mix(in srgb, var(--ion-text-color) 6%, var(--app-bg)); --fig: color-mix(in srgb, var(--ion-text-color) 55%, var(--box));
-  display: block; width: 100%; height: auto; background: var(--box); border-radius: 14px; }
+  display: block; width: 100%; height: auto; background: var(--box); border-radius: var(--r-btn); }
 .xa .shadow { fill: color-mix(in srgb, var(--ion-text-color) 7%, var(--box)); }
 .xa .ground { stroke: color-mix(in srgb, var(--ion-text-color) 22%, var(--box)); }
 .xa .gear, .xa .plate-fill { fill: color-mix(in srgb, var(--ion-text-color) 30%, var(--box)); }

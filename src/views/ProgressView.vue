@@ -52,10 +52,8 @@ const periodLabel = computed(() => (ui.period === 28 ? 'Ostatnie 4 tygodnie' : u
 </script>
 
 <style scoped>
-.ptabs { display: flex; gap: 2px; margin: 2px 16px 14px; padding: 2px; border-radius: 9px; background: var(--app-field); }
-.ptabs button { flex: 1; border: 0; padding: 7px 4px; border-radius: 7px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ion-text-color); background: transparent; transition: background .2s; }
-.ptabs button.on { background: var(--app-card); box-shadow: 0 2px 6px rgba(0,0,0,.12), 0 0 0 0.5px rgba(0,0,0,.04); }
-.ion-palette-dark .ptabs button.on { background: #636366; }
+.ptabs { display: flex; margin: 2px 16px 14px; } /* look: theme.css "segmented control" */
+.ptabs button { flex: 1; }
 .per { display: inline-flex; align-items: center; gap: 3px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--accent); }
 .per ion-icon { font-size: 15px; }
 </style>

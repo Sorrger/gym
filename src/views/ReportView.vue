@@ -194,10 +194,8 @@ async function share() {
 .mb-back { position: absolute; left: 8px; bottom: 4px; width: 36px; height: 36px; border: 0; background: none; color: var(--accent); font-size: 24px; display: grid; place-items: center; pointer-events: auto; }
 .mini-bar { pointer-events: none; }
 .sub { margin: 2px 20px 0; color: var(--app-muted); font-size: 15px; }
-.rtabs { display: flex; gap: 2px; margin: 4px 16px 10px; padding: 2px; border-radius: 9px; background: var(--app-field); }
-.rtabs button { flex: 1; border: 0; padding: 7px 4px; border-radius: 7px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ion-text-color); background: transparent; }
-.rtabs button.on { background: var(--app-card); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-.ion-palette-dark .rtabs button.on { background: #636366; }
+.rtabs { display: flex; margin: 4px 16px 10px; } /* look: theme.css "segmented control" */
+.rtabs button { flex: 1; }
 .nav-row { display: flex; align-items: center; justify-content: space-between; margin: 0 16px 14px; }
 .nav-row b { font-size: 17px; }
 .nav-b { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--app-field); color: var(--accent); font-size: 20px; display: grid; place-items: center; }
@@ -211,7 +209,7 @@ async function share() {
 .h-grid div { display: flex; flex-direction: column; }
 .h-grid b { font-size: 26px; font-weight: 800; line-height: 1.1; font-family: var(--num-font); }
 .h-grid small { font-size: 13px; color: var(--app-muted); }
-.h-grid em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--app-muted); }
+.h-grid em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--app-muted); }
 .good { color: var(--app-ok) !important; }
 .bad { color: var(--app-bad) !important; }
 .flat { color: #e89a00 !important; }
@@ -219,7 +217,7 @@ async function share() {
 .s-top { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
 .s-top > b { font-size: 34px; font-weight: 800; font-family: var(--num-font); }
 .s-top span { font-size: 14px; line-height: 1.3; color: var(--app-muted); }
-.s-top small { font-size: 12.5px; }
+.s-top small { font-size: 13px; }
 .legend { margin: 4px 0 0; font-size: 12px; color: var(--app-muted); text-align: center; }
 .lg { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin: 0 4px 0 8px; vertical-align: -1px; }
 .lg.up { background: var(--app-ok); } .lg.down { background: var(--app-bad); } .lg.flat { background: #ffb340; }
