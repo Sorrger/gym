@@ -33,7 +33,7 @@ expect(await p.locator('.cmp .shot.none:visible').count() === 1, 'side view: tod
 await p.locator('.cmp .seg3 button', { hasText: 'Przód' }).click(); await p.waitForTimeout(300)
 // full screen
 await p.locator('.cmp .shot img').first().click(); await p.waitForTimeout(400)
-expect(await p.locator('.full img:visible').count() && /Zapisz w Zdjęciach/.test(await p.locator('.full-bar').innerText()), 'full screen with "Zapisz w Zdjęciach"')
+expect(await p.locator('.full img:visible').count() && await p.locator('.full-bar [aria-label="Zapisz w Zdjęciach"]').count() === 1, 'full screen with "Zapisz w Zdjęciach"')
 await p.locator('.full-bar button[aria-label="Zamknij"]').click(); await p.waitForTimeout(300)
 // Postępy → Ciało card
 await p.goto('http://localhost:4173/#/tabs/progress'); await p.reload(); await p.waitForTimeout(1200)

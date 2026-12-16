@@ -92,8 +92,8 @@
       <img :src="urlOf(view.id)" :alt="poseName(view.pose)" />
       <div class="full-bar">
         <span class="num">{{ poseName(view.pose) }} · {{ fmtDate(view.date) }}</span>
-        <button class="press" @click="saveOut">Zapisz w Zdjęciach</button>
-        <button class="press" @click="view = null" aria-label="Zamknij"><ion-icon :icon="close" /></button>
+        <button class="press ic" @click="saveOut" aria-label="Zapisz w Zdjęciach"><ion-icon :icon="downloadOutline" /></button>
+        <button class="press ic" @click="view = null" aria-label="Zamknij"><ion-icon :icon="close" /></button>
       </div>
     </div>
   </ion-page>
@@ -105,7 +105,7 @@ import { lock, locked, unlockBio, checkPin, forgetLock, relock } from '../photoL
 import PinPad from './PinPad.vue'
 import LockRow from './LockRow.vue'
 import { IonPage, IonContent, IonIcon, useIonRouter, onIonViewWillLeave } from '@ionic/vue'
-import { chevronBack, chevronForward, add, cameraOutline, lockClosedOutline, close } from 'ionicons/icons'
+import { chevronBack, chevronForward, add, cameraOutline, lockClosedOutline, close, downloadOutline } from 'ionicons/icons'
 import { useScrolled } from '../useScrolled'
 import { iso, fmtDate, fmtShort, ago } from '../store'
 import { ask } from '../dialog'
@@ -257,6 +257,7 @@ const view = ref(null)
 .full { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .92); display: flex; flex-direction: column; justify-content: center; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .full img { max-width: 100%; max-height: calc(100% - 70px); object-fit: contain; margin: 0 auto; }
 .full-bar { display: flex; align-items: center; gap: 8px; padding: 12px 14px; color: #fff; }
-.full-bar span { flex: 1; font-size: 14px; }
+.full-bar span { flex: 1; font-size: 15px; }
+.full-bar .ic { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 22px; }
 .full-bar button { border: 0; border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600; background: rgba(255, 255, 255, .16); color: #fff; display: flex; align-items: center; }
 </style>
