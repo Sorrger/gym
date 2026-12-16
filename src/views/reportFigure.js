@@ -6,12 +6,12 @@ export const FIG_W = 340, FIG_H = 232, FRONT_X = 68, BACK_X = 172, TOP = 8
 
 export const PARTS = [
   { t: 'Barki', m: ['shoulders', 'sidedelts'], v: 0, p: [27, 45] },
-  { t: 'Klatka', m: ['chest'], v: 0, p: [40, 51] },
-  { t: 'Biceps', m: ['biceps'], v: 0, p: [22, 64] },
+  { t: 'Klatka', m: ['chest', 'upperchest'], v: 0, p: [40, 51] },
+  { t: 'Biceps', m: ['biceps', 'brachialis'], v: 0, p: [22, 64] },
   { t: 'Brzuch', m: ['abs', 'obliques'], v: 0, p: [45, 82] },
   { t: 'Przód ud', m: ['quads'], v: 0, p: [40, 140] },
-  { t: 'Łydki', m: ['calves', 'shins'], v: 0, p: [41, 184] },
-  { t: 'Tył barków', m: ['reardelts'], v: 1, p: [73, 45] },
+  { t: 'Łydki', m: ['calves', 'soleus', 'shins'], v: 0, p: [41, 184] },
+  { t: 'Tył barków', m: ['reardelts', 'rotator'], v: 1, p: [73, 45] },
   { t: 'Plecy', m: ['lats', 'upperback', 'traps'], v: 1, p: [63, 62] },
   { t: 'Triceps', m: ['triceps'], v: 1, p: [74, 64] },
   { t: 'Dolne plecy', m: ['lowerback'], v: 1, p: [53, 86] },

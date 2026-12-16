@@ -1079,3 +1079,18 @@ easy days, off-app marks, a forgotten-open workout, an open workout today, an ex
   training (flexion lying on the back / extension face down / side bend; plate or bodyweight) and band walk (side /
   monster walk). Muscles are computed from names at runtime, so old workouts follow the new split; names unchanged
   (2767 old combinations checked). Test t15.
+- **Finer muscle split (Dec 16 2026, owner: "split the forearm and every other part, then check the exercises"):**
+  21 → 28 groups: `upperchest` (clavicular head, top of the old chest shape), `brachialis` (outer lower upper arm),
+  `brachiorad` (thumb side of the front forearm), `forearms` = flexors ("Zginacze przedramion", inner front forearm),
+  `forearmext` (the whole back forearm), `rotator` (infraspinatus / teres on the outer shoulder blade, carved from
+  upperback), `soleus` (below the calf heads, back), `hipflex` (groin, front). Exercises (EMG): incline bench / chest
+  press / fly, reverse-grip bench, low-to-high cable fly, decline push-up, landmine press = upper chest main, flat =
+  helping; every curl = brachialis + brachioradialis helping, hammer = both main, reverse curl = brachioradialis +
+  brachialis main (biceps helping, extensors), Zottman = brachioradialis; pull-ups, pulldowns, rows = brachialis
+  helping (+ brachioradialis with a neutral grip); reverse wrist curl = extensors, supination = extensors + biceps,
+  wrist roller = both; seated calf raise = soleus main; leg raises, tucks, flutters, V-ups, sit-ups, hollow, mountain
+  climbers, dragon flag, bicycle = hip flexors helping, L-sit = main (crunches not – on purpose); external rotation /
+  Cuban press = rotator cuff, face pull + TGU helping. Plan literals in muscles.js synced. `dayFocus` names whole
+  muscles (`PARENT`: a part counts for its muscle once per exercise). BodyTab: the new parts get rows once trained;
+  radar / report / injury / programs groups include them. Not split on purpose: triceps heads, quad / hamstring heads,
+  upper / lower abs (one muscle each for tracking; the map shows the heads as lines). Test t15.

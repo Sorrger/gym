@@ -68,8 +68,8 @@ export const BASIC = { id: 'basic', name: 'Plan podstawowy', days: [4], per: 4, 
 
 /** body parts to ask about → catalogue muscles */
 export const PARTS = [
-  { k: 'chest', t: 'Klatka', m: ['chest'] }, { k: 'back', t: 'Plecy', m: ['lats', 'upperback'] },
-  { k: 'shoulders', t: 'Barki', m: ['shoulders', 'sidedelts', 'reardelts'] }, { k: 'arms', t: 'Ręce', m: ['biceps', 'triceps'] },
+  { k: 'chest', t: 'Klatka', m: ['chest', 'upperchest'] }, { k: 'back', t: 'Plecy', m: ['lats', 'upperback'] },
+  { k: 'shoulders', t: 'Barki', m: ['shoulders', 'sidedelts', 'reardelts'] }, { k: 'arms', t: 'Ręce', m: ['biceps', 'brachialis', 'triceps'] },
   { k: 'legs', t: 'Nogi', m: ['quads', 'hamstrings'] }, { k: 'glutes', t: 'Pośladki', m: ['glutes', 'abductors'] }, { k: 'abs', t: 'Brzuch', m: ['abs', 'obliques'] }]
 // a part the program barely trains gets its own exercise on the fitting day (once)
 const ADD = { glutes: [E('hip-thrust', { eq: 'bb' }, '3 × 8-12'), /Dół|Nogi|całe/i], arms: [E('curl', { eq: 'db', grip: 'neutral' }, '2 × 10-12'), /Góra|Pull|Siła B|całe ciało B/i],

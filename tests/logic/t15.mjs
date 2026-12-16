@@ -65,4 +65,15 @@ ok(pv.includes('FOCUS.find(f => f.v === focusNow())'), 'one goal: Profil shows t
   ok(c('lateral-raise').main.join() === 'sidedelts' && c('ohp').main.includes('shoulders') && c('ohp').help.includes('sidedelts') && c('upright-row').main.includes('sidedelts'), 'muscles: lateral raise / upright row = side delts, overhead press = front delts + side delts helping')
   ok(c('hip-abduction').main.join() === 'abductors' && c('step-up').help.includes('abductors') && c('band-walk').main.includes('abductors') && c('glute-bridge', { eq: 'bd' }).help.includes('abductors'), 'muscles: abduction, band walk = abductors; single-leg work and band bridges help them')
   ok(c('neck').main.join() === 'neck' && ['flex', 'ext', 'side'].every(v => scenes.sceneFor('neck', catalog.fullSel(catalog.byId.neck, { eq: 'bw', v }), c('neck', { eq: 'bw', v }))), 'neck training with three animated directions') }
+// finer split (Dec 16 2026, owner: "split it more – forearm and every other part – then check the exercises point at
+// them right"): upper chest, brachialis, brachioradialis, forearm flexors / extensors, rotator cuff, soleus, hip flexors
+{ const NEW = ['upperchest', 'brachialis', 'brachiorad', 'forearmext', 'rotator', 'soleus', 'hipflex']
+  for (const fem of [false, true]) { const R = shapes.shapesFor(fem).VIEWS.flatMap(v => v.regions.map(r => r.m)); ok(NEW.every(m => R.includes(m)) && NEW.every(m => mus.MUSCLE_NAMES[m]), 'body map: every new part is drawn and named (' + (fem ? 'female' : 'male') + ')') }
+  const c = (id, s = {}) => catalog.compose(catalog.byId[id], catalog.fullSel(catalog.byId[id], s)), has = (r, k, m) => r[k].includes(m)
+  ok(has(c('bench-press', { angle: 'incline' }), 'main', 'upperchest') && !has(c('bench-press', { angle: 'decline' }), 'main', 'upperchest') && has(c('fly', { eq: 'cb', v: 'lowhigh' }), 'main', 'upperchest'), 'upper chest: incline / low-to-high lead, decline does not')
+  ok(has(c('curl', { grip: 'neutral' }), 'main', 'brachialis') && has(c('curl', { grip: 'over' }), 'main', 'brachiorad') && !has(c('curl', { grip: 'over' }), 'main', 'biceps'), 'elbow flexors: hammer = brachialis + brachioradialis, reverse curl = brachioradialis over biceps')
+  ok(c('wrist-curl').main.join() === 'forearms' && c('wrist-curl', { grip: 'over' }).main.join() === 'forearmext', 'forearm: wrist curl = flexors, reverse wrist curl = extensors')
+  ok(c('calf-raise', { pos: 'seat' }).main.join() === 'soleus' && c('calf-raise').main.join() === 'calves', 'calves: seated = soleus, standing = gastrocnemius')
+  ok(has(c('leg-raise'), 'help', 'hipflex') && !has(c('crunch'), 'help', 'hipflex') && c('ext-rotation').main.join() === 'rotator', 'hip flexors in leg raises (not crunches); external rotation = rotator cuff')
+  ok(mus.dayFocus(0).every(m => !NEW.includes(m)), 'the day headline names whole muscles (upper chest counts as chest)', mus.dayFocus(0)) }
 globalThis.T15 = { n, fails }

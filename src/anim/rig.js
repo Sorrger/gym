@@ -156,12 +156,13 @@ const lerpPt = (A, B, f) => ({ x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * 
 
 // muscle → [segment, from, to, side (+1 = left of its direction, -1 = right, 0 = centre)]
 const PAINT = {
-  chest: ['torso', 0.55, 0.9, -1], abs: ['torso', 0.12, 0.5, -1], obliques: ['torso', 0.15, 0.5, 0], lowerback: ['torso', 0.1, 0.45, 1],
+  chest: ['torso', 0.55, 0.82, -1], upperchest: ['torso', 0.82, 0.97, -1], rotator: ['torso', 0.8, 0.94, 1], abs: ['torso', 0.12, 0.5, -1], obliques: ['torso', 0.15, 0.5, 0], lowerback: ['torso', 0.1, 0.45, 1],
   lats: ['torso', 0.4, 0.8, 1], upperback: ['torso', 0.72, 0.98, 1], traps: ['neck', 0, 1, 1], neck: ['neck', 0.15, 1, -1],
-  biceps: ['ua', 0.2, 0.85, 1], triceps: ['ua', 0.2, 0.85, -1], forearms: ['fa', 0.1, 0.75, 0],
+  biceps: ['ua', 0.2, 0.85, 1], triceps: ['ua', 0.2, 0.85, -1], brachialis: ['ua', 0.55, 0.92, 0], forearms: ['fa', 0.1, 0.75, 1],
+  brachiorad: ['fa', 0.02, 0.45, 0], forearmext: ['fa', 0.1, 0.75, -1], hipflex: ['th', 0, 0.3, 1], soleus: ['sh', 0.4, 0.85, -1],
   quads: ['th', 0.15, 0.85, 1], hamstrings: ['th', 0.15, 0.85, -1], adductors: ['th', 0.2, 0.7, 0], calves: ['sh', 0.1, 0.55, -1], shins: ['sh', 0.15, 0.7, 1],
 }
-const ARMS = ['biceps', 'triceps', 'forearms', 'shoulders', 'sidedelts', 'reardelts']
+const ARMS = ['biceps', 'brachialis', 'triceps', 'forearms', 'brachiorad', 'forearmext', 'shoulders', 'sidedelts', 'reardelts']
 function paint(J, list, cls, front, only) {
   const out = []
   for (const m of list) {
@@ -177,6 +178,7 @@ function paint(J, list, cls, front, only) {
     const [seg, f0, f1, side0] = p, side = front ? 0 : side0
     const segs = { torso: [[J.H, J.S, FIG.torsoW]], neck: [[J.S, J.C, 9]], ua: [[J.SR, J.E, FIG.armW]], fa: [[J.E, J.W, FIG.foreW]], th: [[J.HR, J.K, FIG.legW]], sh: [[J.K, J.A, FIG.legW - 2]] }[seg]
     if (front && seg !== 'torso' && seg !== 'neck') segs.push({ ua: [J.SL, J.E2, FIG.armW], fa: [J.E2, J.W2, FIG.foreW], th: [J.HL, J.K2, FIG.legW], sh: [J.K2, J.A2, FIG.legW - 2] }[seg])
+    if (front && (m === 'chest' || m === 'upperchest')) { const c = lerpPt(J.H, J.S, m === 'chest' ? 0.74 : 0.9), d = ang(J.H, J.S); for (const k of [-1, 1]) { const o = at(c, d + 90 * k, 2); out.push(lens(o, at(o, d + 90 * k, 15), m === 'chest' ? 6 : 4, cls)) } continue }
     if (front && m === 'chest') { const c = lerpPt(J.H, J.S, 0.8), d = ang(J.H, J.S); for (const k of [-1, 1]) { const o = at(c, d + 90 * k, 2); out.push(lens(o, at(o, d + 90 * k, 15), 6, cls)) } continue }
     if (front && m === 'abs') { const a0 = lerpPt(J.H, J.S, 0.15), a1 = lerpPt(J.H, J.S, 0.6); out.push(lens(a0, a1, 7, cls)); continue }
     for (const [A, B, w] of segs) {
