@@ -223,6 +223,7 @@ const view = ref(null)
 .empty ul { margin: 6px 0 0; padding-left: 18px; color: var(--app-muted); }
 .editor { padding: 14px; }
 .ed-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.danger-btn { background: color-mix(in srgb, var(--app-bad) 14%, transparent); color: var(--app-bad); } /* delete ≠ the main button */
 .ed-date { border: 0; border-radius: 10px; padding: 7px 10px; font: inherit; background: var(--app-field); color: inherit; }
 .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .slot { position: relative; aspect-ratio: 3 / 4; border: 0; border-radius: var(--r-btn); overflow: hidden; padding: 0; background: var(--app-field); color: var(--app-muted); }
