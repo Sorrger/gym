@@ -53,6 +53,26 @@ const BACK_PTS = [
   ['calves', 2, [['M', 38, 160], ['Q', 34.2, 168, 35.8, 180], ['Q', 38.4, 186, 40.6, 182], ['Q', 41.2, 170, 40.6, 160.5]]],
   ['calves', 2, [['M', 42, 160.5], ['Q', 47.2, 165, 46.8, 176], ['Q', 45.4, 185, 42.6, 186.5], ['Q', 41.4, 172, 42, 160.5]]]
 ]
+// separation INSIDE muscles (heads, fibre groups) as open lines, left half, mirrored like the muscles: cut thinner
+// than the gaps between muscles, so a muscle still reads as one – the anatomy-chart look ("separacja mięśniowa")
+const DETAIL_FRONT = [
+  [['M', 49.2, 44.6], ['Q', 42, 43.4, 35.4, 41.2]], // chest: upper (clavicular) / lower head
+  [['M', 31.2, 35.4], ['Q', 28, 41, 26.6, 49.5]], // shoulder: front / side head
+  [['M', 27.2, 56.5], ['Q', 26.2, 63.5, 26.6, 71]], // biceps: two heads
+  [['M', 24.8, 78], ['Q', 22, 88, 20, 100]], // forearm: brachioradialis / flexors
+  [['M', 35, 60.6], ['L', 38.2, 62.6]], [['M', 34.8, 64.8], ['L', 38.2, 66.8]], [['M', 35, 69], ['L', 38.4, 71]], // serratus teeth
+  [['M', 38, 140], ['Q', 40.8, 146, 43.4, 147.6]] // knee: teardrop of the inner quad
+]
+const DETAIL_BACK = [
+  [['M', 31, 35.4], ['Q', 28, 41, 26.6, 49.5]], // shoulder: rear / side head
+  [['M', 27, 57], ['Q', 26.2, 64.5, 26.6, 72]], // triceps: long / lateral head
+  [['M', 36.4, 55], ['Q', 38.6, 68, 43.4, 80.5]], // lats: fibre line
+  [['M', 47.6, 68], ['Q', 47, 79, 47.3, 90]], // lower back: erector column
+  [['M', 35.8, 107.6], ['Q', 41.4, 104.6, 47.4, 106.2]], // glutes: medius / maximus
+  [['M', 24.8, 78], ['Q', 22, 88, 20, 100]] // forearm
+]
+const line = (pts, f, tx) => pts.map(([c, ...n]) => c + n.map((v, i) => (i % 2 === 0 ? +tx(f ? 100 - v : v, n[i + 1]).toFixed(2) : v)).join(' ')).join('')
+const lines = (list, tx) => list.flatMap(pts => [line(pts, false, tx), line(pts, true, tx)])
 const build = (list, tx) => list.flatMap(([m, n, pts]) => (n === 2 ? [{ m, d: P(pts, false, tx) }, { m, d: P(pts, true, tx) }] : [{ m, d: P(pts, false, tx) }]))
 
 // female: x squeezed or widened around the middle line, by height (head, shoulders, waist, hips, legs)
@@ -62,19 +82,32 @@ export function femK(y) {
   return FEM_K.at(-1)[1]
 }
 export const femX = (x, y) => 50 + (x - 50) * femK(y)
-const same = (x, y) => x
+// male: an athletic V – broader shoulders and upper back, narrower waist. Between the armpit and the hand the arms
+// keep their own width and only move with the side of the torso (scaling them too would push the forearms into the waist)
+const MALE_K = [[0, 1], [30, 1], [36, 1.06], [52, 1.05], [66, 0.99], [82, 0.93], [96, 0.96], [108, 1], [210, 1]]
+const kAt = (K, y) => { for (let i = 1; i < K.length; i++) if (y <= K[i][0]) { const [y0, k0] = K[i - 1], [y1, k1] = K[i]; return k0 + (k1 - k0) * (y - y0) / (y1 - y0) } return K.at(-1)[1] }
+const TORSO = 16 // half-width of the torso where the arms hang beside it (y 48–108)
+export function maleX(x, y) {
+  const k = kAt(MALE_K, y), d = x - 50, a = Math.abs(d)
+  if (y < 48 || y > 108 || a <= TORSO) return 50 + d * k
+  return 50 + Math.sign(d) * (a + TORSO * (k - 1))
+}
+const same = maleX
 
 export const BASE = [silhouette(same)]
 export const FRONT = build(FRONT_PTS, same)
 export const BACK = build(BACK_PTS, same)
-export const VIEWS = [{ id: 'f', name: 'Przód', regions: FRONT }, { id: 'b', name: 'Tył', regions: BACK }]
+export const VIEWS = [{ id: 'f', name: 'Przód', regions: FRONT, lines: lines(DETAIL_FRONT, same) }, { id: 'b', name: 'Tył', regions: BACK, lines: lines(DETAIL_BACK, same) }]
 
 export const BASE_F = [silhouette(femX)]
-const HAIR_FRONT = ['M40 17Q38 3 50 3.5Q62 3 60 17Q59 9 50 8.5Q41 9 40 17Z M40.5 13Q37 24 39 34L42 33Q40 24 41.5 17Z M59.5 13Q63 24 61 34L58 33Q60 24 58.5 17Z']
-const HAIR_BACK = ['M40 15Q39 3 50 3.5Q61 3 60 15Q61 24 58 33Q50 37 42 33Q39 24 40 15Z']
-export const FRONT_F = build(FRONT_PTS, femX)
+// hair frames the face and falls to the shoulders (was a helmet with two strands)
+const HAIR_FRONT = ['M50 2Q37 2 38.4 16Q38.2 28 35.8 36.4L41.2 35.2Q42.6 28 42.6 20Q43 11.2 50 10.4Q57 11.2 57.4 20Q57.4 28 58.8 35.2L64.2 36.4Q61.8 28 61.6 16Q63 2 50 2Z']
+const HAIR_BACK = ['M50 2.4Q38 2.4 38.8 16Q38.4 27.4 36.6 36.2Q50 39.6 63.4 36.2Q61.6 27.4 61.2 16Q62 2.4 50 2.4Z']
+// female chest: a rounder, lower edge (bust) – the rest of the front is the same drawing reshaped
+const FRONT_PTS_F = FRONT_PTS.map(r => (r[0] === 'chest' ? ['chest', 2, [['M', 49.3, 36], ['L', 39.3, 35.6], ['Q', 34.2, 40, 32.4, 46.5], ['Q', 31.6, 55, 37, 58], ['Q', 44, 60.6, 49.3, 56]]] : r))
+export const FRONT_F = build(FRONT_PTS_F, femX)
 export const BACK_F = build(BACK_PTS, femX)
-const VIEWS_F = [{ id: 'f', name: 'Przód', regions: FRONT_F, hair: HAIR_FRONT }, { id: 'b', name: 'Tył', regions: BACK_F, hair: HAIR_BACK }]
+const VIEWS_F = [{ id: 'f', name: 'Przód', regions: FRONT_F, hair: HAIR_FRONT, lines: lines(DETAIL_FRONT, femX) }, { id: 'b', name: 'Tył', regions: BACK_F, hair: HAIR_BACK, lines: lines(DETAIL_BACK, femX) }]
 /** shapes of the figure for the chosen body: { BASE, VIEWS } (VIEWS[i].hair = hair paths, female only) */
 export const shapesFor = fem => (fem ? { BASE: BASE_F, VIEWS: VIEWS_F } : { BASE, VIEWS })
 
@@ -84,4 +117,4 @@ export const GAP = 0.8
 let uid = 0
 export const maskId = () => 'figgap' + ++uid
 /** SVG <mask> body cutting a GAP-wide line along every muscle edge of one view */
-export const gapMask = (id, regions) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="230"><rect x="-10" y="-10" width="120" height="230" fill="#fff"/>${regions.map(r => `<path d="${r.d}" fill="none" stroke="#000" stroke-width="${GAP}" stroke-linejoin="round"/>`).join('')}</mask>`
+export const gapMask = (id, regions, inner = []) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="230"><rect x="-10" y="-10" width="120" height="230" fill="#fff"/>${regions.map(r => `<path d="${r.d}" fill="none" stroke="#000" stroke-width="${GAP}" stroke-linejoin="round"/>`).join('')}${inner.map(d => `<path d="${d}" fill="none" stroke="#000" stroke-width="${GAP * 0.6}" stroke-linecap="round"/>`).join('')}</mask>`

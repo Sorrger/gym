@@ -340,6 +340,11 @@ Still to solve when the database comes:
 13. Business: pricing/subscription, store listing, opt-in analytics, crash reports, English everywhere.
 
 ## TODO (user, Nov 25 2026 – next sessions, in this spirit)
+- **Dec 16 2026 (user) – body figures, next big visual job:** redo the male and female figures (BodyMap /
+  bodyShapes.js) with clear muscle separation, so they look good everywhere – mainly Postępy → Ciało and the
+  monthly / yearly / weekly reports (ReportBody), then the workout and exercise pages and the exercise animations.
+  Use the frontend-design skill; Figma (connected) only if it really helps – e.g. drawing the anatomy first. Check
+  light / dark, every skin, female + male, small (Start) and big (report) sizes, with screenshots like the Dec 16 audit.
 - **DONE Dec 16 2026 – Postępy and Profil showed different goals:** Profil printed the raw `info.focus`, the rest
   `focusNow()` (focus agreeing with `prefs.goal`, else derived from it); now Profil uses `focusNow()` too. Research check:
   Redukcja → deficit, Masa → surplus, Siła / Rekompozycja / Forma → around maintenance (recomposition: slight deficit
@@ -1031,3 +1036,10 @@ easy days, off-app marks, a forgotten-open workout, an open workout today, an ex
 - **Photos (Dec 16 2026, user):** the lock opened once stayed open across tabs → `photoLock.relock()` on leaving the
   photos screen (onIonViewWillLeave). A day's editor showed only small slots → tapping a photo opens it full screen,
   "Zmień" replaces it, an empty slot still takes a photo.
+- **Body figures round 1 (Dec 16 2026, user: "modele faceta i kobiety, separacja mięśniowa"):** bodyShapes.js –
+  inner separation lines (DETAIL_FRONT / DETAIL_BACK: chest upper/lower head, deltoid heads, biceps / triceps heads,
+  forearm, serratus teeth, lat fibre line, erector column, glute medius, knee teardrop) cut into the same mask as the
+  gaps but thinner (GAP × 0.6), so they work on any background and skin; male V-shape `maleX` (shoulders ×1.06, waist
+  ×0.93; between the armpit and the hand the arms only move with the torso side, not scale); female hair framing the face
+  down to the shoulders (was a helmet + two strands) and a rounder, lower chest edge. Every figure (BodyMap, ReportBody,
+  story pictures) passes `v.lines` to gapMask. Next: the exercise animation figures (src/anim) in the same spirit.

@@ -1,7 +1,7 @@
 <template>
   <svg class="bodymap" :viewBox="`0 0 ${labels ? 212 : 208} ${labels ? 226 : 214}`" role="img" :aria-label="ariaText">
     <g v-for="(v, vi) in fig.VIEWS" :key="v.id" :transform="`translate(${vi * 108 + 2} 2)`">
-      <defs v-html="gapMask(mid + v.id, v.regions)" />
+      <defs v-html="gapMask(mid + v.id, v.regions, v.lines)" />
       <g :mask="`url(#${mid + v.id})`">
         <path v-for="(d, i) in fig.BASE" :key="'b' + i" :d="d" class="base" />
         <path v-for="(r, i) in v.regions" :key="i" :d="r.d" :class="cls(r.m)" />

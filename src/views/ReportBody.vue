@@ -2,7 +2,7 @@
 <template>
   <svg class="rbody" viewBox="0 0 340 232" role="img" :aria-label="aria">
     <g v-for="(v, vi) in fig.VIEWS" :key="v.id" :transform="`translate(${vi ? BACK_X : FRONT_X} ${TOP})`">
-      <defs v-html="gapMask(mid + v.id, v.regions)" />
+      <defs v-html="gapMask(mid + v.id, v.regions, v.lines)" />
       <g :mask="`url(#${mid + v.id})`">
         <path v-for="(d, i) in fig.BASE" :key="'b' + i" :d="d" class="base" />
         <path v-for="(r, i) in v.regions" :key="i" :d="r.d" class="mus" :style="{ fill: fillOf(r.m) }" />
