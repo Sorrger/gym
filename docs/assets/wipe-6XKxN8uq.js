@@ -1,0 +1,1 @@
+import{Kn as e,ca as t}from"./index-DK4kmX8s.js";async function n(){e.loadError=!0,await t();try{localStorage.clear()}catch{}try{sessionStorage.clear()}catch{}}export{n as wipeAll};
