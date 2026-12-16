@@ -31,14 +31,18 @@
             <input class="ed-date" type="date" v-model="form.date" :max="today" aria-label="Data zdjęć" />
           </div>
           <div class="slots">
-            <button v-for="p in POSES" :key="p.id" class="slot press" :class="'slot-' + p.id" @click="pick(p.id)">
-              <img v-if="slotUrl(p.id)" :src="slotUrl(p.id)" :alt="p.name" />
-              <span v-else class="slot-add"><ion-icon :icon="cameraOutline" /></span>
-              <small>{{ p.name }}</small>
-            </button>
+            <!-- a photo opens full screen; "Zmień" replaces it; an empty slot takes a photo -->
+            <div v-for="p in POSES" :key="p.id" class="slot" :class="'slot-' + p.id">
+              <button class="slot-main press" @click="slotTap(p.id)">
+                <img v-if="slotUrl(p.id)" :src="slotUrl(p.id)" :alt="p.name" />
+                <span v-else class="slot-add"><ion-icon :icon="cameraOutline" /></span>
+                <small>{{ p.name }}</small>
+              </button>
+              <button v-if="slotUrl(p.id)" class="slot-chg press" @click="pick(p.id)">Zmień</button>
+            </div>
           </div>
           <p v-if="busy" class="ed-note">Zapisuję…</p>
-          <p v-else class="ed-note">Dotknij, żeby zrobić zdjęcie albo wybrać z galerii. Każde możesz potem podmienić.</p>
+          <p v-else class="ed-note">Puste pole: zrób zdjęcie albo wybierz z galerii. Zdjęcie dotknij, żeby je obejrzeć – „Zmień” podmienia.</p>
           <div class="ed-btns">
             <button class="btn block primary-btn press" @click="done">Gotowe</button>
             <button v-if="form.from" class="btn block danger-btn press" @click="removeDay">Usuń zdjęcia z tego dnia</button>
@@ -97,10 +101,10 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch, watchEffect } from 'vue'
-import { lock, locked, unlockBio, checkPin, forgetLock } from '../photoLock'
+import { lock, locked, unlockBio, checkPin, forgetLock, relock } from '../photoLock'
 import PinPad from './PinPad.vue'
 import LockRow from './LockRow.vue'
-import { IonPage, IonContent, IonIcon, useIonRouter } from '@ionic/vue'
+import { IonPage, IonContent, IonIcon, useIonRouter, onIonViewWillLeave } from '@ionic/vue'
 import { chevronBack, chevronForward, add, cameraOutline, lockClosedOutline, close } from 'ionicons/icons'
 import { useScrolled } from '../useScrolled'
 import { iso, fmtDate, fmtShort, ago } from '../store'
@@ -120,6 +124,7 @@ const poseName = id => POSES.find(p => p.id === id)?.name || ''
 
 // object URLs of every photo shown
 const isLocked = computed(() => locked())
+onIonViewWillLeave(() => { view.value = null; relock() })
 onMounted(() => { if (isLocked.value && lock.bio) unlockBio(true) })
 // locked again (back after a while in the background) → close the full-screen photo and drop decoded images
 watch(isLocked, v => { if (v) { view.value = null; form.value = null; for (const k in urls) { URL.revokeObjectURL(urls[k]); delete urls[k] } } })
@@ -137,6 +142,7 @@ watchEffect(() => { if (isLocked.value) return; for (const d of photoDays.value)
 const form = ref(null), busy = ref(false), pickers = {}
 function open(d) { form.value = { date: d?.date || today, from: d?.date || null }; content.value?.$el?.scrollToTop?.(200) }
 const slotUrl = pose => { const id = pstate.days[form.value?.from || form.value?.date]?.[pose]; return id ? urlOf(id) : null }
+function slotTap(pose) { const date = form.value?.from || form.value?.date, id = pstate.days[date]?.[pose]; if (id) view.value = { id, date, pose }; else pick(pose) }
 function pick(pose) { const el = pickers[pose]; if (el) { el.value = ''; el.click() } }
 async function picked(pose, e) {
   const f = /** @type {HTMLInputElement} */ (e.target).files?.[0]; if (!f || !form.value) return
@@ -221,6 +227,8 @@ const view = ref(null)
 .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .slot { position: relative; aspect-ratio: 3 / 4; border: 0; border-radius: var(--r-btn); overflow: hidden; padding: 0; background: var(--app-field); color: var(--app-muted); }
 .slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slot-main { position: absolute; inset: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; }
+.slot-chg { position: absolute; top: 6px; right: 6px; border: 0; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 700; background: rgba(0, 0, 0, .55); color: #fff; }
 .slot-add { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; }
 .slot small { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px; font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); }
 .ed-note { margin: 10px 2px; font-size: 13px; color: var(--app-muted); }

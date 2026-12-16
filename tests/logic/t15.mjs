@@ -2,7 +2,7 @@
 // too"). Static checks over src so the same inconsistencies can't creep back: one type scale, one segmented control,
 // corners that follow the radius setting and the skins, every card under the skins, text on the accent readable in
 // every theme, the avatar in the theme colour. Details: NOTES.md "Design consistency".
-const { accountM } = await import('./b.mjs')
+const { accountM, lockM } = await import('./b.mjs')
 const { readFileSync, readdirSync, statSync } = await import('node:fs')
 let n = 0, fails = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : '') } else console.log('ok  ', m) }
@@ -30,4 +30,11 @@ ok(accountM.AVATAR_COLORS[0] === 'var(--accent)', 'the avatar\'s default colour 
 ok(/\.hit::before/.test(css), 'tap areas: the .hit helper exists for small controls')
 const easy = files.find(x => x.f === 'views/EasyRow.vue')?.t || ''
 ok(/\.easy \{[^}]*color: var\(--ion-text-color\)/.test(easy), 'the easy-day card on the summary has its own text colour (its title was white on white)')
+{ const keep = { ...lockM.lock }; Object.assign(lockM.lock, { on: true, open: true }); lockM.relock()
+  ok(lockM.locked(), 'photos: leaving the photos screen locks them again (they stayed open across tabs)')
+  Object.assign(lockM.lock, keep) }
+const ph = files.find(x => x.f === 'views/PhotosView.vue')?.t || ''
+ok(ph.includes('onIonViewWillLeave(() => { view.value = null; relock() })') && ph.includes('@click="slotTap(p.id)"'), 'photos: relock on leave; a photo in a day opens full screen ("Zmień" replaces it)')
+const pv = files.find(x => x.f === 'views/ProfileView.vue')?.t || ''
+ok(pv.includes('FOCUS.find(f => f.v === focusNow())'), 'one goal: Profil shows the same resolved goal as Postępy and Trening')
 globalThis.T15 = { n, fails }

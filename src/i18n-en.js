@@ -759,6 +759,7 @@ export const EN = {
   "Kolor": "Colour",
   "Kolor treningu": "Workout colour",
   "Kolor motywu": "Theme colour",
+  "Puste pole: zrób zdjęcie albo wybierz z galerii. Zdjęcie dotknij, żeby je obejrzeć – „Zmień” podmienia.": "Empty slot: take a photo or pick one from the gallery. Tap a photo to view it – “Change” replaces it.",
   "Koniec przerwy": "Rest over",
   "Kontynuuj": "Continue",
   "Kontynuuj trening": "Continue workout",

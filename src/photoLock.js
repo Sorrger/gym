@@ -119,6 +119,9 @@ export function disableLock() { write(null); Object.assign(lock, { on: false, bi
 // last resort (PIN forgotten, passkey gone): the caller deletes every photo first
 export const forgetLock = disableLock
 
+/** leaving the photos screen locks them again (a PIN / face only opens them while you look at them) */
+export function relock() { if (lock.on) lock.open = false }
+
 let away = 0
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
   if (document.hidden) away = Date.now()

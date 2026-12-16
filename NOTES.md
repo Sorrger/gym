@@ -340,7 +340,10 @@ Still to solve when the database comes:
 13. Business: pricing/subscription, store listing, opt-in analytics, crash reports, English everywhere.
 
 ## TODO (user, Nov 25 2026 – next sessions, in this spirit)
-- **Dec 16 2026 (user): Postępy and Profil show different goals.** Profil shows `info.focus` (Siła / Masa / Redukcja /
+- **DONE Dec 16 2026 – Postępy and Profil showed different goals:** Profil printed the raw `info.focus`, the rest
+  `focusNow()` (focus agreeing with `prefs.goal`, else derived from it); now Profil uses `focusNow()` too. Research check:
+  Redukcja → deficit, Masa → surplus, Siła / Rekompozycja / Forma → around maintenance (recomposition: slight deficit
+  or maintenance + high protein) – the GOAL_OF map matches; setting the goal anywhere sets both. Was: Profil shows `info.focus` (Siła / Masa / Redukcja /
   Rekompozycja / Forma), Postępy → Ciało the weight goal `prefs.goal` (cut / bulk / maintain) – `focusNow()` only maps them
   one way and the two can disagree (e.g. Profil "Redukcja", Postępy "utrzymanie"). Make one goal everywhere (one source,
   the other derived) and check Start, the coach and calories use the same.
@@ -1025,3 +1028,6 @@ easy days, off-app marks, a forgotten-open workout, an open workout today, an ex
   card colour (the tinted tile vanished on the tinted card); workout toasts sit above the Dalej bar (`position-anchor`)
   instead of covering the exercise pager. Exercise animations checked: monochrome figure from the theme colours, plan
   colour on the worked muscle – consistent, left as is.
+- **Photos (Dec 16 2026, user):** the lock opened once stayed open across tabs → `photoLock.relock()` on leaving the
+  photos screen (onIonViewWillLeave). A day's editor showed only small slots → tapping a photo opens it full screen,
+  "Zmień" replaces it, an empty slot still takes a photo.

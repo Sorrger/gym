@@ -94,7 +94,7 @@ const bkDue = computed(() => backupDue(doneSessions()))
 const aboutRows = computed(() => [
   { t: 'Płeć', i: personOutline, v: SEXES.find(x => x.v === info.value.sex)?.t },
   { t: 'Doświadczenie', i: ribbonOutline, v: LEVELS.find(l => l.v === info.value.level)?.t },
-  { t: 'Cel treningowy', i: flagOutline, v: FOCUS.find(f => f.v === (info.value.focus || focusNow()))?.t },
+  { t: 'Cel treningowy', i: flagOutline, v: FOCUS.find(f => f.v === focusNow())?.t },
   { t: 'Wzrost', i: resizeOutline, v: info.value.height ? info.value.height + ' cm' : '' }
 ].filter(r => r.v))
 // badges: the last few earned (Profil shows the collection, Start the next one to chase)
