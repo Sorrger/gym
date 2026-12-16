@@ -129,7 +129,7 @@ export function sceneFor(baseId, sel0 = {}, mus = {}) {
 const ECC = new Set(['Opuść', 'Zejdź', 'Opuszczaj powoli', 'Rozciągnij', 'Pochyl', 'Odchyl się', 'Rozwiń', 'Wróć', 'Połóż się', 'Zamach w dół', 'Rozluźnij', 'Odwijaj', 'Puść'])
 // where a weight sits when the scene itself doesn't place one (default: in the hands), and how a band is worn
 const CARRY = { plank: 'back', 'push-up': 'back', dip: 'belt', 'muscle-up': 'belt', 'calf-raise': 'knee', 'leg-raise': 'foot', 'knee-tuck': 'foot', wipers: 'foot', 'tibialis-raise': 'foot' }
-const BAND = { 'push-up': 'back', 'glute-bridge': 'knee', 'hip-thrust': 'knee', 'hip-abduction': 'knee', 'reverse-hyper': 'knee' }
+const BAND = { 'push-up': 'back', 'glute-bridge': 'knee', 'hip-thrust': 'knee', 'hip-abduction': 'knee', 'reverse-hyper': 'knee', 'band-walk': 'knee' }
 
 // what the hands hold: free-weight kind, or the attachment on the cable
 const ATT = { bb: 'Sztanga', ez: 'Gryf łamany', db: 'Hantle', kb: 'Kettlebell', hx: 'Gryf heksagonalny', tb: 'T-gryf', bd: 'Guma',

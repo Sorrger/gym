@@ -157,16 +157,20 @@ const lerpPt = (A, B, f) => ({ x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * 
 // muscle → [segment, from, to, side (+1 = left of its direction, -1 = right, 0 = centre)]
 const PAINT = {
   chest: ['torso', 0.55, 0.9, -1], abs: ['torso', 0.12, 0.5, -1], obliques: ['torso', 0.15, 0.5, 0], lowerback: ['torso', 0.1, 0.45, 1],
-  lats: ['torso', 0.4, 0.8, 1], upperback: ['torso', 0.72, 0.98, 1], traps: ['neck', 0, 1, 1],
+  lats: ['torso', 0.4, 0.8, 1], upperback: ['torso', 0.72, 0.98, 1], traps: ['neck', 0, 1, 1], neck: ['neck', 0.15, 1, -1],
   biceps: ['ua', 0.2, 0.85, 1], triceps: ['ua', 0.2, 0.85, -1], forearms: ['fa', 0.1, 0.75, 0],
   quads: ['th', 0.15, 0.85, 1], hamstrings: ['th', 0.15, 0.85, -1], adductors: ['th', 0.2, 0.7, 0], calves: ['sh', 0.1, 0.55, -1], shins: ['sh', 0.15, 0.7, 1],
 }
-const ARMS = ['biceps', 'triceps', 'forearms', 'shoulders', 'reardelts']
+const ARMS = ['biceps', 'triceps', 'forearms', 'shoulders', 'sidedelts', 'reardelts']
 function paint(J, list, cls, front, only) {
   const out = []
   for (const m of list) {
     if (only && !only.includes(m)) continue
     if (m === 'shoulders') { out.push(circle(front ? J.SR : at(J.S, ang(J.S, J.C), 1), 7.5, cls)); if (front) out.push(circle(J.SL, 7.5, cls)); continue }
+    // side delts: the outer cap of the shoulder (front view: the outside of both shoulders)
+    if (m === 'sidedelts') { if (front) out.push(circle(add(J.SR, at({ x: 0, y: 0 }, ang(J.SL, J.SR), 1), 5), 6, cls), circle(add(J.SL, at({ x: 0, y: 0 }, ang(J.SR, J.SL), 1), 5), 6, cls)); else out.push(circle(at(J.S, ang(J.S, J.C) + 180, 4), 6.5, cls)); continue }
+    // abductors (glute medius): the side of the hip, above the glute
+    if (m === 'abductors') { if (front) out.push(circle(at(J.HR, ang(J.HL, J.HR), 9), 5, cls), circle(at(J.HL, ang(J.HR, J.HL), 9), 5, cls)); else out.push(circle(add(lerpPt(J.H, J.S, 0.08), J.L, 4), 6, cls)); continue }
     if (m === 'reardelts') { out.push(circle(add(J.S, J.L, front ? 0 : 6), 6, cls)); continue }
     if (m === 'glutes') { if (front) out.push(circle(at(J.HR, ang(J.HL, J.HR), 8), 6, cls), circle(at(J.HL, ang(J.HR, J.HL), 8), 6, cls)); else out.push(circle(add(J.H, J.L, 8), 8, cls)); continue }
     const p = PAINT[m]; if (!p) continue

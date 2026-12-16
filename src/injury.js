@@ -3,12 +3,13 @@
 import { musclesOf } from './muscles'
 
 export const AREAS = [
-  { k: 'shoulder', t: 'Bark', m: ['shoulders', 'reardelts', 'chest'] },
+  { k: 'neck', t: 'Szyja', m: ['neck', 'traps'] },
+  { k: 'shoulder', t: 'Bark', m: ['shoulders', 'sidedelts', 'reardelts', 'chest'] },
   { k: 'arm', t: 'Łokieć / nadgarstek', m: ['biceps', 'triceps', 'forearms'] },
   { k: 'chest', t: 'Klatka', m: ['chest'] },
   { k: 'back', t: 'Plecy', m: ['lats', 'upperback', 'traps'] },
   { k: 'lowback', t: 'Dół pleców', m: ['lowerback', 'glutes', 'hamstrings'] },
-  { k: 'hip', t: 'Biodro / pachwina', m: ['glutes', 'adductors', 'hamstrings'] },
+  { k: 'hip', t: 'Biodro / pachwina', m: ['glutes', 'abductors', 'adductors', 'hamstrings'] },
   { k: 'knee', t: 'Kolano', m: ['quads', 'adductors'] },
   { k: 'calf', t: 'Łydka / kostka', m: ['calves'] }
 ]

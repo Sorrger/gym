@@ -5,7 +5,7 @@ import { femX } from './bodyShapes'
 export const FIG_W = 340, FIG_H = 232, FRONT_X = 68, BACK_X = 172, TOP = 8
 
 export const PARTS = [
-  { t: 'Barki', m: ['shoulders'], v: 0, p: [27, 45] },
+  { t: 'Barki', m: ['shoulders', 'sidedelts'], v: 0, p: [27, 45] },
   { t: 'Klatka', m: ['chest'], v: 0, p: [40, 51] },
   { t: 'Biceps', m: ['biceps'], v: 0, p: [22, 64] },
   { t: 'Brzuch', m: ['abs', 'obliques'], v: 0, p: [45, 82] },
@@ -15,7 +15,7 @@ export const PARTS = [
   { t: 'Plecy', m: ['lats', 'upperback', 'traps'], v: 1, p: [63, 62] },
   { t: 'Triceps', m: ['triceps'], v: 1, p: [74, 64] },
   { t: 'Dolne plecy', m: ['lowerback'], v: 1, p: [53, 86] },
-  { t: 'Pośladki', m: ['glutes'], v: 1, p: [59, 112] },
+  { t: 'Pośladki', m: ['glutes', 'abductors'], v: 1, p: [59, 112] },
   { t: 'Tył ud', m: ['hamstrings'], v: 1, p: [60, 146] }
 ]
 

@@ -116,10 +116,11 @@ const mTop = computed(() => PARTS.filter(p => byPart.value[p.id]).slice(0, 3).ma
 const all = computed(() => { void state.sessions; return muscleSets(props.period) })
 const done = computed(() => { void state.sessions; return plansDone(props.period) })
 const mw = computed(() => { void state.sessions; return muscleWeek(props.period) })
-const SHORT = { lats: 'Najszersze', upperback: 'Górne plecy', quads: 'Czworogłowe', hamstrings: 'Dwugłowe ud', reardelts: 'Tył barków', obliques: 'Skośne brzucha' }
-const ORDER = ['chest', 'shoulders', 'reardelts', 'triceps', 'biceps', 'lats', 'upperback', 'quads', 'hamstrings', 'glutes', 'calves', 'shins', 'abs', 'obliques']
+const SHORT = { lats: 'Najszersze', upperback: 'Górne plecy', quads: 'Czworogłowe', hamstrings: 'Dwugłowe ud', reardelts: 'Tył barków', sidedelts: 'Boki barków', shoulders: 'Przód barków', obliques: 'Skośne brzucha' }
+const ORDER = ['chest', 'shoulders', 'sidedelts', 'reardelts', 'triceps', 'biceps', 'lats', 'upperback', 'quads', 'hamstrings', 'glutes', 'calves', 'shins', 'abs', 'obliques']
+// smaller groups get a row once they were trained in the period
 const SCALE = 24 // bar = 0..24 sets/week; the 10–20 zone is drawn behind
-const muscleRows = computed(() => ORDER.concat(mw.value.adductors ? ['adductors'] : []).map(id => {
+const muscleRows = computed(() => ORDER.concat(['abductors', 'adductors', 'neck'].filter(k => mw.value[k])).map(id => {
   const v = mw.value[id] || 0
   return { id, name: MUSCLE_NAMES[id], v, pct: Math.min(100, v / SCALE * 100), level: v >= 10 ? 'main' : v >= 4 ? 'help' : 'low' }
 }))
@@ -131,7 +132,7 @@ const mapHelp = computed(() => Object.keys(mw.value).filter(k => mw.value[k] >= 
 const CX = 160, CY = 145, R = 100
 /** @type {[string, string[]][]} */
 const GROUPS = [
-  ['Klatka', ['chest']], ['Plecy', ['lats', 'upperback']], ['Barki', ['shoulders', 'reardelts']],
+  ['Klatka', ['chest']], ['Plecy', ['lats', 'upperback']], ['Barki', ['shoulders', 'sidedelts', 'reardelts']],
   ['Ręce', ['biceps', 'triceps']], ['Nogi', ['quads', 'hamstrings', 'glutes']], ['Brzuch', ['abs']]
 ]
 const planSets = planMuscleSets()

@@ -855,6 +855,23 @@ const LIB = {
     const pose = sel.v === 'full' ? { ...b, fx: null, fy: null, l1: 4, l2: 4 } : sel.v === 'adv' ? { ...tuck, m1: 4, m2: 4 } : tuck
     return { frames: [pose, { ...pose, hy: pose.hy - 1 }], props: [{ k: 'line', x1: -60, y1: bar, x2: 60, y2: bar, w: 5 }], ph: holdPh }
   },
+  // neck: lying with the head past the end of the bench, the head nods (hd); the plate sits on the head (held there)
+  neck: sel => {
+    if (sel.v === 'side') return { view: 'f', frames: [st({ hd: 0 }), st({ hd: -28 })], lab: ['Pochyl w bok', 'Wróć'] }
+    // arms lie along the body (towards the feet), or hold the plate on the head
+    const plate = (along) => (sel.eq === 'pl' ? { hold: 'head', ab: 1 } : { a1: along, a2: along })
+    if (sel.v === 'ext') { // face down, head to the right past the bench
+      const b = { hx: -46, hy: BENCH_Y - 12, t: 0, l1: 180, l2: 180, ...plate(176) }
+      return { frames: [{ ...b, hd: 40 }, { ...b, hd: -18 }], props: [{ k: 'bench', x: -60, y: BENCH_Y, len: 150 }], gear: sel.eq === 'pl' ? [{ k: 'pl', at: 'hold' }] : [], lab: UP }
+    }
+    const b = lie({ hx: 8, ...plate(4) })
+    return { frames: [{ ...b, hd: -24 }, { ...b, hd: 38 }], props: [FLAT_BENCH], gear: sel.eq === 'pl' ? [{ k: 'pl', at: 'hold' }] : [], lab: UP }
+  },
+  // seen from the front: half squat, the feet step apart against the band and follow
+  'band-walk': () => {
+    const b = st({ hy: -132, t: -90, a1: 80, a2: 86, lb: -1, gb: 1 })
+    return { view: 'f', frames: [{ ...b, fx: 22, gx: -22 }, { ...b, fx: 46, gx: -22 }, { ...b, hx: 12, fx: 46, gx: -10 }], lab: ['Krok w bok', 'Dostaw nogę'] }
+  },
   // plank on straight arms, then the shoulders move far in front of the hands
   'planche-lean': () => {
     const p = board(-122, -7, -23, { ax: shoulderX(-122, -23), ay: -4, ab: -1 })

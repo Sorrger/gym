@@ -1067,3 +1067,15 @@ easy days, off-app marks, a forgotten-open workout, an open workout today, an ex
   (wall / free), front lever (tuck / one leg / full, side view under the bar), planche lean. "nauka podciągania" words
   on pull-up + dead hang. Still missing on purpose: cardio (needs a min/km unit – charts, records, coach), neck work
   (no neck muscle on the map). Tests: t15, e2e catalog.mjs.
+- **More muscles (Dec 16 2026, owner: "are the muscles right, should there be more – abductors, adductors…, add the
+  neck"):** 18 → 21 groups. `shoulders` now = front delts ("Przód barków"), new `sidedelts` ("Boki barków", outer part
+  of the old shoulder shape on the front map), `abductors` ("Odwodziciele": gluteus medius on the back map split from
+  the glute shape + TFL at the front of the hip), `neck` ("Szyja": SCM front, extensors back). Wired everywhere a muscle
+  list lives: MUSCLE_NAMES, bodyShapes (male + female follow), rig paint (side-delt caps, hip side, neck front),
+  BodyTab rows (abductors / adductors / neck only once trained) + radar Barki, report "Barki"/"Pośladki", programs
+  parts, injury areas (+ "Szyja"). Catalogue: lateral raise / upright row / Y raise = side delts; OHP, Arnold, pike,
+  push press, handstand, Cuban = side delts helping; hip abduction = abductors; step-up, split squat, lunge, pistol,
+  single-leg RDL, side plank, band bridges / hip thrusts = abductors helping; shrug helps the neck. New bases: neck
+  training (flexion lying on the back / extension face down / side bend; plate or bodyweight) and band walk (side /
+  monster walk). Muscles are computed from names at runtime, so old workouts follow the new split; names unchanged
+  (2767 old combinations checked). Test t15.

@@ -1,16 +1,18 @@
 import { PLAN, groupsOf } from './plan.js'
 
 // Which muscles each exercise works: [main, helping]. Region ids match BodyMap.vue.
-// front: chest, shoulders, biceps, forearms, abs, obliques, quads, adductors, shins (tibialis), calves (inner head)
-// back:  traps, reardelts, upperback, lats, triceps, lowerback, glutes, hamstrings, calves
+// front: neck, chest, shoulders (front delts), sidedelts, biceps, forearms, abs, obliques, abductors (TFL), quads, adductors,
+//        shins (tibialis), calves (inner head)
+// back:  neck (extensors), traps, reardelts, upperback, lats, triceps, lowerback, abductors (glute medius), glutes,
+//        hamstrings, calves
 export const MUSCLES = {
   'Wyciskanie sztangi na ławce płaskiej': [['chest'], ['shoulders', 'triceps']],
   'Wyciskanie hantli na ławce skośnej': [['chest'], ['shoulders', 'triceps']],
   'Rozpiętki na bramie z dołu do góry': [['chest'], ['shoulders']],
   // not in the plan any more – kept so old workouts still count
   'Rozpiętki na bramie': [['chest'], ['shoulders']],
-  'Unoszenie hantli bokiem': [['shoulders'], ['traps', 'reardelts']],
-  'Unoszenie ramienia bokiem na wyciągu': [['shoulders'], ['traps']],
+  'Unoszenie hantli bokiem': [['sidedelts'], ['shoulders', 'traps', 'reardelts']],
+  'Unoszenie ramienia bokiem na wyciągu': [['sidedelts'], ['shoulders', 'traps']],
   'Wyciskanie francuskie leżąc': [['triceps'], []],
   'Prostowanie ramion na wyciągu nad głową': [['triceps'], []],
 
@@ -31,7 +33,7 @@ export const MUSCLES = {
   'Wspięcia na palce siedząc': [['calves'], []],
 
   'Podciąganie nachwytem (wspomagane)': [['lats'], ['biceps', 'upperback']],
-  'Wyciskanie sztangi siedząc z oparciem': [['shoulders'], ['triceps', 'traps']],
+  'Wyciskanie sztangi siedząc z oparciem': [['shoulders'], ['sidedelts', 'triceps', 'traps']],
   'Seal row – wiosłowanie leżąc na ławce': [['upperback', 'lats'], ['reardelts', 'biceps']],
   'Wyciskanie na skosie na Smithie': [['chest'], ['shoulders', 'triceps']],
   'Ściąganie drążka szerokim chwytem': [['lats'], ['biceps', 'upperback']],
@@ -45,9 +47,10 @@ export const MUSCLES = {
   'Pallof press na wyciągu': [['obliques', 'abs'], []]
 }
 
-export const MUSCLE_NAMES = { chest: 'Klatka', shoulders: 'Barki', reardelts: 'Tył barków', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Przedramiona',
+export const MUSCLE_NAMES = { chest: 'Klatka', shoulders: 'Przód barków', sidedelts: 'Boki barków', reardelts: 'Tył barków', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Przedramiona',
   lats: 'Najszersze grzbietu', upperback: 'Górne plecy', traps: 'Kaptury', lowerback: 'Dolne plecy', abs: 'Brzuch', obliques: 'Skośne brzucha',
-  quads: 'Czworogłowe uda', hamstrings: 'Dwugłowe uda', glutes: 'Pośladki', adductors: 'Przywodziciele', calves: 'Łydki', shins: 'Piszczelowe' }
+  quads: 'Czworogłowe uda', hamstrings: 'Dwugłowe uda', glutes: 'Pośladki', adductors: 'Przywodziciele', calves: 'Łydki', shins: 'Piszczelowe',
+  abductors: 'Odwodziciele', neck: 'Szyja' }
 
 export function musclesOf(name) {
   const [main = [], help = []] = MUSCLES[name] || []

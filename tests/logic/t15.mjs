@@ -3,6 +3,7 @@
 // corners that follow the radius setting and the skins, every card under the skins, text on the accent readable in
 // every theme, the avatar in the theme colour. Details: NOTES.md "Design consistency".
 const { accountM, lockM, scenes, rig, catalog } = await import('./b.mjs')
+const shapes = await import('../../src/views/bodyShapes.js'), mus = await import('../../src/muscles.js')
 const { readFileSync, readdirSync, statSync } = await import('node:fs')
 let n = 0, fails = 0
 const ok = (c, m, extra) => { n++; if (!c) { fails++; console.log('FAIL', m, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : '') } else console.log('ok  ', m) }
@@ -55,4 +56,13 @@ ok(pv.includes('FOCUS.find(f => f.v === focusNow())'), 'one goal: Profil shows t
   const nm = (id, s = {}) => catalog.compose(catalog.byId[id], catalog.fullSel(catalog.byId[id], s)).name
   ok(nm('pull-up', { eq: 'bw' }) === 'Podciąganie na drążku – masa ciała' && nm('dead-hang') === 'Zwis na drążku' && nm('deadlift') === 'Martwy ciąg – sztanga' && nm('farmer') === 'Spacer farmera – hantle', 'catalogue: new variants and grips keep the old names (history)')
   ok(/negatywy/.test(catalog.byId['pull-up'].k) && /nauka podciągania/.test(catalog.byId['dead-hang'].aka), 'catalogue: negatives and hangs are found by the pull-up progression words') }
+// more muscles (Dec 16 2026, owner: "are the muscles placed right, should there be more – abductors, adductors…, add the
+// neck"): side delts split from the front delts, abductors (glute medius + TFL) split from the glutes, the neck
+{ for (const fem of [false, true]) { const V = shapes.shapesFor(fem).VIEWS, f = V[0].regions.map(r => r.m), b = V[1].regions.map(r => r.m)
+    ok(['neck', 'sidedelts', 'shoulders', 'abductors'].every(m => f.includes(m)) && ['neck', 'abductors', 'glutes'].every(m => b.includes(m)), 'body map: neck, side delts and abductors on the ' + (fem ? 'female' : 'male') + ' figure') }
+  ok(['sidedelts', 'abductors', 'neck'].every(m => mus.MUSCLE_NAMES[m]) && mus.MUSCLE_NAMES.shoulders === 'Przód barków', 'muscle names: Przód / Boki barków, Odwodziciele, Szyja')
+  const c = (id, s = {}) => catalog.compose(catalog.byId[id], catalog.fullSel(catalog.byId[id], s))
+  ok(c('lateral-raise').main.join() === 'sidedelts' && c('ohp').main.includes('shoulders') && c('ohp').help.includes('sidedelts') && c('upright-row').main.includes('sidedelts'), 'muscles: lateral raise / upright row = side delts, overhead press = front delts + side delts helping')
+  ok(c('hip-abduction').main.join() === 'abductors' && c('step-up').help.includes('abductors') && c('band-walk').main.includes('abductors') && c('glute-bridge', { eq: 'bd' }).help.includes('abductors'), 'muscles: abduction, band walk = abductors; single-leg work and band bridges help them')
+  ok(c('neck').main.join() === 'neck' && ['flex', 'ext', 'side'].every(v => scenes.sceneFor('neck', catalog.fullSel(catalog.byId.neck, { eq: 'bw', v }), c('neck', { eq: 'bw', v }))), 'neck training with three animated directions') }
 globalThis.T15 = { n, fails }
