@@ -287,4 +287,23 @@ ok(prefsM.prefs.plates === false && prefsM.prefs.plateSet.join() === '25,20,15,1
   plan.applyPlan(null)
 }
 
+// ready core sets (coreSets.js)
+{
+  const C = (await import('./b.mjs')).coreM
+  const BAD = /russian|skręt|Drwal|Skłony|Allahy|Unoszenie nóg|Brzuszki|Scyzoryki/i
+  for (const c of C.CORE_SETS) {
+    const items = C.coreItems(c.id)
+    ok(items.length === c.ex.length && new Set(items.map(x => x.name)).size === items.length, 'core set ' + c.id + ': every exercise exists once')
+    ok(!items.some(x => BAD.test(x.name)), 'core set ' + c.id + ': no loaded bending, twisting or leg raises', items.map(x => x.name))
+    ok(items.every(x => catalog.byName(x.name) && plan.HARDER[x.name] || x.unit === 'kg'), 'core set ' + c.id + ': bodyweight moves have a harder step', items.map(x => x.name))
+    const w = { id: 'core-' + c.id, date: '2026-11-20', day: plan.FREE, ex: {}, started: 1, finished: false }
+    ok(C.addCoreSet(w, c.id) === items.length && items.every((x, i) => w.extra[i][1].startsWith(x.sets + ' × ') && plan.entriesOf(plan.FREE, w).find(g => g.name === x.name).sets === x.sets), 'core set ' + c.id + ': added with its own number of sets', w.extra)
+    ok(items.every((x, i) => !x.side || / \/ stronę/.test(w.extra[i][1])), 'core set ' + c.id + ': one-sided moves say per side')
+    ok(C.addCoreSet(w, c.id) === 0 && w.extra.length === items.length, 'core set ' + c.id + ': a second tap adds nothing')
+  }
+  ok(C.coreItems('home').every(x => x.unit !== 'kg'), 'core set home: no weights')
+  const pull = { id: 'core-pull', date: '2026-11-21', day: 1, ex: {}, started: 1, finished: false }
+  ok(C.addCoreSet(pull, 'after') === 3 && plan.exOf(1, pull).length === plan.PLAN[1].ex.length + 3, 'core set: fits after a plan training')
+}
+
 globalThis.T4 = { n, fails }

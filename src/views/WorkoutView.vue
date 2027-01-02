@@ -172,7 +172,7 @@
       <WorkoutSummary v-if="summary && s" :s="s" :plan="plan" @save="save" @back="summary = false" />
     </Transition>
     <!-- own host element: Ionic moves open overlays out of the page, so Vue needs a stable parent to insert into -->
-    <div class="add-host"><ExercisePicker v-if="addReady" :open="addOpen" :color="color" :own="ownList" :used-names="[]" @close="addOpen = false" @pick="addPicked" /></div>
+    <div class="add-host"><ExercisePicker v-if="addReady" :open="addOpen" :color="color" :own="ownList" :used-names="[]" sets @close="addOpen = false" @pick="addPicked" @pick-set="addSetPicked" /></div>
     <!-- above the Dalej bar: at the top it covered the exercise pager for 2 s -->
     <ion-toast :is-open="!!note" :message="t(note)" :duration="2200" position="bottom" position-anchor="wk-nav" @didDismiss="note = ''" />
   </ion-page>
@@ -293,7 +293,7 @@ const note = ref('') // short toast: what the quiet coach filled in
 
 const tips = useTips({ s, groups, idx, color, sets, touch, note, summary, route })
 const { lastInfo, sugOf, sugList, showTip, kindIcon, lastDone, liveOf, applyLive, deloadInfo } = tips
-const { swapOpts, swapAsk, exNote, editNote, addOpen, addReady, openAdd, ownList, addPicked, dropExtra, partner, hasOpen, ssSide, ssAsk } =
+const { swapOpts, swapAsk, exNote, editNote, addOpen, addReady, openAdd, ownList, addPicked, addSetPicked, dropExtra, partner, hasOpen, ssSide, ssAsk } =
   useExercises({ s, exList, idx, exName, planName, groups, color, note, dir, tips })
 // an empty workout without a plan: the exercise list opens by itself, once
 let freeOpened = ''

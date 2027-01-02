@@ -40,6 +40,12 @@
         </div>
         <div class="ep-list">
           <button class="ep-new press" @click="startMake"><ion-icon :icon="add" /> Utwórz własne ćwiczenie</button>
+          <template v-if="sets && !q.trim() && !eqF && (!grp || grp === 'core')">
+            <h4>Gotowe zestawy na brzuch</h4>
+            <button v-for="c in CORE_SETS" :key="c.id" class="ep-row press ep-set" @click="emit('pickSet', c.id); emit('close')">
+              <span class="ep-txt"><b>{{ c.name }}</b><small>{{ c.ex.length }} ćw. · {{ c.time }}</small><small>{{ c.where }}</small></span><ion-icon :icon="add" />
+            </button>
+          </template>
           <template v-if="ownShown.length">
             <h4>Moje ćwiczenia</h4>
             <div v-for="o in ownShown" :key="o.id" class="ep-row own">
@@ -104,15 +110,16 @@ import { ref, reactive, computed, watch, shallowRef } from 'vue'
 import { IonModal, IonIcon } from '@ionic/vue'
 import { close, chevronBack, chevronForward, add, trashOutline } from 'ionicons/icons'
 import { BASES, GROUPS, AXES, axesOf, fullSel, compose, catalogEN, byName, howOf, variantIndex } from '../catalog'
+import { CORE_SETS } from '../coreSets'
 import { MUSCLE_NAMES } from '../muscles'
 import { lang, addPhrases } from '../i18n'
 import BodyMap from './BodyMap.vue'
 import ExThumb from './ExThumb.vue'
 import { ask } from '../dialog'
 
-const props = defineProps({ open: Boolean, color: String, current: { type: String, default: '' },
+const props = defineProps({ open: Boolean, color: String, current: { type: String, default: '' }, sets: Boolean,
   own: { type: /** @type {import('vue').PropType<any[]>} */ (Array), default: () => [] }, usedNames: { type: /** @type {import('vue').PropType<string[]>} */ (Array), default: () => [] } })
-const emit = defineEmits(['close', 'pick', 'delOwn'])
+const emit = defineEmits(['close', 'pick', 'delOwn', 'pickSet'])
 addPhrases(catalogEN())
 
 const UNIT_TEXT = { kg: 'Ciężar (kg)', reps: 'Powtórzenia', s: 'Czas (s)' }

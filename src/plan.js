@@ -132,6 +132,11 @@ export const isAssisted = g => ASSISTED.has(g.key) || ASSISTED.has(g.name) || AS
 export const incOf = (g, def = 2.5) => stepU(INC[g.key] || INC[g.name] || INC[canon(g.key)] || INC[canon(g.name)] || def)
 // what to do when a bodyweight/time exercise tops out
 export const HARDER = {
+  'Małe spięcie brzucha (curl-up)': 'unieś łokcie nad podłogę i napnij brzuch przed ruchem',
+  'Martwy robak (dead bug) – masa ciała': 'zatrzymaj wyprost na 5 s, lędźwie dalej przy podłodze',
+  'Deska (plank) – masa ciała, z maksymalnym napięciem (RKC)': 'napnij się mocniej, nie dłużej – wróć do 10 s na pełnej sile',
+  'Deska (plank) – masa ciała, bokiem z kolan': 'przejdź na deskę bokiem ze stóp, jeśli nic nie boli',
+  'Wyprost ręki i nogi w klęku (bird dog) – masa ciała': 'zatrzymaj wyprost na 5 s i rysuj dłonią małe kwadraty',
   'Unoszenie nóg w podporze na poręczach': 'proste nogi albo hantelek między stopami',
   'Nauka podciągania · Wiszenie': 'zostań na 30 s. Gdy w jednym treningu zrobisz 3 × 30 s wiszenia i 3 × 5 negatywów, apka sama przejdzie na etap 2 (maszyna ze wspomaganiem)',
   'Nauka podciągania · Negatywy@1': 'schodź wolniej (5 s). Gdy w jednym treningu zrobisz też 3 × 30 s wiszenia, apka sama przejdzie na etap 2 (maszyna ze wspomaganiem)',

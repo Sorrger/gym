@@ -59,6 +59,14 @@ export function useExercises(ctx) {
     dir.value = 'next'; sess.cur = exList.value.length - 1
     note.value = 'Dodano: ' + r.name
   }
+  // a whole ready core set: opens its first new exercise
+  async function addSetPicked(id) {
+    const { addCoreSet } = await import('../../coreSets')
+    const sess = s.value, at = exList.value.length
+    if (!addCoreSet(sess, id)) { note.value = 'Ten zestaw już jest w treningu'; return }
+    dir.value = 'next'; sess.cur = at
+    note.value = 'Dodano zestaw na brzuch'
+  }
   async function dropExtra() {
     const name = exName.value
     if (!removeExtra(s.value, idx.value)) {
@@ -81,5 +89,5 @@ export function useExercises(ctx) {
     if (role === 'off') { setSuperset(sess, i, null); note.value = 'Superseria rozłączona' }
     else if (role?.startsWith('j')) { const j = +role.slice(1); if (j !== partner.value) { setSuperset(sess, i, j); note.value = 'Superseria: ' + (Math.min(i, j) + 1) + ' + ' + (Math.max(i, j) + 1) } }
   }
-  return { swapOpts, swapAsk, exNote, editNote, addOpen, addReady, openAdd, ownList, addPicked, dropExtra, partner, hasOpen, ssSide, ssAsk }
+  return { swapOpts, swapAsk, exNote, editNote, addOpen, addReady, openAdd, ownList, addPicked, addSetPicked, dropExtra, partner, hasOpen, ssSide, ssAsk }
 }

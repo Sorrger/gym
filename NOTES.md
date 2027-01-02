@@ -1094,3 +1094,13 @@ easy days, off-app marks, a forgotten-open workout, an open workout today, an ex
   muscles (`PARENT`: a part counts for its muscle once per exercise). BodyTab: the new parts get rows once trained;
   radar / report / injury / programs groups include them. Not split on purpose: triceps heads, quad / hamstring heads,
   upper / lower abs (one muscle each for tracking; the map shows the heads as lines). Test t15.
+- **Core sets (Jan 2 2027, owner: two ready ab sets, one short after any gym training and a harder one at home without
+  weights, easy on the lower back, usable with any training):** `src/coreSets.js` (`CORE_SETS`, `coreItems`, `addCoreSet`),
+  `CoreSheet.vue` from Trening → "Brzuch – gotowe zestawy", and a section on top of the "+" catalogue in a workout
+  (ExercisePicker prop `sets`). Goes into the open workout, else starts a workout without a plan (`startCoreSet`);
+  exercises already there are skipped. The plan itself is unchanged. `addExtra` takes `sets` and `side`.
+  Choice: curl-up, RKC plank, side plank from the knees, dead bug, bird dog, Pallof – spine still. Left out on purpose:
+  cable crunch, leg raises, sit-ups, Russian twist, woodchop, side bends. Sources: Calatayud 2019 (chronic low-back pain:
+  front plank and modified curl-up ≈ 46–50 % rectus EMG; the full side plank was the worst tolerated → from the knees
+  first), McGill & Karpowicz 2009 (curl-up / side bridge / bird dog steps), Escamilla 2006 (sit-ups: high hip-flexor work).
+  New in the catalogue: base `curl-up`, plank variant `sideknee`, both animated. Tests: t4, e2e `core.mjs`.

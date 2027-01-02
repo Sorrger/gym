@@ -34,6 +34,12 @@
           <ion-icon :icon="chevronForward" class="chev" />
         </button>
 
+        <button class="core press" :style="{ '--c': COLORS.free }" @click="coreOpen = true">
+          <span class="plan-ico"><ion-icon :icon="bodyOutline" /></span>
+          <div class="grow"><b>Brzuch – gotowe zestawy</b><span>po treningu albo w domu, oszczędzają dół pleców</span></div>
+          <ion-icon :icon="chevronForward" class="chev" />
+        </button>
+
         <div class="ios-group edit-g">
           <button class="row press" @click="router.push('/plans')"><ion-icon :icon="createOutline" class="ri" /><div class="grow"><b>Edytuj plan</b><span>zmień treningi i ćwiczenia albo dodaj nowe</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
           <button class="row press t-max" @click="router.push('/maxtest')"><ion-icon :icon="trophyOutline" class="ri" /><div class="grow"><b>Test maksów</b><span>{{ maxOpen ? 'test w toku – dokończ' : 'sprawdź max na 1 powtórzenie – rozgrzewka i próby rozpisane' }}</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
@@ -41,6 +47,7 @@
           <button class="row press t-pause" @click="pauseTap"><ion-icon :icon="pauseNow ? snowOutline : medkitOutline" class="ri" /><div class="grow"><b>{{ pauseNow ? 'Zakończ przerwę' : 'Przerwa / kontuzja' }}</b><span>{{ pauseNow ? (pauseNow.to ? 'trwa do ' + fmtShort(pauseNow.to) : 'trwa do odwołania') + ' · seria stoi' : 'kontuzja, choroba, wyjazd – seria stoi, powrót lżej' }}</span></div><ion-icon :icon="chevronForward" class="chev" /></button>
         </div>
       </div>
+      <CoreSheet :open="coreOpen" @close="coreOpen = false" />
       <PauseSheet :open="pauseOpen" :edit="pauseEdit" @close="pauseOpen = false; pauseEdit = null" @saved="saved = true" />
       <ion-toast :is-open="saved" :message="t('Przerwa zapisana – seria stoi')" :duration="2500" position="top" @didDismiss="saved = false" />
     </ion-content>
@@ -51,10 +58,10 @@
 import { addDoneDialog } from '../addDone'
 import { startFree } from '../startFlow'
 import { gw } from '../account'
-import { computed, ref } from 'vue'
+import { computed, ref, defineAsyncComponent } from 'vue'
 import { IonPage, IonContent, IonIcon, IonToast, useIonRouter } from '@ionic/vue'
 import { t } from '../i18n'
-import { createOutline, addCircleOutline, chevronForward, checkmark, medkitOutline, snowOutline, pauseCircleOutline, trophyOutline } from 'ionicons/icons'
+import { createOutline, addCircleOutline, chevronForward, checkmark, medkitOutline, snowOutline, pauseCircleOutline, trophyOutline, bodyOutline } from 'ionicons/icons'
 import PauseSheet from './PauseSheet.vue'
 import { currentPause, endPause } from '../pause'
 import { prefs } from '../prefs'
@@ -68,6 +75,9 @@ import { useScrolled } from '../useScrolled'
 import BodyMap from './BodyMap.vue'
 import { openTest, mxstate } from '../maxtest'
 const maxOpen = computed(() => { void mxstate.entries; return !!openTest() })
+// loads with the catalogue, so only when needed
+const CoreSheet = defineAsyncComponent(() => import('./CoreSheet.vue'))
+const coreOpen = ref(false)
 const { scrolled, onScroll } = useScrolled()
 const router = useIonRouter()
 const NAMES = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb']
@@ -93,11 +103,11 @@ const doneWeek = computed(() => {
 </script>
 
 <style scoped>
-.free { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 12px 16px 0; padding: 14px; border: 0; border-radius: var(--r-lg, 18px); text-align: left; color: inherit; background: var(--app-card); border: 1px solid var(--app-card-border, transparent); }
-.free .plan-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 14%, transparent); }
-.free .grow { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.free .grow span { font-size: 13px; color: var(--ion-color-medium); }
-.free .chev { color: var(--ion-color-medium); }
+.free, .core { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 12px 16px 0; padding: 14px; border: 0; border-radius: var(--r-lg, 18px); text-align: left; color: inherit; background: var(--app-card); border: 1px solid var(--app-card-border, transparent); }
+.free .plan-ico, .core .plan-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.free .grow, .core .grow { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.free .grow span, .core .grow span { font-size: 13px; color: var(--ion-color-medium); }
+.free .chev, .core .chev { color: var(--ion-color-medium); }
 
 .done-pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; font-size: 12px; font-weight: 700; color: var(--c-ink, var(--c)); background: color-mix(in srgb, var(--c) 16%, transparent); padding: 3px 8px; border-radius: 999px; }
 .wk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }

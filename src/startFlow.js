@@ -2,7 +2,7 @@
 import { gw } from './account'
 import { barbell } from 'ionicons/icons'
 import { ask } from './dialog'
-import { PLAN, COLORS, FREE, rangeOf } from './plan'
+import { PLAN, COLORS, FREE, rangeOf, nSets, exOf } from './plan'
 import { activeSession, startSession, finishSession, counts, sorted, addExtra, hasData } from './store'
 import { pauseToAsk, answerPause, pauseLabel } from './pause'
 import { injuryRamp, illRamp } from './comeback'
@@ -77,7 +77,17 @@ export async function startFree(router) {
     if (!copy) return
     for (const e of last.extra) {
       const r = rangeOf(e[1])
-      addExtra(s, { name: e[0], unit: e[3], range: r ? [r.lo, r.hi] : null, main: e[4]?.m || [], help: e[4]?.h || [] })
+      addExtra(s, { name: e[0], unit: e[3], range: r ? [r.lo, r.hi] : null, main: e[4]?.m || [], help: e[4]?.h || [], sets: nSets(e[1]), side: /\/ stronę/.test(e[1]) })
     }
   })
+}
+
+// a ready core set (coreSets.js): goes into the workout that is open, else starts a workout of its own
+export async function startCoreSet(id, router) {
+  const { addCoreSet } = await import('./coreSets')
+  const a = activeSession()
+  if (!a) { await startPlan(FREE, router, s => addCoreSet(s, id)); return }
+  const at = exOf(a.day, a).length
+  if (addCoreSet(a, id)) a.cur = at
+  router.push('/workout/' + a.id)
 }

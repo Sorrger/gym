@@ -637,6 +637,7 @@ const LIB = {
   },
   plank: sel => {
     const v = sel.v || 'front'
+    if (v === 'sideknee') { const p = { hx: 0, hy: -50, t: 194, l1: 22, l2: 180, m1: 22, m2: 180, ax: -76, ay: -4, ab: -1, b1: -80, b2: -80 }; return { view: 'f', frames: [p, { ...p, hy: -52 }], ph: holdPh } }
     if (v === 'side') { const p = { hx: 0, hy: -40, t: 194, l1: 6, l2: 6, m1: 6, m2: 6, ax: -76, ay: -4, ab: -1, b1: -80, b2: -80 }; return { view: 'f', frames: [p, { ...p, hy: -42 }], ph: holdPh } }
     const fore = d => board(-122, -7, -10 + d, { ax: shoulderX(-122, -10) + 41, ay: -8, ab: 1 }) // on the forearms: elbow under the shoulder, forearm flat
     const high = (ex = {}) => board(-122, -7, -23, { ax: shoulderX(-122, -23), ay: -4, ab: -1, ...ex })
@@ -718,6 +719,10 @@ const LIB = {
   'torso-rotation': () => ({ frames: [seat({ t: -86, hold: 'rack', ab: 1 }), seat({ t: -94, hold: 'rack', ab: 1 })], props: [SEAT_PROP, BACKREST], lab: ['Skręć', 'Wróć'] }),
   'stir-pot': () => { const p = { hx: 0, hy: -54, t: -18, fx: -136, fy: -7 }; const S = shoulderOf(p); return { frames: [{ ...p, ax: S.x + 44, ay: -48, ab: -1 }, { ...p, ax: S.x + 54, ay: -44, ab: -1 }], props: [{ k: 'ball', x: shoulderOf(p).x + 50, y: -24, r: 24 }], lab: ['Krąż', 'Krąż'] } },
   copenhagen: () => ({ view: 'f', frames: [{ hx: 0, hy: -48, t: 194, l1: 4, l2: 4, m1: 8, m2: 12, ax: -76, ay: -4, ab: -1, b1: -80, b2: -80 }, { hx: 0, hy: -50, t: 194, l1: 4, l2: 4, m1: 8, m2: 12, ax: -76, ay: -4, ab: -1, b1: -80, b2: -80 }], props: [{ k: 'bench', x: 140, y: -50, len: 70 }], ph: holdPh }),
+  'curl-up': () => { // hands under the lower back, one knee bent: only the head and shoulder blades come up
+    const b = { hx: 30, hy: -13, t: 180, fx: 86, fy: -7, m1: 0, m2: 0, ax: 34, ay: -5, ab: 1 }
+    return { frames: [b, { ...b, t: 194, cu: 0.6 }], ph: [[900, 'Unieś łopatki', 0, 1], [1600, 'Trzymaj', 1, 1], [900, 'Opuść', 1, 0]] }
+  },
   'bird-dog': () => {
     const b = { hx: 0, hy: -72, t: -13, l1: 90, l2: 180, fo: 180, bx: 80, by: -4, m1: 90, m2: 180 } // torso a bit up: straight arms under the shoulders
     return { frames: [{ ...b, ax: 80, ay: -4 }, { ...b, a1: -4, a2: -4, m1: 182, m2: 182 }], lab: ['Wyprostuj rękę i nogę', 'Wróć'] }
