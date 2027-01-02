@@ -132,6 +132,7 @@ export const isAssisted = g => ASSISTED.has(g.key) || ASSISTED.has(g.name) || AS
 export const incOf = (g, def = 2.5) => stepU(INC[g.key] || INC[g.name] || INC[canon(g.key)] || INC[canon(g.name)] || def)
 // what to do when a bodyweight/time exercise tops out
 export const HARDER = {
+  'Rolowanie kółkiem do brzucha – masa ciała, na piłce': 'wysuwaj piłkę dalej, a potem przejdź na kółko z kolan',
   'Małe spięcie brzucha (curl-up)': 'unieś łokcie nad podłogę i napnij brzuch przed ruchem',
   'Martwy robak (dead bug) – masa ciała': 'zatrzymaj wyprost na 5 s, lędźwie dalej przy podłodze',
   'Deska (plank) – masa ciała, z maksymalnym napięciem (RKC)': 'napnij się mocniej, nie dłużej – wróć do 10 s na pełnej sile',

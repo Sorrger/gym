@@ -510,6 +510,7 @@ const HW_MORE = {
     ['eq:cb+pos:seat', 'Siedząc tyłem do górnego wyciągu, lina przy głowie – zwijaj tułów do ud, pośladki na ławce.', 'Seated with your back to the high pulley, rope by the head – curl the torso to the thighs, glutes on the bench.'],
     ['pos:ball', 'Lędźwia na piłce, stopy szeroko na ziemi – zwijaj tułów w górę i powoli wracaj do rozciągnięcia.', 'Lower back on the ball, feet wide on the floor – curl up and slowly return to the stretch.'],
     ['pos:incline', 'Na ławce skośnej głową w dół, stopy zablokowane – zwijaj tułów, unosząc łopatki, bez siadania do końca.', 'Head down on an incline bench, feet locked – curl up, lifting the shoulder blades, without sitting all the way up.'],
+    ['eq:pl+v:classic', 'Talerz na klatce, kolana ugięte – odrywaj tylko łopatki, lędźwie nieruchomo, pauza na górze, powoli w dół.', 'Plate on the chest, knees bent – lift only the shoulder blades, lower back still, pause at the top, lower slowly.'],
     ['eq:pl', 'Talerz na klatce – zwijaj tułów kręg po kręgu, wydech na górze.', 'Plate on the chest – curl the spine one vertebra at a time, exhale at the top.']],
   'leg-raise': [
     ['eq:db+pos:hang', 'W zwisie na drążku, hantelek ściśnięty między stopami – unoś nogi i podwiń miednicę, bez bujania.', 'Hanging from the bar, a light dumbbell between the feet – raise the legs and tuck the pelvis, no swinging.'],

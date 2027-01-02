@@ -1104,3 +1104,6 @@ easy days, off-app marks, a forgotten-open workout, an open workout today, an ex
   front plank and modified curl-up ≈ 46–50 % rectus EMG; the full side plank was the worst tolerated → from the knees
   first), McGill & Karpowicz 2009 (curl-up / side bridge / bird dog steps), Escamilla 2006 (sit-ups: high hip-flexor work).
   New in the catalogue: base `curl-up`, plank variant `sideknee`, both animated. Tests: t4, e2e `core.mjs`.
+  Third set the same day (owner: abs should grow, not only get stronger): `grow` "Brzuch – rozbudowa" – ball rollout, short
+  plate crunch (only the shoulder blades lift), Pallof. Twice a week instead of `after`. Escamilla 2010: ball rollout 53–63 %
+  rectus EMG. Later steps: ab wheel from the knees, reverse crunch. `addExtra` `sets` now also wins over the plan's number.

@@ -5,6 +5,10 @@
 const pl = (n, one, many) => (+n === 1 ? one : many)
 
 export const EN = {
+  "Brzuch – rozbudowa": "Abs – build muscle",
+  "12–15 min": "12–15 min",
+  "2 razy w tygodniu, zamiast zestawu „Core po treningu”. Potrzebna piłka, talerz i wyciąg. Zacznij od krótkiego zakresu i 5 kg, zostaw 2–3 powtórzenia w zapasie.": "Twice a week, instead of the “Core after a workout” set. Needs a ball, a plate and a cable machine. Start with a short range and 5 kg, keep 2–3 reps in reserve.",
+  "wysuwaj piłkę dalej, a potem przejdź na kółko z kolan": "roll the ball further out, then move on to the ab wheel from the knees",
   "Core po treningu": "Core after a workout",
   "Core w domu – mocniejszy": "Core at home – harder",
   "8–10 min": "8–10 min",
